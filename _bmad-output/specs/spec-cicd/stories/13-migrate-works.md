@@ -56,7 +56,7 @@ Check maintainer prerequisites and cleanup first. Use Works' restricted module-a
 
 - [x] `tools/scan_discovery.py` and `tools/tests/test_scan.py` Replace the Platform commit allowlist with reviewed-byte proof of the Platform export implementation read from the exact committed gitlink. Mask only immutable Builds release tags in the Works workflow fingerprint. Keep a missing or non-commit gitlink failing as `unproved Platform gitlink` and report a changed reviewed Platform source with its path. Extend the boundary test with positive and negative cases. Pass the focused test, the locked scanner suite and the renderer check. Locally scan current Works `main` with the normal controller and production policy, and record its Platform pin, selected files, diagnostics and digests in `../evidence/13/`.
 - [x] `../evidence/13/` Read back whether hosted shared CI and independent Platform parity on the current Works `main` show the Platform tag-to-gitlink pairing as resolved. Record the run, job and attempt identities, or the exact remaining failure and its owner.
-- [ ] `../evidence/13/` Track and reconcile the maintainer prerequisites against authenticated precondition and cutover readbacks. Record qualified Zot replacements and continuity for the remaining consumers, old key retirement and loss of legacy Works write access, Works' exclusion from the legacy `NUGET_API_KEY` grant, and the retained scoped publishing and immutable release settings.
+- [x] `../evidence/13/` Track and reconcile the maintainer prerequisites against authenticated precondition and cutover readbacks. Record qualified Zot replacements and continuity for the remaining consumers, old key retirement and loss of legacy Works write access, Works' exclusion from the legacy `NUGET_API_KEY` grant, and the retained scoped publishing and immutable release settings.
 - [x] `references/Hexalith.Works`, `setup/Hexalith.Works.yml`, and `rendered/Hexalith.Works*` Verify historical preparation and delivery, exact current configuration, and the disposition of product gates and audit waivers. Reuse the existing adoption.
 - [x] `tools/scan_discovery.py`, `tools/tests/test_scan.py` and `docs/duplicate-scan.md` Recognize a literal read-only Git subcommand (`rev-parse`, `ls-files`, `ls-tree`, `status`, `cat-file`, `diff`, `show`, `archive`, `remote get-url`) with literal flags as running no tracked source, whatever its computed `cwd`, `-C` directory, revisions or paths. Cover a Git wrapper whose every caller passes a literal subcommand, a conditional `env` keyword and a constant tuple expansion. Accept local `clone`, `fetch` and `checkout --detach` only with literal flags and `--`. Keep computed subcommands, `-c` overrides, `config`, `hook`, `submodule foreach` and aliases failing. Retire `WORKS_PLATFORM_GIT_CALLS` entries only where the rule covers them. Pass the focused tests, the locked scanner suite, the renderer check and the global tool suites. Scan current Works `main` locally with the production controller, and record its Platform diagnostics before and after in `../evidence/13/`. The expected change is 128 to 115.
 - [x] `../evidence/13/` Hand off to the Platform owners the move of the four lanes and their Agents context out of `eng/verify_works_host.py` into Platform's own CI, and the removal from `VERIFIER_HELPERS` of files that no longer run in Works CI. Record the handoff and the resulting Platform commit. Once Works `main` pins that commit, record its re-scan with the remaining sites and their owners.
@@ -134,6 +134,7 @@ Check maintainer prerequisites and cleanup first. Use Works' restricted module-a
 - [CiCd validation fix, current Works readback and Platform reachability](../evidence/13/validation-fix-and-reachability-20261125.md)
 - [Literal Git discovery, exact Works checker, and Platform handoff](../evidence/13/literal-git-discovery-20261125.md)
 - [Step 3 discovery follow-up, held Works candidate, and 8-site Platform handoff](../evidence/13/discovery-followup-20261128.md)
+- [AD-21 legacy Zot cutover, hosted Works CI 46142944880, hosted scan 46155062073, and Platform 5b2102ec check](../evidence/13/ad21-cutover-and-scan-check-20261128.md)
 - `run-with-temp uv run --locked --script tools/render.py --check` from CiCd.
 - `run-with-temp uv run --locked --script tools/validate.py --scope full` from CiCd, the gate that Delivery runs.
 - `run-with-temp python3 references/Hexalith.Builds/check.py` from a standalone exact Works checkout with the declared direct submodules.
@@ -142,6 +143,40 @@ Check maintainer prerequisites and cleanup first. Use Works' restricted module-a
 ## Build Result
 
 **Status** `blocked`
+
+AD-21 cutover and hosted CI/scan check (2026-11-28): AD-21 legacy Zot cleanup is
+complete and verified. All four remaining legacy Zot consumers
+(`Hexalith.EventStore`, `Hexalith.Memories`, `Hexalith.Parties`,
+`Hexalith.Tenants`) were confirmed and migrated to the qualified non-admin
+scoped identity `hexalith-legacy-publish` (Zot ConfigMap RV `52580667`,
+`config.json` SHA-256 `c3ae1f4d...`, canonical ACL SHA-256 `36efc766...`,
+Deployment gen `28` ready `1/1`, 10/10 live probes including HTTP `403` on
+`POST /v2/works/blobs/uploads/` and `POST /v2/works/sub/blobs/uploads/`).
+Organization secrets `HEXALITH_ZOT_USERNAME` and `HEXALITH_ZOT_API_KEY` were
+rotated preserving the exact 4-repo selection, and shared legacy Zot API key
+`099585e7-fd9e-4aac-9042-56426c1add7b` was retired (`DELETE /zot/auth/apikey`
+HTTP `200`, confirmed absent on `GET /zot/auth/apikey` SHA-256 `27629e89...`
+while preserving `9eba6461` and `d122a9d6`). Authenticated GitHub readback
+(SHA-256 `dcddb275...`) confirmed Works (`1264171182`) is excluded from all
+eight legacy org secrets, retains immutable releases, rulesets `27474176` /
+`27474178`, `hexalith-release` (`main`), `hexalith-works-publish` on
+`works`/`works/**`, and scoped NuGet policy `27451` (corroborated by immutable
+release `v2.0.1` `461578647` from run `46149121233`).
+
+Works `main` `9c79f9917a674b19f81f3ff0349dca8aa4365fc2` (PR #28 merged the
+`configparser` fix) passed both hosted `ci / Build and tests` (`140972698776`)
+and `custom-platform-parity` (`140974247308`) in run `46142944880` at delivered
+Builds `v6.9.2`. Dispatched hosted `scan.yml` run `46155062073` at CiCd
+`9779f470` (artifact `15266853315`, `report.json` SHA-256 `f6ceb66c...`)
+reported **0 run-level errors**, **0 duplicates**, and **0 Works-owned errors**,
+but failed the Works row on **8 Platform errors** at pinned Platform `a670a4c5`.
+Local discovery against Platform `main` `5b2102ec` (after PR #60) clears 5 of
+the 8 Platform files, leaving 5 errors across 3 files (`bound_builds.py:81,93,103`,
+`isolated_daprd.py:50`, `works_verifier_command.py:87`), and Works `main` does
+not yet pin `5b2102ec`. Central `nightly.yml` acceptance waits on clearing those
+remaining Platform scan errors on exact Works `main` (or a human decision
+recording reviewed coverage gaps in `tools/scan-coverage-gaps.json`).
+[AD-21 cutover and scan check](../evidence/13/ad21-cutover-and-scan-check-20261128.md)
 
 Step 3 discovery follow-up (2026-11-28, Option A): after Platform moved the
 four non-Works lanes (`f035498b`, pinned in Works `main` `5d5b56e1` at
