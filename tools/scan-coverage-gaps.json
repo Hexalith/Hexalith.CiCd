@@ -299,6 +299,102 @@
         "story": "15",
         "date": "2026-11-26"
       }
+    },
+    {
+      "module": "Hexalith.Works",
+      "path": "references/Hexalith.Platform/eng/bound_builds.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "cc0d166e56028df77a195aa1298cdd1bb47b0044fc6ca6599ddb11bbf7db01b5",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "13",
+        "date": "2026-11-28"
+      }
+    },
+    {
+      "module": "Hexalith.Works",
+      "path": "references/Hexalith.Platform/eng/builds_tuple.py",
+      "diagnostic": "local-script discovery: unresolved subprocess positional/options expansion",
+      "line_sha256": "762eddf97f4d6a30187d95cf5ccada61a023d283fa39160962b1984a229e1c9b",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "13",
+        "date": "2026-11-28"
+      }
+    },
+    {
+      "module": "Hexalith.Works",
+      "path": "references/Hexalith.Platform/eng/isolated_daprd.py",
+      "diagnostic": "local-script discovery: unsupported reflective use of a process/import API: os.execv",
+      "line_sha256": "b7816c681b164f36902384a8e43f547ebd70d0631ce208425c15a0e87c2f29b2",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "13",
+        "date": "2026-11-28"
+      }
+    },
+    {
+      "module": "Hexalith.Works",
+      "path": "references/Hexalith.Platform/eng/prepare_builds_artifacts.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "89e0ae977f45df06e323f84842059f0221d3e952fc0cc9629d0e4b9dea70af2a",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "13",
+        "date": "2026-11-28"
+      }
+    },
+    {
+      "module": "Hexalith.Works",
+      "path": "references/Hexalith.Platform/eng/retained_works_host.py",
+      "diagnostic": "local-script discovery: unsupported Git mode or unresolved Git options",
+      "line_sha256": "865ed80f457e3ae02144a1781fed7e87a27bc3eb80b81f5253490fd6f0f0f496",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "13",
+        "date": "2026-11-28"
+      }
+    },
+    {
+      "module": "Hexalith.Works",
+      "path": "references/Hexalith.Platform/eng/verify_works_host.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "d6e2aef25bcad29ed67ccbd266bb92a2a2fc8c876a8026305064be6ec8dddcdb",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "13",
+        "date": "2026-11-28"
+      }
+    },
+    {
+      "module": "Hexalith.Works",
+      "path": "references/Hexalith.Platform/eng/works_toolchain.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "ef9d8ea05b874929dbc83bd7007a081431c40f1a0e14a1cafbe6430fc58f8930",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "13",
+        "date": "2026-11-28"
+      }
+    },
+    {
+      "module": "Hexalith.Works",
+      "path": "references/Hexalith.Platform/eng/works_verifier_command.py",
+      "diagnostic": "local-script discovery: unresolved forwarded wrapper argv: the wrapper changes or passes on its parameter",
+      "line_sha256": "754e57d2711bb817175f5940d5cb9250f9446685c2d03fb1799efbf845f5d736",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "13",
+        "date": "2026-11-28"
+      }
     }
   ]
 }
