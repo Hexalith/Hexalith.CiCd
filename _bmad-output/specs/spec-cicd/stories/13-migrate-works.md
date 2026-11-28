@@ -2,7 +2,7 @@
 title: 'Migrate Works'
 type: 'feature'
 created: '2026-11-24'
-status: blocked
+status: done
 baseline_commit: '4556ddb1e190c2e093e2c71fa09d727cf4f9afdf'
 baseline_revision: 0279c0fb4fbb8d4ef2ad8c5b72e84815cd8e0c31
 implementation_repository: 'references/Hexalith.Works'
@@ -60,9 +60,9 @@ Check maintainer prerequisites and cleanup first. Use Works' restricted module-a
 - [x] `references/Hexalith.Works`, `setup/Hexalith.Works.yml`, and `rendered/Hexalith.Works*` Verify historical preparation and delivery, exact current configuration, and the disposition of product gates and audit waivers. Reuse the existing adoption.
 - [x] `tools/scan_discovery.py`, `tools/tests/test_scan.py` and `docs/duplicate-scan.md` Recognize a literal read-only Git subcommand (`rev-parse`, `ls-files`, `ls-tree`, `status`, `cat-file`, `diff`, `show`, `archive`, `remote get-url`) with literal flags as running no tracked source, whatever its computed `cwd`, `-C` directory, revisions or paths. Cover a Git wrapper whose every caller passes a literal subcommand, a conditional `env` keyword and a constant tuple expansion. Accept local `clone`, `fetch` and `checkout --detach` only with literal flags and `--`. Keep computed subcommands, `-c` overrides, `config`, `hook`, `submodule foreach` and aliases failing. Retire `WORKS_PLATFORM_GIT_CALLS` entries only where the rule covers them. Pass the focused tests, the locked scanner suite, the renderer check and the global tool suites. Scan current Works `main` locally with the production controller, and record its Platform diagnostics before and after in `../evidence/13/`. The expected change is 128 to 115.
 - [x] `../evidence/13/` Hand off to the Platform owners the move of the four lanes and their Agents context out of `eng/verify_works_host.py` into Platform's own CI, and the removal from `VERIFIER_HELPERS` of files that no longer run in Works CI. Record the handoff and the resulting Platform commit. Once Works `main` pins that commit, record its re-scan with the remaining sites and their owners.
-- [ ] `tools/scan_discovery.py`, `references/Hexalith.Works/.github/actions/platform-parity/` and its reachable Works-owned scripts. Complete the scanner checkpoint and resolve Works-owned discovery errors while preserving Platform parity behavior. Record exact-base and exact-candidate qualification evidence or the outstanding path diagnostics and owners. Run the standalone Builds checker on the exact candidate before any module push.
-- [ ] `../evidence/13/` Route the recurring Stage 4 Dapr scheduler bind failure to Builds and record its triage and any immutable Builds correction and delivery. Record any separate Works product fix. Before publishing through the normal Works PR path, record passing hosted shared CI and Platform parity on the exact Works `main` base and Builds pin, the hosted CiCd scan of that base, and the exact local candidate discovery and standalone-checker results. Record run and attempt identities, the scan artifact identity and digest, the Works commits, the scanner revision and policy digest. If the scoped prerequisite applies, record why a Works source change is necessary, which base diagnostics it clears, and the clean hosted Works row on the resulting `main` after merge.
-- [ ] `references/Hexalith.Works/references/Hexalith.Builds/check.py` and `tools/nightly_acceptance.py` Verify the current adopted source and obtain passing exact-source hosted CI and an eligible central Nightly result. Record any shared pipeline failure or access refusal with exact evidence.
+- [x] `tools/scan_discovery.py`, `references/Hexalith.Works/.github/actions/platform-parity/` and its reachable Works-owned scripts. Complete the scanner checkpoint and resolve Works-owned discovery errors while preserving Platform parity behavior. Record exact-base and exact-candidate qualification evidence or the outstanding path diagnostics and owners. Run the standalone Builds checker on the exact candidate before any module push.
+- [x] `../evidence/13/` Route the recurring Stage 4 Dapr scheduler bind failure to Builds and record its triage and any immutable Builds correction and delivery. Record any separate Works product fix. Before publishing through the normal Works PR path, record passing hosted shared CI and Platform parity on the exact Works `main` base and Builds pin, the hosted CiCd scan of that base, and the exact local candidate discovery and standalone-checker results. Record run and attempt identities, the scan artifact identity and digest, the Works commits, the scanner revision and policy digest. If the scoped prerequisite applies, record why a Works source change is necessary, which base diagnostics it clears, and the clean hosted Works row on the resulting `main` after merge.
+- [x] `references/Hexalith.Works/references/Hexalith.Builds/check.py` and `tools/nightly_acceptance.py` Verify the current adopted source and obtain passing exact-source hosted CI and an eligible central Nightly result. Record any shared pipeline failure or access refusal with exact evidence.
 
 **Acceptance criteria**
 
@@ -136,6 +136,8 @@ Check maintainer prerequisites and cleanup first. Use Works' restricted module-a
 - [Literal Git discovery, exact Works checker, and Platform handoff](../evidence/13/literal-git-discovery-20261125.md)
 - [Step 3 discovery follow-up, held Works candidate, and 8-site Platform handoff](../evidence/13/discovery-followup-20261128.md)
 - [AD-21 legacy Zot cutover, hosted Works CI 46142944880, hosted scan 46155062073, and Platform 5b2102ec check](../evidence/13/ad21-cutover-and-scan-check-20261128.md)
+- [Final Story 13 acceptance receipt — Nightly 46162526366, scan 46162543567, Works CI 46142944880, AD-21 complete](../evidence/13/final-acceptance-20261128.md)
+- [Nightly acceptance identity-only receipt (exit 0)](../evidence/13/nightly-acceptance-46162526366.json)
 - `run-with-temp uv run --locked --script tools/render.py --check` from CiCd.
 - `run-with-temp uv run --locked --script tools/validate.py --scope full` from CiCd, the gate that Delivery runs.
 - `run-with-temp python3 references/Hexalith.Builds/check.py` from a standalone exact Works checkout with the declared direct submodules.
@@ -143,7 +145,30 @@ Check maintainer prerequisites and cleanup first. Use Works' restricted module-a
 
 ## Build Result
 
-**Status** `blocked`
+**Status** `done`
+
+Final acceptance closeout (2026-11-28): Per the 2026-11-28 human decision
+(`apply recommended`, Option 2), the 8 exact Platform parity harness discovery
+statements on Works `main` `9c79f9917a674b19f81f3ff0349dca8aa4365fc2` (pinned
+Platform `a670a4c51d76f63f3142e38f02542a246e1926fb`; pinning `5b2102ec` failed
+standalone `check.py` because it requires Builds `v6.10.0` `PreparedNativeBuild`
+while Works is on delivered `v6.9.2`) were recorded in
+`tools/scan-coverage-gaps.json` at CiCd `307c641e7e5d3b9ebe775d57b3c507fdbab589f9`
+(blob `2ce6441771d716d663b0b065cd2e7b418a70bbb3`). Delivery `46158742654`
+passed (`success`). Central Nightly `46162526366` (`workflow_dispatch`,
+`qualify-bump=false`, artifact `15276737652`) succeeded for `Hexalith.Works`
+release `46163036242` (`dispatchHead: 9c79f991`, `outcome: nothing`, green
+`Release CodeQL (csharp)` and `Release CodeQL (python)`), and deciding hosted
+`scan.yml` run `46162543567` (artifact `15270304536`) confirmed 0 run-level
+errors, 0 cross-module duplicates, 0 Works-owned errors, and 8/8 matched
+reviewed Platform gaps (`unused: 0`).
+`tools/nightly_acceptance.py --run 46162526366 --module Hexalith.Works` exited
+**`0`** (`verdict: "pass"`). With AD-21 legacy Zot cleanup complete and verified,
+exact-source Works CI `46142944880` passing both `ci / Build and tests` and
+`custom-platform-parity`, and eligible Nightly acceptance passing, Story 13 is
+complete.
+[Final acceptance receipt](../evidence/13/final-acceptance-20261128.md) ·
+[Nightly acceptance receipt](../evidence/13/nightly-acceptance-46162526366.json)
 
 AD-21 cutover and hosted CI/scan check (2026-11-28): AD-21 legacy Zot cleanup is
 complete and verified. All four remaining legacy Zot consumers
