@@ -26,11 +26,8 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).resolve().parent / "fixtures/render"
 LEGACY_TAG = "v6.0.6"
 CURRENT_TAG = (ROOT / "builds-version").read_text().strip()
-CURRENT_DEFAULTS = {
-    "ciTimeoutMinutes": 30, "npmWorkspaces": [], "dotnetTools": False, "docs": "warn",
-    "moduleManifest": None, "windowsCheckout": None, "publishedBuilds": None, "buildProjects": [],
-}
 CURRENT_TEST_DEFAULTS = {"minimumExpectedTests": {}, "failSkips": False}
+_CORE_SCHEMA_DEFAULTS = {"solution", "dapr", "browsers", "registry", "hooks", "jobs", "submodules", "tests"}
 MANUAL_JOB = {
     "trigger": "manual", "runner": {"group": "private-ephemeral", "labels": ["self-hosted", "linux", "x64"]},
     "environment": "owner-approval", "secrets": ["AUTHORITY_JSON", "CUSTODY_JSON"],
@@ -74,6 +71,16 @@ def run(arguments, *, cwd=None, input=None, env=None, check=True):
 def git(root, *arguments, **kwargs):
     return run(["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false",
                 "-C", root, *arguments], **kwargs).stdout
+
+
+def additive_schema_defaults(tag: str) -> dict:
+    schema = json.loads(git(ROOT / "references/Hexalith.Builds", "show",
+                            f"{tag}:schemas/hexalith.ci.v1.json"))
+    return {name: spec["default"] for name, spec in schema["properties"].items()
+            if "default" in spec and name not in _CORE_SCHEMA_DEFAULTS}
+
+
+CURRENT_DEFAULTS = additive_schema_defaults(CURRENT_TAG)
 
 
 def file_bytes(root: Path) -> dict[str, bytes]:
@@ -214,6 +221,25 @@ class RenderTests(unittest.TestCase):
                 dict(declaration, versions={"NuGetAudit": "false"})]})
             self.assertNotEqual(0, fixture.cli(check=False).returncode)
             self.assertEqual(before, fixture.output(".github/hexalith-ci.json").read_bytes())
+
+    def test_native_build_reuse_defaults_false_and_requires_a_module_manifest(self):
+        with workspace() as fixture:
+            fixture.setup()
+            fixture.cli()
+            schema = json.loads(git(fixture.builds, "show", f"{fixture.tag}:schemas/hexalith.ci.v1.json"))
+            if "nativeBuildReuse" not in schema["properties"]:
+                self.assertNotIn("nativeBuildReuse", fixture.json())
+                fixture.document({"nativeBuildReuse": True})
+                self.assert_failure_unchanged(fixture, contains="nativeBuildReuse")
+                return
+            self.assertFalse(fixture.json()["nativeBuildReuse"])
+            fixture.document({"nativeBuildReuse": True})
+            self.assert_failure_unchanged(fixture, contains="moduleManifest")
+            fixture.document({"solution": "Fixture.slnx", "moduleManifest": "module.json",
+                              "nativeBuildReuse": True})
+            fixture.cli()
+            self.assertTrue(fixture.json()["nativeBuildReuse"])
+            self.assertEqual("module.json", fixture.json()["moduleManifest"])
 
     def test_linux_matrix_is_fresh_jobs_with_independent_setup_and_json_parameters(self):
         config = self.execution_config({"routes": {"runner": "ubuntu-latest", "timeoutMinutes": 90,

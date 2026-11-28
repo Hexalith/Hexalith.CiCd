@@ -70,6 +70,19 @@ def git(root, *arguments, **kwargs):
                 "-C", root, *arguments], **kwargs).stdout
 
 
+def additive_schema_defaults(tag: str) -> dict:
+    schema = json.loads(git(ROOT / "references/Hexalith.Builds", "show",
+                            f"{tag}:schemas/hexalith.ci.v1.json"))
+    skip = {"solution", "dapr", "browsers", "registry", "hooks", "jobs", "submodules", "tests"}
+    return {name: spec["default"] for name, spec in schema["properties"].items()
+            if "default" in spec and name not in skip}
+
+
+CURRENT_TAG = (ROOT / "builds-version").read_text().strip()
+CURRENT_DEFAULTS = additive_schema_defaults(CURRENT_TAG)
+CURRENT_TEST_DEFAULTS = {"minimumExpectedTests": {}, "failSkips": False}
+
+
 def file_bytes(root: Path) -> dict[str, bytes]:
     return {path.relative_to(root).as_posix(): path.read_bytes()
             for path in root.rglob("*") if path.is_file() and ".git" not in path.relative_to(root).parts}
@@ -169,10 +182,8 @@ class RenderTests(unittest.TestCase):
             self.assertEqual(fixture.json(), {
                 "schema": "hexalith.ci.v1", "buildsTag": fixture.tag, "solution": "none",
                 "dapr": False, "browsers": False, "registry": False, "codeql": [],
-                "tests": {"integration": [], "exclude": {}, "failSkips": False, "minimumExpectedTests": {}},
-                "hooks": [], "jobs": {}, "submodules": [], "buildProjects": [], "publishedBuilds": None,
-                "ciTimeoutMinutes": 30, "npmWorkspaces": [], "dotnetTools": False,
-                "moduleManifest": None, "windowsCheckout": None, "docs": "warn",
+                "tests": {"integration": [], "exclude": {}, **CURRENT_TEST_DEFAULTS},
+                "hooks": [], "jobs": {}, "submodules": [], **CURRENT_DEFAULTS,
             })
             self.assertEqual({"job-timeout-minutes": 30},
                              fixture.yaml(".github/workflows/ci.yml")["jobs"]["ci"]["with"])
@@ -189,10 +200,9 @@ class RenderTests(unittest.TestCase):
             fixture.cli()
             supplied = renderer.yaml_document(setup.read_bytes(), str(setup))
             self.assertEqual(fixture.json(), {
-                "schema": "hexalith.ci.v1", "buildsTag": fixture.tag, **supplied,
-                "tests": {**supplied["tests"], "failSkips": False, "minimumExpectedTests": {}},
-                "buildProjects": [], "publishedBuilds": None, "ciTimeoutMinutes": 30, "docs": "warn",
-                "npmWorkspaces": [], "dotnetTools": False, "moduleManifest": None, "windowsCheckout": None,
+                "schema": "hexalith.ci.v1", "buildsTag": fixture.tag,
+                **CURRENT_DEFAULTS, **supplied,
+                "tests": {**CURRENT_TEST_DEFAULTS, **supplied["tests"]},
             })
             names = ("solution", "submodules", "global-json", "module-manifest", "windows-checkout", "source-revision", "module-authority")
             windows = fixture.yaml(".github/workflows/ci.yml")["jobs"]["windows-windows-tests"]
