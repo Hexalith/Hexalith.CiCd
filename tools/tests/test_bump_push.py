@@ -194,6 +194,33 @@ class PushTests(unittest.TestCase):
         self.assertFalse(br.condition({"nested": False}, {"const": {"nested": 0}}, {}))
         self.assertTrue(br.condition({"nested": 1.0}, {"const": {"nested": 1}}, {}))
 
+    def test_contains_selects_defaults_only_when_an_item_matches(self):
+        schema = {"if": {"properties": {"projects": {"minItems": 1, "contains": {"required": ["versions"]}}},
+                         "required": ["projects"]},
+                  "then": {"properties": {"mode": {"default": "versioned"}}},
+                  "else": {"properties": {"mode": {"default": "plain"}}}}
+        for value, expected in (({}, "plain"), ({"projects": []}, "plain"),
+                                ({"projects": [{"id": "a"}]}, "plain"),
+                                ({"projects": [{"id": "a", "versions": {"X": "1.0.0"}}]}, "versioned"),
+                                ({"projects": None}, "versioned")):
+            with self.subTest(value=value):
+                self.assertEqual(br.add_defaults(value, schema, schema)["mode"], expected)
+        with self.assertRaisesRegex(rt.NightlyError, "unsupported schema default condition"):
+            br.condition([], {"contains": True}, {})
+
+    def test_v610_schema_defaults_accept_native_build_reuse_and_contains(self):
+        schema = json.loads(git(Path(__file__).resolve().parents[2] / "references/Hexalith.Builds",
+                                "show", "v6.10.0:schemas/hexalith.ci.v1.json"))
+        document = {"schema": "hexalith.ci.v1", "buildsTag": "v6.9.2", "solution": "none",
+                    "dapr": False, "browsers": False, "registry": False, "codeql": [],
+                    "tests": {"integration": [], "exclude": {}, "minimumExpectedTests": {}, "failSkips": False},
+                    "hooks": [], "jobs": {}, "submodules": [], "ciTimeoutMinutes": 30, "npmWorkspaces": [],
+                    "dotnetTools": False, "docs": "warn", "moduleManifest": None, "windowsCheckout": None,
+                    "publishedBuilds": None, "buildProjects": []}
+        result = br.add_defaults(deepcopy(document), schema, schema)
+        self.assertFalse(result["nativeBuildReuse"])
+        self.assertEqual(result["buildProjects"], [])
+
     def test_min_items_selects_defaults_only_by_array_length(self):
         schema = {"if": {"properties": {"projects": {"minItems": 1}}, "required": ["projects"]},
                   "then": {"properties": {"mode": {"default": "with-projects"}}},

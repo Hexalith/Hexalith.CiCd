@@ -326,7 +326,7 @@ def condition(value, schema, root, seen=()):
     renderer's full JSON Schema validator would choose.
     """
     if not isinstance(schema, dict) or set(schema) - {"$ref", "type", "const", "enum", "properties", "required",
-                                                       "minItems", "allOf", "anyOf", "oneOf", "not"}:
+                                                       "minItems", "contains", "allOf", "anyOf", "oneOf", "not"}:
         raise rt.NightlyError("unsupported schema default condition")
     if len(seen) > 64:
         raise rt.NightlyError("schema default condition depth exceeded")
@@ -352,6 +352,11 @@ def condition(value, schema, root, seen=()):
         if type(minimum) is not int or minimum < 0:
             raise rt.NightlyError("unsupported schema default condition minItems")
         checks.append(not isinstance(value, list) or len(value) >= minimum)
+    if "contains" in schema:
+        subschema = schema["contains"]
+        if not isinstance(subschema, dict):
+            raise rt.NightlyError("unsupported schema default condition")
+        checks.append(not isinstance(value, list) or any(condition(item, subschema, root, seen) for item in value))
     if "required" in schema and isinstance(value, dict):
         checks.append(all(key in value for key in schema["required"]))
     if "properties" in schema and isinstance(value, dict):
