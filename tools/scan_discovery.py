@@ -826,7 +826,7 @@ class Discovery:
             parts = item.split("/")
             self.directories.update("/".join(parts[:index]) for index in range(1, len(parts)))
 
-    def acquire(self, path):
+    def acquire(self, path, *, record_error=True):
         if path in self.pins:
             return
         if path in self.pin_errors:
@@ -842,7 +842,8 @@ class Discovery:
             self.directories.add(path)
             self.pins[path] = (source, revision)
         except (ValueError, UnicodeError) as error:
-            self.pin_errors[path] = str(error)
+            if record_error:
+                self.pin_errors[path] = str(error)
             raise
 
     def source_root(self, path):
@@ -933,7 +934,7 @@ class Discovery:
             value = re.sub(pattern, lambda _: replacement, value)
         return value, anchored
 
-    def resolve(self, value, *, path, cwd, action, allow_root=False):
+    def resolve(self, value, *, path, cwd, action, allow_root=False, record_pin_error=True):
         if not isinstance(value, str):
             raise DeliveryError("unresolved local-script target")
         value, anchored = self.expand(value, path, action)
@@ -959,7 +960,7 @@ class Discovery:
                         and prefix.startswith("references/") and prefix.count("/") == 1):
                     if any(item in {"", ".", "..", ".git"} for item in remaining):
                         raise DeliveryError("unsafe source path within pinned source: " + clean(value))
-                    self.acquire(prefix)
+                    self.acquire(prefix, record_error=record_pin_error)
                 elif remaining:
                     raise DeliveryError("unsafe non-directory source path component: " + clean(prefix))
         value = posixpath.normpath(joined)
@@ -3127,8 +3128,9 @@ class Discovery:
         # All imports are traversed in all proven roots, including imports that
         # precede the insertion or live in a different branch. This deliberately
         # overapproximates order rather than allowing a path change to hide code.
-        def path_value(expression, visible=nodes):
-            return self.python_source_path(expression, path, cwd, action, visible, parents, roots=roots)
+        def path_value(expression, visible=nodes, *, record_pin_error=True):
+            return self.python_source_path(
+                expression, path, cwd, action, visible, parents, roots=roots, record_pin_error=record_pin_error)
 
         proven_paths = set()
 
@@ -3153,7 +3155,7 @@ class Discovery:
                 if (isinstance(entry, ast.Assign) and len(entry.targets) == 1
                         and isinstance(entry.targets[0], ast.Name)):
                     try:
-                        path_value(entry.value, prefix)
+                        path_value(entry.value, prefix, record_pin_error=False)
                     except (ValueError, TypeError):
                         return nodes
                     continue
@@ -3198,7 +3200,7 @@ class Discovery:
                     or isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "with_name"):
                 continue
             try:
-                value = path_value(node)
+                value = path_value(node, record_pin_error=False)
             except (ValueError, TypeError):
                 continue
             self.include([(node.lineno + offset, "$GITHUB_WORKSPACE/" + value)], path, cwd, action,
@@ -3340,7 +3342,7 @@ class Discovery:
                         if keyword.arg == "cwd" and isinstance(keyword.value, ast.Constant) and isinstance(keyword.value.value, str):
                             try:
                                 directory = self.resolve(keyword.value.value, path=path, cwd=cwd, action=action,
-                                                         allow_root=True)
+                                                         allow_root=True, record_pin_error=False)
                                 bases.append(directory)
                                 cwds.append(directory)
                             except DeliveryError:
@@ -3406,7 +3408,7 @@ class Discovery:
                 or (isinstance(parent, (ast.FunctionDef, ast.AsyncFunctionDef)) and parent.returns is child)
                 or (isinstance(parent, ast.AnnAssign) and parent.annotation is child))
 
-    def python_source_path(self, expression, path, cwd, action, nodes, parents, *, roots=None):
+    def python_source_path(self, expression, path, cwd, action, nodes, parents, *, roots=None, record_pin_error=True):
         """Resolve immutable pathlib paths anchored to this committed source.
 
         No cwd(), ambient environment, arbitrary factory, function return or
@@ -3461,7 +3463,7 @@ class Discovery:
             # conveniences from shell resolution for Python path components.
             if "\\" in value or any(character in value for character in "$`*?{}~"):
                 raise ValueError("unsupported source-path component")
-            return self.resolve(value, path=path, cwd=base, action=None, allow_root=True)
+            return self.resolve(value, path=path, cwd=base, action=None, allow_root=True, record_pin_error=record_pin_error)
 
         def source_parent(value):
             if value == "." or value in self.pins:
@@ -5955,7 +5957,8 @@ class Discovery:
         if "argv" in substitutes and isinstance(directory, ast.Constant) and isinstance(directory.value, str):
             # Rule 1 also applies under the caller's literal working directory.
             try:
-                resolved = self.resolve(directory.value, path=path, cwd=cwd, action=action, allow_root=True)
+                resolved = self.resolve(directory.value, path=path, cwd=cwd, action=action, allow_root=True,
+                                        record_pin_error=False)
             except DeliveryError:
                 return
             literals = [(entry.lineno + offset, entry.value) for entry in ast.walk(substitutes["argv"])

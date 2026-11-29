@@ -3974,6 +3974,46 @@ class ScanTests(acceptance_tests.Harness):
         self.assertTrue(any("not authorized by committed setup" in error for error in row["errors"]), row)
         self.assertEqual(row["errorSources"], [None] * len(row["errors"]))
 
+    def test_non_executing_pathlib_probe_into_unconfigured_gitlink_preserves_error_sources(self):
+        workspace, _ = self.pinned_workspace(
+            "python scripts/start.py",
+            configured=False,
+            repository="Hexalith.Builds",
+            declaration=True,
+            origin="https://github.com/Hexalith/Hexalith.Builds.git",
+        )
+        alpha = "Hexalith.Alpha"
+        module = workspace.paths[alpha]
+        workspace.write(
+            alpha,
+            "scripts/start.py",
+            "from pathlib import Path\n"
+            "import os\n"
+            "import subprocess\n"
+            "import sys\n"
+            "ROOT = Path(__file__).resolve().parents[1]\n"
+            'BUILDS_ROOT = ROOT / "references/Hexalith.Builds"\n'
+            'CATALOG = BUILDS_ROOT / "Props/Directory.Packages.props"\n'
+            'sys.path.insert(0, str(ROOT / "scripts"))\n'
+            "subprocess.run(os.environ['TOOL'])\n",
+        )
+        git(module, "add", "scripts/start.py")
+        git(module, "commit", "--quiet", "-m", "record non-executing Builds pathlib probe")
+        row = workspace.scan(self.factory)["modules"][0]
+        self.assertEqual(len(row["errors"]), 1, row)
+        self.assertEqual(
+            [(item["path"], item["line"], item["lineSha256"]) for item in row["errorSources"]],
+            [("scripts/start.py", 9, hashlib.sha256(b"subprocess.run(os.environ['TOOL'])").hexdigest())],
+        )
+
+        # Executing inside an unauthorized gitlink must still record a pin error and blank errorSources.
+        workspace.action(alpha, "bash references/Hexalith.Builds/eng/launcher.sh")
+        git(module, "add", ".github/actions/dormant/action.yml")
+        git(module, "commit", "--quiet", "-m", "execute unauthorized Builds gitlink")
+        failed = workspace.scan(self.factory)["modules"][0]
+        self.assertTrue(any("invalid module repository identity" in error for error in failed["errors"]), failed)
+        self.assertEqual(failed["errorSources"], [None] * len(failed["errors"]))
+
     def pinned_workspace(self, command, *, declaration=True, origin=None, duplicate=False, configured=True,
                          gitlink=True, symlink=False, check_source="import helper\n",
                          module="Hexalith.Alpha", repository="Hexalith.Dependency", dependency_files=None):

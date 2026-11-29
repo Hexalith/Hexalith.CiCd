@@ -2,6 +2,48 @@
   "schema": "hexalith.scan-coverage-gaps.v1",
   "gaps": [
     {
+      "module": "Hexalith.Conversations",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved forwarded wrapper parameter: environment",
+      "line_sha256": "1aad7a1296e4ab7942db27cb71fe5063c72d17feed90981e355305062e8c5eee",
+      "caller_sha256": [
+        "8e9a6362cd4c0cde7c248baa33ea1e92b4bd64f00968f4f05ecd859c57987d06"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "16",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.Conversations",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved forwarded wrapper parameter: environment",
+      "line_sha256": "1aad7a1296e4ab7942db27cb71fe5063c72d17feed90981e355305062e8c5eee",
+      "caller_sha256": [
+        "95ed8d65b71287e6dedce370741cfcc4ad572dbb07798ed0217806984b2dd5da"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "16",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.Conversations",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved forwarded wrapper parameter: environment",
+      "line_sha256": "1aad7a1296e4ab7942db27cb71fe5063c72d17feed90981e355305062e8c5eee",
+      "caller_sha256": [
+        "b7db7173b9256116ea139b78b963f1be3ed3c8f9d6a64200a745df13ca884c43"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "16",
+        "date": "2026-11-29"
+      }
+    },
+    {
       "module": "Hexalith.McpCli",
       "path": "scripts/paired_release.py",
       "diagnostic": "local-script discovery: unresolved subprocess positional/options expansion",
