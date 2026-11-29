@@ -4963,6 +4963,8 @@ class Discovery:
         if flags is None:
             return False
         words = [literal(item) for item in arguments[index + 1:]]
+        if verb == "rev-parse" and words == ["--local-env-vars"]:
+            return True
         if verb == "remote":
             if words[:1] != ["get-url"]:
                 return False

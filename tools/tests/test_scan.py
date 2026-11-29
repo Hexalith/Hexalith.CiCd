@@ -2873,6 +2873,8 @@ class ScanTests(acceptance_tests.Harness):
             "import subprocess\n"
             "PATHS = ('input.txt',)\n"
             "subprocess.run(['git', '-C', root, 'rev-parse', '--verify', revision])\n"
+            "subprocess.run(['git', 'rev-parse', '--local-env-vars'])\n"
+            "subprocess.run(['git', 'rev-parse', '--', '--local-env-vars'])\n"
             "subprocess.run(['git', '-C', '/outside/read-only', 'status'])\n"
             "subprocess.run(['git', 'ls-tree', '-r', revision, '--', path], cwd=root)\n"
             "subprocess.run(['git', 'ls-files', '-z', '--', path], cwd=root)\n"
@@ -2912,6 +2914,10 @@ class ScanTests(acceptance_tests.Harness):
             ("['git', 'custom-alias']", "", "unsupported Git mode or unresolved Git options"),
             ("['git', 'diff', '--ext-diff', '--', path]", "", "unsupported Git mode or unresolved Git options"),
             ("['git', 'diff', computed_option, 'HEAD', '--', path]", "", "unsupported Git mode or unresolved Git options"),
+            ("['git', 'rev-parse', '--local-env-vars', mode]", "", "unsupported Git mode or unresolved Git options"),
+            ("['git', 'rev-parse', '--local-env-vars=mode']", "", "unsupported Git mode or unresolved Git options"),
+            ("['git', 'rev-parse', '--parseopt', '--local-env-vars']", "", "unsupported Git mode or unresolved Git options"),
+            ("['git', 'rev-parse', '--local-env-vars']", ", env={'GIT_CONFIG_COUNT': '1'}", "unsupported subprocess environment affecting resolution"),
             ("['git', 'show', '--textconv', 'HEAD:leaf.py']", "", "unsupported Git mode or unresolved Git options"),
             ("['git', 'show', '--format', '--end-of-options', revision]", "", "unsupported Git mode or unresolved Git options"),
             ("['git', 'archive', '--format=custom', 'HEAD']", "", "unsupported Git mode or unresolved Git options"),

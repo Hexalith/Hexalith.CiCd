@@ -220,6 +220,8 @@ Recognized forms supply the exact working directory, import roots and language:
   with literal `rev-parse`, `ls-files`, `ls-tree`, `status`, `cat-file`,
   `diff`, `show`, `archive` and `remote get-url` and supported literal flags
   (including `--binary` and `--no-renames` for `diff`).
+  The literal `rev-parse --local-env-vars` query lists Git's repository-local
+  environment variable names and takes no other operands or options.
   A computed `cwd` or `-C` operand is directory data. Computed paths after
   `--` are data. Modes with execution-sensitive options require proof that a
   computed operand cannot be treated as one of those options. Use
