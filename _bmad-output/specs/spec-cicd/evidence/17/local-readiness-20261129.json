@@ -1,0 +1,96 @@
+{
+  "schema": "hexalith.story17-readiness.v1",
+  "date": "2026-11-29",
+  "status": "blocked-pre-adoption",
+  "sources": {
+    "cicd_head": "46d59b5965a53eca51ef55773f2039182bb1cc3c",
+    "builds_tag": "v6.11.3",
+    "builds_commit": "e66d782a769ac98afca6ee347171de2df1137198",
+    "folders_live_main": "d0c26aa7db3bd058d6661faa74b8888acfb5c360",
+    "folders_tree": "0b66d13ef8f27d8c12ca8685313ef1219944f910",
+    "folders_direct_dependencies": {
+      "Hexalith.McpCli": "3d652df4fdb5d65d464d3538b4e711a437e601ad",
+      "Hexalith.Memories": "0a7ed480eec50ab22faaa3c63070c25b290a54de",
+      "Hexalith.Platform": "7ff568d463ade91d9f3817d4b7688c8ce6b933e6",
+      "Hexalith.Tenants": "b5cce6f814e692f41c7c91ff6adbe6626d19fb38"
+    },
+    "scan_discovery_blob": "96c96dcb3e07dc3dfb9f3d46c5fda9482eab1033",
+    "scan_powershell_blob": "19d041f63e62182a1b569d04dcb566288f70f816"
+  },
+  "checks": {
+    "production_render_check": {
+      "command": "run-with-temp uv run --locked --script --python 3.12 tools/render.py --check",
+      "exit_code": 0,
+      "result": "pass"
+    },
+    "released_audit_lint_v6_11_3": {
+      "builds_commit": "e66d782a769ac98afca6ee347171de2df1137198",
+      "target_commit": "d0c26aa7db3bd058d6661faa74b8888acfb5c360",
+      "result": "pass"
+    },
+    "released_guard_actions_v6_11_3": {
+      "builds_commit": "e66d782a769ac98afca6ee347171de2df1137198",
+      "target_commit": "d0c26aa7db3bd058d6661faa74b8888acfb5c360",
+      "result": "pass"
+    },
+    "audited_release_package_restore_and_build_v6_11_3": {
+      "solution": "Hexalith.Folders.CI.slnx",
+      "builds_commit": "e66d782a769ac98afca6ee347171de2df1137198",
+      "target_commit": "d0c26aa7db3bd058d6661faa74b8888acfb5c360",
+      "flags": "-c Release -p:UseHexalithProjectReferences=false -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low -warnaserror -m:1",
+      "exit_code": 0,
+      "warnings": 0,
+      "errors": 0,
+      "output_sha256": "6d5b03decbea81adb9434243f76f9d1b75d9ed62ede2c90303c7c61ae5426976",
+      "result": "pass"
+    },
+    "scan_discovery": {
+      "files_selected": 12,
+      "error_count": 354,
+      "observation_count": 0,
+      "compact_json_sha256": "bfa169fcfaa7029aa68ace4e19833f70128954dba5bfe26261d4b15bcf82a71d",
+      "errors_by_path": {
+        "tests/tools/run-nightly-drift-gates.ps1": 108,
+        "tests/tools/run-capacity-calibration-gates.ps1": 95,
+        "tests/tools/run-capacity-smoke-ci-gates.ps1": 58,
+        "tests/tools/run-forgejo-smart-http-alpine-smoke.ps1": 36,
+        "tests/tools/run-forgejo-provider-evidence-gates.ps1": 30,
+        "tests/tools/forgejo-drift/Write-SanitizedForgejoDriftReport.ps1": 18,
+        "tests/tools/run-complete-project-tests.ps1": 9
+      },
+      "result": "fail"
+    }
+  },
+  "live_readonly_preflight": {
+    "profile": "/home/administrator/.config/gh-cicd-agent",
+    "folders_live_main": "d0c26aa7db3bd058d6661faa74b8888acfb5c360",
+    "latest_legacy_ci_run": {
+      "id": 46245324129,
+      "conclusion": "success",
+      "head_sha": "d0c26aa7db3bd058d6661faa74b8888acfb5c360"
+    },
+    "rulesets": [],
+    "environments": [
+      "production"
+    ],
+    "actions_variables_http_status": 403,
+    "actions_variables_note": "Expected 403 for CiCd-agent profile (scoped to CiCd and Builds); maintainer profile required for AD-21 administration."
+  },
+  "predecessor_status": {
+    "story_11_pilot": "done",
+    "story_12_ai_tools": "done",
+    "story_13_works": "done (spec-13-migrate-works-2)",
+    "story_14_agents": "done",
+    "story_15_mcpcli": "in-progress (Task 7 open: hosted CI/scan/nightly acceptance pending)",
+    "story_16_conversations": "in-progress (Task 8 open: legacy NuGet policy 18928 browser retirement and hosted scan/nightly acceptance pending)"
+  },
+  "open_blockers": [
+    "Predecessor checkpoints: Stories 15 (McpCli) and 16 (Conversations) remain in-progress.",
+    "AD-21 administration not provisioned on Hexalith/Hexalith.Folders: 0 rulesets, no hexalith-release environment, unprovisioned/unverified org grants, Zot push pair, additive Hexalith.Folders* NuGet policy, stale CodeQL cleanup and legacy v1.1.0 tag assessment (requires interactive maintainer authorization).",
+    "Reverted legacy CI/tooling gates on Folders main (d0c26aa7db3bd058d6661faa74b8888acfb5c360): commits e0d3217d17c9cb2c4a7227bf24a505bf54389fca and ecda102dd54b771a44d72fe1d078223869f09bc4 restored package.json/package-lock.json, scripts/tests/test_ci_cd_tooling.py, scripts/tests/test_prepare_ci_topology_projects.py, 9 wholly CI C# test files, run-nfr-traceability-gates.ps1, run-scheduled-policy-conformance-gates.ps1, and legacy run-nightly-drift-gates.ps1; 20 Contracts test files currently reference .github/workflows. Re-retiring legacy CI tests must be sequenced with adoption.",
+    "354 PowerShell discovery errors in tools/scan_discovery.py across 7 hook-reachable .ps1 scripts; tools/nightly_acceptance.py and tools/scan_gap_candidates.py disallow coverage gaps outside Python sources.",
+    "Hook complete-project runtime blockers: (a) AppHost Fr58PublicMutationSearchRoundTripTests.LivePathPrerequisitesSatisfied() returns false (fails when HEXALITH_FOLDERS_RUN_ASPIRE_INTEGRATION=true) plus 6 explicit WorkloadEnrollmentComponentTests requiring Platform component manifests; (b) core Hexalith.Folders.Tests skips ProductionProviderEmitsMetadataOnlyEvidence (operator credentials) and AlpineTlsProfileReceivesExactPackAndRejectsPostAdvertisementStaleOld (nightly Alpine fixture); (c) Hexalith.Folders.Server.Tests verify_component.py requires a Maven/Java 21 prebuilt keycloak-workload-binding-1.0.0-SNAPSHOT.jar not built by shared Builds ci.yml.",
+    "Setup schema drift since 2026-11-16: Folders now declares module/hexalith.module-manifest.v2.json, .config/dotnet-tools.json (hexalith.builds.module.cli 6.11.0 vs Builds v6.11.3), and legacy ci.yml coverage gate (75% line / 80% branch on FolderArchiveTenantGate.cs) not yet modeled in evidence/17/registration-candidate/setup/Hexalith.Folders.yml.",
+    "Concurrent uncommitted Story 12.2 work exists in /home/administrator/projects/hexalith/folders and was left untouched."
+  ]
+}

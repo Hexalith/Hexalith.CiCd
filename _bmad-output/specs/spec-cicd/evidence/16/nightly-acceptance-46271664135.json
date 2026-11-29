@@ -1,0 +1,31 @@
+{
+  "artifacts": [
+    {
+      "digest": "sha256:b6cda6bf5371b3dfd38a9c5a45401f70084709a0d67ddcee37726a9a7d801d85",
+      "id": 15316818576,
+      "name": "hexalith-nightly-nightly-1"
+    },
+    {
+      "digest": "sha256:7296c90f0c9f7fd67c354452df61ec84d56e4ff939a699c669f95a149a550c57",
+      "id": 15314561383,
+      "name": "hexalith-nightly-scan-1"
+    }
+  ],
+  "checkpoint": null,
+  "modules": {
+    "Hexalith.Conversations": {
+      "reasons": [
+        "own scan row failed: scripts/validate-consumer-package-references.py:229: local-script discovery: forwarded wrapper call at line 265: unresolved forwarded wrapper param..."
+      ],
+      "scanObservations": 7,
+      "verdict": "fail"
+    }
+  },
+  "run": {
+    "attempt": 1,
+    "event": "workflow_dispatch",
+    "head": "adaf5b3bd1f02127b04a7f820f0dc2796b9482e8",
+    "id": 46271664135
+  },
+  "schema": "hexalith.nightly-acceptance-receipt.v1"
+}
