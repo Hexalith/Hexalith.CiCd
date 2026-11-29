@@ -1,0 +1,218 @@
+{
+  "schema": "hexalith.story-16-task8-receipt.v1",
+  "date": "2026-11-29",
+  "story": "16",
+  "module": "Hexalith.Conversations",
+  "status": "in-progress",
+  "buildsWindowsFix": {
+    "repository": "Hexalith/Hexalith.Builds",
+    "commits": [
+      "62cd9d90f607ac2c6780c9281a10fc9149b049de",
+      "f7e99f15ad917e8de527400058f05f4f963ded51"
+    ],
+    "rootCause": "Github/lib/expected_state.py preserved SystemRoot (wrong case on Windows Python, which exposes SYSTEMROOT) and passed os.devnull (nul, rejected by Git for Windows) for HOME, XDG_CONFIG_HOME, GIT_CONFIG_GLOBAL, and core.hooksPath",
+    "buildsCiRun": {
+      "id": 46246737808,
+      "conclusion": "success",
+      "jobsPassed": 9,
+      "url": "https://github.com/Hexalith/Hexalith.Builds/actions/runs/46246737808"
+    },
+    "release": {
+      "tag": "v6.11.2",
+      "nightlyRunId": 46248592702,
+      "cicdBumpCommit": "753e6dc1",
+      "deliveryRunId": 46250609756,
+      "deliveredConversationsSha": "b4da67348f321fd9c9caf713db22206c4112d61b"
+    },
+    "subsequentCentralBump": {
+      "tag": "v6.11.3",
+      "cicdBumpCommit": "9300e382",
+      "deliveredConversationsSha": "6824f9a7c30296b02224262d48f2d114565aeb00"
+    }
+  },
+  "conversationsProductUpdate": {
+    "repository": "Hexalith/Hexalith.Conversations",
+    "commit": "cad112d45ee4c5da1d8da2b3a3c8e4320ed599e4",
+    "tree": "5c168d1c2158d3da0d7f927c57d38371959bc766",
+    "changes": [
+      "Aligned .config/dotnet-tools.json to hexalith.builds.module.cli 6.11.2",
+      "Qualified tests/compatibility/MinimalModule/ successor locks and overlay tests for Hexalith.EventStore 5.7.1 with 17 frozen fixture files unchanged",
+      "Updated ConversationTenantIndexInitializerTest.IndexFailureShouldKeepTheTenantUnhealthyUntilTheRedeliveryInitializesIt for EventStore 5.7.0+ ambiguous-failure fencing (RetryableInProgress on original host, Processed and Ready index on restarted host)",
+      "Removed post-adoption root package.json and package-lock.json after delivery cleared owned devDependencies",
+      "Eliminated 9 of 12 duplicate-scan discovery errors in .github/actions/after-unit-tests/action.yml, scripts/validate-built-packages.py, and tests/compatibility/MinimalModule/run_compatibility.py without weakening tests"
+    ],
+    "eventStore571LockSha256": {
+      "AppHost.packages.lock.json": "4b3597771ea9685432ac3975751e30e5522e5fe0e70f36b25ff8c16ca5e76493",
+      "Contracts.packages.lock.json": "428abb26e8da306844a3594af8e90c93a5c3b1b7df9ce254a79e18915226ef5e",
+      "Server.packages.lock.json": "77f464bb25846ba5a1d167dc0686ebb3f5566f74432f727a34980611171fef8d",
+      "Tests.packages.lock.json": "d19e01db0c813b50c1f0cfdbd1f8dffc2abe8d112277a997e0558d0ece462f06"
+    },
+    "localVerification": {
+      "checkPyOnCad112d4": "pass (guard, Release build, isolated MinimalModule adapter, Server.Tests 1816/1816, TestSupport.Tests 44/44, Conversations.Tests 189/189, 0 failures/skips)",
+      "toolingTests": "test_package_contract.py 13/13, test_minimal_module_compatibility_overlay.py 7/7, test_minimal_module_frozen_fixture.py 2/2, run_compatibility.py 7/7"
+    },
+    "hostedCiRun": {
+      "id": 46255344675,
+      "conclusion": "success",
+      "url": "https://github.com/Hexalith/Hexalith.Conversations/actions/runs/46255344675"
+    }
+  },
+  "windowsCiRestoration": {
+    "cicdCommit": "de385777",
+    "localValidatePy": "pass (global: true, all 7 registered modules)",
+    "deliveryRun": {
+      "id": 46255972447,
+      "conclusion": "success",
+      "deliveredConversationsSha": "7670dc356983baa1c8fd746ff2ba11bdd0a1d225"
+    },
+    "checkPyOn7670dc35": "pass (all unit projects 0 failures/skips)",
+    "hostedLinuxAndWindowsRuns": [
+      {
+        "runId": 46256509917,
+        "headSha": "7670dc356983baa1c8fd746ff2ba11bdd0a1d225",
+        "buildsTag": "v6.11.2",
+        "conclusion": "success",
+        "linuxJobId": 141326226240,
+        "windowsJobId": 141330626794,
+        "windowsTests": "44/44 passed, 0 failed, 0 skipped",
+        "url": "https://github.com/Hexalith/Hexalith.Conversations/actions/runs/46256509917"
+      },
+      {
+        "runId": 46260625226,
+        "headSha": "6824f9a7c30296b02224262d48f2d114565aeb00",
+        "buildsTag": "v6.11.3",
+        "conclusion": "success",
+        "linuxJobId": 141339226125,
+        "windowsJobId": 141343784655,
+        "windowsTests": "44/44 passed, 0 failed, 0 skipped",
+        "url": "https://github.com/Hexalith/Hexalith.Conversations/actions/runs/46260625226"
+      }
+    ]
+  },
+  "administrationAndLegacyRetirement": {
+    "repositoryId": 1231551514,
+    "deletedLegacyVariable": {
+      "name": "NUGET_TRUSTED_PUBLISHING_USER",
+      "httpStatus": 204,
+      "requestId": "D0FA:3BE05A:15E5E1F4:21177B02:6B0BE9D5",
+      "remainingRepoVariables": [
+        "HEXALITH_RELEASE_PUBLISH_ENABLED=true"
+      ]
+    },
+    "readbacks": {
+      "immutableReleasesEnabled": true,
+      "rulesets": [
+        {
+          "id": 27406894,
+          "name": "Protect main",
+          "enforcement": "active"
+        },
+        {
+          "id": 27406897,
+          "name": "v tags",
+          "enforcement": "active"
+        }
+      ],
+      "repoActionsSecrets": [],
+      "repoDependabotSecrets": [],
+      "productionEnvSecrets": [],
+      "deployKeys": [],
+      "hexalithReleaseEnvSecrets": [
+        "HEXALITH_REGISTRY_USERNAME",
+        "HEXALITH_REGISTRY_PASSWORD"
+      ],
+      "orgActionsSecretsSelected": [
+        "HEXALITH_REGISTRY_PULL_USERNAME",
+        "HEXALITH_REGISTRY_PULL_PASSWORD"
+      ],
+      "orgNugetUserVariableIncludesModule": true,
+      "zotConfigMapResourceVersion": "52580667"
+    },
+    "pendingHumanAction": "Delete legacy NuGet Trusted Publishing policy 18928 (environment: production, Push + Unlist) in an authenticated nuget.org browser session; scoped policy 27245 (environment: hexalith-release, push-only) succeeded for v2.2.2"
+  },
+  "nightlyAndScan": {
+    "nightlyRun": {
+      "id": 46271664135,
+      "event": "workflow_dispatch",
+      "qualifyBump": false,
+      "controllerHead": "adaf5b3bd1f02127b04a7f820f0dc2796b9482e8",
+      "nightlyArtifactId": 15316818576,
+      "nightlyArtifactDigest": "sha256:b6cda6bf5371b3dfd38a9c5a45401f70084709a0d67ddcee37726a9a7d801d85",
+      "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46271664135"
+    },
+    "conversationsReleaseRun": {
+      "id": 46271836358,
+      "headSha": "6824f9a7c30296b02224262d48f2d114565aeb00",
+      "conclusion": "success",
+      "codeqlJobId": 141374398157,
+      "codeqlLanguage": "csharp",
+      "codeqlConclusion": "success",
+      "publishJobId": 141381706575,
+      "publishConclusion": "success",
+      "releaseId": 462418784,
+      "tag": "v2.2.2",
+      "immutable": true,
+      "publishedAt": "2026-11-29T14:49:24Z",
+      "releaseArtifactId": 15314623585,
+      "releaseArtifactDigest": "sha256:1c1ef297f687c4887aadcdb59d912292ffb344f25894e4bbe3d20d0ac065b0e6",
+      "publicationManifestDigest": "sha256:a67642e81ba1bcda7d05f5db96877642f0ff28eff1f39231fd048c4a8eabcb59",
+      "nugetPackagesLiveAt222": [
+        "Hexalith.Conversations",
+        "Hexalith.Conversations.Client",
+        "Hexalith.Conversations.Contracts",
+        "Hexalith.Conversations.EventStoreExtensions",
+        "Hexalith.Conversations.Testing"
+      ],
+      "url": "https://github.com/Hexalith/Hexalith.Conversations/actions/runs/46271836358",
+      "releaseUrl": "https://github.com/Hexalith/Hexalith.Conversations/releases/tag/v2.2.2"
+    },
+    "scanRun": {
+      "id": 46271688229,
+      "scanArtifactId": 15314561383,
+      "scanArtifactDigest": "sha256:7296c90f0c9f7fd67c354452df61ec84d56e4ff939a699c669f95a149a550c57",
+      "moduleRevision": "6824f9a7c30296b02224262d48f2d114565aeb00",
+      "duplicateFindings": 0,
+      "testBoundaryObservations": 7,
+      "errorsCount": 3,
+      "errorSourcesInReport": [
+        null,
+        null,
+        null
+      ],
+      "errorSourcesNullCause": "tools/scan.py PinnedSources.__call__ (lines 365, 372) rejects implicitly owned references/Hexalith.Builds (invalid module repository identity), setting discovery.pin_errors and complete=False",
+      "candidateGapDigestsForHumanReview": {
+        "path": "scripts/validate-consumer-package-references.py",
+        "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved forwarded wrapper parameter: environment",
+        "lineSha256": "1aad7a1296e4ab7942db27cb71fe5063c72d17feed90981e355305062e8c5eee",
+        "callers": [
+          {
+            "line": 265,
+            "span": [265, 282],
+            "sha256": "8e9a6362cd4c0cde7c248baa33ea1e92b4bd64f00968f4f05ecd859c57987d06"
+          },
+          {
+            "line": 284,
+            "span": [284, 288],
+            "sha256": "b7db7173b9256116ea139b78b963f1be3ed3c8f9d6a64200a745df13ca884c43"
+          },
+          {
+            "line": 291,
+            "span": [291, 291],
+            "sha256": "95ed8d65b71287e6dedce370741cfcc4ad572dbb07798ed0217806984b2dd5da"
+          }
+        ]
+      }
+    },
+    "nightlyAcceptance": {
+      "command": "python3 -I tools/nightly_acceptance.py --run 46271664135 --module Hexalith.Conversations",
+      "exitCode": 1,
+      "verdict": "fail",
+      "onlyReason": "own scan row failed: scripts/validate-consumer-package-references.py:229: local-script discovery: forwarded wrapper call at line 265: unresolved forwarded wrapper param..."
+    }
+  },
+  "remainingBlockers": [
+    "Retire legacy NuGet Trusted Publishing policy 18928 in an authenticated nuget.org browser session",
+    "Fix tools/scan.py PinnedSources rejecting implicitly owned references/Hexalith.Builds so scan errorSources is populated",
+    "Record human review decision for the 3 scripts/validate-consumer-package-references.py:229 intentional consumer-isolation coverage gaps in tools/scan-coverage-gaps.json and re-verify nightly_acceptance.py exit 0"
+  ]
+}

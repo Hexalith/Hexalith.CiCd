@@ -309,6 +309,35 @@ Conversations' released-input qualification remains mandatory.
   `07336980` on top of published `v6.3.0`. No dispatch or forced release was
   issued. See
   [nightly-poll-aborted-20261118.json](../specs/spec-cicd/evidence/16/nightly-poll-aborted-20261118.json).
+- 2026-11-29 follow-up: fixed the hosted Windows `prepare-managed-build`
+  failure in `Hexalith/Hexalith.Builds` (`62cd9d90`, `f7e99f15`; Builds CI
+  `46246737808` 9/9 green; immutable `v6.11.2` released via nightly
+  `46248592702` and delivered via `46250609756`, followed by `v6.11.3`
+  delivered to Conversations `6824f9a7c30296b02224262d48f2d114565aeb00`).
+  Pushed Conversations product commit `cad112d45ee4c5da1d8da2b3a3c8e4320ed599e4`
+  aligning Builds CLI `6.11.2`, EventStore `5.7.1` compatibility locks (17
+  frozen fixture files unchanged), EventStore 5.7+ ambiguous-failure fencing
+  test coverage, post-adoption root `package.json`/`package-lock.json` removal,
+  and 9 of 12 duplicate-scan discovery fixes. Restored Windows CI in CiCd
+  `de385777` (full `tools/validate.py` green, delivered via `46255972447` to
+  `7670dc35`). Both standalone `python3 references/Hexalith.Builds/check.py`
+  and hosted Linux + Windows CI passed on `46256509917` (`v6.11.2`,
+  `windows-testsupport-windows` 44/44) and `46260625226` (`v6.11.3`,
+  `windows-testsupport-windows` 44/44). Deleted legacy repo variable
+  `NUGET_TRUSTED_PUBLISHING_USER` (HTTP 204) and verified immutable releases,
+  rulesets, secrets, `hexalith-release` env, and Zot `resourceVersion: 52580667`.
+  Dispatched `nightly.yml` (`qualify-bump=false`) run `46271664135` ran
+  Conversations Release `46271836358` (`Release CodeQL (csharp)` green,
+  immutable `v2.2.2` published with all 5 NuGet packages live at `2.2.2` via
+  scoped policy `27245`). Scan `46271688229` found 0 duplicates, 7 test-boundary
+  observations, and 3 remaining `scripts/validate-consumer-package-references.py:229`
+  wrapper errors with `errorSources: [null, null, null]` due to `tools/scan.py`
+  `PinnedSources` rejecting implicitly owned `references/Hexalith.Builds`.
+  `tools/nightly_acceptance.py --run 46271664135 --module Hexalith.Conversations`
+  failed solely on that scan row. Legacy NuGet policy `18928` retirement
+  (browser UI), the `tools/scan.py` `PinnedSources` fix, and human review of
+  the 3 scan coverage gaps remain open. See
+  [task8-windows-nightly-20261129.json](../specs/spec-cicd/evidence/16/task8-windows-nightly-20261129.json).
 
 ## Spec Change Log
 
@@ -331,6 +360,7 @@ Conversations' released-input qualification remains mandatory.
   NuGet retirement and scheduled-night acceptance remain required.
 
 - 2026-11-18 — Human approved the [on-demand nightly sprint change](../planning-artifacts/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines, including frozen ones; no other constraint changed.
+- 2026-11-29 follow-up: closed the Builds Windows `expected_state.py` bug (`v6.11.2`), restored and verified green hosted Linux + Windows CI (`46256509917`, `46260625226`), cleaned up root npm files, deleted legacy GitHub variable `NUGET_TRUSTED_PUBLISHING_USER`, and verified CAP-13 nightly Release + CodeQL + immutable `v2.2.2` publication (`46271664135` / `46271836358`). Kept Task 8 and story `in-progress` because legacy NuGet policy `18928` browser retirement, the `tools/scan.py` `PinnedSources` `references/Hexalith.Builds` bug, and human review of the 3 `scripts/validate-consumer-package-references.py:229` coverage gaps remain open.
 
 ## Review Triage Log
 
@@ -377,3 +407,30 @@ Still pending, and **not** claimed as performed acceptance:
   readback, legacy access retirement and the next scheduled nightly outcome.
 - Genuine local Dapr integration also needs an unused host control plane; this
   workspace has four existing user Dapr containers and correctly refused setup.
+
+2026-11-29 live adoption and nightly verification (see
+[task8-windows-nightly-20261129.json](../specs/spec-cicd/evidence/16/task8-windows-nightly-20261129.json)):
+
+- Verified green Builds hosted CI `46246737808` (9/9 jobs) and immutable
+  `v6.11.2` release (`46248592702`), delivered to Conversations (`46250609756`),
+  followed by `v6.11.3` delivery (`6824f9a7c30296b02224262d48f2d114565aeb00`).
+- Verified standalone `python3 references/Hexalith.Builds/check.py` (0 failures,
+  0 skips) on Conversations `cad112d4` and `7670dc35`, plus full `tools/validate.py`
+  on CiCd `de385777`.
+- Verified green hosted Linux + Windows CI on `46256509917` (`v6.11.2`,
+  `windows-testsupport-windows` 44/44 passed) and `46260625226` (`v6.11.3`,
+  `windows-testsupport-windows` 44/44 passed), including stage-4 browser/Dapr/AppHost
+  integration on Linux.
+- Verified immutable releases (`enabled: true`), rulesets `27406894`/`27406897`,
+  deletion of legacy repo variable `NUGET_TRUSTED_PUBLISHING_USER` (HTTP 204),
+  scoped `hexalith-release` env secrets, and Zot `resourceVersion: 52580667`.
+- Verified CAP-13 nightly run `46271664135` (`qualify-bump=false`):
+  Conversations Release `46271836358` passed `Release CodeQL (csharp)` and
+  published immutable `v2.2.2` with all 5 NuGet packages live on nuget.org via
+  scoped policy `27245`.
+- Remaining open blockers (not claimed complete): (1) retire legacy NuGet
+  policy `18928` via authenticated nuget.org browser UI; (2) fix `tools/scan.py`
+  `PinnedSources` rejecting implicitly owned `references/Hexalith.Builds`
+  (`errorSources: [null, null, null]` in `46271688229`); (3) record human review
+  for the 3 `scripts/validate-consumer-package-references.py:229` coverage gaps
+  in `tools/scan-coverage-gaps.json` and observe `nightly_acceptance.py` exit 0.
