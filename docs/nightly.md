@@ -234,7 +234,9 @@ qualification incomplete.
 A confirmed push starts one aggregate 90-minute delivery and module-CI wait,
 even when its subsequent explicit dispatch or report upload failed. The writer
 job's failure remains red while observation collects available propagation links.
-It polls every 60 seconds. The observer accepts only noncancelled main
+It polls every 60 seconds. Initialization reads the current Nightly run's
+creation time using the observer job's own Actions-read token. The observer
+accepts only noncancelled main
 `deliver.yml` runs on the bump commit or a proven descendant whose current
 attempt actually started its `deliver` job. It selects the earliest qualifying
 creation time, then run ID, and authenticates the sole current-attempt

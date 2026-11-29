@@ -77,10 +77,12 @@ def creation_time(value):
     return value
 
 
-def bind_creation(state, api, environment):
+def bind_creation(state, api, environment, token):
     """Bound discovery history by this original run, including time spent queued."""
+    if not token:
+        raise rt.NightlyError("delivery observer initialization requires its Actions-read job token")
     expected = state["identity"]
-    value = api.get(f"/repos/Hexalith/{rt.CICD}/actions/runs/{expected['runId']}")
+    value = api.get(f"/repos/Hexalith/{rt.CICD}/actions/runs/{expected['runId']}", token)
     if (not isinstance(value, dict) or type(value.get("id")) is not int or value["id"] != expected["runId"]
             or type(value.get("run_attempt")) is not int or value["run_attempt"] != expected["attempt"]
             or value.get("head_sha") != expected["source"] or value.get("head_branch") != "main"
@@ -486,7 +488,8 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep):
     else:
         state = validate_state(rt.json_read(path.read_bytes()), expected)
     epoch = environment.get("NIGHTLY_MINT_EPOCH", "")
-    budget = rt.Budget(state["started"], job_seconds=JOB_SECONDS, token_epoch=float(epoch) if epoch else None,
+    budget = rt.Budget(state["started"], job_seconds=JOB_SECONDS,
+                       token_epoch=state["started"] if args.operation == "initialize" else float(epoch) if epoch else None,
                        deadline=state["deadline"], clock=clock)
     transport = transport or rt.Transport(budget)
     transport.budget = transport.api.budget = budget
@@ -498,7 +501,7 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep):
         if args.operation == "initialize":
             if environment.get("BUMP_PUSH_RESULT") != "pushed":
                 raise rt.NightlyError("delivery wait requires an explicitly confirmed bump push")
-            bind_creation(state, transport.api, environment)
+            bind_creation(state, transport.api, environment, tokens.get("HANDOFF_TOKEN", ""))
             authorize(state, transport, directory)
             state["errors"].remove("delivery observer initialization incomplete")
             values = {"active": "true", "repositories": ",".join((rt.CICD, *state["repositories"]))}

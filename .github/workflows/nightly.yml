@@ -1672,6 +1672,8 @@ jobs:
         id: initialize
         if: ${{ !cancelled() }}
         continue-on-error: true
+        env:
+          HANDOFF_TOKEN: ${{ github.token }}
         run: python3 -I tools/nightly_delivery_wait.py initialize
 
       - name: Record propagation slice 01 mint boundary

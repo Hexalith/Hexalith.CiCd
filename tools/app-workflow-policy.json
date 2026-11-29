@@ -27,8 +27,8 @@
       "bound": "Only authenticated successful nightly target attempts can finalize their original ready draft with the selected per-target token. The original archive inventory must match the draft, and exactly one existing canonical publication asset must match the original artifact and package inventory. After the final asset download, live draft, tag, attempt and asset identity checks precede the single PATCH. The immutable release must retain the verified asset ID, size and digest."
     },
     "tools/nightly_delivery_wait.py": {
-      "sha256": "5d656c8d861ae019efbc06ecf20c921d16734add776f3ed7a458846d271b070d",
-      "bound": "Actions read only for CiCd plus committed validated registered modules, maximum 17 module identities."
+      "sha256": "6e958dc3886af7b8d9c390acade4e253a5976602657bbef2138384d941d49f00",
+      "bound": "The CiCd job token authenticates only the current Nightly run's creation-time lookup. Polling uses App Actions read for CiCd plus committed validated registered modules, maximum 17 module identities."
     },
     "tools/deliver_g6_catalog.py": {
       "sha256": "44a8ab213c505016c3e8915980496a556b261dd14c0f51bcdccd320ba2c8ed00",
@@ -2723,7 +2723,7 @@
             {
               "index": 2,
               "identity": "initialize",
-              "sha256": "98a524871e567a5baf6c98261e7bcb6589aaeafd418ff2a4c2cce95053447c66"
+              "sha256": "323e0a5182c62ddc137578f2caeeedb9e15f42d291b4af03a946d3a4e41d8dc8"
             },
             {
               "index": 3,

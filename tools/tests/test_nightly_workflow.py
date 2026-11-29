@@ -624,6 +624,8 @@ class PostReleaseWorkflow(Workflow):
                 raise AssertionError("observer lost confirmed pushed identity")
             operation = command[3]
             if operation == "initialize":
+                if env.get("HANDOFF_TOKEN") != self.context["github"]["token"]:
+                    raise AssertionError("observer initialization did not use its own job token")
                 self.deadline = self.w.clock() + 90 * 60
                 outputs = {"active": "true", "repositories": ",".join(["Hexalith.CiCd", *self.w.modules])}
             elif operation == "permit":

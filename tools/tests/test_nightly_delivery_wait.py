@@ -132,8 +132,10 @@ class API:
         return deepcopy(result)
 
     def get(self, path, token=None):
-        if token is None:
-            self.budget.check()
+        if path == f"/repos/Hexalith/{rt.CICD}/actions/runs/101":
+            if token != "job-token":
+                raise rt.NightlyError("observer did not use the fixture job token")
+            self.budget.check(token=True)
         else:
             self.check(token)
         self.calls.append(path)
@@ -388,7 +390,7 @@ class ObserverTests(unittest.TestCase):
     def test_original_nightly_creation_is_independently_bound_before_filtering(self):
         nightly = run(workflow="nightly.yml", identifier=101, head=SOURCE, created=-3600, event="schedule")
         self.api.register(nightly)
-        controller.bind_creation(self.state, self.api, {"GITHUB_EVENT_NAME": "schedule"})
+        controller.bind_creation(self.state, self.api, {"GITHUB_EVENT_NAME": "schedule"}, "job-token")
         self.assertEqual(self.state["since"], nightly["created_at"])
         for key, wrong in (("id", 102), ("run_attempt", 2), ("head_sha", BUMP), ("path", ".github/workflows/deliver.yml"),
                 ("event", "workflow_dispatch"), ("created_at", None), ("created_at", stamp(1)),
@@ -396,7 +398,7 @@ class ObserverTests(unittest.TestCase):
             with self.subTest(key=key, wrong=wrong):
                 self.api.current[rt.CICD, 101] = {**nightly, key: wrong}
                 with self.assertRaises(rt.NightlyError):
-                    controller.bind_creation(self.state, self.api, {"GITHUB_EVENT_NAME": "schedule"})
+                    controller.bind_creation(self.state, self.api, {"GITHUB_EVENT_NAME": "schedule"}, "job-token")
 
 
 class AuthorizationTests(unittest.TestCase):
@@ -455,10 +457,14 @@ class AuthorizationTests(unittest.TestCase):
             environment = os.environ | {"GITHUB_REPOSITORY": "Hexalith/Hexalith.CiCd", "GITHUB_REF": "refs/heads/main",
                 "GITHUB_EVENT_NAME": "schedule", "GITHUB_SHA": bump, "GITHUB_RUN_ID": "101", "GITHUB_RUN_ATTEMPT": "1",
                 "BUMP_SHA": bump, "BUMP_PUSH_RESULT": "pushed", "NIGHTLY_DIRECTORY": str(directory),
-                "GITHUB_OUTPUT": str(outputs), "POLL_TOKEN": "inert", "NIGHTLY_MINT_EPOCH": str(Clock()())}
+                "GITHUB_OUTPUT": str(outputs), "HANDOFF_TOKEN": "job-token", "POLL_TOKEN": "inert",
+                "NIGHTLY_MINT_EPOCH": str(Clock()())}
             for operation in ("initialize", "permit", "poll", "finalize"):
+                operation_environment = environment.copy()
+                if operation != "initialize":
+                    operation_environment.pop("HANDOFF_TOKEN")
                 process = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "driver", str(config), operation],
-                                         capture_output=True, env=environment)
+                                         capture_output=True, env=operation_environment)
                 self.assertEqual(process.returncode, 0, process.stderr.decode())
                 self.assertEqual(process.stdout, b"")
             document = json.loads((directory / "delivery-wait/report.json").read_bytes())
