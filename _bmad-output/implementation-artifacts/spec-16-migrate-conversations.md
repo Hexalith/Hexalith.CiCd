@@ -338,6 +338,22 @@ Conversations' released-input qualification remains mandatory.
   (browser UI), the `tools/scan.py` `PinnedSources` fix, and human review of
   the 3 scan coverage gaps remain open. See
   [task8-windows-nightly-20261129.json](../specs/spec-cicd/evidence/16/task8-windows-nightly-20261129.json).
+- 2026-11-29 scan & nightly acceptance follow-up: fixed the speculative Rule 1
+  / preamble `pin_errors` leak in `tools/scan_discovery.py` (with regression
+  tests in `tools/tests/test_scan.py`, full suite 235/235 passed) and recorded
+  the 3 human-approved `scripts/validate-consumer-package-references.py:229`
+  coverage gaps in `tools/scan-coverage-gaps.json` (`46d59b5965a53eca51ef55773f2039182bb1cc3c`,
+  blob `0bf3c33a9fb81433fe53543e1151849627a4bf6c`; `test_nightly_acceptance.py`
+  64/64 passed). Dispatched paired `nightly.yml` (`qualify-bump=false`, run
+  `46282613876`, Conversations Release `46285848696` on `6824f9a7`: `Release CodeQL (csharp)`
+  `success`, outcome `nothing` following `v2.2.2` publication) and `scan.yml`
+  (run `46282639224`, artifact `15318812595`). Authenticated
+  `python3 -I tools/nightly_acceptance.py --run 46282613876 --module Hexalith.Conversations`
+  exited `0` with `verdict: "pass"`, `reviewedGaps: {accepted: 3, unused: 0}`,
+  and `scanObservations: 7`. See
+  [nightly-acceptance-46282613876.json](../specs/spec-cicd/evidence/16/nightly-acceptance-46282613876.json).
+  Only legacy NuGet Trusted Publishing policy `18928` (`environment: production`,
+  `Push + Unlist`) browser deletion remains open before Task 8 can close.
 
 ## Spec Change Log
 
@@ -435,3 +451,16 @@ Still pending, and **not** claimed as performed acceptance:
   (`errorSources: [null, null, null]` in `46271688229`); (3) record human review
   for the 3 `scripts/validate-consumer-package-references.py:229` coverage gaps
   in `tools/scan-coverage-gaps.json` and observe `nightly_acceptance.py` exit 0.
+- 2026-11-29 acceptance resolution (items 2 and 3 closed; see
+  [nightly-acceptance-46282613876.json](../specs/spec-cicd/evidence/16/nightly-acceptance-46282613876.json)):
+  - Full `tools/tests/test_scan.py` passed 235/235 and `tools/tests/test_nightly_acceptance.py`
+    passed 64/64 on `46d59b5965a53eca51ef55773f2039182bb1cc3c`.
+  - Paired `nightly.yml` (`46282613876`, `qualify-bump=false`, Conversations
+    Release `46285848696` on `6824f9a7`: `Release CodeQL (csharp)` `success`,
+    outcome `nothing`) and `scan.yml` (`46282639224`) passed
+    `tools/nightly_acceptance.py --run 46282613876 --module Hexalith.Conversations`
+    with exit `0`, `verdict: "pass"`, `reviewedGaps: {accepted: 3, unused: 0}`,
+    and `scanObservations: 7`.
+  - Sole remaining open item before closing Task 8: retire legacy NuGet Trusted
+    Publishing policy `18928` (`environment: production`, `Push + Unlist`) in an
+    authenticated nuget.org browser session.
