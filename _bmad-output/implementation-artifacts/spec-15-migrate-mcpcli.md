@@ -73,6 +73,26 @@ For McpCli product-preparation pushes before actual App adoption only, authorize
 
 ## Implementation Notes
 
+- 2026-11-29 — Added the 11 statement- and caller-pinned entries from the
+  follow-up decision. The local replay matched 51/51 diagnostics at
+  `6c9826bfc75e906959e03f893db6df50e6b0069d` and
+  `b82657a2d4323428c529a09dd959e34fbb2f4539`, with 14 unused prior entries
+  and no changes to earlier approvals. The
+  [verification and fix investigation](../specs/spec-cicd/evidence/15/acceptance.json)
+  includes a static import prototype that restores the boundary for both
+  test sources and proposed fixes that preserve the conformance launch
+  checks. The hosted acceptance evidence remains pending.
+
+- 2026-11-29 — Replayed the approved scan gaps against the three approved
+  McpCli revisions and matched all 54 diagnostics on each. CiCd's newer pin
+  `6c9826bfc75e906959e03f893db6df50e6b0069d` and observed McpCli `main`
+  `b82657a2d4323428c529a09dd959e34fbb2f4539` both passed the full 17-entry
+  Builds `v6.11.3` perimeter comparison and had 11 discovery diagnostics
+  outside the approved gaps. The [acceptance receipt](../specs/spec-cicd/evidence/15/acceptance.json)
+  records those sites, the controlled test results, and the hosted run
+  snapshot. Task 7 remains open for a decision on the 11 sites and qualifying
+  hosted CI, scan, and Nightly evidence for the same McpCli SHA.
+
 - 2026-11-29 — Locally refreshed `Hexalith.McpCli`'s reviewed coverage gaps in `tools/scan-coverage-gaps.json` (SHA-256 `b6fa6b92a09ac3116cf05b266619e5554f920ef8c32e55edda20aa7ec2ef7274`) against live McpCli `main` (`f6e05606332cf09222e301ad794dcad06db27a29` / `47b76b7c03dcb310c01a5a3d34bbd8899dae3faa` / `744464f75a20c8acded74f69bc7109e9d2a0e1a5`): 52 McpCli entries / 54 occurrences, updating `scripts/verify-central-release.py`'s `caller_sha256` from `2c5ea699...` to `3c36a18952f9bc5c9b231e69a10224c897b4c25605a461c03ea1ed23c4aecb00` (from McpCli `bdb1e2ae`, with `0d470f0c` accurately attributed to `fix: story 5.14`), preserving `"date": "2026-11-26"` on the 22 unchanged entries, recording `"date": "2026-11-29"` on the 30 new/updated entries, and keeping all 8 `Hexalith.Works` entries byte-identical. Amended `planning.md` and Task 4 per the 2026-11-29 CAP-10 disposition accepting Epic 5's `linux-census` (`tools/proprietary-surfaces/v1/check.py`) and `scripts/tests/test_legacy_release_guards.py` (importing `scripts/paired_release.py`). Made no edits to `tools/scan_discovery.py` or `references/Hexalith.McpCli`. Recorded full 17-entry `perimeter.compare()` digests, exact AD-21 GitHub REST API readback (with scope and canonical digest `90ada48e...`), and full `docs/duplicate-scan.md:788-790` hosted run/artifact identity metadata (`46162543567`, `46162526366`, `46182115991`, CI runs `46162150851`/`46178423268`/`46194532764`/`46201091286`, delivery runs `46179671559`/`46199296440`/`46212360507`) in [acceptance](../specs/spec-cicd/evidence/15/acceptance.json). All work remains strictly local (no commit, push, or workflow dispatch) pending Step 4 review and human go-ahead; Task 7 remains `[ ]` until green hosted CI on the target live McpCli `main` SHA (`f6e05606` CI `46201091286` is currently red in `linux-census` after Builds `v6.11.0` bump `5fd51749`) and exit-0 hosted `scan.yml` + `nightly.yml` acceptance are recorded.
 
 - 2026-11-26 — Reconciled the committed migration against the retained evidence. Ordered AD-21 provisioning passed. Builds `v6.2.0` at `0ccd12af6576a3aac601340dec7dba53e86768c3` qualified at registration. The approved package-mode gate passed against the candidate from `97511d77aeb8fd7759bc5f14a32d2550ec5c0cb5`, including six ordinary test projects, the evaluated Abstractions/tool package pair, commitlint, audit lint and the owned-content comparison. McpCli product preparation `aad8894e24b28b254d1ffa69c16b7353a70452fa` was pushed after that qualification. Delivery validated CiCd registration `060ab6e0812e2279e2c2ed0ebdd4c4c7bc3f1778` and adopted McpCli at `c4046ab713f45c8619669adfef793aba7138279a` with the matching perimeter. Immediate cleanup enabled immutable releases and removed legacy NuGet policy 20113. See [product qualification](../specs/spec-cicd/evidence/15/qualify-current-product.json), [authenticated delivery](../specs/spec-cicd/evidence/15/authenticated-adoption.json) and [acceptance](../specs/spec-cicd/evidence/15/acceptance.json).
@@ -98,6 +118,14 @@ For McpCli product-preparation pushes before actual App adoption only, authorize
   session is continuing ordered provisioning; all task checkboxes remain open.
 
 ## Spec Change Log
+
+- 2026-11-29 — Human requested a local digest-pinned gap refresh for the 11
+  unmatched diagnostics recorded at McpCli `6c9826bfc75e906959e03f893db6df50e6b0069d`
+  and `b82657a2d4323428c529a09dd959e34fbb2f4539`, plus an investigation of
+  fixes for those sites. Use the exact reported statement and caller digests,
+  preserve existing approvals, and retain the findings and verification in the
+  Story 15 acceptance evidence. The investigation covers potential fixes,
+  with implementation scoped to the local gap record and story evidence.
 
 - 2026-11-18 — Human approved the [on-demand nightly sprint change](../planning-artifacts/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines; no other constraint changed.
 - 2026-11-26 — Use one Python version for local Story 15 verification. Run on the current stable Python release and record the exact interpreter version with the results.

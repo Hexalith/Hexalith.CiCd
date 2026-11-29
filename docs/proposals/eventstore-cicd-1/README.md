@@ -46,9 +46,9 @@ fails at the retained authority suite.
 
 The current Story 20 preparation allowlist also excludes the EventStore
 authority implementation and its fixtures. Their AD-26 correction requires
-its own approved EventStore publication route. The wider Phase 4 and OQ8
-workflow cleanup is tracked in EventStore's
-[governance change proposal](https://github.com/Hexalith/Hexalith.EventStore/blob/0da02bb0c8e82d958afd31bff19755459e9a0a5d/_bmad-output/planning-artifacts/sprint-change-proposal-2026-11-29.md#L131).
+its own approved EventStore publication route. Section 4.4 of EventStore's
+2026-11-29 governance change proposal tracks the wider Phase 4 and OQ8
+workflow cleanup. [EventStore commit](https://github.com/Hexalith/Hexalith.EventStore/commit/52bec86d3e0fc33b11b78a18d404f9cb04b648e6)
 
 ## Requalification on EventStore main
 

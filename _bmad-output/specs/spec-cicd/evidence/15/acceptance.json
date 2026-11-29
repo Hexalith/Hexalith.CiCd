@@ -723,9 +723,9 @@
     }
   },
   "blockers": [
-    "Push the locally reviewed tools/scan-coverage-gaps.json refresh (52 Hexalith.McpCli entries / 54 occurrences, 22 preserved 2026-11-26 + 30 2026-11-29, 8 byte-identical Hexalith.Works entries) to Hexalith.CiCd main after Step 4 review and explicit human go-ahead.",
-    "Resolve the McpCli-side linux-census Builds v6.11.0 drift failure (6 drift errors on references/Hexalith.Builds@388e2f73 in CI 46201091286 job 141153228968) and obtain green hosted CI (Linux native live + linux-census, Windows, macOS) and full 17-entry AD-4 perimeter match on the target live Hexalith.McpCli main SHA. Current live main f6e05606 (delivered from CiCd 5fd51749) failed CI 46201091286 in ci / Build and tests (skipping Windows and macOS jobs); prior CI runs 46194532764 (47b76b7c), 46178423268 (744464f7), and 46162150851 (4514b24d) passed all three platforms but precede current live main.",
-    "Verify a qualifying CAP-13 central nightly.yml (scheduled or workflow_dispatch with qualify-bump false) and an independent scan.yml run on CiCd main (carrying the refreshed gap record) covering that exact green live Hexalith.McpCli main SHA, recording an exit-0 tools/nightly_acceptance.py verdict with approved pair publication (Hexalith.McpCli, Hexalith.McpCli.Abstractions) or a valid nothing-to-release outcome."
+    "Review the local 11-site digest refresh and confirm its match against the live McpCli main revision used for acceptance. Both b82657a2 and the committed CiCd pin 6c9826bf passed the local row replay with the refresh.",
+    "Verify green hosted CI (Linux native live with linux-census, Windows and macOS) on the exact live McpCli main SHA used for acceptance. CI 46279260422 on the observed live main b82657a2 was in progress; its full 17-entry AD-4 perimeter comparison passed locally. Earlier CI failures and successes are recorded under hosted_and_gap_refresh_20261129.",
+    "Record a qualifying CAP-13 central nightly.yml run (scheduled or workflow_dispatch with qualify-bump false), its deciding independent scan.yml run on CiCd main, and the exit-0 tools/nightly_acceptance.py verdict for the same green McpCli SHA. The qualifying release outcome must publish Hexalith.McpCli and Hexalith.McpCli.Abstractions or validly report nothing to release. Any push or dispatch from this local work requires human go-ahead."
   ],
   "duplicate_scan_resolution": {
     "recorded_at": "2026-11-27T02:05:00+01:00",
@@ -1727,6 +1727,318 @@
             "reason": "Online audits require a read-only GitHub token"
           }
         ]
+      }
+    }
+  },
+  "local_gap_refresh_20261129": {
+    "decision": {
+      "story": "15",
+      "date": "2026-11-29",
+      "scope": "Prepare a digest-pinned refresh for the 11 unmatched diagnostics in current_revision_replay_20261129 and investigate fixes."
+    },
+    "gap_record": {
+      "previous_blob": "0bf3c33a9fb81433fe53543e1151849627a4bf6c",
+      "previous_sha256": "cfda6b776969ef3195bfde901cba3cc0b24a325d4279ff071eb605c0ca7bfdb3",
+      "local_blob": "96e9a2e20a31b3f062fdc2f057d281b6d2cc3408",
+      "local_sha256": "6b8928e14ac00254a0e8f2ca385372159686247ca1fadd9dd93cf811eeaf552f",
+      "added_entries": 11,
+      "added_occurrences": 11,
+      "total_mcpcli_entries": 63,
+      "total_mcpcli_occurrences": 65,
+      "preserved_entries": "All 52 previously approved McpCli entries, 8 Works entries and 3 Conversations entries retain their exact bytes and decisions."
+    },
+    "replay": {
+      "python": "3.14.4",
+      "cicd_scanner_sha": "0bdf4a6dae4f26e1549987bf9391596cf12c1f8c",
+      "revisions": [
+        {
+          "sha": "6c9826bfc75e906959e03f893db6df50e6b0069d",
+          "tree": "cbacde45a7b0c48a1ddee633d56402b152d91e31",
+          "row_sha256": "1860781138a7189a481cb48e09223686fd5c48c31b9db6300dd504905f849534"
+        },
+        {
+          "sha": "b82657a2d4323428c529a09dd959e34fbb2f4539",
+          "tree": "fdc9e4dd806fb7f10b4d30f283083f9e2830d564",
+          "row_sha256": "853eb178eb1f967fca60fed5df2581d36a6d20532f3d97353c64aa0724935396"
+        }
+      ],
+      "method": "Use the offline discovery replay and digest encoding in current_revision_replay_20261129. Use scan_gap_candidates.candidates to derive the record keys for both revisions, select exactly the 11 recorded path, statement and caller sites, and verify with coverage_gaps, match_gaps and scan_row_problems before and after the refresh.",
+      "per_revision": "45 selected files, 51 diagnostics, 0 observations, 51 accepted gap occurrences, 14 unused prior entries and occurrences. The unchanged scan reports a failed row. The local acceptance replay returned no module-row problems.",
+      "negative_controls": "The previous record refused both rows. With the refresh, separately changing each of the 11 new statement digests or one of the 8 caller digests caused rejection on each revision."
+    },
+    "fix_investigation": {
+      "mcpcli_sha": "b82657a2d4323428c529a09dd959e34fbb2f4539",
+      "scope": "Inspect the committed source and run static discovery probes with in-memory replacement blobs. The probes did not execute the modified product code.",
+      "test_boundary": {
+        "sites": "scripts/tests/test_legacy_release_guards.py:74 and tools/conformance-vectors/v1/test_process_fixture.py:163 (callers 175 and 178) and :229",
+        "cause": "Both files are selected only through unittest invocations that strip workflow command-file variables. The opaque import in scripts/paired_release.py:15 can reach any selected test. A single-loader literal import prototype exposed another opaque loader at scripts/recover-bootstrap-release.py:24.",
+        "two_loader_prototype": "Enumerate the existing helper names as literal imports in both loaders. Discovery selected 53 files, reported 48 errors and recorded 13 boundary observations. All four targeted test diagnostics moved to observations. The two conformance product files remained fully traced.",
+        "two_loader_prototype_summary_sha256": "88aad19edfa5bafec9ee13e5e24296e5214644a7f991dedc3a2f73ab08bb2149",
+        "qualification": "Use literal imports through a stable helper package or prove a closed set of file loads. Check legacy release tests for changes from fresh module loading to import caching and reconcile the wider discovery graph before changing the gaps."
+      },
+      "packaged_fixture": {
+        "build_sites": "tools/conformance-vectors/v1/run_packaged_process_fixture.py:22, callers 243 and 351",
+        "build_cause": "Both fixed dotnet builds receive environments built by isolated_nuget_environment, including computed NuGet package and fallback paths. These are material resolution inputs.",
+        "build_prototype": "Supply RestorePackagesPath, RestoreFallbackFolders and RestoreAdditionalProjectFallbackFolders explicitly as MSBuild properties. Use a separate os.environ copy with the existing MCPCLI_ and EVENTSTORE_ prefix removals for the two builds. Static discovery retained 45 files, removed both diagnostics, and reported 49 errors. Runtime parity remains to be tested.",
+        "build_prototype_summary_sha256": "8655d3c195562631f72b0deb06f534379e6f0731a6324f300a37aec9f7c0ca97",
+        "build_fix": "Carry the package paths into fixed MSBuild property operands and prove the child environment separately. Compare restore/build asset graphs and package bytes for the sample-only and combined fixtures, including warm-cache fallback and candidate shadowing checks.",
+        "python_sites": "tools/conformance-vectors/v1/run_packaged_process_fixture.py:22, callers 375 and 400",
+        "python_cause": "The interpreter is fixed and the script and working directory belong to a temporary copy with modified projects and vectors. The scanner cannot tie the copied entry point and its import context to the committed source.",
+        "python_fix": "Use a fixed tracked entry point with an explicit fixture-repository operand, or prove the copy and its import roots. Preserve separate child processes and check that rejection reaches the inventory checker, failed replay writes diagnostics, and neither path leaves a success receipt."
+      },
+      "artifact_verifier": {
+        "cache_query_sites": "tools/conformance-vectors/v1/verify_artifact.py:147, callers 181 and 429",
+        "cache_query_cause": "The fixed dotnet nuget locals query consumes a forwarded environment or os.environ and a computed working directory. The supported fixed NuGet operation is verify. Ambient SDK/config selection and the effective cache root matter to this query.",
+        "cache_query_fix": "Split ambient cache-root lookup from overlay construction and keep caller inputs explicit. If a child query remains, qualify a narrowly proved read-only query with pinned SDK selection and safe resolution inputs. Exercise configured and default cache paths and colliding package identities.",
+        "runner_site": "tools/conformance-vectors/v1/verify_artifact.py:211",
+        "runner_cause": "Verification.run forwards argv, cwd and env through a generic instance method whose concrete command is not proved at the subprocess call.",
+        "runner_fix": "Keep result recording and diagnostics in Verification. Expose the typed launches to the scanner at direct call sites or qualify method forwarding for a provably fixed receiver and arguments. Exercise catalog, inventory, restore/build and replay with the same exit codes and receipts."
+      }
+    },
+    "verification": {
+      "gap_schema_and_registry": "check_global.check_coverage_gaps passed against the working-tree gap record.",
+      "nightly_acceptance_suite": {
+        "tests_passed": 64,
+        "exit_code": 0,
+        "output_sha256": "799951b4bcc07370196c22b71afeda51fbc718264826114600243240323bde05"
+      },
+      "repository_inputs_suite_after_eventstore_doc_repair": {
+        "path": "docs/proposals/eventstore-cicd-1/README.md",
+        "local_blob": "0f8b2cd55d57d530a7d712a95529343a6e5dfd07",
+        "tests_passed": 40,
+        "exit_code": 0,
+        "output_sha256": "9001f386b6599064af6f01b19f5eeada4bc4ed3cc7dfdbcb92b18a38d8b04ff3"
+      }
+    }
+  },
+  "current_revision_replay_20261129": {
+    "recorded_at": "2026-11-29T18:37:01+01:00",
+    "status": "in-progress",
+    "local_replay": {
+      "python": "3.14.4",
+      "pyyaml": "6.0.3",
+      "cicd_sha": "0bdf4a6dae4f26e1549987bf9391596cf12c1f8c",
+      "cicd_tree": "44e87ec21b5ac24f6e695a97b1aa5ddb9fb06fe2",
+      "cicd_origin_main_tracking_sha": "46d59b5965a53eca51ef55773f2039182bb1cc3c",
+      "approved_gap_refresh_sha": "227203623cc778ae7d9d838b692d5abfdfb75bdc",
+      "gap_record_blob": "0bf3c33a9fb81433fe53543e1151849627a4bf6c",
+      "gap_record_sha256": "cfda6b776969ef3195bfde901cba3cc0b24a325d4279ff071eb605c0ca7bfdb3",
+      "gap_identity": "All 52 McpCli entries (54 occurrences) are byte-identical to 22720362, including 22 dated 2026-11-26 and 30 dated 2026-11-29. All eight Works entries are byte-identical to the parent of 22720362. The current record also includes the independently approved Conversations entries.",
+      "command": "run-with-temp env PYTHONPATH=\"$PWD/tools:$PWD/references/Hexalith.Builds/Github/lib\" python3.14 -Bu -",
+      "method": "Replay committed Git objects with Discovery.discover, scan.error_sources, nightly_acceptance.coverage_gaps, match_gaps and scan_row_problems. Generate candidate identities with scan_gap_candidates.candidates for comparison only. The script reads the pin from references/Hexalith.McpCli and the live SHA from the sibling McpCli repository. It compares each tree against the committed rendered perimeter with Builds perimeter.compare and all 17 entries selected.",
+      "scope": "Offline discovery and row acceptance replay only. The synthetic single-module report has no run errors or duplicate findings. The cross-module detector and hosted acceptance were outside this replay.",
+      "output_encoding": "SHA-256 of UTF-8 JSON with sort_keys=True, ensure_ascii=True, separators=(',', ':') and no trailing newline. The discovery row includes module, revision, result, sorted file paths, errors, errorSources and observations. The perimeter comparison uses the encoding and fields defined in full_perimeter_compare.",
+      "builds_tag": "v6.11.3",
+      "builds_sha": "e66d782a769ac98afca6ee347171de2df1137198",
+      "builds_tree": "ccab8c55c5a8951932d4bac1118f48be3b7791dd",
+      "perimeter_py_blob": "6049279065c27a36ff16f09184375a7fbe480e64",
+      "perimeter_py_sha256": "c467869ace3d46d125d0c9fbc237afafc1594f242332c2f5b59cc1259cc88d44",
+      "approved_revision_recheck": {
+        "scanner_sha": "227203623cc778ae7d9d838b692d5abfdfb75bdc",
+        "method": "Use git archive to load the scanner and acceptance tools at the approved refresh revision into $TMPDIR. Replay committed McpCli objects under the same Python version and canonical output encoding.",
+        "accepted_revisions": {
+          "f6e05606332cf09222e301ad794dcad06db27a29": "64b5607c05e6a8e33af466a8e28a7ff4dd0b45088a1187e6587a0116834b9fb5",
+          "47b76b7c03dcb310c01a5a3d34bbd8899dae3faa": "ba91d020e0f4cb3305a36bf5e2191a5014130f069acc634eb299278487a5879a",
+          "744464f75a20c8acded74f69bc7109e9d2a0e1a5": "45642dd50c15b0ef77e500940081dd861bc0d3df3abde82a0d10a7e3ae97293d"
+        },
+        "accepted_result": "The map values are discovery-row SHA-256 digests. All three rows matched 54/54 diagnostics with zero unused occurrences. The three full perimeter comparisons had zero drift and reproduced the output digests in full_perimeter_compare.",
+        "negative_control_sha": "4514b24db37ed2f19485e85f5f66da90568325bb",
+        "negative_control_row_sha256": "e2ea6f1dafdc604b94ab0d6cdc3bfcb2eeb558618ebbe162f71c538d9c00033a",
+        "negative_control_result": "53/54 diagnostics matched individually. The obsolete verify-central-release.py caller digest was rejected."
+      },
+      "revisions": [
+        {
+          "role": "CiCd committed McpCli pin",
+          "sha": "6c9826bfc75e906959e03f893db6df50e6b0069d",
+          "tree": "cbacde45a7b0c48a1ddee633d56402b152d91e31",
+          "discovery_row_sha256": "1860781138a7189a481cb48e09223686fd5c48c31b9db6300dd504905f849534",
+          "perimeter_entries": 17,
+          "perimeter_drift_count": 0,
+          "perimeter_output_sha256": "3e214d1a970a0452806d016dd3a17adce48a9baedef2447d31d8961a8a4fad75"
+        },
+        {
+          "role": "observed live McpCli main, replayed from local Git objects",
+          "sha": "b82657a2d4323428c529a09dd959e34fbb2f4539",
+          "tree": "fdc9e4dd806fb7f10b4d30f283083f9e2830d564",
+          "discovery_row_sha256": "853eb178eb1f967fca60fed5df2581d36a6d20532f3d97353c64aa0724935396",
+          "perimeter_entries": 17,
+          "perimeter_drift_count": 0,
+          "perimeter_output_sha256": "f8a0f1c516708ac528978b7240e4ef95171c2aefd01da914129aa722f77bc805"
+        }
+      ],
+      "discovery_on_both_revisions": {
+        "complete": true,
+        "files": 45,
+        "errors": 51,
+        "observations": 0,
+        "individually_matched": 40,
+        "unmatched": 11,
+        "scan_row_accepted": false,
+        "first_unmatched": "scripts/tests/test_legacy_release_guards.py:74: local-script discovery: unresolved computed subprocess cwd",
+        "candidate_entries": 49,
+        "candidate_occurrences": 51,
+        "candidate_refusals": 0,
+        "candidate_sha256": "7bf7e7faa111665fdec2e311030d5871503054bcc2fce14419bc59ab22465e4e",
+        "unmatched_groups": [
+          "scripts/tests/test_legacy_release_guards.py has one computed subprocess working directory at line 74",
+          "tools/conformance-vectors/v1/run_packaged_process_fixture.py has four forwarded calls from line 22 at lines 243 and 351 (environment) and 375 and 400 (working directory)",
+          "tools/conformance-vectors/v1/test_process_fixture.py has two forwarded environment calls from line 163 at lines 175 and 178, and one computed working directory at line 229",
+          "tools/conformance-vectors/v1/verify_artifact.py has two forwarded calls from line 147 at lines 181 (environment) and 429 (working directory), and one computed working directory at line 211"
+        ]
+      }
+    },
+    "local_verification": {
+      "builds_runtime_suites": [
+        {
+          "suite": "references/Hexalith.Builds/Github/lib/tests/test_ci_config.py",
+          "tests_passed": 24,
+          "exit_code": 0,
+          "output_sha256": "b2ab7d46ca7ab132143878cc89745df173c9fee603a6c6880bed4fce949b63e8"
+        },
+        {
+          "suite": "references/Hexalith.Builds/Github/lib/tests/test_ci_environment.py",
+          "tests_passed": 45,
+          "exit_code": 0,
+          "output_sha256": "3e7ffd79428d256694efe8654bd54d2c86398da50c14351cdf2d83f34343ea61"
+        },
+        {
+          "suite": "references/Hexalith.Builds/Github/lib/tests/test_ci_prepare.py",
+          "tests_passed": 40,
+          "exit_code": 0,
+          "output_sha256": "4a2af4d86465c1b914831429cf73e0e0e3a9fedaecb9fda8fa3287be795b3aa1"
+        }
+      ],
+      "locked_render": {
+        "command": "run-with-temp uv run --offline --locked --script --python /usr/bin/python3.14 tools/render.py --check",
+        "exit_code": 0,
+        "output_sha256": "6db4cb13aad13c9b013b04c25205f997cd5751d86b3ad3c70c8efb998e5ea8ff"
+      },
+      "check_global": {
+        "command": "run-with-temp env -u GITHUB_TOKEN -u GH_TOKEN -u ZIZMOR_GITHUB_TOKEN python3.14 -B tools/check_global.py --scope module",
+        "exit_code": 1,
+        "output_sha256": "4518c8250de3f88d1abefaf6ddda1e947d62a2c191a5fb0be59062a6d18179e7",
+        "passed_checks": [
+          "App workflow inventory",
+          "reviewed coverage gaps",
+          "committed render inputs",
+          "committed render",
+          "render reproducibility",
+          "schemas and caller interfaces"
+        ],
+        "failed_checks": [
+          "immutable delivery bootstrap",
+          "acceptable Builds publication",
+          "workflow lints"
+        ],
+        "scope": "The module scope omits tool suites. The three online checks exited for unavailable token input. This run leaves those checks and full live validate.py unverified."
+      },
+      "validate_direct_gitlink": {
+        "command": "run-with-temp env PYTHONPATH=\"$PWD/tools\" python3.14 -B -c 'from pathlib import Path; import validate; validate.check_submodule(Path.cwd(), \"Hexalith.McpCli\"); print(\"McpCli committed direct gitlink check passed\")'",
+        "exit_code": 0,
+        "output_sha256": "c9691577ecdc155207f6ec5e15d2539829ceb4aa33d700ce83e1e81f39944ed5"
+      },
+      "validate_fixtures": {
+        "suite": "tools/tests/test_validate.py",
+        "tests_passed": 80,
+        "exit_code": 0,
+        "output_sha256": "a4104589c4c70292f0060441152f43ec820ec221f766930c6114e1a84f5314d1"
+      },
+      "render_fixtures": {
+        "suite": "tools/tests/test_render.py",
+        "tests_passed": 53,
+        "exit_code": 0,
+        "output_sha256": "2d3f243ed21f1b434b146aba1669baedaf15bbde9b7e92cb366ed10d362d9eee"
+      },
+      "repository_inputs_fixtures": {
+        "suite": "tools/tests/test_repository_inputs.py",
+        "tests_run": 40,
+        "failures": 1,
+        "exit_code": 1,
+        "output_sha256": "f46f3a2560593989d8ef591995bd5fe4e0138647ebb1a6b5dea0fecfd388f730",
+        "failure": "docs/proposals/eventstore-cicd-1/README.md:51: active input references evidence",
+        "baseline_replay": "Reproduced using repository_inputs.evidence_dependencies against that file alone from a git archive of HEAD, without the Story 15 receipt. The committed EventStore file is blob 9c0d7f133ebec72acb3eb97f1fefdcd251cc2526. Its line 51 comes from a8b9b23ff29d8c09a70c309a0a104a51c39d13b5."
+      },
+      "evidence_fixtures": {
+        "suite": "tools/tests/test_check_evidence.py",
+        "tests_passed": 8,
+        "exit_code": 0,
+        "output_sha256": "b29d6057c3b552801cf9cd7a3f6748ec2b318117d43d65accb6458ba7f1019a6"
+      },
+      "scan_regressions": {
+        "command": "run-with-temp python3.14 -B tools/tests/test_scan.py ComputedProcessContextTests ErrorSourceTests ReviewedProofGapTests TestBoundaryTests UnittestEnvironmentProofTests",
+        "tests_passed": 46,
+        "exit_code": 0,
+        "output_sha256": "e93f4512aa6fe4dbd70fa915cd7e1145a113482486219e10084db56e3b5a8343"
+      },
+      "nightly_acceptance_and_workflow": [
+        {
+          "suite": "tools/tests/test_nightly_acceptance.py",
+          "tests_passed": 64,
+          "exit_code": 0,
+          "output_sha256": "f6036bc33fa1a07caf310c9e618cd018f9c9427ebfa4742a27eb15c0266b55a8"
+        },
+        {
+          "suite": "tools/tests/test_nightly_workflow.py",
+          "tests_passed": 34,
+          "exit_code": 0,
+          "output_sha256": "a82366e759aff2109e57900d120de10a2236809300124ae2b15e30348d991a5c"
+        }
+      ],
+      "controlled_acceptance_matrix": {
+        "mcpcli_sha": "6c9826bfc75e906959e03f893db6df50e6b0069d",
+        "python": "3.14.4",
+        "native_launcher": {
+          "tests_passed": 5,
+          "exit_code": 0,
+          "output_sha256": "3362cbeff432042a4cd03d4c3bdaeab7ad71b532f938bce58b1f21a985f488dd",
+          "scope": "Prerequisite refusal, source failure and timeout, live skip and case identity refusal, and detached-child cleanup with failed diagnostics."
+        },
+        "product_packages": {
+          "tests_passed": 2,
+          "exit_code": 0,
+          "output_sha256": "009384fa4953f96dd801e1a25aed6fd5f5fcca178b5eba32f39eecd9183321c0",
+          "scope": "Unexpected package and artifact rejection, and consumer package mutation refusal."
+        }
+      }
+    },
+    "hosted_metadata_snapshot": {
+      "observed_on": "2026-11-29",
+      "scope": "Read-only GitHub REST branch and workflow-run metadata. The scan and Nightly dispatch rows, artifacts, release outcomes and exit-0 verdict were unverified at observation. The earlier AD-21 readback retains its own recorded scope and timestamp.",
+      "mcpcli_ci": {
+        "workflow": ".github/workflows/ci.yml",
+        "id": 46279260422,
+        "attempt": 1,
+        "event": "push",
+        "head_branch": "main",
+        "head_sha": "b82657a2d4323428c529a09dd959e34fbb2f4539",
+        "created_at": "2026-11-29T15:35:20Z",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/Hexalith/Hexalith.McpCli/actions/runs/46279260422"
+      },
+      "cicd_scan": {
+        "workflow": ".github/workflows/scan.yml",
+        "id": 46282639224,
+        "attempt": 1,
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "46d59b5965a53eca51ef55773f2039182bb1cc3c",
+        "created_at": "2026-11-29T16:11:56Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46282639224"
+      },
+      "cicd_nightly": {
+        "workflow": ".github/workflows/nightly.yml",
+        "id": 46282613876,
+        "attempt": 1,
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "46d59b5965a53eca51ef55773f2039182bb1cc3c",
+        "created_at": "2026-11-29T16:11:40Z",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46282613876"
       }
     }
   }
