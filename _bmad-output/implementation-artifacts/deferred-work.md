@@ -604,3 +604,7 @@ resolution: Both Nightly observers continue to query Delivery. Evidence runs in 
 - source_spec: `/home/administrator/projects/hexalith/cicd/_bmad-output/implementation-artifacts/spec-20-migrate-eventstore.md`
   summary: Guard `qualification-ci` in `templates/.github/workflows/qualification.yml.j2` / `tools/render.py` against empty `inputs.authority-sha256` on private manual qualification dispatches.
   evidence: Verified in `templates/.github/workflows/qualification.yml.j2` and `tools/render.py` — dispatching a private manual job (`payload-azure`) with default empty `authority-sha256` runs up to 180-minute `qualification-ci` before `Github/prepare` immediately rejects the missing digest.
+
+- source_spec: `/home/administrator/projects/hexalith/cicd/_bmad-output/implementation-artifacts/spec-15-migrate-mcpcli.md`
+  summary: Offline CiCd test suites (`test_nightly_acceptance.py`, `test_validate.py`, `test_scan.py`, `check_global.py`) do not verify committed `tools/scan-coverage-gaps.json` statement/caller digests and occurrence ceilings against live target module discovery output.
+  evidence: Pre-verified verification-gap finding (`R2-V1`/`R3-V1`): flipping a hex character in `caller_sha256` or decrementing `occurrences` passes all offline CiCd suites because `deliver.yml` checks out with `submodules: false` and external module `main` branches advance independently; hosted `scan.yml` plus `tools/nightly_acceptance.py` remains the authoritative check.

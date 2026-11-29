@@ -3,6 +3,58 @@
   "gaps": [
     {
       "module": "Hexalith.McpCli",
+      "path": "scripts/paired_release.py",
+      "diagnostic": "local-script discovery: unresolved subprocess positional/options expansion",
+      "line_sha256": "69ff99792ae1cd6504debc34ab4399680567dfe4fc503c18ec5b2c0fe1857c9f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/paired_release.py",
+      "diagnostic": "local-script discovery: unsupported Python process/import API: importlib.util.spec_from_file_location",
+      "line_sha256": "72c0c94738152d421437acbc9ac6dcddb3ce30f88b1d9e2d372b86a0afc1dff9",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/product_packages.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unsupported Git mode or unresolved Git options",
+      "line_sha256": "4d5bbf797ee7412c07d6ce6316b0829faac83f4bf2c03f1715a4116775f538d7",
+      "caller_sha256": [
+        "4e7e17521a7672c7bbeea5084b6f113d1fbd3aa4f80de9f9d11127c1ad911b46"
+      ],
+      "occurrences": 2,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/product_packages.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unsupported Git mode or unresolved Git options",
+      "line_sha256": "4d5bbf797ee7412c07d6ce6316b0829faac83f4bf2c03f1715a4116775f538d7",
+      "caller_sha256": [
+        "f429f3d36ee4c2d53068d4f540585f6c2c12da09430f23a7c643767407a56e8a"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
       "path": "scripts/product_process.py",
       "diagnostic": "local-script discovery: unresolved forwarded wrapper parameter: environment",
       "line_sha256": "be9fb842232c61bdd26240be35a06aad37b798e028fcab4bd1afc7194261b529",
@@ -30,6 +82,18 @@
     {
       "module": "Hexalith.McpCli",
       "path": "scripts/smoke-paired-tool.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "e9ba5d0bd3414747b6b4d80991d4a423293bd197dfaaa614bf9bdbedce16313f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/smoke-paired-tool.py",
       "diagnostic": "local-script discovery: unresolved forwarded wrapper parameter: argv",
       "line_sha256": "e9ba5d0bd3414747b6b4d80991d4a423293bd197dfaaa614bf9bdbedce16313f",
       "caller_sha256": [],
@@ -37,6 +101,118 @@
       "decision": {
         "story": "15",
         "date": "2026-11-26"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/tests/test_central_release.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "f1a7c338fc9eace6636004a67434a88537c6b8762472cb7b97b6256315da5515",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/tests/test_central_release.py",
+      "diagnostic": "local-script discovery: unsupported Git mode or unresolved Git options",
+      "line_sha256": "711c6a85bc46b734d90b4d0376000e25781fe8578b909ff6d2e7d093ac4875f3",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/tests/test_product_ci.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "b4b4321b027649d1f1a6d4a7a94893ece8415ab8171853a6ae8b97405c1890a8",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/tests/test_product_ci.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "4218ff69d0ea5d8bec0d4a9505ebb93612ed9eb082aff9578247230cc0493c20",
+      "caller_sha256": [],
+      "occurrences": 2,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/tests/test_product_ci.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "ffd910bac5ba07e7506e35288b31a324df40937b96fce954661947170f278143",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/tests/test_product_ci.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "e55036c8afb982ffba136b62eb0ebf02728e476ff2f17c6c8ae1385a79da7de2",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/tests/test_product_packages.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "6757e323b0bf1479812f55aab122bc8614c16d9fe10d4820c47d9a02c52b0da3",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/verify-central-release.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "line_sha256": "457842dfe91f8ce7c36fc89992ffc618763d939123e2df5e45229bc15f3531ee",
+      "caller_sha256": [
+        "3c36a18952f9bc5c9b231e69a10224c897b4c25605a461c03ea1ed23c4aecb00"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/verify-central-release.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved forwarded wrapper parameter: root",
+      "line_sha256": "457842dfe91f8ce7c36fc89992ffc618763d939123e2df5e45229bc15f3531ee",
+      "caller_sha256": [
+        "b91d9942a7f2eada45caafeba649054342defb4c6f1e8f39e9ef2918327d3ab0"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
       }
     },
     {
@@ -78,13 +254,167 @@
     {
       "module": "Hexalith.McpCli",
       "path": "tools/conformance-vectors/v1/run_packaged_process_fixture.py",
-      "diagnostic": "local-script discovery: unresolved forwarded wrapper argv: the wrapper changes or passes on its parameter",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
       "line_sha256": "63b5802116d363874deb59636eee5cea87a5ea20c230ac07a0b460c0c4826dc3",
+      "caller_sha256": [
+        "03aa566ce5e5eaa35729036c4c8e934fa74664351ea6d143b2d7b70567a42359"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/conformance-vectors/v1/run_packaged_process_fixture.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "line_sha256": "63b5802116d363874deb59636eee5cea87a5ea20c230ac07a0b460c0c4826dc3",
+      "caller_sha256": [
+        "248545e1703625bacd8da196286f2f6263647f164eab0ab0f6606914ebc4d800"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/conformance-vectors/v1/run_packaged_process_fixture.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "line_sha256": "63b5802116d363874deb59636eee5cea87a5ea20c230ac07a0b460c0c4826dc3",
+      "caller_sha256": [
+        "3d0657fd86daf927dfab25d42a93bf806e549bd83cceba9369f941fcb2eea879"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/conformance-vectors/v1/run_packaged_process_fixture.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "line_sha256": "63b5802116d363874deb59636eee5cea87a5ea20c230ac07a0b460c0c4826dc3",
+      "caller_sha256": [
+        "e681fb0590f3e37ef752c4ed8004bed22cc2ef5cd1d045450e19bc7f753ba9b6"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/conformance-vectors/v1/run_packaged_process_fixture.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "line_sha256": "63b5802116d363874deb59636eee5cea87a5ea20c230ac07a0b460c0c4826dc3",
+      "caller_sha256": [
+        "edc98e1c7d90ae7ca830cea47d82a33bae9f7ca4e9e772de3439957db64b6f48"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/conformance-vectors/v1/run_packaged_process_fixture.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
+      "line_sha256": "63b5802116d363874deb59636eee5cea87a5ea20c230ac07a0b460c0c4826dc3",
+      "caller_sha256": [
+        "3097aa4bcdf41561044a1d35f2f98230319aad4c85fb12b7d1718435ed12e01f"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/conformance-vectors/v1/run_packaged_process_fixture.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
+      "line_sha256": "63b5802116d363874deb59636eee5cea87a5ea20c230ac07a0b460c0c4826dc3",
+      "caller_sha256": [
+        "5b9550a691aa0ed437fe3bb3d6cde63984f7701232c1328ff748332583b66703"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/conformance-vectors/v1/run_packaged_process_fixture.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
+      "line_sha256": "63b5802116d363874deb59636eee5cea87a5ea20c230ac07a0b460c0c4826dc3",
+      "caller_sha256": [
+        "c3a7e971b23e32705bf786ff5fe866f9c016405af9c679508ee19755b6fcd473"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/conformance-vectors/v1/run_packaged_process_fixture.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
+      "line_sha256": "63b5802116d363874deb59636eee5cea87a5ea20c230ac07a0b460c0c4826dc3",
+      "caller_sha256": [
+        "ef36592b0d4c8affb1b1be345916b4d9e902348d47949526db2616b724404484"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/conformance-vectors/v1/run_packaged_process_fixture.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
+      "line_sha256": "63b5802116d363874deb59636eee5cea87a5ea20c230ac07a0b460c0c4826dc3",
+      "caller_sha256": [
+        "f7f86cdf873a443e7801c9ec0682695ed8027677eee620efdbe71aeb514c327b"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/conformance-vectors/v1/run_packaged_process_fixture.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved forwarded wrapper env: the wrapper changes or passes on its parameter",
+      "line_sha256": "63b5802116d363874deb59636eee5cea87a5ea20c230ac07a0b460c0c4826dc3",
+      "caller_sha256": [
+        "76929a74741f547f20579236770fe0653054eefcfadbb73a58b2df48f36aa165"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/conformance-vectors/v1/test_validate.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "062cade8171779f44ed16f0a9306fa6118b1a2fb52a2f328e705eacb9494e998",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
         "story": "15",
-        "date": "2026-11-26"
+        "date": "2026-11-29"
       }
     },
     {
@@ -298,6 +628,54 @@
       "decision": {
         "story": "15",
         "date": "2026-11-26"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/live-topology/run-vectors.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "2c7edb0a9b38dbead2fbc88721cd79b490c4d90502a14c2e172eba5376f27b4d",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/live-topology/run-vectors.py",
+      "diagnostic": "local-script discovery: unresolved forwarded wrapper: other code can reach bounded_child",
+      "line_sha256": "2c7edb0a9b38dbead2fbc88721cd79b490c4d90502a14c2e172eba5376f27b4d",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/proprietary-surfaces/v1/check.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "a72b00270dcc331fc206b8d25fe8829c639e5fb3d7bf6b6cd4504f26559c819c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/proprietary-surfaces/v1/check.py",
+      "diagnostic": "local-script discovery: unsupported Git mode or unresolved Git options",
+      "line_sha256": "80920835e2108be118e7f96a2932c570dd1e2caf39e222487ad6574e542f7b22",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-29"
       }
     },
     {

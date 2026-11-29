@@ -93,6 +93,16 @@ its manual maintenance artifacts. Runtime operation coverage remains enforced
 by the C# suites and enrolled-module/conformance checks. Do not migrate approval
 or story-evidence assertions into a product hook.
 
+*2026-11-29 amendment (Story 15 human decision):* Supersedes the removal
+sentences in lines 88–94 for `linux-census`
+(`tools/proprietary-surfaces/v1/check.py`) and qualifies the legacy release
+test retirement in lines 105–107 for
+`scripts/tests/test_legacy_release_guards.py` (importing
+`scripts/paired_release.py`). Both Epic 5 checks are explicitly accepted as
+kept checks for Story 15's gate disposition, covered by the refreshed entries
+in `tools/scan-coverage-gaps.json` (while non-legacy workflow-YAML/agent/story
+retirements in lines 103–110 remain in effect).
+
 Retire agent-instructions-sync and agent/baseline prerequisites. Remove the
 `CiWorkflowTests` class in `tools/live-topology/test_ci.py` while retaining its
 runtime/product tests. Legacy release tests in `scripts/tests/` also assert

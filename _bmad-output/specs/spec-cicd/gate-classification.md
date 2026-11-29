@@ -20,6 +20,9 @@ The risk is small, because all product tests stay. A deleted gate may once have 
 - EventStore's payload-protection tests and Dapr broker tests.
 - Works' source-identity check (`scripts/verify-source-debug.py`) and Platform R1–R11
   parity/rollback job. See [Works classification](#works-classification-story-13).
+- McpCli's Linux native Aspire/conformance/package hook (`after-unit-tests`) and
+  Windows/macOS product jobs (`windows-product`, `macos-product`). See
+  [McpCli classification](#mcpcli-classification-story-15).
 
 **Delete:**
 - FrontComposer's flaky-test governance (901 lines of Python), its quarantine nightly run, and its IDE parity check ("Story 9-3").
@@ -197,3 +200,28 @@ If adopted stage 4 still selects them, add a test-project trait/filter, not a CI
   `v6.4.4` is acceptable. `setup/Hexalith.Agents.yml` and its render are prepared
   locally but not committed. Publication waits for the AD-21 maintainer
   provisioning. Authenticated App delivery follows publication.
+
+## McpCli classification (story 15)
+
+Recorded across [story 15 planning](evidence/15/planning.md) and the 2026-11-29
+Story 15 human decision:
+
+- **Keep:** all six ordinary test projects (Abstractions, Analyzers, Core,
+  Manifest, Cli, Mcp) in shared stage 3; `Hexalith.McpCli.Integration.Tests`
+  delegated via `tests.exclude` to the enabled `after-unit-tests` native Aspire
+  launcher (all live vectors plus GatewaySmoke and SharedHeadBoundary);
+  package payload/consumer validation, conformance/loopback replay, and
+  cross-platform `windows-product` / `macos-product` jobs; and the approved
+  two-package release pair (`Hexalith.McpCli.Abstractions`, `Hexalith.McpCli`).
+- **Keep (2026-11-29 human decision):** McpCli Epic 5's `linux-census`
+  (`tools/proprietary-surfaces/v1/check.py`) and
+  `scripts/tests/test_legacy_release_guards.py` (importing
+  `scripts/paired_release.py`), accepted as kept checks for Story 15 and
+  covered by the refreshed `tools/scan-coverage-gaps.json` entries (superseding
+  the initial planning removal of `linux-census` and qualifying legacy release
+  test retirement).
+- **Delete:** `agent-instructions-sync`, agent/baseline prerequisites,
+  `CiWorkflowTests` workflow-YAML assertions in `tools/live-topology/test_ci.py`,
+  retired bespoke release orchestration tests and tool-only root npm manifests;
+  delivery owns workflow, release/commitlint, instruction-block and deny-entry
+  removal.
