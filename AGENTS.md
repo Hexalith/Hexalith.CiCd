@@ -1,62 +1,58 @@
-# Hexalith.CiCd agent guidance
+<!-- bmad:context -->
+<!-- Verified 2026-11-29 against a5438e98. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
 
-Hexalith.CiCd owns the module workflows, CI configuration, Dependabot
-configuration, Builds gitlink and its `.gitmodules` section, delivered CI/CD
-instruction blocks, and required Claude deny entries. Author that policy here
-in [the canonical ownership template](templates/partials/ownership-block.txt.j2)
-and [project-local deny template](templates/partials/deny-entries.json.j2).
-Delivery and the shared Builds perimeter library preserve foreign instructions,
-allow/deny entries, unrelated settings and other submodule sections. Do not edit
-owned portions directly in module checkouts.
+## Hexalith.CiCd
 
-Keep module gates that check the product: compilation, tests, security and
-dependency scans, commit format and package publishing. Keep module-specific
-product checks as custom actions enabled through the setup registry. Delete
-module gates that check CI itself, agent tooling, story evidence or workflow
-YAML text, including repository tests that assert workflow YAML. Classify
-unresolved gates against this rule during migration; the initial inventory is
-in [gate classification](_bmad-output/specs/spec-cicd/gate-classification.md).
-CiCd's own renderer and perimeter qualification verify the policy it produces.
+Central policy, workflow renderer, delivery controller, and nightly release orchestrator for managed Hexalith modules. Built with Python 3.12 (pinned `uv 0.13.7` with adjacent `.py.lock` scripts), GitHub Actions, Node 24/npm (`tools/jscpd/`), PowerShell 7 (`pwsh`), and Git 2.41+. Specs and governance live in `_bmad-output/specs/spec-cicd/`; operational guides live in `docs/`.
 
-Require successful `python3 references/Hexalith.Builds/check.py` before adopted
-module pushes. Before adoption, consult the module's approved migration spec
-and use only its explicitly approved preparation verification substitute, if
-one exists, with all required exact-input checks. Missing adoption configuration
-alone neither grants publication nor invalidates an existing scoped approval.
-See [pre-adoption publication](docs/pre-adoption-publication.md). Without an
-approved substitute, stop before pushing. Fix product failures; report pipeline
-defects and permission refusals
-without weakening audits or tests, adding skip markers or trailers, editing
-owned portions, or switching credentials. Product branches start from freshly
-fetched current `main`. GitHub permits PR Update branch to import changed
-workflows with the restricted module credential. Do not use it to import owned
-CI/CD changes; create a branch from current `main` and reapply only product
-changes. Releases follow the central nightly process.
+## Policy
 
-Launch Claude Code from the module root so the delivered project-local `Edit`
-denies anchor at that root. Keep reads available and keep denies out of
-machine-wide settings. File-level rules cannot distinguish owned JSON entries,
-instruction blocks or `.gitmodules` sections; instructions and the shared guard
-protect those portions. Preserve foreign content when changing policy.
+- Author owned module CI/CD policy here — workflows, CI/Dependabot config, `references/Hexalith.Builds` gitlink and `.gitmodules` section, delivered instruction blocks (`templates/partials/ownership-block.txt.j2`), and required Claude deny entries (`templates/partials/deny-entries.json.j2`); never edit owned portions directly in module checkouts. Preserve foreign instructions, allow/deny entries, unrelated settings, and other submodule sections when changing policy.
+- Keep module product gates (compilation, tests, security/dependency scans, commit format, package publishing) and express module-specific product checks as custom actions enabled through `setup/`; delete module gates that check CI itself, agent tooling, story evidence, or workflow YAML text (including repository tests asserting workflow YAML). Classify unresolved gates against `_bmad-output/specs/spec-cicd/gate-classification.md`; CiCd's renderer and perimeter qualification verify produced policy.
+- Require passing `python3 references/Hexalith.Builds/check.py` before pushing to an adopted module checkout (`check.py` targets adopted modules, not `Hexalith.CiCd`). Before adoption, consult the module's approved migration spec and use only its explicitly approved preparation verification substitute with all required exact-input checks — missing adoption config neither grants publication nor invalidates an existing scoped approval (`docs/pre-adoption-publication.md`); stop before pushing without one.
+- Fix product failures; report pipeline defects and permission refusals without weakening audits or tests, adding CI skip markers or `skip-checks` trailers, editing owned portions, or switching credentials.
+- Start module product branches from freshly fetched `origin/main`; never use GitHub PR "Update branch" to import owned CI/CD changes (GitHub permits it even with the restricted module credential) — create a branch from current `main` and reapply only product changes. Module releases follow the central nightly process (`docs/nightly.md`).
+- Launch Claude Code from the module root so delivered project-local `Edit` denies anchor there; keep reads available and never install denies in machine-wide settings (file-level rules cannot target JSON keys, instruction blocks, or `.gitmodules` sections — instructions and the shared guard protect those portions).
+- Use the configured CiCd-agent `gh` profile by default in this repository; never use the maintainer's personal `gh` login in unattended sessions or as the session default — use it only via a command-local `GH_CONFIG_DIR` override when explicitly authorized in an interactive session (AD-7). Before diagnosing HTTP 403 or requesting broader tokens, check effective `GH_CONFIG_DIR`, presence of `GH_TOKEN`/`GITHUB_TOKEN` (never print credential values), authenticated account, target repository, and read-only permission metadata; treat authorization failures as unverified, not proven absent.
+- Verify changes locally before pushing to `Hexalith.CiCd` `main` (pushes to `main` trigger `.github/workflows/deliver.yml`, which delivers to adopted modules once `validate` passes) or open a PR to run hosted `evidence.yml` and `validate` without triggering delivery. Use Conventional Commits (`feat`, `fix`, `build`, `chore`, `docs`, `test`).
+- Commit decisions and identities, not raw output: story records keep the decision, exact source revisions (commit, tree, blob IDs), digests, and run/artifact links; keep raw logs, tree dumps, generated patches, packages, test results, and earlier attempts in Actions runs or `$TMPDIR` and record their digest plus a one-line result. Put executable code used by tests or procedures under `tools/`, never under `_bmad-output/`, and keep added/modified files under `_bmad-output/` at or below 256 KiB (enforced by `.github/workflows/evidence.yml` via `tools/check_evidence.py`).
 
-# Disposable job workspaces
+## Where things are
 
-Use `run-with-temp COMMAND [ARGUMENT ...]` for ad hoc builds, tests, or
-verification jobs that create disposable workspaces. It supplies a private
-`TMPDIR` (also `TMP` and `TEMP`) and removes it when the command exits.
+- Module registry and rendered outputs: `setup/*.yml` (source of truth, max 17 modules) -> `rendered/` (generated by `tools/render.py`, never hand-edit)
+- Delivered module templates and partials: `templates/` (`templates/partials/ownership-block.txt.j2`, `templates/partials/deny-entries.json.j2`, `templates/perimeter.json.j2`)
+- Maintenance lane policies (Story 2.8): `policies/maintenance/story-2-8.json` and `policies/maintenance/templates/` (SHA-256 pinned, consumed by `tools/maintenance.py`)
+- App-consuming workflow allowlist: `tools/app-workflow-policy.json` (reviewed source of truth, checked by `tools/check_app_inventory.py`; guide in `docs/cicd-app-inventory.md`)
+- Duplicate scan config and approved gaps: `.jscpd.json`, `tools/jscpd/`, `tools/scan-coverage-gaps.json` (guide in `docs/duplicate-scan.md`)
+- Nightly release orchestration: `tools/nightly*.py` and `.github/workflows/nightly.yml` (guide in `docs/nightly.md`)
+- Pre-adoption publication rules: `docs/pre-adoption-publication.md`
+- Specs and gate inventory: `_bmad-output/specs/spec-cicd/SPEC.md`, `_bmad-output/specs/spec-cicd/enforcement.md`, `_bmad-output/specs/spec-cicd/gate-classification.md`
 
-Create temporary repository copies, package feeds, and build outputs beneath
-`$TMPDIR`; explicitly named `/tmp/...` paths bypass the wrapper. Save requested
-results outside that directory; for a useful log, record its result and digest
-as the Evidence section says. Wait for child work to finish before returning.
-Commands with their own reliable scratch cleanup can keep it.
+## Running and verifying
 
-# Evidence
+- Required tool versions: `uv 0.13.7` (workflows) with Python `>=3.12`, Git `>=2.41` (needed for `GIT_ATTR_SOURCE` in Builds perimeter repair), Node `24`/npm (`tools/jscpd/`), PowerShell `7` (`pwsh`, tested `7.6.2` for `ModuleAnalysis` reflection). Full `check_global.py` and `validate.py` require Linux `x86_64` and a read-only `GITHUB_TOKEN` or `GH_TOKEN`.
+- Wrap ad hoc builds, tests, and verification jobs that create disposable workspaces with `run-with-temp COMMAND [ARGUMENT ...]` (supplies private `TMPDIR`/`TMP`/`TEMP` and removes it on exit); place temp repository copies, package feeds, and build outputs under `$TMPDIR`, never hardcoded `/tmp/...`, save requested results outside `$TMPDIR` (recording useful log results and digests per Policy), and wait for child processes before returning. Commands with their own reliable scratch cleanup may keep it.
+- Render and verify parity offline (requires the `builds-version` tag fetched locally in `references/Hexalith.Builds`): `uv run --locked --script --python 3.12 tools/render.py` (or `--check`).
+- Run targeted tests directly with stdlib `unittest` (not `pytest`): `python3 -B tools/tests/test_<name>.py -v` for stdlib-only suites, or `run-with-temp uv run --locked --script --python 3.12 tools/tests/test_<name>.py -v` (add `--offline` for zero-dependency suites) for PEP 723 locked suites.
+- Run full global checks (requires committed `builds-version`, `templates/`, `setup/`, and `rendered/` — uncommitted edits fail `check_committed_*`): `run-with-temp env UV_NO_CACHE=1 uv run --locked --script --python 3.12 tools/check_global.py` (add `--suites pin` for the 5 Builds-pin suites only).
+- Run full delivery validation (global checks plus anonymous live-`main` reads of all registered modules): `run-with-temp env UV_NO_CACHE=1 uv run --locked --script --python 3.12 tools/validate.py`.
+- Run the real duplicate-scan suite (requires `node`, `npm`, `pwsh`, and npm registry access): `run-with-temp env UV_NO_CACHE=1 uv run --locked --script --python 3.12 tools/tests/test_scan.py -v`. Commit edits before running `tools/scan.py --output DIR`, as it reads committed `HEAD` blobs.
+- Run the evidence checker locally with event env vars (no CLI flags, inspects committed `HEAD` only): `GITHUB_EVENT_NAME=pull_request GITHUB_SHA=$(git rev-parse HEAD) EVIDENCE_PR_BASE=<base-40-hex> python3 -I tools/check_evidence.py`.
 
-Git keeps decisions and identities, not raw output. A story record keeps the
-decision, exact source revisions (commit, tree and blob ids), digests, and run
-and artifact links. Raw logs, tree dumps, generated patches, packages, test
-results and earlier attempts stay in the producing Actions run or under
-`$TMPDIR`; record their digest and a one-line result instead. Code that tests
-or procedures execute lives under `tools/`, never under `_bmad-output/`. Files
-added under `_bmad-output/` stay under 256 KiB.
+## Conventions that differ from defaults
+
+- Keep coupled files in lockstep before committing:
+  - `templates/`, `setup/*.yml`, `builds-version`, or `builds-skip` -> re-run `tools/render.py` and commit `rendered/` together; removing a `setup/<Repo>.yml` also requires removing its entries from `tools/scan-coverage-gaps.json`.
+  - Any App-consuming workflow or selector script listed in `tools/app-workflow-policy.json` -> review and update `tools/app-workflow-policy.json` manually (the checker has no auto-regenerate mode).
+  - `tools/delivery_bootstrap.py` or `tools/delivery_runtime.py` for delivery -> push the commit first, then update `.github/workflows/deliver.yml` (`ref:`), `tools/tests/fixtures/delivery-bootstrap*`, and `tools/app-workflow-policy.json` together.
+  - `policies/maintenance/templates/` -> update the pinned SHA-256 hashes in `policies/maintenance/story-2-8.json`.
+- Never hand-edit `rendered/**`, `*.py.lock`, or `tools/jscpd/package-lock.json`, and never regenerate `*.py.lock` to make qualification pass; run `uv lock --script <script>` only when inline PEP 723 dependencies change.
+- Keep tests isolated from mutable repo state (enforced by `tools/tests/test_repository_inputs.py`): use local test fixtures or pinned Git objects instead of reading repo-root `setup/` or `rendered/`, read `builds-version` only inside the 5 `PIN_SUITES` in `tools/repository_inputs.py`, and never reference `_bmad-output/` from active non-prose code.
+- Keep `tools/tests/` suites free of `unittest.skip*` markers, and keep online `zizmor` audits enabled (never set `ZIZMOR_OFFLINE` or `ZIZMOR_NO_ONLINE_AUDITS` — `check_global.py` rejects them).
+
+## Known pitfalls
+
+- Initializing submodules recursively breaks worktrees and pulls unwanted nested trees — always pass `git -c submodule.recurse=false` (and run `bmad-loop plugins enable direct-submodules` when using worktree isolation). Fetch Builds fixture tags (`v5.1.0`, `v6.0.6`, `v6.1.0`, `v6.7.0`, plus `builds-version`) into `references/Hexalith.Builds` so renderer and `PIN_SUITES` tests find local Git blobs.
+- Advancing `builds-version` can introduce new `Hexalith.Builds` schema keywords or defaults that break `tools/render.py` and `tools/bump_runtime.py` — run `check_global.py --suites pin` whenever bumping `builds-version`.
+
+<!-- /bmad:context -->
