@@ -1,0 +1,153 @@
+{
+  "schema": "hexalith.story17-pre-adoption-qualification.v1",
+  "date": "2026-11-29",
+  "status": "qualified-branch-published-pre-adoption",
+  "authority": {
+    "approval": "_bmad-output/implementation-artifacts/spec-17-migrate-folders.md (Human decision, 2026-11-16)",
+    "procedure": "docs/pre-adoption-publication.md",
+    "adoption_status": "unadopted (no .github/hexalith-ci.json on base main)"
+  },
+  "sources": {
+    "cicd_base_head": "0bdf4a6dae4f26e1549987bf9391596cf12c1f8c",
+    "builds_tag": "v6.11.3",
+    "builds_commit": "e66d782a769ac98afca6ee347171de2df1137198",
+    "builds_guard_lock_blob": "26dd11b8b9627210faba13b9d14fb1a35ca0674a",
+    "builds_guard_lock_sha256": "6d5eb3e51a8cf1c7bdc0349444d8d09b4bc9f5a37d91447795008c09861fdb46",
+    "folders_repository": "Hexalith/Hexalith.Folders",
+    "folders_remote_branch": "story/17-python-hooks-and-runtime-fixes",
+    "folders_base_main": "aa54404301aacfdb716ff20160d16ea719219970",
+    "folders_head": "3f0b1b303c7a648f2406e16194f36d931e225bac",
+    "folders_tree": "39f179231419aa8747ecd665ac04122c88cff026",
+    "folders_direct_dependencies": {
+      "Hexalith.McpCli": "bb1cf41bd8cb736965d4b1ccedcd3f3ebd57d933",
+      "Hexalith.Memories": "0a7ed480eec50ab22faaa3c63070c25b290a54de",
+      "Hexalith.Platform": "7ff568d463ade91d9f3817d4b7688c8ce6b933e6",
+      "Hexalith.Tenants": "aeed5a8cdd16378f8202ab07bd2df64009b74640"
+    }
+  },
+  "checks": {
+    "owned_tree_preservation": {
+      "range": "aa54404301aacfdb716ff20160d16ea719219970..3f0b1b303c7a648f2406e16194f36d931e225bac",
+      "product_paths_changed": 19,
+      "owned_paths_changed": 0,
+      "result": "pass"
+    },
+    "released_audit_lint_v6_11_3": {
+      "builds_commit": "e66d782a769ac98afca6ee347171de2df1137198",
+      "result": "pass"
+    },
+    "released_guard_actions_v6_11_3": {
+      "builds_commit": "e66d782a769ac98afca6ee347171de2df1137198",
+      "result": "pass"
+    },
+    "released_commitlint_v6_11_3": {
+      "range": "aa54404301aacfdb716ff20160d16ea719219970..3f0b1b303c7a648f2406e16194f36d931e225bac",
+      "guard_lock_sha256": "6d5eb3e51a8cf1c7bdc0349444d8d09b4bc9f5a37d91447795008c09861fdb46",
+      "npm_ci_log_sha256": "a31f2b5ed80674ec49bd3216f5956352826052b64d9b1b460fc76d7b2e15154e",
+      "result": "pass"
+    },
+    "cicd_scan_discovery_and_gap_candidates": {
+      "files_selected": 15,
+      "powershell_errors": 0,
+      "python_candidate_gaps": 26,
+      "non_candidate_notes": 0,
+      "result": "pass"
+    },
+    "audited_release_restore": {
+      "solution": "Hexalith.Folders.CI.slnx",
+      "exit_code": 0,
+      "output_sha256": "013b32ff240342924e1f0c7cb154886db3eb1b2d440c23d24960a60d8c93af96",
+      "result": "pass"
+    },
+    "audited_release_build": {
+      "solution": "Hexalith.Folders.CI.slnx",
+      "flags": "-c Release -p:UseHexalithProjectReferences=false -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low -warnaserror -m:1",
+      "exit_code": 0,
+      "output_sha256": "7440b21b5d9f5085f3758ca18b1c6d45f9b933dd7acc41be00876d27beb7af7b",
+      "result": "pass"
+    },
+    "hook_contracts_tests": {
+      "command": "python3 -B tests/tools/run_complete_project_tests.py --project-name Hexalith.Folders.Contracts.Tests",
+      "summary": "Total: 789, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+      "exit_code": 0,
+      "output_sha256": "9812b77a924e03734f339ab70627a466d995949ee5f1c95eaff4eb45ab98d6cc",
+      "result": "pass"
+    },
+    "hook_client_tests": {
+      "command": "python3 -B tests/tools/run_complete_project_tests.py --project-name Hexalith.Folders.Client.Tests",
+      "summary": "Total: 446, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+      "exit_code": 0,
+      "output_sha256": "97110b868426d209614a4e0998c3da7fb885d02ca388c6c0de207ca4b28b2bec",
+      "result": "pass"
+    },
+    "hook_core_tests": {
+      "command": "python3 -B tests/tools/run_complete_project_tests.py --project-name Hexalith.Folders.Tests",
+      "summary": "Total: 2632, Errors: 0, Failed: 0, Skipped: 0, Not Run: 2",
+      "exit_code": 0,
+      "output_sha256": "e732887f595521193ecb5d87ba12a23aea0a992711ef50485a5c240b7e00123e",
+      "result": "pass"
+    },
+    "hook_server_tests_and_keycloak_spi": {
+      "command": "python3 -B tests/tools/run_complete_project_tests.py --project-name Hexalith.Folders.Server.Tests",
+      "summary": "Total: 1618 (1607 non-explicit + 11/11 live Keycloak 26.6.4 --sdk-assembly controls), Errors: 0, Failed: 0, Skipped: 0",
+      "exit_code": 0,
+      "output_sha256": "ba1827ac5b55ad8bd3e3c2fa59ad18a87094547a4e2c04ff9f39b6fd0a4aad00",
+      "result": "pass"
+    },
+    "hook_apphost_tests_and_keycloak_cohort": {
+      "command": "python3 -B tests/tools/run_complete_project_tests.py --project-name Hexalith.Folders.AppHost.Tests",
+      "summary": "Total: 193 (177 model-only + 5/5 live Keycloak 26.6.4 --apphost-assembly consumer-cohort controls), Errors: 0, Failed: 0, Skipped: 0",
+      "exit_code": 0,
+      "output_sha256": "5282c72293072f241ffc95c3a84dd03ac797fe0ddca989453346b95610050dca",
+      "result": "pass"
+    },
+    "hook_ui_e2e_tests": {
+      "command": "python3 -B tests/tools/run_complete_project_tests.py --project-name Hexalith.Folders.UI.E2E.Tests",
+      "summary": "Total: 64, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+      "exit_code": 0,
+      "output_sha256": "47d4825e84155e6700d4d8b5ed21234a0a0a6e138e806bf3a28d7decc1925e86",
+      "result": "pass"
+    },
+    "hook_release_packages": {
+      "command": "python3 -m scripts.tests.test_release_packages",
+      "summary": "Ran 5 tests, OK",
+      "exit_code": 0,
+      "output_sha256": "7d674d73acbb43674318c4638a47092ab76cb59a502c175b751e1a2c7d2747c4",
+      "result": "pass"
+    },
+    "hook_capacity_smoke": {
+      "command": "python3 -B tests/tools/run_capacity_smoke_ci_gates.py",
+      "exit_code": 0,
+      "output_sha256": "34fe1458dda0c06f2684d4edcc1a5ebb7b3354a8cca6037d456218342292c713",
+      "result": "pass"
+    },
+    "hook_capacity_calibration": {
+      "command": "python3 -B tests/tools/run_capacity_calibration_gates.py",
+      "summary": "CAPACITY-CALIBRATION status=passed",
+      "exit_code": 0,
+      "output_sha256": "e5d776d8e49a3d0cb2ce4f8519cdc4e4a53177059ca382a10eccc426101b3d88",
+      "result": "pass"
+    },
+    "hook_nightly_drift": {
+      "command": "python3 -B tests/tools/run_nightly_drift_gates.py --provider-profile pinned-snapshots",
+      "exit_code": 0,
+      "output_sha256": "2065f9d077a7c7ad415afc8b6b539e14b8a4dec859ba03b5ca01a3c7df535b2e",
+      "result": "pass"
+    },
+    "hook_nightly_forgejo_alpine_smoke": {
+      "command": "python3 -B tests/tools/run_forgejo_smart_http_alpine_smoke.py",
+      "context": "clean nightly-hook checkout (matching release.yml without prior CI.slnx build)",
+      "summary": "Forgejo 16.0.3 (Total: 1, Failed: 0, Skipped: 0) and Forgejo 15.0.7 (Total: 1, Failed: 0, Skipped: 0)",
+      "exit_code": 0,
+      "output_sha256": "fced93fe356f3ad133afb66c621f2e424b08985fe1223c81fd4c81797ecf0dfd",
+      "result": "pass"
+    }
+  },
+  "publication": {
+    "profile": "/home/administrator/.config/gh-module-agent",
+    "remote_ref": "refs/heads/story/17-python-hooks-and-runtime-fixes",
+    "remote_commit_verified": "3f0b1b303c7a648f2406e16194f36d931e225bac",
+    "claims_adoption": false,
+    "claims_hosted_ci_or_nightly": false
+  }
+}
