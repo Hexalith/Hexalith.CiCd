@@ -823,6 +823,20 @@
     {
       "module": "Hexalith.McpCli",
       "path": "tools/live-topology/run-vectors.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "line_sha256": "2c7edb0a9b38dbead2fbc88721cd79b490c4d90502a14c2e172eba5376f27b4d",
+      "caller_sha256": [
+        "a1d3d6fcb499ee8fe001dd616fca26e463f94b3af7f0972431beeb2e6377d9da"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-30"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "tools/live-topology/run-vectors.py",
       "diagnostic": "local-script discovery: unresolved computed subprocess env",
       "line_sha256": "2c7edb0a9b38dbead2fbc88721cd79b490c4d90502a14c2e172eba5376f27b4d",
       "caller_sha256": [],

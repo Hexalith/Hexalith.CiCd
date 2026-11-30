@@ -2,7 +2,7 @@
 title: '15 — Migrate McpCli'
 type: 'chore'
 created: '2026-11-16'
-status: 'in-progress'
+status: 'in-review'
 baseline_commit: 'd3f3ef864c08cd89e390246d1a5d1dedffc4a92b'
 route: 'dispatch'
 review_loop_iteration: 1
@@ -73,6 +73,15 @@ For McpCli product-preparation pushes before actual App adoption only, authorize
 
 ## Implementation Notes
 
+- 2026-11-30 — Replayed the committed gap record and the current Builds
+  `v6.12.1` perimeter from local Git objects. The locally tracked McpCli
+  delivery commit `01c5f6057e3d7171adde1f1551b3ce986408eefa` matched all 17
+  perimeter entries. Its scan row matched 49 of 50 diagnostics individually
+  and was rejected on the `run-vectors.py` caller at line 199. Task 7 remains
+  open for that diagnostic and same-SHA hosted acceptance. The
+  [acceptance receipt](../specs/spec-cicd/evidence/15/acceptance.json) records
+  exact inputs, local qualification, and the hosted evidence required.
+
 - 2026-11-29 — Added the 11 statement- and caller-pinned entries from the
   follow-up decision. The local replay matched 51/51 diagnostics at
   `6c9826bfc75e906959e03f893db6df50e6b0069d` and
@@ -118,6 +127,16 @@ For McpCli product-preparation pushes before actual App adoption only, authorize
   session is continuing ordered provisioning; all task checkboxes remain open.
 
 ## Spec Change Log
+
+- 2026-11-30 — Human approved one exact `Hexalith.McpCli` scan coverage gap
+  at `tools/live-topology/run-vectors.py:99`, caller line 199, observed at live
+  McpCli `main` `01c5f6057e3d7171adde1f1551b3ce986408eefa`. Bind the unresolved
+  computed working-directory diagnostic to statement SHA-256
+  `2c7edb0a9b38dbead2fbc88721cd79b490c4d90502a14c2e172eba5376f27b4d`
+  and caller SHA-256
+  `a1d3d6fcb499ee8fe001dd616fca26e463f94b3af7f0972431beeb2e6377d9da`.
+  The approval covers one occurrence. Task 7 still requires same-SHA hosted
+  CI and CAP-13 evidence.
 
 - 2026-11-29 — Human requested a local digest-pinned gap refresh for the 11
   unmatched diagnostics recorded at McpCli `6c9826bfc75e906959e03f893db6df50e6b0069d`
@@ -215,6 +234,26 @@ For McpCli product-preparation pushes before actual App adoption only, authorize
 | R3-B9 | blind | _bmad-output/specs/spec-cicd/evidence/15/acceptance.json (`coverage_gap_refresh`) | omits prior `HEAD:tools/scan-coverage-gaps.json` SHA-256, updated Git blob ID, explicit naming of the 1 removed obsolete entry, key-level confirmation of the 22 preserved entries, and `scan_gap_candidates.py` generation provenance | low | patch | Confirmed directly in `acceptance.json:148-193`; trivial direct provenance additions. |
 | R3-B10 | blind | _bmad-output/implementation-artifacts/spec-15-migrate-mcpcli.md:33,66,76 | ambiguous revision labels equating `f6e05606`, `47b76b7c`, and `744464f7` as "live McpCli `main`" | low | rejected | Per `step-04-review.md:86`, reject any finding whose fix is to edit this build's spec; line 33 is inside `<frozen-after-approval>` and `acceptance.json` already labels each commit's exact role. |
 | R3-B11 | blind | _bmad-output/specs/spec-cicd/evidence/15/acceptance.json (`offline_discovery_and_match_gaps`) | calls `match_gaps` directly without also exercising `nightly_acceptance.scan_row_problems` or checking `53/54` match against `4514b24d` | low | patch | Confirmed directly in `acceptance.json:194-244`; adding `scan_row_problems` replay results and digests strengthens offline verification. |
+
+2026-11-30 — Three review layers inspected the local acceptance checkpoint.
+
+| ID | Layer | Location | Finding | Verdict | Route | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| R4-B1 | blind | `acceptance.json` perimeter | The current comparison stopped at a tag available in a sibling checkout. | medium | patch | The sibling Builds tag resolved to the exact CiCd gitlink. The full replay found four differences at the registered McpCli pin and zero at the locally tracked delivery commit. |
+| R4-B2 | blind | `acceptance.json` qualification | Current render and validator suites stopped before checking the selected contract. | medium | patch | With the local `v6.12.1` tag installed in a disposable checkout, locked render passed and the 53 renderer and 80 validator tests passed. |
+| R4-B3 | blind | `acceptance.json` Builds prepare | One prepare fixture lacked a final verdict. | low | patch | The original invocation stopped after 39 pass markers. The current-tag loopback fixtures passed, and the receipt reports the full suite and Windows path fixture timeouts. |
+| R4-B4 | blind | `acceptance.json` controlled native tests | Current live operation selectors need a built Release integration assembly. | low | patch | A lane-suite probe could not run the selector subtests without the assembly. This checkpoint records controlled tests and leaves exact-SHA hosted runtime proof open. |
+| R4-B5 | blind | `acceptance.json` qualification | Focused check counts alone obscure the selectors. | low | patch | The receipt identifies the selected cases and commands used for local checks. |
+| R4-B6 | blind | `acceptance.json` discovery | The synthetic row and focused scanner tests exercise neither live scan acquisition nor cross-module duplicate detection. | medium | patch | The synthetic report supplies an empty findings list. The receipt records the remaining full detector and independent hosted scan requirements. |
+| R4-B7 | blind | `acceptance.json` current row | The generic row failure can obscure the decisive refusal. | low | patch | The row matcher refused the new `run-vectors.py` caller and yielded no accepted gap list, although 49 sites matched individually. |
+| R4-B8 | blind | `acceptance.json` unmatched diagnostic | The caller evidence lacked a disposition and isolation requirements. | low | patch | The receipt records the calculated working directory and the behavior a qualified fix must preserve. |
+| R4-B9 | blind | `acceptance.json` evidence qualification | The event checker verdict applies only to the historical committed gap refresh. | low | patch | The checker reads committed objects. The current worktree received JSON, size and diff checks, and candidate event verification remains pending. |
+| R4-B10 | blind | Story 15 implementation notes | The prior notes describe earlier observations. | low | rejected | The finding's proposed fix edits the story spec. Historical observations remain dated. |
+| R4-B11 | blind | `acceptance.json` hosted blockers | The handoff omits the identity of the deciding scan. | medium | patch | `docs/duplicate-scan.md` requires the first qualifying completed independent run, its attempt, and the exact artifact identity and dispatch SHA. |
+| R4-E1 | edge-case | `acceptance.json` gap provenance | Matching a digest and documenting approval require different evidence. | low | patch | The spec change log records the human request for the 11 exact additional entries committed in `013af76bdd84e2c0fa1aa43d974f8434ceeaad77`. The current diagnostic is unmatched. |
+| R4-E2 | edge-case | `acceptance.json` live cohort | A green current run would cover a different live cohort from adoption. | medium | patch | McpCli Story 5.27 approved eight live plans in place of 22 and retained all 25 conformance vectors. Both counts agree with the corresponding Git trees. |
+| R4-E3 | edge-case | `tools/scan_discovery.py` pinned commands | A later acquired pinned source might invalidate a prior fixed Docker command proof. | maybe-false | defer | Acquisition extends `self.items`. The final recheck covers other command proofs. Establish reachability with an authorized pinned source and a regression test. The McpCli replay required no pinned-source acquisition. |
+| R4-V1 | verification gap | McpCli `scripts/product_ci.py` | Current tests can pass after removal of the controller's post-consumer package check. | medium | defer | The reviewer verified that all 18 selected tests passed with the check removed from a disposable exact-pin copy, while a controller-boundary mutation distinguished intact and changed code. The controlled Story 15 fixture exercises the helper directly. |
 
 ## Verification
 

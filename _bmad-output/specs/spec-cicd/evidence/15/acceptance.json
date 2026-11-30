@@ -723,9 +723,9 @@
     }
   },
   "blockers": [
-    "Review the local 11-site digest refresh and confirm its match against the live McpCli main revision used for acceptance. Both b82657a2 and the committed CiCd pin 6c9826bf passed the local row replay with the refresh.",
-    "Verify green hosted CI (Linux native live with linux-census, Windows and macOS) on the exact live McpCli main SHA used for acceptance. CI 46279260422 on the observed live main b82657a2 was in progress; its full 17-entry AD-4 perimeter comparison passed locally. Earlier CI failures and successes are recorded under hosted_and_gap_refresh_20261129.",
-    "Record a qualifying CAP-13 central nightly.yml run (scheduled or workflow_dispatch with qualify-bump false), its deciding independent scan.yml run on CiCd main, and the exit-0 tools/nightly_acceptance.py verdict for the same green McpCli SHA. The qualifying release outcome must publish Hexalith.McpCli and Hexalith.McpCli.Abstractions or validly report nothing to release. Any push or dispatch from this local work requires human go-ahead."
+    "Qualify the local, owner-approved gap for tools/live-topology/run-vectors.py:99, caller line 199, through the hosted scan for the eventual green McpCli revision. Both committed inputs and the local census amendment tree matched all 50 diagnostics in replay. See approved_caller_gap_20261130.",
+    "McpCli main 01c5f605 passed the full v6.12.1 perimeter but both hosted CI attempts failed the Linux census. Owner-approved amendment 1.0.23 passed the stock census in a disposable checkout and is recorded in local McpCli commit fcf96397. Hosted Linux native, Windows and macOS still need to qualify the amended source. See hosted_ci_readback_20261130.",
+    "Record the qualifying CAP-13 Nightly run, its first qualifying completed independent Scan, and the exit-0 tools/nightly_acceptance.py verdict for the same green McpCli SHA. Follow local_checkpoint_20261130.hosted_acceptance_required. Any push or dispatch from this local work requires human go-ahead."
   ],
   "duplicate_scan_resolution": {
     "recorded_at": "2026-11-27T02:05:00+01:00",
@@ -1728,6 +1728,446 @@
           }
         ]
       }
+    }
+  },
+  "local_checkpoint_20261130": {
+    "recorded_at": "2026-11-30T13:40:25+01:00",
+    "scope": "Exact-revision evidence uses local committed Git objects and controlled tests. Module-scope validation made anonymous read-only main probes without pinning an acceptance SHA. The earlier AD-21 readback and hosted run metadata retain their original observation scope. The exact hosted main SHA, hosted CI, independent Scan and CAP-13 acceptance remain unverified.",
+    "cicd_sha": "8de9061059e5d85d79f8c8b739d9c96efb8c6a32",
+    "cicd_tree": "90f7de4a61a449cc2b766692e3cfa85a1a5f5cb6",
+    "mcpcli_sha": "2a3f3fef7c79ef4c5ccc6f9cc2b4c90343d79af2",
+    "mcpcli_tree": "9c24cfb5a0f2d5e0303a87d1f089b715e88eba8f",
+    "mcpcli_revision_source": "The committed CiCd gitlink and refs/remotes/origin/main in references/Hexalith.McpCli resolve to this revision.",
+    "mcpcli_local_delivery": {
+      "revision_source": "refs/remotes/origin/main in the sibling ../mcpcli checkout",
+      "sha": "01c5f6057e3d7171adde1f1551b3ce986408eefa",
+      "tree": "3582fc600f6c5fcc3af86869128ef423580fe809",
+      "subject": "build(cicd): apply 8de9061059e5d85d79f8c8b739d9c96efb8c6a32 from Hexalith.CiCd"
+    },
+    "python": "3.14.4",
+    "uv": "0.11.16",
+    "gap_record": {
+      "blob": "96e9a2e20a31b3f062fdc2f057d281b6d2cc3408",
+      "sha256": "6b8928e14ac00254a0e8f2ca385372159686247ca1fadd9dd93cf811eeaf552f",
+      "approved_refresh_sha": "227203623cc778ae7d9d838b692d5abfdfb75bdc",
+      "approved_refresh_sha256": "b6fa6b92a09ac3116cf05b266619e5554f920ef8c32e55edda20aa7ec2ef7274",
+      "approved_mcpcli_entries": 52,
+      "approved_mcpcli_occurrences": 54,
+      "approved_mcpcli_entries_by_decision_date": {
+        "2026-11-26": 22,
+        "2026-11-29": 30
+      },
+      "current_mcpcli_entries": 63,
+      "current_mcpcli_occurrences": 65,
+      "byte_comparison": "All 52 approved McpCli entries and all eight Works entries retain their exact entry bytes.",
+      "follow_up_decision": "On 2026-11-29 the human requested a refresh using the exact statement and caller digests for the 11 diagnostics then unmatched. The 11 entries were committed at 013af76bdd84e2c0fa1aa43d974f8434ceeaad77.",
+      "follow_up_decision_reference": "../../../../implementation-artifacts/spec-15-migrate-mcpcli.md#spec-change-log"
+    },
+    "discovery": {
+      "method": "Use Discovery, scan.error_sources, coverage_gaps, match_gaps and scan_row_problems with the canonical row encoding in current_revision_replay_20261129. Replay the original three targets and negative control with the tools and gap record from 22720362. Replay the other revisions with the tools and gap record from 8de90610. Each synthetic report contains only the McpCli row and has empty run-level errors and duplicate findings.",
+      "current_scan_discovery_blob": "a388bf95c394c5a9a8beeee1a5af4098d90772c8",
+      "approved_revision_results": "All three approved revisions in current_revision_replay_20261129 again matched 54/54 with zero unused occurrences. All three historical 17-entry perimeter outputs and the four scan row digests reproduced. The negative control 4514b24d matched 53/54 and was rejected on the obsolete verify-central-release.py caller.",
+      "follow_up_results": "6c9826bf and b82657a2 again matched 51/51 with 14 unused entries and no acceptance problems. Both discovery row digests reproduced.",
+      "current_pin": {
+        "complete": true,
+        "selected_files": 45,
+        "diagnostics": 50,
+        "observations": 0,
+        "individually_matched_occurrences": 49,
+        "individually_unused_occurrences": 16,
+        "row_sha256": "669f1df52c65bdf60dc9766f89b89ad0ef2839928e5fc7c6078e2b956a483775",
+        "unmatched": {
+          "path": "tools/live-topology/run-vectors.py",
+          "line": 99,
+          "diagnostic": "local-script discovery: forwarded wrapper call at line 199: unresolved computed subprocess cwd",
+          "line_sha256": "2c7edb0a9b38dbead2fbc88721cd79b490c4d90502a14c2e172eba5376f27b4d",
+          "caller_line": 199,
+          "caller_sha256": "a1d3d6fcb499ee8fe001dd616fca26e463f94b3af7f0972431beeb2e6377d9da",
+          "caller_blame_sha": "bb1cf41bd8cb736965d4b1ccedcd3f3ebd57d933",
+          "caller_blame_subject": "perf(live): reduce live vector plans and optimize isolation"
+        }
+      },
+      "local_delivery": {
+        "row_sha256": "6027f327f8e5a198e417c5b982d02a7cea7710ac6151e443e5b5d3ada259843a",
+        "result": "The delivered revision reproduced the pin's complete discovery: 45 files, 50 diagnostics, zero observations, 49 individually matched occurrences, 16 individually unused occurrences and the same one unmatched caller with identical statement and caller digests."
+      },
+      "row_acceptance_for_pin_and_local_delivery": {
+        "scan_row_accepted": false,
+        "accepted_gaps": null,
+        "generic_row_failure": "The first diagnostic cited by the generic failure is scripts/paired_release.py:15 (unsupported Python process/import API: importlib.util.spec_from_file_location), which has an existing approved gap.",
+        "match_refusal": "The separate match refusal identifies tools/live-topology/run-vectors.py:99, caller line 199. Its statement and caller combination is absent from the committed record."
+      },
+      "unmatched_site_disposition": "Line 199 forwards the scheduler's outcome command to the Popen at line 99. The subprocess starts at ROOT, the repository root derived from __file__, and passes per-operation output through arguments and environment. Discovery cannot prove the working-directory binding through this caller. Preserve the repository-root launch, private run directories, fail-fast cleanup and fail-closed discovery in any authorized change."
+    },
+    "perimeter": {
+      "perimeter_py_blob": "6049279065c27a36ff16f09184375a7fbe480e64",
+      "perimeter_py_sha256": "c467869ace3d46d125d0c9fbc237afafc1594f242332c2f5b59cc1259cc88d44",
+      "output_encoding": "Canonical comparison object defined in hosted_and_gap_refresh_20261129.full_perimeter_compare. The entry count and kinds describe the selected comparison.",
+      "v6_11_3_policy": {
+        "cicd_sha": "9300e38232008898ee092f969d70d6eaf086e83b",
+        "cicd_tree": "2fea0e23698f53c42af433587f9f05dfcc2aa8d8",
+        "mcpcli_builds_gitlink": "e66d782a769ac98afca6ee347171de2df1137198",
+        "entries": 17,
+        "drift_count": 0,
+        "output_sha256": "61141a1808c98c34d8b1321ef5e3a13f73a808d259c3dd4ad383580668e69ef6"
+      },
+      "v6_12_1_policy": {
+        "cicd_sha": "8de9061059e5d85d79f8c8b739d9c96efb8c6a32",
+        "builds_tag_source": "refs/tags/v6.12.1 in the sibling ../builds checkout",
+        "builds_commit": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+        "builds_tree": "5d35e16bf77356d9f2942277237049742d72647d",
+        "entries": 17,
+        "current_pin": {
+          "drift_count": 4,
+          "content_drift_paths": [
+            ".github/hexalith-ci.json",
+            ".github/workflows/ci.yml",
+            ".github/workflows/release.yml"
+          ],
+          "gitlink_drift_path": "references/Hexalith.Builds",
+          "output_sha256": "e242c35f642728cae402b81b0ed20798fdb7f427100c4c836b19a0e4dc267f79"
+        },
+        "local_delivery": {
+          "drift_count": 0,
+          "output_sha256": "350b4fce5a120cd70f1d757e463b395aa8aa566202e6970b9d55b970dada534a"
+        }
+      }
+    },
+    "hosted_acceptance_required": {
+      "candidate_scope": "01c5f605 is a locally tracked delivery commit. Confirm the exact live McpCli main SHA before tying the hosted results to this delivery.",
+      "cohort": "McpCli Story 5.27 commit bb1cf41bd8cb736965d4b1ccedcd3f3ebd57d933 reduced the approved live plans from the migration's original 22 to eight while retaining 25 conformance vectors. Hosted Linux at 01c5f605 must verify all eight current plans, the independent shared-head boundary and gateway smoke cases, and linux-census. The same SHA needs green Windows and macOS product jobs.",
+      "nightly": "Use a qualifying central Nightly on main (scheduled or workflow_dispatch with qualify-bump false). Its dispatch SHA must match green hosted CI and the full AD-4 perimeter. Its release outcome must publish Hexalith.McpCli and Hexalith.McpCli.Abstractions or validly report nothing to release.",
+      "scan": "Use the current attempt of the first qualifying completed independent Scan on CiCd main after Nightly starts, ordered by creation time and run ID, with a row for that exact dispatch SHA. An earlier deciding failure or duplicate involving McpCli still controls if a later Scan passes.",
+      "receipt": "Record the exact dispatch SHA, Nightly and deciding Scan run IDs, attempts and creation timestamps, artifact names, IDs and SHA-256 digests, and the exit-0 nightly_acceptance.py verdict.",
+      "acceptance_rules": "../../../../../docs/duplicate-scan.md"
+    },
+    "qualification": {
+      "cicd_nightly_acceptance": {
+        "tests_passed": 64,
+        "exit_code": 0,
+        "output_sha256": "d09bf00be632a194ba1340b88be39229d9828bb94b564b1cac4c3ebbf73482f1"
+      },
+      "cicd_nightly_workflow": {
+        "tests_passed": 34,
+        "exit_code": 0,
+        "output_sha256": "a0f4ab6baa2f00e899d0c1e11ff9b40de101d96a8fb15a3d67cb860532491399"
+      },
+      "cicd_repository_inputs": {
+        "tests_passed": 40,
+        "exit_code": 0,
+        "output_sha256": "f0133a6ca0df2dd759acc3574c026f02d5b6d030c0c2ea469f563eb05054ba81"
+      },
+      "cicd_scan_regressions": {
+        "tests_passed": 88,
+        "exit_code": 0,
+        "output_sha256": "26658026e831006c1a20d907d97b5720cca8ac67e3c06d6fad873e609294c497",
+        "command": "run-with-temp env GIT_NO_LAZY_FETCH=1 GIT_ALLOW_PROTOCOL=file python3.14 -B tools/tests/test_scan.py PowerShellDiscoveryTests LauncherDiscoveryTests TestBoundaryTests UnittestEnvironmentProofTests ImportIndexTests NameReachTests ReviewedProofGapTests ComputedProcessContextTests ErrorSourceTests",
+        "scope": "Offline process and source discovery, import boundaries, reviewed proof gaps and source digests. The full registry-backed duplicate detector suite is pending for this checkpoint."
+      },
+      "cicd_evidence_fixtures": {
+        "tests_passed": 8,
+        "exit_code": 0,
+        "output_sha256": "de03462c8054a9a7aab645cd0fb68f11857ebfb2f6971941e973eecbcc334403"
+      },
+      "approved_refresh_evidence_policy": {
+        "candidate_sha": "227203623cc778ae7d9d838b692d5abfdfb75bdc",
+        "base_sha": "5fd517494e54196bc1ff2f7029263605c249ce4d",
+        "exit_code": 0,
+        "prospective_evidence_event": "Pending for this receipt. The event checker requires the committed candidate at the exact event SHA. The review boundary leaves the receipt uncommitted."
+      },
+      "builds_v6_11_3_ci_config": {
+        "tests_passed": 24,
+        "exit_code": 0,
+        "output_sha256": "e6564620df598f0c7388a459e537323a31ef403a57bc0fd63f784bcbcca6a821"
+      },
+      "builds_v6_11_3_ci_environment": {
+        "tests_passed": 45,
+        "exit_code": 0,
+        "output_sha256": "dd66586d8d88026965b069c6536c1f94ff8dfc7e0a1e521f777e0e86623d2b86"
+      },
+      "builds_v6_11_3_ci_prepare": {
+        "completed_with_pass_markers": 39,
+        "expected_tests": 40,
+        "wrapper_exit_code": 143,
+        "partial_output_sha256": "67154f366ac4368815b353d8f31218a1331c8023760f26abc748df8d222a5a0e",
+        "result": "Stopped the running PowerShell fixture at the local review handoff. The suite did not emit a final unittest verdict."
+      },
+      "controlled_mcpcli_native": {
+        "tests_passed": 5,
+        "exit_code": 0,
+        "output_sha256": "f5c3be334e8e93897966630b02ec035405eacb833bb323fac2cddb5429971cf5",
+        "command": "python3.14 -B tools/live-topology/test_ci.py CiHooksTests.test_prerequisite_failures_precede_source_builds CiHooksTests.test_source_failure_and_timeout_never_prepare_or_execute_live CiHooksTests.test_boundary_skip_or_wrong_case_cannot_grant_live_acceptance CiHooksTests.test_smoke_skips_missing_receipts_nonzero_and_cleanup_fail_closed CiHooksTests.test_sigterm_stops_detached_child_and_retains_failed_receipt_and_diagnostics",
+        "scope": "Controlled tests in a private archive of 2a3f3fef under run-with-temp with GIT_ALLOW_PROTOCOL=file and GIT_NO_LAZY_FETCH=1. Prerequisite refusal, source failure and timeout, case identity and skip refusal, cleanup proof and detached child cleanup with diagnostics. A separate test_lane.py probe lacked the built Release integration-test assembly for its eight operation-selector subtests. Hosted Linux live and platform results are pending."
+      },
+      "controlled_mcpcli_packages": {
+        "tests_passed": 2,
+        "exit_code": 0,
+        "output_sha256": "78bea38d8b590faee5ea84f433bbc23c1ebb7f6cfbe08e82871563de16ca23ac",
+        "command": "python3.14 -B scripts/tests/test_product_packages.py ProductPackageTests.test_extra_artifacts_and_symbol_packages_are_rejected_by_product_validation ProductPackageTests.test_product_receipt_rejects_package_mutation_during_consumer_build_and_symlink_receipts",
+        "scope": "Controlled tests in the same private archive of 2a3f3fef. Extra artifact and symbol package refusal, package-byte mutation during the consumer build and symlink receipt refusal."
+      },
+      "locked_render_v6_11_3": {
+        "cicd_sha": "9300e38232008898ee092f969d70d6eaf086e83b",
+        "exit_code": 0,
+        "output_sha256": "5c7d8a57b68e5dbc81795f6c8599627be5695fdcef4c611a36e39c0c68e979dc"
+      },
+      "cicd_validator_fixtures_v6_11_3": {
+        "cicd_sha": "9300e38232008898ee092f969d70d6eaf086e83b",
+        "tests_passed": 80,
+        "exit_code": 0,
+        "output_sha256": "13257b3b7a6a929e19db07f879620e002b41cf24a6a1b4763387329e875e95b9"
+      },
+      "cicd_renderer_fixtures_v6_11_3": {
+        "cicd_sha": "9300e38232008898ee092f969d70d6eaf086e83b",
+        "tests_passed_across_runs": 53,
+        "full_suite": {
+          "tests_passed": 52,
+          "exit_code": 1,
+          "reason": "The Git protocol restriction blocked the deliberate local promisor helper in the positive-control read.",
+          "output_sha256": "76ec1cb27fabc54d589ea5e2e665bc4c12ed1325417272b5c1078416466010b1"
+        },
+        "promisor_control_rerun": {
+          "tests_passed": 1,
+          "exit_code": 0,
+          "scope": "Allowed file access and the fixture's local helper protocol.",
+          "output_sha256": "fbc74d86a1c29f282f0bbca8249b80400f54bddff634788deaa06b3cbaf03852"
+        }
+      },
+      "v6_12_1_verification_inputs": {
+        "cicd_sha": "8de9061059e5d85d79f8c8b739d9c96efb8c6a32",
+        "workspace": "Disposable CiCd clone under run-with-temp. The cloned Builds fixture resolves v6.12.1 from ../builds.",
+        "command_prefix": "env GIT_ALLOW_PROTOCOL=file:fixture-missing uv run --offline --locked --script --python 3.14"
+      },
+      "locked_render_v6_12_1": {
+        "arguments_after_prefix": "tools/render.py --check",
+        "exit_code": 0,
+        "output_sha256": "5c7d8a57b68e5dbc81795f6c8599627be5695fdcef4c611a36e39c0c68e979dc"
+      },
+      "cicd_renderer_fixtures_v6_12_1": {
+        "arguments_after_prefix": "tools/tests/test_render.py",
+        "tests_passed": 53,
+        "exit_code": 0,
+        "output_sha256": "ac82bc8d8b30672f99feff6814f7cb8ca5127508811f709986772b9eb57e278c"
+      },
+      "cicd_validator_fixtures_v6_12_1": {
+        "arguments_after_prefix": "tools/tests/test_validate.py",
+        "tests_passed": 80,
+        "exit_code": 0,
+        "output_sha256": "d62142d76da0c758168a47535bb0e1691e889d5a93b4c92a373f5f6820346385"
+      },
+      "builds_v6_12_1_ci_prepare": {
+        "builds_sha": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+        "full_suite": {
+          "command": "timeout 480s python3.14 -Bu Github/lib/tests/test_ci_prepare.py -v",
+          "exit_code": 124,
+          "result": "Timed out during a Windows fixture before a suite verdict. The file-only Git allowlist also blocked the loopback HTTP fixture transport.",
+          "partial_output_sha256": "0804653d76c36ad3ce5f8a14e3a5557b652be1da67da0470012ebf77241fece0"
+        },
+        "loopback_gitlink_fixtures": {
+          "selectors": [
+            "PrepareTests.test_linux_entrypoint_initializes_recorded_direct_gitlinks_before_build",
+            "PrepareTests.test_macos_initializes_recorded_direct_gitlinks_with_windows_policy_present",
+            "PrepareTests.test_windows_initializes_recorded_direct_gitlinks_before_product_commands"
+          ],
+          "scope": "Used the same suite entry point and allowed file and loopback HTTP fixture transports.",
+          "tests_passed": 3,
+          "exit_code": 0,
+          "output_sha256": "6f838c563343aab9ccb037f576f8363aa3af24b2cdad361bf56165e80c38e1da"
+        },
+        "windows_unsafe_paths_fixture": {
+          "selector": "PrepareTests.test_windows_unsafe_missing_or_outside_paths_fail_before_sdk_and_product",
+          "timeout_seconds": 180,
+          "exit_code": 124,
+          "partial_output_sha256": "04c69a8ad1ccb05967fc510ef4e32e220359d1d2460906031f578516c213e6ff"
+        }
+      },
+      "check_global_module_scope": {
+        "arguments_after_prefix": "tools/check_global.py --scope module",
+        "exit_code": 1,
+        "passed": [
+          "App workflow inventory",
+          "reviewed coverage gaps",
+          "committed render inputs",
+          "committed render",
+          "render reproducibility",
+          "schemas and caller interfaces"
+        ],
+        "online_checks_unverified": [
+          "immutable delivery bootstrap",
+          "acceptable Builds publication",
+          "workflow lints"
+        ],
+        "scope": "The three online checks require a read-only GitHub token. Module scope omits tool suites.",
+        "output_sha256": "2028016c199271462bb7da42ba0976747d651071fe599388d97bfb7415a5c3ab"
+      },
+      "committed_direct_gitlinks": {
+        "method": "Call tools/validate.py check_submodule for each registered module against committed HEAD without the module-clone entry point.",
+        "passed": 7,
+        "exit_code": 0
+      },
+      "validate_module_scope": {
+        "arguments_after_prefix": "tools/validate.py --scope module",
+        "exit_code": 1,
+        "result": "All seven registered modules passed the anonymous read-only main probes. Validation's Git adapter sanitizes the inherited GIT_ALLOW_PROTOCOL. The probes used moving main refs and establish no exact acceptance SHA. The global verdict remained false because the read-only token was unavailable for the three online checks.",
+        "output_sha256": "1aea3c343f8cb0268f9cd55bb68886d0e26dfb3207279bb2066cbfdbe063b07d"
+      }
+    }
+  },
+  "hosted_ci_readback_20261130": {
+    "observed_at": "2026-11-30T12:55:45Z",
+    "cicd_main_sha": "8de9061059e5d85d79f8c8b739d9c96efb8c6a32",
+    "mcpcli_main_sha": "01c5f6057e3d7171adde1f1551b3ce986408eefa",
+    "builds_gitlink": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+    "workflow": "ci.yml",
+    "job": "ci / Build and tests",
+    "failed_step": "After unit tests hook",
+    "failed_command": "scripts/product_ci.py linux-census",
+    "exit_code": 1,
+    "skipped_jobs": ["windows-windows-product", "windows-macos-product"],
+    "log_digest_encoding": "SHA-256 of UTF-8 text returned by the GitHub job log connector.",
+    "runs": [
+      {
+        "id": 46417946528,
+        "attempt": 1,
+        "event": "push",
+        "created_at": "2026-11-30T12:22:04Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "failed_job_id": 141845359056,
+        "failed_job_url": "https://github.com/Hexalith/Hexalith.McpCli/actions/runs/46417946528/job/141845359056",
+        "job_log_sha256": "932a7eab0ca113157effaaa80bd08b2ea86d21fed884fa5a9c0a979c824c37ce"
+      },
+      {
+        "id": 46418015530,
+        "attempt": 1,
+        "event": "workflow_dispatch",
+        "created_at": "2026-11-30T12:22:31Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "failed_job_id": 141845606134,
+        "failed_job_url": "https://github.com/Hexalith/Hexalith.McpCli/actions/runs/46418015530/job/141845606134",
+        "job_log_sha256": "3674f8ac66594b4a9032beab6703d6fc4e2e440338ed24835f4b0c7389b99fed"
+      }
+    ],
+    "shared_drift_errors_in_references_Hexalith_Builds": {
+      "excluded-fixture-source-drift": [
+        ".github/workflows/domain-release.yml",
+        "Github/publish-containers/publish-containers.sh",
+        "Tools/package-version-audit.json"
+      ],
+      "excluded-source-revision-drift": [
+        "Tools/test-g4-packaged-platform-loader.ps1",
+        "Tools/test-g4-tool-package-contracts.ps1",
+        "Tools/test-platform-version-catalog.ps1"
+      ]
+    },
+    "disposition": "The two runs rejected the same six exact census bindings at the same Builds revision. The Linux hook stopped before native preparation. The unmatched scan caller remains a separate acceptance blocker.",
+    "census_amendment_proposal": {
+      "path": "census-amendment-1.0.23-proposal.json",
+      "sha256": "db06876bd7239c24c5e602879df6065c97e5d2b700774727db008a93df0f422e",
+      "status": "pending_owner_approval",
+      "scope": "Six exact-file renewals at the inspected Builds commit and three complete EventStore project allowance renewals. Five Builds bodies are byte-identical to their prior approved bindings. The updated PE07 audit report has a new body and its catalog hash matches the committed catalog. That same catalog is the sole changed member in each of the three EventStore closures.",
+      "replay": {
+        "status": "passed",
+        "repositories": 18,
+        "errors": 0,
+        "rejected_surfaces": 0,
+        "canonical_report_sha256": "497c2998428a17911210fa7c235f0c25574193b908fecc6d4bd00f579f8fb302"
+      },
+      "evidence_secret_scan": {
+        "exit_code": 0,
+        "receipt_sha256": "745f87cae74e19e4593ad94463b47f35208306ad336e896a91b3ec1e0a78ce45"
+      }
+    },
+    "census_amendment_application": {
+      "version": "1.0.23",
+      "owner_approval_recorded_at": "2026-11-30T13:54:57+00:00",
+      "owner": "Requesting maintainer via explicit approval of the nine exact Story 15 renewals",
+      "approved_proposal_sha256": "db06876bd7239c24c5e602879df6065c97e5d2b700774727db008a93df0f422e",
+      "mcpcli_base_sha": "01c5f6057e3d7171adde1f1551b3ce986408eefa",
+      "status": "committed_local_candidate",
+      "worktree": "../mcpcli-story-15-census",
+      "mcpcli_candidate_sha": "fcf96397bde436a64b5e652ad8faa85b603dd77e",
+      "mcpcli_candidate_tree": "46e58937863294c63886dd28cbe533833683e02f",
+      "commit_message_sha256": "8a4fa1cd7c0604e0028d95c21dd8f55f19c9afe560d082642b099fe56b847a14",
+      "files": {
+        "tools/proprietary-surfaces/v1/amendments/1.0.23-approval.json": "75b6bc94870fd03d283725cefba1db3629c11e0a400231986e14201cea02a0bc",
+        "tools/proprietary-surfaces/v1/amendments/1.0.23.json": "ab62d9a4b0ba7155d67e961dd82a85b957eb0a34dbf8f7b8a04eaddc7b56b829",
+        "tools/proprietary-surfaces/v1/amendments.json": "b58bc3d1be7d6896c8deea53495a8497c261beba054445301f814cc2a4d8d51e"
+      },
+      "local_qualification": {
+        "scope": "Stock amendment loader and census check over the exact McpCli parent and 18 pinned direct root object stores. The validated file bytes were copied to the isolated McpCli worktree.",
+        "census_exit_code": 0,
+        "census_repositories": 18,
+        "census_errors": 0,
+        "census_rejected_surfaces": 0,
+        "census_report_sha256": "849a7cc588a969c5221a354eedb2cecebc77ffa6b1effc42379e33a3679e6b8f",
+        "fixture_tests_passed": 234,
+        "fixture_log_sha256": "a3c9f284d93cfe4661049a3278cedfed1cc61c7a89e8fe1091b1bde11d460193",
+        "evidence_secret_scan_exit_code": 0,
+        "evidence_secret_scan_sha256": "026701cd9ff9023003d0340fdf8d6cfc9a29df0182aff66829fba5377102b019"
+      }
+    }
+  },
+  "approved_caller_gap_20261130": {
+    "decision": {
+      "story": "15",
+      "date": "2026-11-30",
+      "question": "Do you approve adding the exact digest-pinned scan gap for run-vectors.py:199?",
+      "answer": "yes"
+    },
+    "scope": "One reviewed McpCli occurrence at tools/live-topology/run-vectors.py statement line 99, caller line 199. Discovery still reports this diagnostic. The exact approved statement and caller must both match for the module-row verdict.",
+    "cicd_base_sha": "8de9061059e5d85d79f8c8b739d9c96efb8c6a32",
+    "gap_record": {
+      "path": "tools/scan-coverage-gaps.json",
+      "before_sha256": "6b8928e14ac00254a0e8f2ca385372159686247ca1fadd9dd93cf811eeaf552f",
+      "after_sha256": "42f13ae0cff74e62f49e4322d7577c4530d0288f695a22dbdc7fe55a293cce5b",
+      "after_blob": "fdbc6c11f751d8746962d4492395c24b49c8505f",
+      "mcpcli_entries": 64,
+      "mcpcli_occurrences": 66,
+      "byte_check": "Removing the one inserted record recovers the exact earlier file bytes."
+    },
+    "entry": {
+      "path": "tools/live-topology/run-vectors.py",
+      "statement_line": 99,
+      "caller_line": 199,
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "line_sha256": "2c7edb0a9b38dbead2fbc88721cd79b490c4d90502a14c2e172eba5376f27b4d",
+      "caller_sha256": "a1d3d6fcb499ee8fe001dd616fca26e463f94b3af7f0972431beeb2e6377d9da",
+      "occurrences": 1
+    },
+    "verification": {
+      "python": "3.14.4",
+      "method": "Replay Discovery and scan.error_sources using the same row encoding as the prior checkpoint. Reproduce the new record with scan_gap_candidates.candidates. Both unmodified rows are refused by the old policy and accepted by scan_row_problems with the new policy.",
+      "replays": [
+        {
+          "mcpcli_sha": "2a3f3fef7c79ef4c5ccc6f9cc2b4c90343d79af2",
+          "row_sha256": "669f1df52c65bdf60dc9766f89b89ad0ef2839928e5fc7c6078e2b956a483775",
+          "selected_files": 45,
+          "matched_occurrences": 50,
+          "unused_occurrences": 16
+        },
+        {
+          "mcpcli_sha": "01c5f6057e3d7171adde1f1551b3ce986408eefa",
+          "row_sha256": "6027f327f8e5a198e417c5b982d02a7cea7710ac6151e443e5b5d3ada259843a",
+          "selected_files": 45,
+          "matched_occurrences": 50,
+          "unused_occurrences": 16
+        }
+      ],
+      "negative_controls": "Both revisions reject a modified statement digest, a modified caller digest and a second occurrence of the same error.",
+      "census_amendment_tree_probe": {
+        "base_commit": "01c5f6057e3d7171adde1f1551b3ce986408eefa",
+        "candidate_tree": "46e58937863294c63886dd28cbe533833683e02f",
+        "method": "Apply the three validated census amendment files in a private Git index and replay the resulting tree object without a commit.",
+        "row_sha256": "e9d783090ec230f249ed14b0b21f4b60b96fe5471e053013ab6a7305cf8019a0",
+        "selected_files": 45,
+        "matched_occurrences": 50,
+        "unused_occurrences": 16
+      },
+      "gap_schema_and_registered_modules_exit_code": 0,
+      "nightly_acceptance_tests_passed": 64,
+      "nightly_acceptance_output_sha256": "d93e549879309a2a700fa410c94f6896f2c143b91a349494416b71f6bd2ed98f"
     }
   },
   "local_gap_refresh_20261129": {
