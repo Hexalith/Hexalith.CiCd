@@ -241,7 +241,7 @@ GIT_READ_FLAGS = {
     "cat-file": {"-t", "-s", "-e", "-p", "--batch-check"},
     "diff": {"-z", "--exit-code", "--quiet", "--name-only", "--name-status", "--stat", "--raw", "--cached",
              "--staged", "--no-index", "--no-ext-diff", "--no-textconv", "--binary", "--no-renames",
-             "--end-of-options"},
+             "--end-of-options", "--ignore-submodules=none"},
     "show": {"-s", "--no-patch", "--format=", "--pretty=", "--no-ext-diff", "--no-textconv", "--name-only",
              "--name-status", "--end-of-options"},
     "archive": {"--format=tar", "--format=zip", "--prefix=", "--worktree-attributes"},
@@ -4962,21 +4962,34 @@ class Discovery:
         return variable(expression, invocation, ())
 
     @staticmethod
-    def git_data_argv(arguments):
+    def git_option_prefix(words):
+        """Return the subcommand index and directory operands of known Git global options."""
+        index, directories = 1, []
+        while index < len(words):
+            option = words[index]
+            if option == "--no-replace-objects":
+                index += 1
+            elif option == "-C" and index + 1 < len(words):
+                directories.append(words[index + 1])
+                index += 2
+            else:
+                break
+        return index, directories
+
+    def git_data_argv(self, arguments):
         """Prove the Git operation and its option boundaries without running Git."""
-        literal = lambda item: item.value if isinstance(item, ast.Constant) and isinstance(item.value, str) else None
-        if not arguments or literal(arguments[0]) != "git":
+        words = [item.value if isinstance(item, ast.Constant) and isinstance(item.value, str) else None
+                 for item in arguments]
+        if not words or words[0] != "git":
             return False
-        index = 1
-        while index + 1 < len(arguments) and literal(arguments[index]) == "-C":
-            index += 2
-        if index >= len(arguments):
+        index, _ = self.git_option_prefix(words)
+        if index >= len(words):
             return False
-        verb = literal(arguments[index])
+        verb = words[index]
         flags = GIT_READ_FLAGS.get(verb, GIT_LOCAL_FLAGS.get(verb))
         if flags is None:
             return False
-        words = [literal(item) for item in arguments[index + 1:]]
+        words = words[index + 1:]
         if verb == "rev-parse" and words == ["--local-env-vars"]:
             return True
         if verb == "remote":
@@ -5086,22 +5099,24 @@ class Discovery:
         for variant in variants:
             words = [item.value if isinstance(item, ast.Constant) and isinstance(item.value, str) else None
                      for item in variant]
-            index, directory = 1, cwd
-            while words[index:index + 1] == ["-C"] and words[index + 1] is not None:
-                if words[index + 1]:
-                    operand = words[index + 1]
-                    expanded, anchored = self.expand(operand, path, action)
-                    candidate = posixpath.normpath(posixpath.join("." if anchored else directory, expanded))
-                    if (candidate == ".." or candidate.startswith(("/", "../"))
-                            or re.match(r"^[A-Za-z]:/", candidate) or any(char in expanded for char in "$`*?{}~")):
-                        break
-                    try:
-                        directory = self.resolve(operand, path=path, cwd=directory, action=action, allow_root=True)
-                    except DeliveryError as error:
-                        raise DeliveryError("unsafe Git -C working directory: " + clean(error)) from None
-                    if directory in self.items and directory not in self.pins:
-                        raise DeliveryError("unsafe Git -C working directory: " + clean(directory))
-                index += 2
+            _, directories = self.git_option_prefix(words)
+            directory = cwd
+            for operand in directories:
+                if operand is None:
+                    break
+                if not operand:
+                    continue
+                expanded, anchored = self.expand(operand, path, action)
+                candidate = posixpath.normpath(posixpath.join("." if anchored else directory, expanded))
+                if (candidate == ".." or candidate.startswith(("/", "../"))
+                        or re.match(r"^[A-Za-z]:/", candidate) or any(char in expanded for char in "$`*?{}~")):
+                    break
+                try:
+                    directory = self.resolve(operand, path=path, cwd=directory, action=action, allow_root=True)
+                except DeliveryError as error:
+                    raise DeliveryError("unsafe Git -C working directory: " + clean(error)) from None
+                if directory in self.items and directory not in self.pins:
+                    raise DeliveryError("unsafe Git -C working directory: " + clean(directory))
             self.include([(line, word) for word in words if word is not None], path, directory, action,
                          self.bases(path, action, [cwd, directory]))
 

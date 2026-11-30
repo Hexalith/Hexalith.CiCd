@@ -2882,7 +2882,9 @@ class ScanTests(acceptance_tests.Harness):
             "subprocess.run(['git', 'ls-files', '-z', '--', path], cwd=root)\n"
             "subprocess.run(['git', 'status', '--porcelain'], cwd=root)\n"
             "subprocess.run(['git', 'cat-file', 'blob', oid], cwd=root)\n"
+            "subprocess.run(['git', '--no-replace-objects', 'cat-file', 'blob', oid], cwd=root)\n"
             "subprocess.run(['git', 'diff', '--exit-code', '--end-of-options', revision, '--', path], cwd=root)\n"
+            "subprocess.run(['git', 'diff', '--cached', '--name-only', '--ignore-submodules=none', '--'], cwd=root)\n"
             "subprocess.run(['git', 'show', '--end-of-options', revision, '--', path], cwd=root)\n"
             "subprocess.run(['git', 'archive', '--format=tar', '--', revision, *PATHS], cwd=root)\n"
             "subprocess.run(['git', 'remote', 'get-url', remote], cwd=root)\n"
@@ -2897,7 +2899,7 @@ class ScanTests(acceptance_tests.Harness):
             "    git('ls-tree', revision, '--', path)\n"
             "inspect(root)\n"
             "subprocess.run(['git', 'show', 'HEAD', '--', 'leaf.py'], cwd='cwd-only')\n"
-            "subprocess.run(['git', '-C', 'first', '-C', 'second', 'show', 'HEAD', '--', 'other.py'])\n"
+            "subprocess.run(['git', '-C', 'first', '--no-replace-objects', '-C', 'second', 'show', 'HEAD', '--', 'other.py'])\n"
         )
         report = self.coverage_case([("bash", "python3 entry.py", "")],
                                     {"entry.py": source, "cwd-only/leaf.py": COPY,
@@ -2910,11 +2912,15 @@ class ScanTests(acceptance_tests.Harness):
         cases = (
             ("['git', operation, 'HEAD']", "", "unsupported Git mode or unresolved Git options"),
             ("['git', '-c', 'submodule.recurse=false', 'rev-parse', 'HEAD']", "", "unsupported Git mode or unresolved Git options"),
+            ("['git', '--no-replace-objects', '-c', 'submodule.recurse=false', 'rev-parse', 'HEAD']", "", "unsupported Git mode or unresolved Git options"),
+            ("['git', '--no-replace-objects=true', 'rev-parse', 'HEAD']", "", "unsupported Git mode or unresolved Git options"),
+            ("['git', '--no-replace-objects', '-C']", "", "unsupported Git mode or unresolved Git options"),
             ("['git', 'config', '--get', 'remote.origin.url']", "", "unsupported Git mode or unresolved Git options"),
             ("['git', 'hook', 'run', 'pre-commit']", "", "unsupported Git mode or unresolved Git options"),
             ("['git', 'submodule', 'foreach', supplied]", "", "unsupported Git mode or unresolved Git options"),
             ("['git', 'custom-alias']", "", "unsupported Git mode or unresolved Git options"),
             ("['git', 'diff', '--ext-diff', '--', path]", "", "unsupported Git mode or unresolved Git options"),
+            ("['git', 'diff', '--ignore-submodules=all', '--', path]", "", "unsupported Git mode or unresolved Git options"),
             ("['git', 'diff', computed_option, 'HEAD', '--', path]", "", "unsupported Git mode or unresolved Git options"),
             ("['git', 'rev-parse', '--local-env-vars', mode]", "", "unsupported Git mode or unresolved Git options"),
             ("['git', 'rev-parse', '--local-env-vars=mode']", "", "unsupported Git mode or unresolved Git options"),

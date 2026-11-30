@@ -219,7 +219,9 @@ Recognized forms supply the exact working directory, import roots and language:
 - Python subprocess argv using the standard Git executable can read metadata
   with literal `rev-parse`, `ls-files`, `ls-tree`, `status`, `cat-file`,
   `diff`, `show`, `archive` and `remote get-url` and supported literal flags
-  (including `--binary` and `--no-renames` for `diff`).
+  (including `--binary`, `--no-renames` and `--ignore-submodules=none` for
+  `diff`). The literal global option `--no-replace-objects` can appear before
+  the subcommand, alongside `-C`.
   The literal `rev-parse --local-env-vars` query lists Git's repository-local
   environment variable names and takes no other operands or options.
   A computed `cwd` or `-C` operand is directory data. Computed paths after
