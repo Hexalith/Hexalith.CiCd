@@ -128,6 +128,18 @@ For McpCli product-preparation pushes before actual App adoption only, authorize
 
 ## Spec Change Log
 
+- 2026-11-30 — The owner approved three McpCli duplicate-scan gaps conditional
+  on exact reproduction after hosted Linux, Windows and macOS CI passed.
+  Replay at live `6052804a2859c0b4b69795ffb94778d63d1f0c4a` confirmed one
+  occurrence at `scripts/product_packages.py:17` for the reachable Git wrapper
+  (statement SHA-256 `6011b56600d92b439e4252f87ef9fe2fb986f3ce8a6d05839da2e802fc89bfe8`)
+  and one occurrence each at `scripts/smoke-paired-tool.py:140` for the
+  computed subprocess environment and forwarded `argv`
+  (statement SHA-256 `51b6abf2688530af9f7024f8764888f6a681e85486c4fd048c62fd1b323fef2b`).
+  All three have empty caller digests. The replay matched all 17 perimeter
+  entries. Task 7 remains open for qualifying Nightly and independent Scan
+  evidence for the same live revision.
+
 - 2026-11-30 — The owner approved the narrow source-discovery follow-up for
   literal Git `--no-replace-objects` and `diff --ignore-submodules=none`. The
   follow-up preserves the existing reviewed gap policy. Any remaining

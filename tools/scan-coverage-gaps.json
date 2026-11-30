@@ -97,6 +97,18 @@
     },
     {
       "module": "Hexalith.McpCli",
+      "path": "scripts/product_packages.py",
+      "diagnostic": "local-script discovery: unresolved forwarded wrapper: other code can reach git",
+      "line_sha256": "6011b56600d92b439e4252f87ef9fe2fb986f3ce8a6d05839da2e802fc89bfe8",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-30"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
       "path": "scripts/product_process.py",
       "diagnostic": "local-script discovery: unresolved forwarded wrapper parameter: environment",
       "line_sha256": "be9fb842232c61bdd26240be35a06aad37b798e028fcab4bd1afc7194261b529",
@@ -125,12 +137,36 @@
       "module": "Hexalith.McpCli",
       "path": "scripts/smoke-paired-tool.py",
       "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "51b6abf2688530af9f7024f8764888f6a681e85486c4fd048c62fd1b323fef2b",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-30"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/smoke-paired-tool.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
       "line_sha256": "e9ba5d0bd3414747b6b4d80991d4a423293bd197dfaaa614bf9bdbedce16313f",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
         "story": "15",
         "date": "2026-11-29"
+      }
+    },
+    {
+      "module": "Hexalith.McpCli",
+      "path": "scripts/smoke-paired-tool.py",
+      "diagnostic": "local-script discovery: unresolved forwarded wrapper parameter: argv",
+      "line_sha256": "51b6abf2688530af9f7024f8764888f6a681e85486c4fd048c62fd1b323fef2b",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "15",
+        "date": "2026-11-30"
       }
     },
     {
