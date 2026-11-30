@@ -1836,7 +1836,7 @@
     "hosted_acceptance_required": {
       "candidate_scope": "Bind final acceptance to the confirmed live McpCli main SHA and its applicable CiCd perimeter. The 01c5f605 delivery observation is historical. See acceptance_readback_20261130 for the newer observed revisions and their separate outcomes.",
       "cohort": "McpCli Story 5.27 commit bb1cf41bd8cb736965d4b1ccedcd3f3ebd57d933 reduced the approved live plans from the migration's original 22 to eight while retaining 25 conformance vectors. Hosted Linux must verify all eight current plans, the independent shared-head boundary and gateway smoke cases, and linux-census. The same SHA needs green Windows and macOS product jobs.",
-      "nightly": "Use a qualifying central Nightly on main (scheduled or workflow_dispatch with qualify-bump false). Its dispatch SHA must match green hosted CI and the full AD-4 perimeter. Check the authenticated release outcome for exactly Hexalith.McpCli and Hexalith.McpCli.Abstractions, or for a valid nothing-to-release outcome for the same dispatch SHA.",
+      "nightly": "Use a qualifying central Nightly on main (scheduled or workflow_dispatch with qualify-bump false). Its dispatch SHA must match green hosted CI and the full AD-4 perimeter. Authenticate the release outcome. For a publication, bind the immutable hexalith-package-publication.v1.json asset to the release source and version, verify exactly Hexalith.McpCli and Hexalith.McpCli.Abstractions, and record the asset ID and digest. For nothing to release, verify the outcome for the same dispatch SHA.",
       "scan": "Use the current attempt of the first qualifying completed independent Scan on CiCd main after Nightly starts, ordered by creation time and run ID, with a row for that exact dispatch SHA. An earlier deciding failure or duplicate involving McpCli still controls if a later Scan passes.",
       "receipt": "Record the exact dispatch SHA, Nightly and deciding Scan run IDs, attempts and creation timestamps, artifact names, IDs and SHA-256 digests, and the exit-0 nightly_acceptance.py verdict.",
       "acceptance_rules": "../../../../../docs/duplicate-scan.md"
@@ -2370,6 +2370,40 @@
       "locked_render": {"exit_code": 0, "output_sha256": "78574b5524a151681eae4e1f8771d8d70baf73eefeedc9ad768555fb5b4d0070"}
     }
   },
+  "review_readback_20261130": {
+    "cicd_main": "37b16b2bd7ec87e9cea3cd958f3291d5fcd14d92",
+    "cicd_tree": "62189902ae047df7128b3abf14ba085c220bc1c5",
+    "mcpcli_main": "2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b",
+    "mcpcli_tree": "0d9b4c509721f6de1109cbd8a77b1c1397cb6321",
+    "ci_run_id": 46455297757,
+    "ci_attempt": 1,
+    "ci_conclusion": "failure",
+    "linux_failure": "The archived xUnit result confirms that the parties.get-party fixture was cancelled while waiting for tenants to reach Running. The artifact does not establish why tenants did not start.",
+    "windows_conclusion": "skipped",
+    "macos_conclusion": "skipped",
+    "nightly_query": {"branch": "main", "created_at_or_after": "2026-11-30T17:23:38Z", "run_count": 0},
+    "latest_scan_run_id": 46472820559,
+    "local_exact_object_replay": {
+      "python": "3.14.4",
+      "builds_tag": "v6.12.1",
+      "builds_commit": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+      "perimeter_entries": 17,
+      "perimeter_drift": 0,
+      "discovery_complete": true,
+      "selected_files": 45,
+      "discovery_diagnostics": 48,
+      "individually_matched": 45,
+      "unapproved_occurrences": 3,
+      "match_gaps": "rejected",
+      "gap_policy_sha256": "42f13ae0cff74e62f49e4322d7577c4530d0288f695a22dbdc7fe55a293cce5b",
+      "detail": "The unmatched keys match git_discovery_followup_20261130.unapproved_candidates. The earlier green McpCli a2422b4230259cfa58598951cb7339ffd2bc6e5a gave the same perimeter and discovery results."
+    },
+    "event_evidence_check": {
+      "base": "59ba3f79019b4aae3d5fa94ca2847870b478b744",
+      "head": "37b16b2bd7ec87e9cea3cd958f3291d5fcd14d92",
+      "exit_code": 0
+    }
+  },
   "git_discovery_followup_20261130": {
     "owner_direction": "Implement the recommended two literal Git option proofs, then present any remaining gaps for a separate owner decision. This direction does not approve coverage gaps.",
     "baseline_hosted_scan": {
@@ -2416,7 +2450,25 @@
       "event": "push",
       "created_at": "2026-11-30T17:23:38Z",
       "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46472806466",
-      "head_sha": "59ba3f79019b4aae3d5fa94ca2847870b478b744"
+      "head_sha": "59ba3f79019b4aae3d5fa94ca2847870b478b744",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T17:43:38Z",
+      "validate_job_id": 142038907096,
+      "deliver_job_id": 142049941605,
+      "artifact": {
+        "name": "hexalith-delivery",
+        "id": 15404972873,
+        "created_at": "2026-11-30T17:43:30Z",
+        "sha256": "53e980b8346390ef8081acfe46ceffa043d303cb518541b048079c96823ccc40",
+        "delivery_json_sha256": "0dcdfc3527a72d3efa322e82beed70281b1d18d53fa88776163ef1c2306652df"
+      },
+      "mcpcli": {
+        "accepted_sha": "59ba3f79019b4aae3d5fa94ca2847870b478b744",
+        "advancement": "advanced",
+        "application": "unchanged",
+        "pushed_sha": null
+      }
     },
     "followup_hosted_scan": {
       "id": 46472820559,
@@ -2451,7 +2503,18 @@
       "head_sha": "2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b",
       "run_id": 46455297757,
       "failed_job_rerun": "GitHub CLI refused to rerun the workflow.",
-      "fresh_ci_dispatch": "HTTP 403 Resource not accessible by personal access token using the configured CiCd-agent profile."
+      "fresh_ci_dispatch": "HTTP 403 Resource not accessible by personal access token using the configured CiCd-agent profile.",
+      "read_only_followup": {
+        "observed_on": "2026-11-30",
+        "gh_config_dir": "/home/administrator/.config/gh-cicd-agent",
+        "gh_token_set": false,
+        "github_token_set": false,
+        "authenticated_account": "jpiquot",
+        "repository": "Hexalith/Hexalith.McpCli",
+        "repository_permissions": {"admin": true, "maintain": true, "pull": true, "push": true, "triage": true},
+        "actions_write_authorization": "unverified",
+        "scope": "Read-only GET of the authenticated user, repository and failed CI run. Repository permissions do not establish the token's Actions write grant."
+      }
     },
     "replay": {
       "method": "Same exact-object discovery, existing gap policy and row encoding as acceptance_readback_20261130.exact_object_replay.",

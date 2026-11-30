@@ -627,6 +627,74 @@ severity: medium
 reason: All 21 tests in test_product_ci.py passed in a disposable copy of McpCli 2a3f3fef7c79ef4c5ccc6f9cc2b4c90343d79af2 after removal of the final check_prepared call in package_checks. A focused test that changed staged package bytes during the consumer call distinguished the intact and modified controller. The same controller blob 30222d62882cb31a7201e031add883d00af63867 is present at fcf96397bde436a64b5e652ad8faa85b603dd77e and 2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b.
 status: open
 
-- source_spec: `/home/administrator/projects/hexalith/cicd/_bmad-output/implementation-artifacts/spec-15-migrate-mcpcli.md`
-  summary: Refuse malformed duplicate finding endpoints during Nightly acceptance.
-  evidence: Finding R5-E3. The historical acceptance reader's involving function can overlook a finding when both endpoints lack module identities. The production detector emits endpoints with module identities, and the current McpCli replay used no findings.
+### DW-49: Refuse malformed duplicate finding endpoints during Nightly acceptance.
+
+origin: Story 15 review R5-E3, confirmed in R6-E5 and R6-V3
+location: tools/nightly_acceptance.py, tools/scan_gap_candidates.py
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: A controlled report with missing module identities on both finding endpoints gave exit 0 in Nightly acceptance and the candidate CLI. The production detector emits module identities, and the current McpCli replay had no findings.
+status: open
+
+### DW-50: Bound independent Scan selection by the current Nightly attempt start.
+
+origin: Story 15 review R6-B6
+location: tools/nightly_acceptance.py
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: The selection lower bound is the Nightly run creation time. This can include an otherwise eligible Scan created during queueing or before a Nightly rerun starts.
+status: open
+
+### DW-51: Revalidate the deciding Scan's attempt after downloading its report.
+
+origin: Story 15 review R6-B7
+location: tools/nightly_acceptance.py
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: The attempt in the completed-run listing is used throughout the report read. A concurrent rerun can leave the verdict bound to the prior attempt.
+status: open
+
+### DW-52: Recheck Git command discovery after pinned-source acquisition.
+
+origin: Story 15 review R6-B9, R6-E2 and R6-V2
+location: tools/scan_discovery.py
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: A disposable authorized pin containing a tracked Git executable changed the verdict for the same Git invocation depending on acquisition order. The final inventory recheck omits Git. This is related to the Docker case in DW-47.
+status: open
+
+### DW-53: Align the duplicate-scan output bounds with the Nightly artifact reader.
+
+origin: Story 15 review R6-B10
+location: tools/scan.py, tools/nightly_acceptance.py
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: Each of the two scan output members may reach 16 MiB, while the reader caps the entire archive at 8 MiB. A compact test ZIP with two individually valid-sized members exceeded the archive limit.
+status: open
+
+### DW-54: Report authorized pin acquisition failures during Python source probes.
+
+origin: Story 15 review R6-E1
+location: tools/scan_discovery.py
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: A composed Python source path selected a script when an authorized pin loaded. When the pin loader failed, the scanner recorded the pin error internally and returned no diagnostic.
+status: open
+
+### DW-55: Discover operands for each invocation of an npm recipe.
+
+origin: Story 15 review R6-E3
+location: tools/scan_discovery.py
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: Two calls to one workspace recipe with distinct Python script operands selected only the first script and returned no error. The cache key omits invocation arguments.
+status: open
+
+### DW-56: Fail cross-module scan acceptance when aggregate source staging is incomplete.
+
+origin: Story 15 review R6-E4
+location: tools/scan.py
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: The aggregate export limit raises a module-local error. The affected staging root is omitted from the detector, and other modules can still pass acceptance with incomplete cross-module coverage.
+status: open

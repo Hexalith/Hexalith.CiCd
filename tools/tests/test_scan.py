@@ -2897,6 +2897,7 @@ class ScanTests(acceptance_tests.Harness):
             " **({'env': {'LANG': 'C'}} if enabled else {}))\n"
             "    git('rev-parse', revision)\n"
             "    git('ls-tree', revision, '--', path)\n"
+            "    git('diff', '--cached', '--name-only', '--ignore-submodules=none', '--', path)\n"
             "inspect(root)\n"
             "subprocess.run(['git', 'show', 'HEAD', '--', 'leaf.py'], cwd='cwd-only')\n"
             "subprocess.run(['git', '-C', 'first', '--no-replace-objects', '-C', 'second', 'show', 'HEAD', '--', 'other.py'])\n"
