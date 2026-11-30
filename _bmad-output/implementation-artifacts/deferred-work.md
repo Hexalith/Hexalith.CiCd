@@ -608,3 +608,25 @@ resolution: Both Nightly observers continue to query Delivery. Evidence runs in 
 - source_spec: `/home/administrator/projects/hexalith/cicd/_bmad-output/implementation-artifacts/spec-15-migrate-mcpcli.md`
   summary: Offline CiCd test suites (`test_nightly_acceptance.py`, `test_validate.py`, `test_scan.py`, `check_global.py`) do not verify committed `tools/scan-coverage-gaps.json` statement/caller digests and occurrence ceilings against live target module discovery output.
   evidence: Pre-verified verification-gap finding (`R2-V1`/`R3-V1`): flipping a hex character in `caller_sha256` or decrementing `occurrences` passes all offline CiCd suites because `deliver.yml` checks out with `submodules: false` and external module `main` branches advance independently; hosted `scan.yml` plus `tools/nightly_acceptance.py` remains the authoritative check.
+
+### DW-47: Recheck Docker command discovery after pinned-source acquisition.
+
+origin: Story 15 review R4-E3, confirmed in R5
+location: tools/scan_discovery.py
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: Static review at CiCd c120b48c86b502c17ee80b5e00f44fd8b4268530 confirmed that a later authorized pinned-source acquisition can change the command inventory after a fixed Docker call has been classified. Discovery's final recheck omits Docker. Add coverage for the final inventory and resolve the order-dependent verdict.
+status: open
+
+### DW-48: Exercise the McpCli package controller's post-consumer byte check.
+
+origin: Story 15 review R4-V1, reconfirmed in R5
+location: Hexalith.McpCli scripts/tests/test_product_ci.py, ProductControllerTests
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: All 21 tests in test_product_ci.py passed in a disposable copy of McpCli 2a3f3fef7c79ef4c5ccc6f9cc2b4c90343d79af2 after removal of the final check_prepared call in package_checks. A focused test that changed staged package bytes during the consumer call distinguished the intact and modified controller. The same controller blob 30222d62882cb31a7201e031add883d00af63867 is present at fcf96397bde436a64b5e652ad8faa85b603dd77e and 2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b.
+status: open
+
+- source_spec: `/home/administrator/projects/hexalith/cicd/_bmad-output/implementation-artifacts/spec-15-migrate-mcpcli.md`
+  summary: Refuse malformed duplicate finding endpoints during Nightly acceptance.
+  evidence: Finding R5-E3. The historical acceptance reader's involving function can overlook a finding when both endpoints lack module identities. The production detector emits endpoints with module identities, and the current McpCli replay used no findings.

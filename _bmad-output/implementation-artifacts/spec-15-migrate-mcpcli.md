@@ -128,6 +128,12 @@ For McpCli product-preparation pushes before actual App adoption only, authorize
 
 ## Spec Change Log
 
+- 2026-11-30 — The owner approved the narrow source-discovery follow-up for
+  literal Git `--no-replace-objects` and `diff --ignore-submodules=none`. The
+  follow-up preserves the existing reviewed gap policy. Any remaining
+  diagnostics require their own exact owner decision after replay on the
+  qualifying McpCli revision.
+
 - 2026-11-30 — Human approved one exact `Hexalith.McpCli` scan coverage gap
   at `tools/live-topology/run-vectors.py:99`, caller line 199, observed at live
   McpCli `main` `01c5f6057e3d7171adde1f1551b3ce986408eefa`. Bind the unresolved
@@ -254,6 +260,28 @@ For McpCli product-preparation pushes before actual App adoption only, authorize
 | R4-E2 | edge-case | `acceptance.json` live cohort | A green current run would cover a different live cohort from adoption. | medium | patch | McpCli Story 5.27 approved eight live plans in place of 22 and retained all 25 conformance vectors. Both counts agree with the corresponding Git trees. |
 | R4-E3 | edge-case | `tools/scan_discovery.py` pinned commands | A later acquired pinned source might invalidate a prior fixed Docker command proof. | maybe-false | defer | Acquisition extends `self.items`. The final recheck covers other command proofs. Establish reachability with an authorized pinned source and a regression test. The McpCli replay required no pinned-source acquisition. |
 | R4-V1 | verification gap | McpCli `scripts/product_ci.py` | Current tests can pass after removal of the controller's post-consumer package check. | medium | defer | The reviewer verified that all 18 selected tests passed with the check removed from a disposable exact-pin copy, while a controller-boundary mutation distinguished intact and changed code. The controlled Story 15 fixture exercises the helper directly. |
+
+2026-11-30 — Three review layers used the recorded baseline. It spans 4,348 files, including historical work from other stories. The local acceptance review applied to the current CiCd receipt and worktree changes.
+
+| ID | Layer | Location | Finding | Verdict | Route | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| R5-B1 | blind | `acceptance.json` hosted handoff | The handoff directs qualification to a superseded SHA. | medium | patch | The live main readback is `2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b`. The receipt ties qualification to the exact live SHA and retains the earlier observations. |
+| R5-B2 | blind | `acceptance.json` perimeter | The published amendment has no exact-commit perimeter receipt. | medium | patch | Tagged Builds `v6.12.1` reports zero drift across all 17 entries at the amendment, the intervening green SHA and the observed live head. The receipt binds each result to its Git tree. |
+| R5-B3 | blind | `acceptance.json` gap replay | The published amendment is represented only by its earlier tree probe. | low | patch | Replaying the exact amendment commit matches all 50 errors. The receipt records the scanner's CiCd revision, policy blob and discovery-row digest. |
+| R5-B4 | blind | `acceptance.json` McpCli CI | The amendment run still reads as in progress and omits job outcomes. | medium | patch | GitHub records Linux and Windows success and macOS cancellation for the amendment. The receipt includes the later fully green run and the current Linux failure with attempt, job and artifact identities. |
+| R5-B5 | blind | `acceptance.json` CiCd qualification | The candidate run has no head, event, attempt or validation job identity. | low | patch | GitHub exposes those fields and the successful candidate validate job. The receipt also identifies the successful main Delivery artifact and its unchanged McpCli application. |
+| R5-B6 | blind | `tools/nightly_acceptance.py` receipt | The compact receipt alone does not name the deciding scan run and dispatch SHA. | low | rejected | The current acceptance record already requires those fields alongside the compact receipt. No qualifying run exists to record. |
+| R5-B7 | blind | `acceptance.json` Nightly handoff | A generic exit-0 verdict would not by itself show the exact approved package pair. | medium | patch | The reader verifies publication against its authenticated outcome. The receipt now requires checking that outcome for the exact pair or a valid nothing-to-release verdict for the same dispatch SHA. |
+| R5-B8 | blind | `deferred-work.md` | The two new legacy bullets are invisible to the standard sweep. | medium | patch | The ledger parser recognizes canonical DW headings. The two original findings are now tracked as DW-47 and DW-48. |
+| R5-B9 | blind | `deferred-work.md` | The controller verification gap lacks a focused selector and updated provenance. | low | patch | DW-48 identifies `ProductControllerTests`, the successful-consumer mutation boundary, the historical test results and the unchanged controller blob across the three revisions. |
+| R5-B10 | blind | `acceptance.json` AD-21 | The current receipt leaves the branch-policy observation scope implicit. | low | patch | The configured CiCd-agent profile verified active main rules and the main-only release environment policy. The receipt records the limited GET scope and digest alongside the earlier broader observation. |
+| R5-B11 | blind | historical evidence baseline | Archived raw evidence would fail policy if treated as newly added. | low | rejected | The baseline predates the evidence checker and includes the historical 738,027-byte preparation patch. Event qualification compares the current receipt against its actual candidate base. |
+| R5-E1 | edge-case | `acceptance.json` blockers | Advancing McpCli main invalidates the earlier acceptance handoff. | medium | patch | The observed head has seven unmatched discovery occurrences and a red Linux live job. The receipt records the exact SHA and keeps the earlier green CI separate. |
+| R5-E2 | edge-case | `tools/scan_discovery.py` | Acquiring a pinned source after classifying Docker can change the command inventory. | medium | defer | The static review confirmed R4-E3. This predates the current acceptance update and is tracked in DW-47. |
+| R5-E3 | edge-case | `tools/nightly_acceptance.py` findings | Two endpoints without module identities can be ignored. | medium | defer | The scan reader can overlook the malformed finding. The current controller emits endpoint identities and the exact-object replay exercises no detector findings. |
+| R5-E4 | edge-case | historical product preparation patch | The cumulative diff presents forbidden historical evidence as additions. | low | rejected | The historical patch predates the event-scoped check and is unchanged by this candidate. |
+| R5-V1 | verification gap | McpCli `package_checks` | The tests can pass with the post-consumer byte check removed. | medium | defer | Carried R4-V1. Independent testing confirmed the same controller gap and DW-48 records the follow-up. |
+| R5-V2 | verification gap | `tools/scan_discovery.py` | Existing Docker tests miss the effect of later pinned-source acquisition. | medium | defer | The independent verification agrees with R5-E2. DW-47 tracks the scanner and verification gap together. |
 
 ## Verification
 

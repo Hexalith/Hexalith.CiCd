@@ -723,9 +723,9 @@
     }
   },
   "blockers": [
-    "Qualify the local, owner-approved gap for tools/live-topology/run-vectors.py:99, caller line 199, through the hosted scan for the eventual green McpCli revision. Both committed inputs and the local census amendment tree matched all 50 diagnostics in replay. See approved_caller_gap_20261130.",
-    "McpCli main 01c5f605 passed the full v6.12.1 perimeter but both hosted CI attempts failed the Linux census. Owner-approved amendment 1.0.23 passed the stock census in a disposable checkout and is recorded in local McpCli commit fcf96397. Hosted Linux native, Windows and macOS still need to qualify the amended source. See hosted_ci_readback_20261130.",
-    "Record the qualifying CAP-13 Nightly run, its first qualifying completed independent Scan, and the exit-0 tools/nightly_acceptance.py verdict for the same green McpCli SHA. Follow local_checkpoint_20261130.hosted_acceptance_required. Any push or dispatch from this local work requires human go-ahead."
+    "The live McpCli main observed at 2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b matches all 17 AD-4 perimeter entries. Hosted CI failed when Tenants did not reach Running during parties.get-party fixture initialization. Windows and macOS were skipped on this SHA. The intervening a2422b4230259cfa58598951cb7339ffd2bc6e5a passed all three jobs. See acceptance_readback_20261130.",
+    "The baseline hosted Scan confirmed seven unapproved diagnostics at the observed McpCli main. The owner-directed Git discovery change on CiCd main reduced those to three exact candidate gaps in the follow-up hosted Scan. The existing gap policy remains in force. Reverify and obtain the required exact owner decision when a live McpCli main SHA has green CI. See git_discovery_followup_20261130.",
+    "Record green hosted CI, a qualifying CAP-13 Nightly, the first qualifying completed independent Scan, and the exit-0 tools/nightly_acceptance.py verdict for one exact live McpCli main SHA. Any new push or dispatch requires human go-ahead under the Story 15 decision."
   ],
   "duplicate_scan_resolution": {
     "recorded_at": "2026-11-27T02:05:00+01:00",
@@ -1834,9 +1834,9 @@
       }
     },
     "hosted_acceptance_required": {
-      "candidate_scope": "01c5f605 is a locally tracked delivery commit. Confirm the exact live McpCli main SHA before tying the hosted results to this delivery.",
-      "cohort": "McpCli Story 5.27 commit bb1cf41bd8cb736965d4b1ccedcd3f3ebd57d933 reduced the approved live plans from the migration's original 22 to eight while retaining 25 conformance vectors. Hosted Linux at 01c5f605 must verify all eight current plans, the independent shared-head boundary and gateway smoke cases, and linux-census. The same SHA needs green Windows and macOS product jobs.",
-      "nightly": "Use a qualifying central Nightly on main (scheduled or workflow_dispatch with qualify-bump false). Its dispatch SHA must match green hosted CI and the full AD-4 perimeter. Its release outcome must publish Hexalith.McpCli and Hexalith.McpCli.Abstractions or validly report nothing to release.",
+      "candidate_scope": "Bind final acceptance to the confirmed live McpCli main SHA and its applicable CiCd perimeter. The 01c5f605 delivery observation is historical. See acceptance_readback_20261130 for the newer observed revisions and their separate outcomes.",
+      "cohort": "McpCli Story 5.27 commit bb1cf41bd8cb736965d4b1ccedcd3f3ebd57d933 reduced the approved live plans from the migration's original 22 to eight while retaining 25 conformance vectors. Hosted Linux must verify all eight current plans, the independent shared-head boundary and gateway smoke cases, and linux-census. The same SHA needs green Windows and macOS product jobs.",
+      "nightly": "Use a qualifying central Nightly on main (scheduled or workflow_dispatch with qualify-bump false). Its dispatch SHA must match green hosted CI and the full AD-4 perimeter. Check the authenticated release outcome for exactly Hexalith.McpCli and Hexalith.McpCli.Abstractions, or for a valid nothing-to-release outcome for the same dispatch SHA.",
       "scan": "Use the current attempt of the first qualifying completed independent Scan on CiCd main after Nightly starts, ordered by creation time and run ID, with a row for that exact dispatch SHA. An earlier deciding failure or duplicate involving McpCli still controls if a later Scan passes.",
       "receipt": "Record the exact dispatch SHA, Nightly and deciding Scan run IDs, attempts and creation timestamps, artifact names, IDs and SHA-256 digests, and the exit-0 nightly_acceptance.py verdict.",
       "acceptance_rules": "../../../../../docs/duplicate-scan.md"
@@ -2108,6 +2108,395 @@
         "evidence_secret_scan_sha256": "026701cd9ff9023003d0340fdf8d6cfc9a29df0182aff66829fba5377102b019"
       }
     }
+  },
+  "publication_20261130": {
+    "observed_at": "2026-11-30T14:43:05Z",
+    "cicd": {
+      "base": "8de9061059e5d85d79f8c8b739d9c96efb8c6a32",
+      "commit": "c120b48c86b502c17ee80b5e00f44fd8b4268530",
+      "tree": "95c3404f853c5f4b6a2aa9bc0c9c4f8be9437f7a",
+      "commit_message_sha256": "ed847ec9f0c939d571e8a2cfee570a0335d05f7c0ea312b7e99cec63d9975c89",
+      "locked_render": {"exit_code": 0, "output_sha256": "de933c941e46052110b24be02e0c0d5619a9c44ee8adfd00d843087ab286f906"},
+      "evidence_check": {"exit_code": 0, "output_sha256": "ea8b93f9adb361d30c01eb29827416e9e30ad142fa6132bc2c9d92614e5b325b"},
+      "qualification": "Used full hosted Delivery validation on the exact candidate branch because the local session lacked a read-only GitHub token. Stopped the duplicate local full validation with exit 143 before starting the McpCli retry.",
+      "qualification_run": {
+        "id": 46436736181,
+        "attempt": 1,
+        "workflow": ".github/workflows/deliver.yml",
+        "event": "workflow_dispatch",
+        "head_branch": "fix/story-15-caller-gap",
+        "head_sha": "c120b48c86b502c17ee80b5e00f44fd8b4268530",
+        "created_at": "2026-11-30T14:14:25Z",
+        "status": "completed",
+        "conclusion": "success",
+        "validate_job_id": 141910638092,
+        "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46436736181"
+      },
+      "main_delivery_run": {
+        "id": 46439534791,
+        "attempt": 1,
+        "event": "push",
+        "head_sha": "c120b48c86b502c17ee80b5e00f44fd8b4268530",
+        "created_at": "2026-11-30T14:29:31Z",
+        "status": "completed",
+        "conclusion": "success",
+        "validate_job_id": 141920521911,
+        "deliver_job_id": 141932844173,
+        "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46439534791",
+        "artifact": {
+          "id": 15390497687,
+          "name": "hexalith-delivery",
+          "created_at": "2026-11-30T14:51:40Z",
+          "sha256": "2a2cd63d22d94f8808efc4202115b8cd80b01dfa31dab2b67ad3b811c1a6ed9a"
+        },
+        "mcpcli": {"processed": true, "application": "unchanged", "advancement": "advanced", "pushed_sha": null}
+      }
+    },
+    "mcpcli": {
+      "base": "01c5f6057e3d7171adde1f1551b3ce986408eefa",
+      "commit": "fcf96397bde436a64b5e652ad8faa85b603dd77e",
+      "tree": "46e58937863294c63886dd28cbe533833683e02f",
+      "required_check": {
+        "command": "python3 references/Hexalith.Builds/check.py",
+        "builds_revision": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+        "exit_code": 0,
+        "output_sha256": "f25b30d29385945a6ff330b7b570995cd751c6ef73a172a0ef921acd4cd8a1ec",
+        "unit_projects_passed": 6,
+        "tests_passed": 2375,
+        "conditional_skips": 15,
+        "prior_attempts": [
+          {"exit_code": 2, "output_sha256": "6f321a309d50d178a17e25081dac1ce81bb2c8306288ca80b8e673fd12de1ef6", "result": "Cold catalog benchmark measured 695.0958 ms against 500 ms."},
+          {"exit_code": 2, "output_sha256": "ed592e4dd77fc4cdcbc1de90ee92868d6f18ed069ed7a3e4fd61fb32bd77f7dd", "result": "Benchmark passed. A Manifest dependency test failed after its MSBuild evaluation exited without diagnostics."}
+        ],
+        "manifest_query_probe": {"exit_code": 0, "stdout_sha256": "720d64966fd59d6c22b57a5648b8432bc27412b395ce1ac62b85eea1f19a2af8", "stderr_sha256": "d7583bee0ee828ca3f8cde2706bb62db25edcfa58258fadbb24241a756dc354e"}
+      },
+      "main_ci_run": {
+        "id": 46441974827,
+        "attempt": 1,
+        "event": "push",
+        "head_sha": "fcf96397bde436a64b5e652ad8faa85b603dd77e",
+        "created_at": "2026-11-30T14:42:35Z",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/Hexalith/Hexalith.McpCli/actions/runs/46441974827",
+        "jobs": {
+          "linux": {"id": 141929157439, "conclusion": "success"},
+          "windows": {"id": 141972494315, "conclusion": "success"},
+          "macos": {"id": 141972494292, "conclusion": "cancelled"}
+        }
+      }
+    },
+    "publication": "Both GitHub main refs were read back at the exact verified commits after non-force pushes. CAP-13 acceptance remains pending."
+  },
+  "acceptance_readback_20261130": {
+    "main_rechecked_at": "2026-11-30T16:51:43Z",
+    "scope": "Read-only GitHub run, artifact and branch metadata plus local exact-object checks. The previously recorded full AD-21 observation retains its original date and scope.",
+    "cicd_main": "c120b48c86b502c17ee80b5e00f44fd8b4268530",
+    "mcpcli_main": "2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b",
+    "mcpcli_ci_workflow": ".github/workflows/ci.yml",
+    "selected_branch_policy_readback": {
+      "scope": "GET rules/branches/main, environments/hexalith-release, and environments/hexalith-release/deployment-branch-policies on Hexalith/Hexalith.McpCli using the configured CiCd-agent profile.",
+      "active_main_rules": [
+        {"type": "deletion", "ruleset_id": 27386900, "ruleset_source": "Hexalith/Hexalith.McpCli"},
+        {"type": "non_fast_forward", "ruleset_id": 27386900, "ruleset_source": "Hexalith/Hexalith.McpCli"}
+      ],
+      "release_environment": {
+        "id": 27481087476,
+        "protection_rules": [{"id": 72726337, "type": "branch_policy"}],
+        "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}
+      },
+      "release_environment_branch_policies": {
+        "total_count": 1,
+        "branch_policies": [{"id": 66970825, "name": "main", "type": "branch"}]
+      },
+      "encoding": "jq -S -c with trailing LF, using active_main_rules, release_environment and release_environment_branch_policies only",
+      "sha256": "bf9eb3cbc90d8876f3e6a382f932a9ff03371eae0c16c06e949e3d8b1e0c2191"
+    },
+    "current_main_ci": {
+      "id": 46455297757,
+      "attempt": 1,
+      "event": "push",
+      "head_sha": "2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b",
+      "created_at": "2026-11-30T15:52:22Z",
+      "completed_at": "2026-11-30T16:37:12Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Hexalith/Hexalith.McpCli/actions/runs/46455297757",
+      "jobs": {
+        "linux": {
+          "id": 141976519491,
+          "failed_step": "After unit tests hook",
+          "conclusion": "failure",
+          "log_sha256": "009bcd89c538fc38d6a97fae7f8fcfca9ac108151c05fc71665e62677a4f37ea"
+        },
+        "windows": {"id": 142007490279, "conclusion": "skipped"},
+        "macos": {"id": 142007490310, "conclusion": "skipped"}
+      },
+      "linux_artifact": {
+        "id": 15399137775,
+        "name": "mcpcli-linux-product-diagnostics",
+        "created_at": "2026-11-30T16:37:04Z",
+        "sha256": "d9d717d8ee64d163dccb4c439464ee841c053b4992dbe154dd0ae264db921204",
+        "live_lane_result_sha256": "bc33f57c4a4bd7e5b3295c04016419b9a697c532637cf9d43b706c395ca0b73c",
+        "parties_get_party_tests_xml_sha256": "9961a79d481af65f389d3a638529d92cdeb6fa5923dcaa9a3209405978c93700",
+        "result": "The parties.get-party Aspire fixture failed to reach Running for tenants before cancellation. The lane interrupted projects.list and skipped six further cases through fail-fast."
+      }
+    },
+    "intervening_green_ci": {
+      "id": 46444932683,
+      "attempt": 1,
+      "event": "push",
+      "head_sha": "a2422b4230259cfa58598951cb7339ffd2bc6e5a",
+      "created_at": "2026-11-30T14:58:36Z",
+      "completed_at": "2026-11-30T16:00:01Z",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Hexalith/Hexalith.McpCli/actions/runs/46444932683",
+      "jobs": {
+        "linux": {"id": 141939702899, "conclusion": "success", "log_sha256": "9742637273361a3991609e2e2dcafdec2c6b10bca2c64f1d3e6e252b04cf5fe4"},
+        "windows": {"id": 141977806852, "conclusion": "success"},
+        "macos": {"id": 141977806735, "conclusion": "success"}
+      },
+      "linux_artifact": {
+        "id": 15395182272,
+        "name": "mcpcli-linux-product-diagnostics",
+        "created_at": "2026-11-30T15:53:50Z",
+        "sha256": "e9af105f288bb3b782eb89b4d17fa65bd6ca80853de7082a6161ee01c2aeca1d",
+        "live_lane_result_sha256": "e786ba583e116b33047733e7f89c82670f4543ec2426fe1662c7901fc7e6157a",
+        "shared_head_tests_xml_sha256": "e9f2fd70797563e69d34a6bfe8304cbfc788505ef2fc541c6067da1edb00d17d",
+        "gateway_smoke_tests_xml_sha256": "64d9d2d9dea51300f6eb324c55b5b2dc41db6f593bfcbb01aa02899fb670ad40",
+        "result": "All eight live vectors passed with zero skips. The shared-head and gateway smoke receipts each record one passing test, and the successful hook includes linux-census."
+      }
+    },
+    "exact_object_replay": {
+      "python": "3.14.4",
+      "method": "Compare all 17 perimeter entries with tagged Builds perimeter.compare. Replay scan.Discovery, error_sources, match_gaps and scan_row_problems with exact Git blobs, empty run errors and empty findings. The replay does not measure cross-module duplicates or replace the hosted Scan.",
+      "digest_encoding": "UTF-8 JSON with sorted keys, two-space indentation, ASCII escapes and a trailing LF. The perimeter result hashes revision, tree and perimeter_drift. The discovery row hashes module, revision, result, files, errors, errorSources and observations.",
+      "builds_tag": "v6.12.1",
+      "builds_commit": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+      "perimeter_entries": 17,
+      "perimeter_blob": "0235cbb1c88d8968e0b29eeae083324dc3d42152",
+      "perimeter_sha256": "d03f15a432c7ded84a40406884ffc09c87508fed3d1457f96aa4d56a716519dd",
+      "gap_policy_blob": "fdbc6c11f751d8746962d4492395c24b49c8505f",
+      "gap_policy_sha256": "42f13ae0cff74e62f49e4322d7577c4530d0288f695a22dbdc7fe55a293cce5b",
+      "revisions": [
+        {
+          "sha": "fcf96397bde436a64b5e652ad8faa85b603dd77e",
+          "tree": "46e58937863294c63886dd28cbe533833683e02f",
+          "perimeter_drift_count": 0,
+          "perimeter_result_sha256": "19f456b7a3bf01ab444ab7b57576ee722ae581193e011157542971f0e5322938",
+          "discovery_row_sha256": "8eeba57af2fb7ae4bf42dcca202f9baefc13cf2349677d750ab770c465e029a8",
+          "selected_files": 45,
+          "diagnostics": 50,
+          "observations": 0,
+          "complete": true,
+          "matched_individually": 50,
+          "accepted_occurrences": 50
+        },
+        {
+          "sha": "a2422b4230259cfa58598951cb7339ffd2bc6e5a",
+          "tree": "ef72264e518ab81e825c18715082807324f3f19d",
+          "perimeter_drift_count": 0,
+          "perimeter_result_sha256": "cdb6e0d232c416c3122f7a6401ef81492d558c2bc06f4747fdd8a722ac75078c",
+          "discovery_row_sha256": "a3c437d1f385b772d87dd01ae8960fa45406e7f407e561c2ed0a4c1b96cfdf05",
+          "selected_files": 45,
+          "diagnostics": 52,
+          "observations": 0,
+          "complete": true,
+          "matched_individually": 45,
+          "accepted_occurrences": 0
+        },
+        {
+          "sha": "2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b",
+          "tree": "0d9b4c509721f6de1109cbd8a77b1c1397cb6321",
+          "perimeter_drift_count": 0,
+          "perimeter_result_sha256": "37c74b00aea8b2ef481b86047d9f74715cc6120f20b44b50462d7ed680d79299",
+          "discovery_row_sha256": "db5bc22d82e0b1cfd96c8be50e86ef388a5f193b1ddbf102e7a151a2437bec33",
+          "selected_files": 45,
+          "diagnostics": 52,
+          "observations": 0,
+          "complete": true,
+          "matched_individually": 45,
+          "accepted_occurrences": 0
+        }
+      ],
+      "shared_unmatched_occurrences": [
+        {
+          "path": "scripts/product_packages.py",
+          "line": 17,
+          "diagnostic": "local-script discovery: forwarded wrapper call at line N: unsupported Git mode or unresolved Git options",
+          "statement_sha256": "6011b56600d92b439e4252f87ef9fe2fb986f3ce8a6d05839da2e802fc89bfe8",
+          "callers": [
+            {"lines": [23], "sha256": "f429f3d36ee4c2d53068d4f540585f6c2c12da09430f23a7c643767407a56e8a"},
+            {"lines": [28, 29], "sha256": "4e7e17521a7672c7bbeea5084b6f113d1fbd3aa4f80de9f9d11127c1ad911b46"}
+          ],
+          "occurrences": 3
+        },
+        {
+          "path": "scripts/smoke-paired-tool.py",
+          "line": 140,
+          "diagnostics": [
+            "local-script discovery: unresolved computed subprocess env",
+            "local-script discovery: unresolved forwarded wrapper parameter: argv"
+          ],
+          "statement_sha256": "51b6abf2688530af9f7024f8764888f6a681e85486c4fd048c62fd1b323fef2b",
+          "callers": [],
+          "occurrences": 2
+        },
+        {
+          "path": "scripts/verify-central-release.py",
+          "diagnostic": "local-script discovery: unsupported Git mode or unresolved Git options",
+          "statements": [
+            {"line": 406, "sha256": "c1298d92958de67c7b87bfdcd52deecaec3bc19fb958aa665d1c3c0adf37385d"},
+            {"line": 965, "sha256": "f9eaa4eff80274058732efb0947c9decdad249053bbe623566411d3a2f41cedf"}
+          ],
+          "callers": [],
+          "occurrences": 2
+        }
+      ],
+      "source_changes": "Five Git diagnostics follow McpCli original-object verification commit 3cd1ec20cc0b5cec8d2fb1abdc5da2be63b3e07e and two Python wrapper diagnostics follow private token rotation smoke commit 55c3ef6cbfb23d4649a46dc40b2d54d35ce79b80. Neither change is covered by the approved caller gap."
+    },
+    "hosted_cap13": {
+      "status": "pending",
+      "readback": "The main workflow-run listings returned zero Nightly and zero independent Scan runs created at or after the policy landed on CiCd main at 2026-11-30T14:29:31Z.",
+      "dispatch_sha": null,
+      "nightly_run_id": null,
+      "deciding_scan_run_id": null,
+      "nightly_acceptance_exit_code": null
+    },
+    "local_checks": {
+      "nightly_acceptance_unit_tests_passed": 64,
+      "evidence_policy_unit_tests_passed": 8,
+      "locked_render": {"exit_code": 0, "output_sha256": "78574b5524a151681eae4e1f8771d8d70baf73eefeedc9ad768555fb5b4d0070"}
+    }
+  },
+  "git_discovery_followup_20261130": {
+    "owner_direction": "Implement the recommended two literal Git option proofs, then present any remaining gaps for a separate owner decision. This direction does not approve coverage gaps.",
+    "baseline_hosted_scan": {
+      "id": 46468020975,
+      "attempt": 1,
+      "event": "workflow_dispatch",
+      "created_at": "2026-11-30T16:58:36Z",
+      "conclusion": "failure",
+      "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46468020975",
+      "controller_sha": "c120b48c86b502c17ee80b5e00f44fd8b4268530",
+      "mcpcli_sha": "2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b",
+      "artifact": {
+        "name": "hexalith-nightly-scan-1",
+        "id": 15400399465,
+        "created_at": "2026-11-30T17:00:17Z",
+        "sha256": "f24cec81b146bb5b34a58c7245e55bb57a1e6136ae494fbee65ee48df3907dcb",
+        "report_sha256": "34f72bcd940502b8995af36f0e3f60b15114d57a31d5eda46da183ae5d70860d"
+      },
+      "mcpcli_selected_files": 45,
+      "mcpcli_diagnostics": 52,
+      "mcpcli_unmatched_occurrences": 7,
+      "mcpcli_duplicate_findings": 0,
+      "run_errors": 0
+    },
+    "scanner_blob": "b4b08bfd613ce1562ca5fab98ae5535a93f53444",
+    "scanner_commit": "59ba3f79019b4aae3d5fa94ca2847870b478b744",
+    "scanner_tree": "cb67fac8ff8ef6497ae1460db4ca8fb68cdc219e",
+    "qualification_run": {
+      "id": 46470231226,
+      "attempt": 1,
+      "event": "workflow_dispatch",
+      "created_at": "2026-11-30T17:10:09Z",
+      "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46470231226",
+      "validate_job_id": 142029805999,
+      "head_sha": "59ba3f79019b4aae3d5fa94ca2847870b478b744",
+      "status": "completed",
+      "conclusion": "success",
+      "validate_log_sha256": "293406be1640e264b0c553a90446c330e3cc8da277329589eaf60af752c1c9dd",
+      "scanner_tests_passed": 236
+    },
+    "main_delivery_run": {
+      "id": 46472806466,
+      "attempt": 1,
+      "event": "push",
+      "created_at": "2026-11-30T17:23:38Z",
+      "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46472806466",
+      "head_sha": "59ba3f79019b4aae3d5fa94ca2847870b478b744"
+    },
+    "followup_hosted_scan": {
+      "id": 46472820559,
+      "attempt": 1,
+      "event": "workflow_dispatch",
+      "created_at": "2026-11-30T17:23:42Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46472820559",
+      "controller_sha": "59ba3f79019b4aae3d5fa94ca2847870b478b744",
+      "mcpcli_sha": "2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b",
+      "artifact": {
+        "name": "hexalith-nightly-scan-1",
+        "id": 15404037955,
+        "created_at": "2026-11-30T17:26:45Z",
+        "sha256": "643b1e2d3b4680aefb97484cbe2ba7d6967b07805d9b6603e6478ec5351d488b",
+        "report_sha256": "ca2ecf119192b3ea8e23b7da004da7c2a7a1653061e58bc6a0afad8aaa3cbd58"
+      },
+      "mcpcli_selected_files": 45,
+      "mcpcli_diagnostics": 48,
+      "mcpcli_unmatched_occurrences": 3,
+      "mcpcli_duplicate_findings": 0,
+      "run_errors": 0,
+      "scope": "Diagnostic confirmation. The exact unapproved keys and occurrence counts agree with local replay. This scan preceded any qualifying Nightly dispatch."
+    },
+    "local_checks": {
+      "focused_git_scanner_tests_passed": 4,
+      "nightly_acceptance_tests_passed": 64,
+      "full_scanner_suite": "Stopped duplicate local run with exit 130 after the exact hosted qualification passed all 236 scanner tests."
+    },
+    "mcpcli_ci_retry": {
+      "head_sha": "2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b",
+      "run_id": 46455297757,
+      "failed_job_rerun": "GitHub CLI refused to rerun the workflow.",
+      "fresh_ci_dispatch": "HTTP 403 Resource not accessible by personal access token using the configured CiCd-agent profile."
+    },
+    "replay": {
+      "method": "Same exact-object discovery, existing gap policy and row encoding as acceptance_readback_20261130.exact_object_replay.",
+      "python": "3.14.4",
+      "selected_files_per_revision": 45,
+      "diagnostics_per_revision": 48,
+      "individually_matched_per_revision": 45,
+      "unmatched_occurrences_per_revision": 3,
+      "rows": [
+        {
+          "sha": "a2422b4230259cfa58598951cb7339ffd2bc6e5a",
+          "row_sha256": "1c57314bd1f001f4e3cb605ef40e9fdf71aa2861b1885ea7ee397fb1fae855eb"
+        },
+        {
+          "sha": "2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b",
+          "row_sha256": "25aac9a67dfaa7564d7090d586140c8f9d2231b124f52f4fc41dc15560c812b9"
+        }
+      ]
+    },
+    "unapproved_candidates": [
+      {
+        "path": "scripts/product_packages.py",
+        "line": 17,
+        "diagnostic": "local-script discovery: unresolved forwarded wrapper: other code can reach git",
+        "line_sha256": "6011b56600d92b439e4252f87ef9fe2fb986f3ce8a6d05839da2e802fc89bfe8",
+        "caller_sha256": [],
+        "occurrences": 1
+      },
+      {
+        "path": "scripts/smoke-paired-tool.py",
+        "line": 140,
+        "diagnostic": "local-script discovery: unresolved computed subprocess env",
+        "line_sha256": "51b6abf2688530af9f7024f8764888f6a681e85486c4fd048c62fd1b323fef2b",
+        "caller_sha256": [],
+        "occurrences": 1
+      },
+      {
+        "path": "scripts/smoke-paired-tool.py",
+        "line": 140,
+        "diagnostic": "local-script discovery: unresolved forwarded wrapper parameter: argv",
+        "line_sha256": "51b6abf2688530af9f7024f8764888f6a681e85486c4fd048c62fd1b323fef2b",
+        "caller_sha256": [],
+        "occurrences": 1
+      }
+    ]
   },
   "approved_caller_gap_20261130": {
     "decision": {
