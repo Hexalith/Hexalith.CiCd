@@ -6,6 +6,8 @@
 """Real Git scope and pinned detector qualification; no matrix cases skip."""
 from __future__ import annotations
 
+import ast
+import contextlib
 import functools
 import hashlib
 import io
@@ -3975,6 +3977,85 @@ class ScanTests(acceptance_tests.Harness):
         self.assertEqual(row["errorSources"], [None] * len(row["errors"]))
 
     def test_non_executing_pathlib_probe_into_unconfigured_gitlink_preserves_error_sources(self):
+        alpha = "Hexalith.Alpha"
+        original_call = sc.PinnedSources.__call__
+        for repository, origin, expected_error in (
+            ("Hexalith.Builds", "https://github.com/Hexalith/Hexalith.Builds.git", "invalid module repository identity"),
+            ("Hexalith.Dependency", None, "not authorized by committed setup"),
+        ):
+            with self.subTest(repository=repository):
+                workspace, _ = self.pinned_workspace(
+                    "python scripts/start.py",
+                    configured=False,
+                    repository=repository,
+                    declaration=True,
+                    origin=origin,
+                )
+                module = workspace.paths[alpha]
+                pin_path = "references/" + repository
+                target_line = 'subprocess.run([os.environ["TOOL"], PIN_ROOT / "file.txt"])'
+                workspace.write(
+                    alpha,
+                    "scripts/start.py",
+                    "from pathlib import Path\n"
+                    "import os\n"
+                    "import subprocess\n"
+                    "import sys\n"
+                    "ROOT = Path(__file__).resolve().parents[1]\n"
+                    f'PIN_ROOT = ROOT / "{pin_path}"\n'
+                    'CATALOG = PIN_ROOT / "Props/Directory.Packages.props"\n'
+                    'SIBLING = CATALOG.with_name("Directory.Build.props")\n'
+                    "def note(cwd):\n"
+                    "    return cwd\n"
+                    f'note(cwd="{pin_path}")\n'
+                    "def run_git(argv, cwd):\n"
+                    "    subprocess.run(argv, cwd=cwd, check=False)\n"
+                    'run_git(["git", "status"], cwd=PIN_ROOT)\n'
+                    'run_git(["git", "status"], cwd="scripts")\n'
+                    'subprocess.run(["dotnet", "restore", "App.csproj"], cwd=PIN_ROOT, check=False)\n'
+                    'sys.path.insert(0, str(ROOT / "scripts"))\n'
+                    f"{target_line}\n",
+                )
+                git(module, "add", "scripts/start.py")
+                git(module, "commit", "--quiet", "-m", "record non-executing gitlink probes")
+
+                calls = []
+
+                def tracked_call(pinned_self, path, revision):
+                    calls.append(path)
+                    return original_call(pinned_self, path, revision)
+
+                with mock.patch.object(sc.PinnedSources, "__call__", tracked_call):
+                    row = workspace.scan(self.factory)["modules"][0]
+                self.assertEqual(calls, [pin_path], row)
+                self.assertEqual(len(row["errors"]), 1, row)
+                self.assertEqual(
+                    [(item["path"], item["line"], item["lineSha256"]) for item in row["errorSources"]],
+                    [("scripts/start.py", 18, hashlib.sha256(target_line.encode()).hexdigest())],
+                )
+
+                # An executing reference alongside the non-executing probes in the same scan
+                # must promote the cached probe failure into pin_errors without re-calling
+                # PinnedSources and must blank all errorSources.
+                workspace.action(alpha, f"python scripts/start.py\nbash {pin_path}/eng/launcher.sh")
+                git(module, "add", ".github/actions/dormant/action.yml")
+                git(module, "commit", "--quiet", "-m", "execute unauthorized gitlink alongside probe")
+                calls.clear()
+                with mock.patch.object(sc.PinnedSources, "__call__", tracked_call):
+                    failed = workspace.scan(self.factory)["modules"][0]
+                self.assertEqual(calls, [pin_path], failed)
+                self.assertIn("scripts/start.py", [item["path"] for item in failed["files"]])
+                self.assertTrue(any(expected_error in error for error in failed["errors"]), failed)
+                self.assertTrue(any("scripts/start.py:18:" in error for error in failed["errors"]), failed)
+                self.assertEqual(failed["errorSources"], [None] * len(failed["errors"]))
+
+    def test_forwarded_wrapper_literal_cwd_probe_and_authorized_submodule_failures(self):
+        alpha = "Hexalith.Alpha"
+        original_call = sc.PinnedSources.__call__
+
+        # Directly verify forward_caller's literal cwd Rule 1 probe (record_pin_error=False)
+        # caches unauthorized gitlink probes without setting pin_errors, while an executing
+        # literal subprocess cwd into an unconfigured gitlink still fails completeness.
         workspace, _ = self.pinned_workspace(
             "python scripts/start.py",
             configured=False,
@@ -3982,37 +4063,90 @@ class ScanTests(acceptance_tests.Harness):
             declaration=True,
             origin="https://github.com/Hexalith/Hexalith.Builds.git",
         )
-        alpha = "Hexalith.Alpha"
         module = workspace.paths[alpha]
         workspace.write(
             alpha,
             "scripts/start.py",
-            "from pathlib import Path\n"
-            "import os\n"
             "import subprocess\n"
-            "import sys\n"
-            "ROOT = Path(__file__).resolve().parents[1]\n"
-            'BUILDS_ROOT = ROOT / "references/Hexalith.Builds"\n'
-            'CATALOG = BUILDS_ROOT / "Props/Directory.Packages.props"\n'
-            'sys.path.insert(0, str(ROOT / "scripts"))\n'
-            "subprocess.run(os.environ['TOOL'])\n",
+            "def run_cmd(argv, cwd):\n"
+            "    subprocess.run(argv, cwd=cwd, check=False)\n"
+            'run_cmd(["git", "status"], cwd="references/Hexalith.Builds")\n',
         )
         git(module, "add", "scripts/start.py")
-        git(module, "commit", "--quiet", "-m", "record non-executing Builds pathlib probe")
+        git(module, "commit", "--quiet", "-m", "forwarded wrapper literal cwd")
         row = workspace.scan(self.factory)["modules"][0]
-        self.assertEqual(len(row["errors"]), 1, row)
-        self.assertEqual(
-            [(item["path"], item["line"], item["lineSha256"]) for item in row["errorSources"]],
-            [("scripts/start.py", 9, hashlib.sha256(b"subprocess.run(os.environ['TOOL'])").hexdigest())],
-        )
+        self.assertTrue(any("unsafe subprocess cwd" in error for error in row["errors"]), row)
+        self.assertEqual(row["errorSources"], [None] * len(row["errors"]))
 
-        # Executing inside an unauthorized gitlink must still record a pin error and blank errorSources.
-        workspace.action(alpha, "bash references/Hexalith.Builds/eng/launcher.sh")
-        git(module, "add", ".github/actions/dormant/action.yml")
-        git(module, "commit", "--quiet", "-m", "execute unauthorized Builds gitlink")
-        failed = workspace.scan(self.factory)["modules"][0]
-        self.assertTrue(any("invalid module repository identity" in error for error in failed["errors"]), failed)
-        self.assertEqual(failed["errorSources"], [None] * len(failed["errors"]))
+        git_repo = FixtureGit(module)
+        revision = git_repo.resolve("HEAD^{commit}")
+        calls = []
+
+        def fake_pinned(path, _rev):
+            calls.append(path)
+            raise sc.UnauthorizedPinnedSourceError("invalid module repository identity")
+
+        discovery = sc.Discovery(git_repo, revision, pinned_source=fake_pinned, module=alpha)
+        source = git_repo.blob(revision, "scripts/start.py").decode()
+        tree = ast.parse(source)
+        parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+        function = tree.body[1]
+        sub_call = function.body[0].value
+        caller = tree.body[2].value
+        parameters = {arg.arg: arg for arg in function.args.args}
+        with mock.patch.object(discovery, "python_call", return_value=None):
+            for _ in range(2):
+                discovery.forward_caller(
+                    "subprocess.run", sub_call, function, caller, sub_call.args[0], sub_call.args[0],
+                    {"argv": "argv", "cwd": "cwd"}, parameters, function.args.args, {},
+                    "scripts/start.py", ".", None, (), 0, lambda value: {value}, parents, tree.body,
+                )
+        self.assertEqual(calls, ["references/Hexalith.Builds"])
+        self.assertEqual(discovery.pin_errors, {})
+        self.assertIn("references/Hexalith.Builds", discovery.pin_probe_errors)
+
+        # Authorized submodule failures (.gitmodules missing or transport fetch failure)
+        # during a non-executing Rule 1 pathlib probe must still record pin_errors and
+        # blank errorSources.
+        for label, declaration, break_fetch in (
+            ("missing-gitmodules", False, False),
+            ("fetch-failure", True, True),
+        ):
+            with self.subTest(case=label):
+                auth_ws, _ = self.pinned_workspace(
+                    "python scripts/start.py",
+                    configured=True,
+                    repository="Hexalith.Dependency",
+                    declaration=declaration,
+                )
+                auth_mod = auth_ws.paths[alpha]
+                auth_ws.write(
+                    alpha,
+                    "scripts/start.py",
+                    "from pathlib import Path\n"
+                    "import os\n"
+                    "import subprocess\n"
+                    "ROOT = Path(__file__).resolve().parents[1]\n"
+                    'CATALOG = ROOT / "references/Hexalith.Dependency/Props/Directory.Packages.props"\n'
+                    'SIBLING = CATALOG.with_name("other.props")\n'
+                    "subprocess.run(os.environ['TOOL'])\n",
+                )
+                git(auth_mod, "add", "scripts/start.py")
+                git(auth_mod, "commit", "--quiet", "-m", "probe failing authorized submodule")
+                auth_calls = []
+
+                def tracked_auth(pinned_self, path, rev):
+                    auth_calls.append(path)
+                    return original_call(pinned_self, path, rev)
+
+                ctx = (mock.patch.object(auth_ws.transport, "pinned_source",
+                                         side_effect=rt.DeliveryError("simulated pinned fetch failure"))
+                       if break_fetch else contextlib.nullcontext())
+                with ctx, mock.patch.object(sc.PinnedSources, "__call__", tracked_auth):
+                    auth_row = auth_ws.scan(self.factory)["modules"][0]
+                self.assertEqual(auth_calls, ["references/Hexalith.Dependency"], auth_row)
+                self.assertEqual(len(auth_row["errors"]), 1, auth_row)
+                self.assertEqual(auth_row["errorSources"], [None], auth_row)
 
     def pinned_workspace(self, command, *, declaration=True, origin=None, duplicate=False, configured=True,
                          gitlink=True, symlink=False, check_source="import helper\n",

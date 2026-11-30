@@ -1,0 +1,98 @@
+{
+  "schema": "hexalith.story-16-task8-closure.v1",
+  "date": "2026-11-30",
+  "story": "16",
+  "module": "Hexalith.Conversations",
+  "status": "done",
+  "supersedes": "task8-windows-nightly-20261129.json",
+  "canonicalCommits": {
+    "buildsWindowsFix": {
+      "repository": "Hexalith/Hexalith.Builds",
+      "commits": [
+        "62cd9d90f607ac2c6780c9281a10fc9149b049de",
+        "f7e99f15ad917e8de527400058f05f4f963ded51"
+      ]
+    },
+    "conversations": {
+      "repository": "Hexalith/Hexalith.Conversations",
+      "productCommit": "cad112d45ee4c5da1d8da2b3a3c8e4320ed599e4",
+      "deliveredV6112Commit": "7670dc356983baa1c8fd746ff2ba11bdd0a1d225",
+      "dispatchHead": "6824f9a7c30296b02224262d48f2d114565aeb00"
+    },
+    "cicd": {
+      "repository": "Hexalith/Hexalith.CiCd",
+      "buildsV6112Bump": "753e6dc19071b4d0e818f2a364ab03897e523704",
+      "buildsV6113Bump": "9300e38232008898ee092f969d70d6eaf086e83b",
+      "windowsCiRestoration": "de385777e13535c8ded1a080dc8d170d2d645a5f",
+      "task8WindowsNightlyReceipt": "618518ee5efc8bf89341705e6013d771d3c9730f",
+      "scanFixAndReviewedGaps": "46d59b5965a53eca51ef55773f2039182bb1cc3c",
+      "passingNightlyAcceptanceReceipt": "a8e8d0e8b5d7ff31fb4fdceeeb584d3974274370"
+    }
+  },
+  "rootCauseCorrection": {
+    "priorAttribution": "task8-windows-nightly-20261129.json attributed scan 46271688229 null errorSources to tools/scan.py PinnedSources.__call__ rejecting references/Hexalith.Builds",
+    "correctedRootCause": "tools/scan_discovery.py leaked non-executing speculative probes into unconfigured gitlinks into Discovery.pin_errors; tools/scan.py PinnedSources.__call__ intentionally enforces committed setup/<module>.yml submodule authorization"
+  },
+  "decidingNightlyAndScan": {
+    "nightlyRun": {
+      "id": 46282613876,
+      "attempt": 1,
+      "event": "workflow_dispatch",
+      "qualifyBump": false,
+      "controllerHead": "46d59b5965a53eca51ef55773f2039182bb1cc3c",
+      "artifactName": "hexalith-nightly-nightly-1",
+      "artifactId": 15324553594,
+      "artifactDigest": "sha256:af95cfbc719862e865a0f41619440c5694f43892d0ba660f0d7c933ee1bae214",
+      "conversationsReleaseRunId": 46285848696,
+      "conversationsDispatchSha": "6824f9a7c30296b02224262d48f2d114565aeb00",
+      "codeqlLanguage": "csharp",
+      "codeqlConclusion": "success",
+      "outcome": "nothing",
+      "precedingPublishedRelease": {
+        "nightlyRunId": 46271664135,
+        "releaseRunId": 46271836358,
+        "tag": "v2.2.2",
+        "immutable": true,
+        "publicationManifestDigest": "sha256:a67642e81ba1bcda7d05f5db96877642f0ff28eff1f39231fd048c4a8eabcb59"
+      }
+    },
+    "scanRun": {
+      "id": 46282639224,
+      "attempt": 1,
+      "controllerHead": "46d59b5965a53eca51ef55773f2039182bb1cc3c",
+      "conversationsDispatchSha": "6824f9a7c30296b02224262d48f2d114565aeb00",
+      "artifactName": "hexalith-nightly-scan-1",
+      "artifactId": 15318812595,
+      "artifactDigest": "sha256:c47975141499fa2cd599e9b65ab63e4e2272509d78ff4f70a2c8ed62940ba380",
+      "duplicateFindings": 0,
+      "scanObservations": 7
+    },
+    "nightlyAcceptance": {
+      "receipt": "nightly-acceptance-46282613876.json",
+      "exitCode": 0,
+      "verdict": "pass",
+      "reviewedGaps": {
+        "accepted": 3,
+        "unused": 0,
+        "revision": "46d59b5965a53eca51ef55773f2039182bb1cc3c",
+        "blob": "0bf3c33a9fb81433fe53543e1151849627a4bf6c"
+      }
+    }
+  },
+  "legacyRetirement": {
+    "githubVariableDeleted": {
+      "name": "NUGET_TRUSTED_PUBLISHING_USER",
+      "httpStatus": 204,
+      "requestId": "D0FA:3BE05A:15E5E1F4:21177B02:6B0BE9D5"
+    },
+    "nugetLegacyPolicy": {
+      "policyId": 18928,
+      "status": "retired",
+      "confirmedBy": "maintainer",
+      "confirmedDate": "2026-11-30",
+      "preservedScopedPolicyId": 27245,
+      "preservedScope": "environment: hexalith-release, Hexalith.Conversations*, push-only"
+    }
+  },
+  "remainingBlockers": []
+}

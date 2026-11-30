@@ -44,6 +44,10 @@ class ForwardedWrapperErrors(DeliveryError):
         super().__init__(messages[0])
         self.messages = list(messages)
 
+
+class UnauthorizedPinnedSourceError(DeliveryError):
+    """A pinned-source request targets a gitlink not authorized by committed setup."""
+
 FORMATS = {".yml": "yaml", ".yaml": "yaml", ".sh": "bash", ".bash": "bash",
            ".ps1": "powershell", ".psm1": "powershell", ".py": "python",
            ".js": "javascript", ".mjs": "javascript", ".cjs": "javascript",
@@ -779,7 +783,7 @@ class Discovery:
         self.directories = set()
         self.index_directories(self.items)
         self.pinned_source = pinned_source
-        self.pins, self.pin_errors = {}, {}
+        self.pins, self.pin_errors, self.pin_probe_errors = {}, {}, {}
         self.files, self.errors, self.queue, self.visited = {}, [], deque(), set()
         self.headers, self.recipes = {}, {}
         self.total = 0
@@ -831,6 +835,12 @@ class Discovery:
             return
         if path in self.pin_errors:
             raise DeliveryError(self.pin_errors[path])
+        if path in self.pin_probe_errors:
+            message = self.pin_probe_errors[path]
+            if record_error:
+                self.pin_errors[path] = message
+                raise DeliveryError(message)
+            raise UnauthorizedPinnedSourceError(message)
         try:
             mode, kind, revision = self.items[path]
             if self.pinned_source is None or (mode, kind) != ("160000", "commit"):
@@ -842,7 +852,9 @@ class Discovery:
             self.directories.add(path)
             self.pins[path] = (source, revision)
         except (ValueError, UnicodeError) as error:
-            if record_error:
+            if not record_error and isinstance(error, UnauthorizedPinnedSourceError):
+                self.pin_probe_errors[path] = str(error)
+            else:
                 self.pin_errors[path] = str(error)
             raise
 
@@ -5481,7 +5493,8 @@ class Discovery:
             operand = operand.values[-1] if operand.values else None
         elif isinstance(operand, ast.BinOp) and isinstance(operand.op, ast.Div):
             try:
-                self.python_source_path(operand.left, path, cwd, action, nodes, parents, roots=roots)
+                self.python_source_path(operand.left, path, cwd, action, nodes, parents, roots=roots,
+                                        record_pin_error=False)
             except (ValueError, TypeError):
                 return False
             operand = operand.right
@@ -6041,7 +6054,8 @@ class Discovery:
                             if keyword.arg != "cwd":
                                 raise ValueError("not a source-relative directory")
                             option = "$GITHUB_WORKSPACE/" + self.python_source_path(
-                                keyword.value, path, cwd, action, nodes, parents, roots=roots)
+                                keyword.value, path, cwd, action, nodes, parents, roots=roots,
+                                record_pin_error=not (git_argv or dotnet))
                         except (ValueError, TypeError):
                             if (git_argv or dotnet) and keyword.arg == "cwd":
                                 # Git and fixed .NET operations treat the directory as data.

@@ -763,7 +763,11 @@ The durable output directory contains:
   The same holds when a site or caller has no statement, or the source has a
   lone CR, U+0085, U+2028 or U+2029. Every other error, and every error of a row
   whose discovery hit a coverage limit, a pinned-source failure or a failure
-  outside discovery, has a null entry.
+  outside discovery, has a null entry. Non-executing speculative probes into
+  unconfigured gitlinks are treated as non-matching data rather than
+  pinned-source failures, whereas failures on authorized submodules or
+  executing/import references into unconfigured gitlinks still fail completeness
+  and emit null `errorSources`.
 - `summary.md`: the readable verdict, source coverage, diagnostics, boundary
   observations and copied fragments with the original locations of code to move
   into Builds. Each fragment is a top-level fenced block longer than any backtick

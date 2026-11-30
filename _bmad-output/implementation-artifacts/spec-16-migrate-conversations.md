@@ -2,7 +2,7 @@
 title: '16 — Migrate Conversations'
 type: 'chore'
 created: '2026-11-16'
-status: 'in-progress'
+status: 'done'
 baseline_commit: 'd04c9ab7a8fa43dc6dac1f15d34135aba8e79551'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -114,7 +114,7 @@ Conversations' released-input qualification remains mandatory.
   Conversations gitlink — commit released prerequisites and registration/render
   together. Enable browsers, Dapr, Admin.Web.Tests in stage 4, the fixture hook,
   Windows job, C# analysis and the direct Platform identity dependency.
-- [ ] `evidence/16/` — authenticate adoption/preservation; immediately enable
+- [x] `evidence/16/` — authenticate adoption/preservation; immediately enable
   immutable releases and retire verified legacy access. Observe green CI,
   normal checker and nightly run.
 
@@ -354,6 +354,12 @@ Conversations' released-input qualification remains mandatory.
   [nightly-acceptance-46282613876.json](../specs/spec-cicd/evidence/16/nightly-acceptance-46282613876.json).
   Only legacy NuGet Trusted Publishing policy `18928` (`environment: production`,
   `Push + Unlist`) browser deletion remains open before Task 8 can close.
+- 2026-11-30 closure: maintainer confirmed in an authenticated `nuget.org`
+  browser session (`jpiquot`) that legacy NuGet Trusted Publishing policy
+  `18928` (`Hexalith.Conversations`, `environment: production`, glob `*`,
+  Push + Unlist) is retired/absent while scoped replacement policy `27245`
+  (`environment: hexalith-release`, glob `Hexalith.Conversations*`, push-only)
+  remains active. Task 8 marked `[x]`.
 
 ## Spec Change Log
 
@@ -380,6 +386,25 @@ Conversations' released-input qualification remains mandatory.
 - 2026-11-29 — Human approved fixing the speculative Rule 1 / preamble `pin_errors` leak in `tools/scan_discovery.py` (which caused non-executing `ROOT / "references/Hexalith.Builds"` probes in `tests/tooling/test_minimal_module_compatibility_overlay.py` to blank `errorSources`) and recording the 3 intentional consumer-isolation coverage gaps for `Hexalith.Conversations` (`scripts/validate-consumer-package-references.py:229`, callers at lines 265, 284, and 291; `line_sha256` `1aad7a1296e4ab7942db27cb71fe5063c72d17feed90981e355305062e8c5eee`) in `tools/scan-coverage-gaps.json` (decision story `16`, date `2026-11-29`). Legacy NuGet Trusted Publishing policy `18928` (`environment: production`, `Push + Unlist`) has not yet been deleted in the nuget.org browser UI and remains open before Task 8 can close.
 
 ## Review Triage Log
+
+| ID | Layer | Location | Verdict | Route | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| BH-1 | blind-hunter | `tools/scan_discovery.py:5484,6043,6208` | `medium` | `patch` | Verified: `6043` (`git`/`dotnet` data `cwd`) and `5484` (`assembly_operand` before `dotnet_lookup`) swallow failure while polluting `self.pin_errors`; `6208` is an executing invocation fallback that raises on failure and intentionally keeps `record_pin_error=True`. |
+| BH-2 | blind-hunter | `tools/scan_discovery.py:829-847` | `medium` | `patch` | Verified: `acquire(..., record_error=False)` does not cache probe failures, re-invoking `PinnedSources.__call__` on every speculative AST node; a separate probe cache promoted into `pin_errors` on `record_error=True` prevents repeated work. |
+| BH-3 | blind-hunter | `tools/scan_discovery.py:844-847` | `high` | `patch` | Verified: `record_error=False` swallows `.gitmodules`/origin/fetch failures on *authorized* submodules as well as unconfigured gitlinks, leaving `pin_errors` empty and `complete=True`. |
+| BH-4 | blind-hunter | `tools/tests/test_scan.py:3977-4015` | `medium` | `patch` | Verified: new test omits literal `cwd="..."`, forwarded-wrapper `cwd`, `with_name`, unconfigured valid-name gitlinks, and overwrites `dormant/action.yml` instead of testing probe + execution in the same scan. |
+| BH-5 | blind-hunter | `docs/duplicate-scan.md:764-766` | `low` | `patch` | Verified: `docs/duplicate-scan.md:764-766` does not note that non-executing speculative probes into unconfigured gitlinks are non-matching data rather than pinned-source failures. |
+| BH-6 | blind-hunter | `evidence/16/nightly-acceptance-46282613876.json`, `task8-windows-nightly-20261129.json` | `medium` | `patch` | Verified: `docs/duplicate-scan.md:790-792` requires deciding scan attempt (`1`), artifact metadata, and full 40-char dispatch SHA alongside the compact receipt, and `task8-windows-nightly-20261129.json` used 8-char SHAs (`753e6dc1`, `9300e382`, `de385777`). |
+| BH-7 | blind-hunter | `evidence/16/task8-windows-nightly-20261129.json` | `medium` | `patch` | Verified: no structured closure receipt in `evidence/16/` records the 2026-11-30 NuGet policy `18928` retirement and supersedes `task8-windows-nightly-20261129.json`'s `in-progress` state. |
+| BH-8 | blind-hunter | `evidence/16/task8-windows-nightly-20261129.json:182,215` | `low` | `patch` | Verified: `task8-windows-nightly-20261129.json` attributed `errorSources: [null, ...]` to `PinnedSources.__call__` rather than speculative probing in `tools/scan_discovery.py`; record the corrected attribution in the closure receipt (spec-only edits rejected per review rules). |
+| BH-9 | blind-hunter | `spec-16-migrate-conversations.md` | `false` | `reject` | Rejected per Step 4 rule (findings whose fix is to edit this build's spec are rejected); uncommitted spec state is expected during Step 4 prior to final commit. |
+| VG-1 | verification-gap | `tools/scan_discovery.py:3340-3349` | `medium` | `patch` | Pre-verified: speculative literal `cwd="..."` probe (`3345`) lacks a regression test in `tools/tests/test_scan.py` asserting `errorSources` stays populated. |
+| VG-2 | verification-gap | `tools/scan_discovery.py:6040-6049` | `medium` | `patch` | Pre-verified: `direct_python_call` `cwd` probe (`6043`) for `git`/`dotnet` data directories lacks `record_pin_error=not (git_argv or dotnet)` and a test asserting `errorSources` stays populated. |
+| ECH-1 | edge-case-hunter | `tools/scan_discovery.py:829-847` | `medium` | `patch` | Verified: same root cause as BH-2 — repeated speculative probes re-run `PinnedSources.__call__` without negative caching. |
+| ECH-2 | edge-case-hunter | `tools/scan_discovery.py:844-847` | `high` | `patch` | Verified: same root cause as BH-3 — authorized submodule acquisition failures are swallowed under `record_error=False`. |
+| ECH-3 | edge-case-hunter | `tools/scan_discovery.py:6043-6049` | `medium` | `patch` | Verified: same root cause as BH-1/VG-2 — `git`/`dotnet` data `cwd` into unconfigured gitlink pollutes `pin_errors`. |
+| ECH-4 | edge-case-hunter | `tools/scan_discovery.py:5482-5488` | `medium` | `patch` | Verified: same root cause as BH-1 — speculative `assembly_operand` probe before `dotnet_lookup` pollutes `pin_errors`. |
+| ECH-5 | edge-case-hunter | `evidence/16/task8-windows-nightly-20261129.json:131-217` | `medium` | `patch` | Verified: same root cause as BH-7 — `evidence/16/` lacks a closure receipt superseding `in-progress` and policy `18928` pending state. |
 
 ## Verification
 
@@ -464,3 +489,12 @@ Still pending, and **not** claimed as performed acceptance:
   - Sole remaining open item before closing Task 8: retire legacy NuGet Trusted
     Publishing policy `18928` (`environment: production`, `Push + Unlist`) in an
     authenticated nuget.org browser session.
+- 2026-11-30 NuGet retirement confirmation: maintainer verified in an
+  authenticated `nuget.org` browser session (`jpiquot`) that legacy policy
+  `18928` (`environment: production`, glob `*`, Push + Unlist) is removed and
+  scoped policy `27245` (`environment: hexalith-release`, glob
+  `Hexalith.Conversations*`, push-only, proven live by `v2.2.2`) remains active.
+  See [task8-closure-20261130.json](../specs/spec-cicd/evidence/16/task8-closure-20261130.json).
+  Post-review verification passed: `test_scan.py` 236/236,
+  `test_nightly_acceptance.py` 64/64, `test_check_evidence.py` 8/8,
+  `test_nightly_workflow.py` 34/34, and `render.py --check`.

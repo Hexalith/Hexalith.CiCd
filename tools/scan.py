@@ -20,7 +20,7 @@ import tempfile
 import yaml
 
 import delivery_runtime as rt
-from scan_discovery import ActionLoader, Discovery, FORMATS
+from scan_discovery import ActionLoader, Discovery, FORMATS, UnauthorizedPinnedSourceError
 
 SCHEMA = "hexalith.duplicate-scan.v1"
 MAX_REPORT = 16 * 1024 * 1024
@@ -361,8 +361,11 @@ class PinnedSources:
     def __call__(self, path, revision):
         parts = path.split("/")
         if len(parts) != 2 or parts[0] != "references":
-            raise rt.DeliveryError("unsupported pinned source root: " + rt.clean(path))
-        repository = rt.name(parts[1])
+            raise UnauthorizedPinnedSourceError("unsupported pinned source root: " + rt.clean(path))
+        try:
+            repository = rt.name(parts[1])
+        except rt.DeliveryError as error:
+            raise UnauthorizedPinnedSourceError(str(error)) from None
         setup_path = "setup/" + self.module + ".yml"
         try:
             setup = yaml.load(self.trusted.blob(self.controller, setup_path), Loader=ActionLoader)
@@ -370,7 +373,7 @@ class PinnedSources:
             raise rt.DeliveryError("invalid pinned source setup: " + rt.clean(error)) from None
         allowed = setup.get("submodules") if isinstance(setup, dict) else None
         if not isinstance(allowed, list) or allowed.count(path) != 1:
-            raise rt.DeliveryError("pinned source not authorized by committed setup: " + rt.clean(path))
+            raise UnauthorizedPinnedSourceError("pinned source not authorized by committed setup: " + rt.clean(path))
 
         item = self.git.items(self.revision, ".gitmodules").get(".gitmodules")
         if item is None or item[:2] not in (("100644", "blob"), ("100755", "blob")):
