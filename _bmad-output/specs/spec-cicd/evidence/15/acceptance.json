@@ -64,6 +64,118 @@
       "gap_policy_before_sha256": "42f13ae0cff74e62f49e4322d7577c4530d0288f695a22dbdc7fe55a293cce5b",
       "gap_policy_after_sha256": "a1d11903a0a33ea54cf274bba072c03260027626d12f2769adc813fd37cc9cb8",
       "hosted_cap13": "pending"
+    },
+    "cap13_attempt_1": {
+      "controller": {
+        "sha": "fe1ac460ad174164078a0b9eeea1aa3cdaffb884",
+        "tree": "f54a5434ecc49fa1485ac748c68bbaa8feb6da28",
+        "pr_head": "e640ddcdd0fd9376361e915a01c47ac9a43c9dda",
+        "pr_evidence_run": 46501407170,
+        "pr_validation_run": 46501407090,
+        "main_delivery_run": 46504944884,
+        "main_delivery_artifact_id": 15421078630,
+        "main_delivery_artifact_sha256": "2c430cc88755aeb37dbb62c948df6429e5b0a90e67dfa166301a2e33fb35fffb",
+        "delivery_json_sha256": "64ec82283f3c3fb3212ab947fc0888ecd252de723638c0c051e027db3e81ca92",
+        "mcpcli_delivery": "Owned content unchanged. Delivery advanced its accepted CiCd revision without pushing to McpCli."
+      },
+      "mcpcli": {
+        "sha": "c2d214ff435bebbeea6104d07e3644b91663eba4",
+        "tree": "63876b584a81e9e61e584461f9bbed1244019519",
+        "ci_run": 46508678250,
+        "ci_attempt": 1,
+        "ci_conclusion": "success",
+        "linux_job": 142165771623,
+        "windows_job": 142215753117,
+        "macos_job": 142215752492,
+        "linux_artifact_id": 15427713282,
+        "linux_artifact_sha256": "1765d2c6c4ef9108bb00d88eeef5914fe9f3174b686486408c898b67d04ae5e3",
+        "live_lane_sha256": "875f754b9e51f0b58f86ddbafb4dbd1ae6b44eaeaec8209c7b4c08be7c321b48",
+        "linux_result": "Eight live vectors passed with zero skips. Boundary and gateway smoke passed. The hook ran linux-census.",
+        "perimeter_entries": 17,
+        "perimeter_drift": 0,
+        "perimeter_result_sha256": "d4f9534951b74079eb731fa11377756ad23173e7c7e372f08abb2e38cc7d7e7f",
+        "discovery_row_sha256": "5b48b21797f1f92a244fe4661349695988f5cb7b83c85c26946b6b0ba3cbe098",
+        "selected_files": 45,
+        "discovery_diagnostics": 48,
+        "matched_policy_occurrences": 48,
+        "gap_policy_blob": "8331f4be80236df8a3785018a9cb3521f4084da9"
+      },
+      "nightly": {
+        "id": 46524136157,
+        "attempt": 1,
+        "event": "workflow_dispatch",
+        "created_at": "2026-11-30T22:09:11Z",
+        "conclusion": "failure",
+        "dispatch_artifact": {
+          "id": 15429290692,
+          "name": "hexalith-nightly-dispatch-1",
+          "created_at": "2026-11-30T22:11:13Z",
+          "sha256": "b3f3c25b8599dc0035f28a74bbe682057104cbc5c32f2462e1dd1ce606cd8956"
+        },
+        "final_artifact": {
+          "id": 15432613534,
+          "name": "hexalith-nightly-nightly-1",
+          "created_at": "2026-11-30T23:08:06Z",
+          "sha256": "2660a05ed17e8c70a49bbf52bf8ff3458c3f8da15401867f87a9ead67d7900dc"
+        }
+      },
+      "independent_scan": {
+        "id": 46524674642,
+        "attempt": 1,
+        "created_at": "2026-11-30T22:12:16Z",
+        "mcpcli_sha": "c2d214ff435bebbeea6104d07e3644b91663eba4",
+        "aggregate": "fail",
+        "mcpcli_duplicate_findings": 0,
+        "run_errors": 0,
+        "accepted_gap_occurrences": 48,
+        "artifact": {
+          "id": 15429281291,
+          "name": "hexalith-nightly-scan-1",
+          "created_at": "2026-11-30T22:14:24Z",
+          "sha256": "fe0c404463b67558d1d376edd286ba5e09cec715c3e6e0146a8ace808002840b"
+        }
+      },
+      "mcpcli_release": {
+        "id": 46524454376,
+        "attempt": 1,
+        "version": "5.0.2",
+        "conclusion": "failure",
+        "publish_job": 142225902046,
+        "draft_id_in_publish_log": 464015359,
+        "publish_log_sha256": "d730acc93e921f1e4707485dba3147bd4dfdfe2f96e07bbb6febf9c15e8a60de",
+        "build_artifact_id": 15428433050,
+        "build_artifact_sha256": "f9bb53a3ad2a3222dbb2bca0153d8a77097a077f893429804b6a75e0e720637f",
+        "outcome_artifact": {
+          "id": 15430074634,
+          "name": "hexalith-release-outcome",
+          "created_at": "2026-11-30T22:49:04Z",
+          "sha256": "be14203b90d0a1d37cee700afe78bace621aad4faa8f2c4ac6622a984b9dcd59"
+        },
+        "outcome_json_sha256": "327a8905230311bc3e221c3eff26065f1b9d8aabe78a3a626983274130f93ad9",
+        "result": "Both pushes reported success. Neither package was verified within the publisher window, so the outcome was failed and no immutable v5.0.2 release was recorded.",
+        "post_failure_nuget_readback": {
+          "Hexalith.McpCli": {
+            "http_status": 200,
+            "matches_original_payload": true,
+            "archive_sha256": "d54c4c447df4d0906ab4dfd9fade2dbcc5f92cd846536e5bfd2b6d0d87a21a17"
+          },
+          "Hexalith.McpCli.Abstractions": {
+            "http_status": 404
+          }
+        },
+        "later_nuget_verification": {
+          "result": "Both v5.0.2 packages were publicly downloadable. Their nonsignature payload maps matched the original build artifact and the NuSpec repository commit matched c2d214ff435bebbeea6104d07e3644b91663eba4. The first release run remains failed.",
+          "Hexalith.McpCli_archive_sha256": "d54c4c447df4d0906ab4dfd9fade2dbcc5f92cd846536e5bfd2b6d0d87a21a17",
+          "Hexalith.McpCli.Abstractions_archive_sha256": "f6d0fc58cdd95e9b9abcd9f8cf932198b069159b9398b288ad29cc1ff8e3d7b7"
+        }
+      },
+      "acceptance": {
+        "exit_code": 1,
+        "verdict": "fail",
+        "reasons": ["release run concluded failure", "release outcome is failed"],
+        "report_sha256": "c24d08a5099ed5be459614160996c76e2f507bf436c3d6870c577f036d99c9ba",
+        "receipt_sha256": "64a51b877a61467b7969e23ecfefd48fef8ff80eea39f1ebfe70a34490e2f8bb"
+      }
     }
   },
   "adopted": true,

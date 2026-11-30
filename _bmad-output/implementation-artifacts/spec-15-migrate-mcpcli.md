@@ -323,6 +323,15 @@ Three review layers examined the cumulative story diff, focusing on the publishe
 
 ## Verification
 
+- 2026-12-01 — McpCli `c2d214ff435bebbeea6104d07e3644b91663eba4` passed Linux
+  native, Windows and macOS CI. The post-green replay matched all 17 perimeter
+  entries at CiCd `fe1ac460ad174164078a0b9eeea1aa3cdaffb884` with zero drift.
+  The deciding independent Scan covered all 48 diagnostics for the same SHA
+  through the published gap record. Nightly acceptance exited 1 because the
+  McpCli `5.0.2` release could not verify the two NuGet packages within its
+  publication window. Task 7 remains open.
+  [Acceptance evidence](../specs/spec-cicd/evidence/15/acceptance.json)
+
 - 2026-11-26 — Locked offline render check passed at CiCd `3ff573241a6c0d6968be4b12273a1b90f05fc3b9`, with 52 renderer tests passing on both Python 3.12 and 3.14. The local global checks passed for App workflow inventory, committed render inputs and outputs, repeated renders, the selected schema and caller interfaces. The local `validate.py` direct gitlink check passed for McpCli. The authenticated registration run recorded a passing global verdict and successful McpCli delivery. Full current validation also requires remote reads.
 - 2026-11-26 — 32 Builds tests passed on each Python version at `80928033b28e7a9726e93c8850389a081d3a2cb6`, covering the schema and loader, native Aspire environment, and macOS prepare handling of validated outputs and restore failures. The [acceptance record](../specs/spec-cicd/evidence/15/acceptance.json) records the test-output digests.
 - 2026-11-26 — Nine controlled McpCli tests passed on Python 3.12 at `7e3f3a77661288bbedf083adbe11a5e698294cbc`. They exercised prerequisite refusal, live failure, skips, timeouts, process cleanup, extra packages and mutated package bytes. The shared comparator reported zero perimeter drift both at adoption and when comparing this local McpCli snapshot to the locally recorded delivered CiCd revision `0279c0fb4fbb8d4ef2ad8c5b72e84815cd8e0c31`. See the [verification digests](../specs/spec-cicd/evidence/15/acceptance.json).
