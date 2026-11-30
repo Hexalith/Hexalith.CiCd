@@ -128,6 +128,18 @@ For McpCli product-preparation pushes before actual App adoption only, authorize
 
 ## Spec Change Log
 
+- 2026-11-30 — The owner approved three McpCli duplicate-scan gaps conditional
+  on exact reproduction after hosted Linux, Windows and macOS CI passed.
+  Replay at live `6052804a2859c0b4b69795ffb94778d63d1f0c4a` confirmed one
+  occurrence at `scripts/product_packages.py:17` for the reachable Git wrapper
+  (statement SHA-256 `6011b56600d92b439e4252f87ef9fe2fb986f3ce8a6d05839da2e802fc89bfe8`)
+  and one occurrence each at `scripts/smoke-paired-tool.py:140` for the
+  computed subprocess environment and forwarded `argv`
+  (statement SHA-256 `51b6abf2688530af9f7024f8764888f6a681e85486c4fd048c62fd1b323fef2b`).
+  All three have empty caller digests. The replay matched all 17 perimeter
+  entries. Task 7 remains open for qualifying Nightly and independent Scan
+  evidence for the same live revision.
+
 - 2026-11-30 — The owner approved the narrow source-discovery follow-up for
   literal Git `--no-replace-objects` and `diff --ignore-submodules=none`. The
   follow-up preserves the existing reviewed gap policy. Any remaining
@@ -282,6 +294,32 @@ For McpCli product-preparation pushes before actual App adoption only, authorize
 | R5-E4 | edge-case | historical product preparation patch | The cumulative diff presents forbidden historical evidence as additions. | low | rejected | The historical patch predates the event-scoped check and is unchanged by this candidate. |
 | R5-V1 | verification gap | McpCli `package_checks` | The tests can pass with the post-consumer byte check removed. | medium | defer | Carried R4-V1. Independent testing confirmed the same controller gap and DW-48 records the follow-up. |
 | R5-V2 | verification gap | `tools/scan_discovery.py` | Existing Docker tests miss the effect of later pinned-source acquisition. | medium | defer | The independent verification agrees with R5-E2. DW-47 tracks the scanner and verification gap together. |
+
+### 2026-11-30 review of the published Git discovery follow-up
+
+Three review layers examined the cumulative story diff, focusing on the published Git discovery changes and current acceptance evidence. Delivery passed and reported McpCli's owned content unchanged. Replay on live McpCli main `2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b` matched all 17 perimeter entries. It reproduced the same three unapproved diagnostics as the hosted Scan. The CI failure at that SHA and the absence of a qualifying Nightly keep Task 7 open. The [acceptance receipt](../specs/spec-cicd/evidence/15/acceptance.json) holds the readback.
+
+| ID | Layer | Location | Finding | Verdict | Route | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| R6-B1 | blind | Task 7 | The task still names the November 29 input SHAs. | low | rejected | The dated instructions are historical, and the current acceptance receipt identifies the live SHA and pending criteria. The proposed fix edits this build's spec. |
+| R6-B2 | blind | `acceptance.json` release handoff | The release outcome is named as proof of the exact package pair. | medium | patch | The v1 outcome has source and version fields but no package IDs. The receipt now calls for the authenticated immutable package publication asset and its identity. |
+| R6-B3 | blind | `acceptance.json` follow-up Delivery | The run entry lacks a result. | low | patch | Hosted run 46472806466 completed successfully. The receipt records both jobs and the authenticated artifact, whose McpCli row records unchanged application and no push. |
+| R6-B4 | blind | Deferred ledger | The malformed-endpoint follow-up uses a format the standard sweep skips. | low | patch | The existing item now has a canonical DW heading and retains its origin and evidence. |
+| R6-B5 | blind | `acceptance.json` evidence verification | The committed receipt's event-scoped check was missing. | low | patch | The checker passed the exact range ending at `37b16b2bd7ec87e9cea3cd958f3291d5fcd14d92`. The receipt records both endpoints and the exit code. |
+| R6-B6 | blind | `ScanSource.scan_runs` | The Nightly creation time can precede its attempt start. | medium | defer | The query uses the Nightly run's `created_at`, so it can include a Scan created while Nightly was queued or before its current attempt. The timing code predates this follow-up. |
+| R6-B7 | blind | `ScanSource.report` | A deciding Scan can be rerun while its artifact is read. | medium | defer | The reader uses the listed attempt and has no current-attempt readback before returning its verdict. An earlier implementation handles the analogous release race. |
+| R6-B8 | blind | `ScanSource.scan_runs` | A later completed Scan may decide while an older one is active. | false | rejected | The documented selection explicitly orders the completed runs returned by one listing. An in-progress Scan is ineligible at that read. |
+| R6-B9 | blind | `git_subprocess_argv` | A later pin can add a tracked Git executable after classification. | medium | defer | The executable check and absent final Git recheck both predate the option change. An ordered fixture reproduces the same defect through a newly recognized Git invocation. |
+| R6-B10 | blind | Scan output bounds | A permitted Scan ZIP can exceed the acceptance reader's limit. | medium | defer | Both 16 MiB member limits and the 8 MiB archive-read limit predate this work. Two valid-sized members produced an archive above the bound in a controlled test. |
+| R6-B11 | blind | `acceptance.json` CI refusal | The 403 record omits credential context. | low | patch | A read-only follow-up records the effective profile, account, token override presence and repository permissions. The token's Actions write authorization remains unverified. |
+| R6-E1 | edge-case | `Discovery.python` | A failed authorized pin probe can silently omit a composed source path. | medium | defer | A controlled probe of `Path(__file__).parent / ... / "script.py"` records a pin error without returning a diagnostic. The successful probe selects that script. The probe logic predates the literal Git change. |
+| R6-E2 | edge-case | `git_subprocess_argv` | A late pin makes the Git verdict traversal-order dependent. | medium | defer | Same cause and controlled comparison as R6-B9. |
+| R6-E3 | edge-case | `Discovery.npm` | Deduplication skips operands supplied to a second invocation of one recipe. | medium | defer | Two literal `npm --prefix work run script` calls with distinct Python files selected only the first file and reported no error. The recipe cache predates this follow-up. |
+| R6-E4 | edge-case | `scan.py` aggregate export limit | A late module's overflow can leave earlier rows eligible without the full duplicate comparison. | medium | defer | The overflow reaches the current module's exception handler and prevents its staging root from reaching the detector. Earlier rows see no run-level error. The export limit predates this follow-up. |
+| R6-E5 | edge-case | `nightly_acceptance.involving` | Two malformed endpoint dictionaries can hide a finding. | medium | defer | Carried R5-E3. The missing module values do not match any module. |
+| R6-V1 | verification gap | `tools/tests/test_scan.py` | The new staged diff option was tested directly but not through a forwarding wrapper. | medium | patch | A forwarding-only mutation escaped the previous tests. The existing wrapper fixture now invokes staged diff with `--ignore-submodules=none` and requires a clean row. |
+| R6-V2 | verification gap | `git_subprocess_argv` | A late tracked Git executable escapes the new option proof. | medium | defer | Same cause as R6-B9. The fixture reports a diagnostic only when the pin is acquired first. |
+| R6-V3 | verification gap | `scan_gap_candidates.py` and `nightly_acceptance.involving` | Malformed endpoints also pass through the gap-candidate CLI. | medium | defer | Carried R5-E3 for Nightly. A malformed report additionally yielded exit 0 and an empty gap record from the candidate CLI. |
 
 ## Verification
 

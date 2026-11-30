@@ -2,6 +2,70 @@
   "recorded_at": "2026-11-29T06:40:00+01:00",
   "initial_recorded_at": "2026-11-17T21:16:00+00:00",
   "status": "incomplete",
+  "resume_20261130": {
+    "cicd_pr": {
+      "url": "https://github.com/Hexalith/Hexalith.CiCd/pull/13",
+      "initial_head": "e863581073298243115017747170a33a17885731",
+      "base": "37b16b2bd7ec87e9cea3cd958f3291d5fcd14d92",
+      "evidence_run": 46483276016,
+      "validation_run": 46483276132,
+      "validation_job": 142076007323,
+      "validation_job_log_sha256": "cb7fc44bb29396e6be449bb25a536684dbfd438541bccd475ac06d277c9248ff",
+      "initial_hosted_checks": "passed"
+    },
+    "prior_ci_retry": {
+      "sha": "2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b",
+      "run": 46455297757,
+      "attempt": 2,
+      "conclusion": "success",
+      "linux_artifact_id": 15413712012,
+      "linux_artifact_sha256": "94ef69b964b5dc1e0816f7293f9b3f302691933c2e085e0b4641227c44d810a7",
+      "diagnosis": "In attempt 1, the native Parties fixture waited 216 seconds for peer startup before the last dependency was ready. Tenants Dapr initialized, but the application had no Running state before the fixture startup deadline. Attempt 2 passed all platforms and all eight vectors on the same commit."
+    },
+    "live_mcpcli": {
+      "sha": "6052804a2859c0b4b69795ffb94778d63d1f0c4a",
+      "tree": "a800d8e63e375fca7738efbfaf0383a4801618d2",
+      "serial_vector_startup_change": "558a60740c1c88a71b960a2a6c5df561accef90b",
+      "ci_run": 46487358538,
+      "ci_attempt": 1,
+      "created_at": "2026-11-30T18:43:07Z",
+      "completed_at": "2026-11-30T19:56:19Z",
+      "conclusion": "success",
+      "linux_job": 142090394942,
+      "windows_job": 142133937500,
+      "macos_job": 142133937292,
+      "linux_artifact": {
+        "id": 15415299139,
+        "name": "mcpcli-linux-product-diagnostics",
+        "sha256": "5e38075af3e521898c3d1d9450631b50b66fbca1f7c0e903e55dd7a201232e57",
+        "ci_live_sha256": "ab66a202444a23ea473c3d9df10072140c276d333c0212e31115709c83682d28",
+        "live_lane_sha256": "3bf010c7638823fc6c688c31dbcd09b15063c8482ed909a20bfade21980acf0a",
+        "result": "Eight live vectors passed with zero skips. Boundary and gateway smoke passed. The hook ran linux-census and the vector command recorded one worker."
+      }
+    },
+    "post_green_replay": {
+      "cicd_main": "37b16b2bd7ec87e9cea3cd958f3291d5fcd14d92",
+      "builds_tag": "v6.12.1",
+      "builds_commit": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+      "perimeter_manifest_blob": "0235cbb1c88d8968e0b29eeae083324dc3d42152",
+      "perimeter_result_sha256": "272d83a276bfde2288653191743cd046ac97b87f7b184b1147174822bc62420f",
+      "perimeter_entries": 17,
+      "perimeter_drift": 0,
+      "python": "3.14.4",
+      "discovery_complete": true,
+      "selected_files": 45,
+      "diagnostics": 48,
+      "individually_matched_before_gap_update": 45,
+      "owner_approved_occurrences": 3,
+      "matched_with_approved_gap_update": 48,
+      "unused_policy_occurrences": 21,
+      "observations": 0,
+      "row_sha256": "4bb15e4649e78310c0136c13f5e8d8926497a09ae974ffc7feb449a2b5129911",
+      "gap_policy_before_sha256": "42f13ae0cff74e62f49e4322d7577c4530d0288f695a22dbdc7fe55a293cce5b",
+      "gap_policy_after_sha256": "a1d11903a0a33ea54cf274bba072c03260027626d12f2769adc813fd37cc9cb8",
+      "hosted_cap13": "pending"
+    }
+  },
   "adopted": true,
   "builds_release": "v6.2.0",
   "product_preparation_sha": "aad8894e24b28b254d1ffa69c16b7353a70452fa",
@@ -1836,7 +1900,7 @@
     "hosted_acceptance_required": {
       "candidate_scope": "Bind final acceptance to the confirmed live McpCli main SHA and its applicable CiCd perimeter. The 01c5f605 delivery observation is historical. See acceptance_readback_20261130 for the newer observed revisions and their separate outcomes.",
       "cohort": "McpCli Story 5.27 commit bb1cf41bd8cb736965d4b1ccedcd3f3ebd57d933 reduced the approved live plans from the migration's original 22 to eight while retaining 25 conformance vectors. Hosted Linux must verify all eight current plans, the independent shared-head boundary and gateway smoke cases, and linux-census. The same SHA needs green Windows and macOS product jobs.",
-      "nightly": "Use a qualifying central Nightly on main (scheduled or workflow_dispatch with qualify-bump false). Its dispatch SHA must match green hosted CI and the full AD-4 perimeter. Check the authenticated release outcome for exactly Hexalith.McpCli and Hexalith.McpCli.Abstractions, or for a valid nothing-to-release outcome for the same dispatch SHA.",
+      "nightly": "Use a qualifying central Nightly on main (scheduled or workflow_dispatch with qualify-bump false). Its dispatch SHA must match green hosted CI and the full AD-4 perimeter. Authenticate the release outcome. For a publication, bind the immutable hexalith-package-publication.v1.json asset to the release source and version, verify exactly Hexalith.McpCli and Hexalith.McpCli.Abstractions, and record the asset ID and digest. For nothing to release, verify the outcome for the same dispatch SHA.",
       "scan": "Use the current attempt of the first qualifying completed independent Scan on CiCd main after Nightly starts, ordered by creation time and run ID, with a row for that exact dispatch SHA. An earlier deciding failure or duplicate involving McpCli still controls if a later Scan passes.",
       "receipt": "Record the exact dispatch SHA, Nightly and deciding Scan run IDs, attempts and creation timestamps, artifact names, IDs and SHA-256 digests, and the exit-0 nightly_acceptance.py verdict.",
       "acceptance_rules": "../../../../../docs/duplicate-scan.md"
@@ -2370,6 +2434,40 @@
       "locked_render": {"exit_code": 0, "output_sha256": "78574b5524a151681eae4e1f8771d8d70baf73eefeedc9ad768555fb5b4d0070"}
     }
   },
+  "review_readback_20261130": {
+    "cicd_main": "37b16b2bd7ec87e9cea3cd958f3291d5fcd14d92",
+    "cicd_tree": "62189902ae047df7128b3abf14ba085c220bc1c5",
+    "mcpcli_main": "2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b",
+    "mcpcli_tree": "0d9b4c509721f6de1109cbd8a77b1c1397cb6321",
+    "ci_run_id": 46455297757,
+    "ci_attempt": 1,
+    "ci_conclusion": "failure",
+    "linux_failure": "The archived xUnit result confirms that the parties.get-party fixture was cancelled while waiting for tenants to reach Running. The artifact does not establish why tenants did not start.",
+    "windows_conclusion": "skipped",
+    "macos_conclusion": "skipped",
+    "nightly_query": {"branch": "main", "created_at_or_after": "2026-11-30T17:23:38Z", "run_count": 0},
+    "latest_scan_run_id": 46472820559,
+    "local_exact_object_replay": {
+      "python": "3.14.4",
+      "builds_tag": "v6.12.1",
+      "builds_commit": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+      "perimeter_entries": 17,
+      "perimeter_drift": 0,
+      "discovery_complete": true,
+      "selected_files": 45,
+      "discovery_diagnostics": 48,
+      "individually_matched": 45,
+      "unapproved_occurrences": 3,
+      "match_gaps": "rejected",
+      "gap_policy_sha256": "42f13ae0cff74e62f49e4322d7577c4530d0288f695a22dbdc7fe55a293cce5b",
+      "detail": "The unmatched keys match git_discovery_followup_20261130.unapproved_candidates. The earlier green McpCli a2422b4230259cfa58598951cb7339ffd2bc6e5a gave the same perimeter and discovery results."
+    },
+    "event_evidence_check": {
+      "base": "59ba3f79019b4aae3d5fa94ca2847870b478b744",
+      "head": "37b16b2bd7ec87e9cea3cd958f3291d5fcd14d92",
+      "exit_code": 0
+    }
+  },
   "git_discovery_followup_20261130": {
     "owner_direction": "Implement the recommended two literal Git option proofs, then present any remaining gaps for a separate owner decision. This direction does not approve coverage gaps.",
     "baseline_hosted_scan": {
@@ -2416,7 +2514,25 @@
       "event": "push",
       "created_at": "2026-11-30T17:23:38Z",
       "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46472806466",
-      "head_sha": "59ba3f79019b4aae3d5fa94ca2847870b478b744"
+      "head_sha": "59ba3f79019b4aae3d5fa94ca2847870b478b744",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-11-30T17:43:38Z",
+      "validate_job_id": 142038907096,
+      "deliver_job_id": 142049941605,
+      "artifact": {
+        "name": "hexalith-delivery",
+        "id": 15404972873,
+        "created_at": "2026-11-30T17:43:30Z",
+        "sha256": "53e980b8346390ef8081acfe46ceffa043d303cb518541b048079c96823ccc40",
+        "delivery_json_sha256": "0dcdfc3527a72d3efa322e82beed70281b1d18d53fa88776163ef1c2306652df"
+      },
+      "mcpcli": {
+        "accepted_sha": "59ba3f79019b4aae3d5fa94ca2847870b478b744",
+        "advancement": "advanced",
+        "application": "unchanged",
+        "pushed_sha": null
+      }
     },
     "followup_hosted_scan": {
       "id": 46472820559,
@@ -2451,7 +2567,18 @@
       "head_sha": "2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b",
       "run_id": 46455297757,
       "failed_job_rerun": "GitHub CLI refused to rerun the workflow.",
-      "fresh_ci_dispatch": "HTTP 403 Resource not accessible by personal access token using the configured CiCd-agent profile."
+      "fresh_ci_dispatch": "HTTP 403 Resource not accessible by personal access token using the configured CiCd-agent profile.",
+      "read_only_followup": {
+        "observed_on": "2026-11-30",
+        "gh_config_dir": "/home/administrator/.config/gh-cicd-agent",
+        "gh_token_set": false,
+        "github_token_set": false,
+        "authenticated_account": "jpiquot",
+        "repository": "Hexalith/Hexalith.McpCli",
+        "repository_permissions": {"admin": true, "maintain": true, "pull": true, "push": true, "triage": true},
+        "actions_write_authorization": "unverified",
+        "scope": "Read-only GET of the authenticated user, repository and failed CI run. Repository permissions do not establish the token's Actions write grant."
+      }
     },
     "replay": {
       "method": "Same exact-object discovery, existing gap policy and row encoding as acceptance_readback_20261130.exact_object_replay.",
