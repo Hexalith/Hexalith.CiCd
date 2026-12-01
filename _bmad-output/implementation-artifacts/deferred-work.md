@@ -634,7 +634,8 @@ location: tools/nightly_acceptance.py, tools/scan_gap_candidates.py
 source_spec: `spec-15-migrate-mcpcli.md`
 severity: medium
 reason: A controlled report with missing module identities on both finding endpoints gave exit 0 in Nightly acceptance and the candidate CLI. The production detector emits module identities, and the current McpCli replay had no findings.
-status: open
+status: done 2026-12-01
+resolution: Nightly acceptance and the gap-candidate CLI treat a finding endpoint without a non-empty string module as involving every module, so such a report fails each judged module. [Verification](spec-nightly-acceptance-fail-closed-scan-evidence.md)
 
 ### DW-50: Bound independent Scan selection by the current Nightly attempt start.
 
@@ -643,7 +644,8 @@ location: tools/nightly_acceptance.py
 source_spec: `spec-15-migrate-mcpcli.md`
 severity: medium
 reason: The selection lower bound is the Nightly run creation time. This can include an otherwise eligible Scan created during queueing or before a Nightly rerun starts.
-status: open
+status: done 2026-12-01
+resolution: Independent Scan selection, both the listing query and eligibility, starts at the current attempt's run_started_at, which run authentication now validates; the report records it as startedAt. [Verification](spec-nightly-acceptance-fail-closed-scan-evidence.md)
 
 ### DW-51: Revalidate the deciding Scan's attempt after downloading its report.
 
@@ -652,7 +654,8 @@ location: tools/nightly_acceptance.py
 source_spec: `spec-15-migrate-mcpcli.md`
 severity: medium
 reason: The attempt in the completed-run listing is used throughout the report read. A concurrent rerun can leave the verdict bound to the prior attempt.
-status: open
+status: done 2026-12-01
+resolution: After downloading a Scan run's report, acceptance rereads the run; a changed id, attempt or head, a non-completed status, or a 404 skips the run as unreadable. [Verification](spec-nightly-acceptance-fail-closed-scan-evidence.md)
 
 ### DW-52: Recheck Git command discovery after pinned-source acquisition.
 
@@ -670,7 +673,8 @@ location: tools/scan.py, tools/nightly_acceptance.py
 source_spec: `spec-15-migrate-mcpcli.md`
 severity: medium
 reason: Each of the two scan output members may reach 16 MiB, while the reader caps the entire archive at 8 MiB. A compact test ZIP with two individually valid-sized members exceeded the archive limit.
-status: open
+status: done 2026-12-01
+resolution: Each artifact's archive limit is the sum of its member caps plus 1 MiB, so two stored 16 MiB scan members are read while single-JSON artifacts keep a 3 MiB limit; a contract test pins the member caps to scan.py's MAX_REPORT. [Verification](spec-nightly-acceptance-fail-closed-scan-evidence.md)
 
 ### DW-54: Report authorized pin acquisition failures during Python source probes.
 
@@ -697,7 +701,8 @@ location: tools/scan.py
 source_spec: `spec-15-migrate-mcpcli.md`
 severity: medium
 reason: The aggregate export limit raises a module-local error. The affected staging root is omitted from the detector, and other modules can still pass acceptance with incomplete cross-module coverage.
-status: open
+status: done 2026-12-01
+resolution: Exceeding the aggregate staging limit adds a run-level scan error in addition to the row errors, so acceptance fails every module. [Verification](spec-nightly-acceptance-fail-closed-scan-evidence.md)
 
 ## Deferred from: code review of spec-15-migrate-mcpcli.md (2026-12-01)
 

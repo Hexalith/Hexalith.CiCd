@@ -475,6 +475,9 @@ def scan(project, directory, *, transport=None, git_factory=rt.Git, detector_fac
                     row["errors"].append(rt.clean(error))
                     # A failure outside discovery leaves no error of the row located.
                     row["errorSources"] = [None] * len(row["errors"])
+            if total > MAX_EXPORT:
+                # Omitted staging roots leave every module's cross-module coverage incomplete.
+                report["errors"].append("aggregate selected-source limit exceeded; cross-module coverage is incomplete")
             # Verify tools/config even for zero scope, so unavailable installation
             # cannot be presented as a successful scan. No detector invocation is
             # needed for empty roots (jscpd otherwise scans its cwd).

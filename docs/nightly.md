@@ -147,12 +147,14 @@ Delivery queue and target releases. Judge it with
 verdict includes eligibility, the exact release run, CodeQL, any required
 post-bump delivery, and duplicate scan coverage for the dispatch commit. For a
 historical attempt with a scan job, the reader authenticates that attempt's
-artifact. For an on-demand scan, start it after Nightly starts while the live
-module heads still match the dispatch SHAs. The reader checks up to 100 completed
-`scan.yml` runs on `main` created at or after Nightly started. A longer or
+artifact. For an on-demand scan, start it after the current Nightly attempt
+starts while the live module heads still match the dispatch SHAs; a Nightly
+rerun needs a new scan. The reader checks up to 100 completed `scan.yml` runs
+on `main` created at or after the current Nightly attempt started. A longer or
 incomplete listing leaves coverage unproven. The current attempt of the first
 qualifying run, ordered by creation time and run ID, decides coverage for each
-module with an exact dispatch-commit row. An absent or stale row leaves
+module with an exact dispatch-commit row. A run whose attempt changes while its
+report is read is skipped as unreadable. An absent or stale row leaves
 coverage unproven. A failing row, a run-level error in the selected report, or
 a duplicate involving the module fails acceptance even if a later scan is
 clean. A failing row passes only when each of its errors is a

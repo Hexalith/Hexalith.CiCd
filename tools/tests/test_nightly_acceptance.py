@@ -136,7 +136,8 @@ class World:
         self.modules = list(modules)
         self.run = {"id": RUN, "event": event, "path": ".github/workflows/nightly.yml", "head_branch": "main",
                     "head_sha": SOURCE, "status": "completed", "conclusion": "failure", "run_attempt": 1,
-                    "created_at": CREATED, "repository": {"full_name": "Hexalith/Hexalith.CiCd"}}
+                    "created_at": CREATED, "run_started_at": CREATED,
+                    "repository": {"full_name": "Hexalith/Hexalith.CiCd"}}
         self.jobs = {name: {"name": name, "status": "completed", "conclusion": "success"} for name in JOBS}
         self.jobs["bump-push"]["conclusion"] = self.jobs["delivery-wait"]["conclusion"] = "skipped"
         self.rows = {module: self.row(module, index) for index, module in enumerate(self.modules, 1)}
@@ -272,11 +273,12 @@ class World:
                 producers.append((run, documents))
             for run, documents in producers:
                 self.add_artifacts(routes, blobs, run, documents, 15000000000 + run["id"] - 60000)
+                routes[API + f"actions/runs/{run['id']}"] = run
             # GitHub lists newest first; the tool judges oldest first.
             listed = sorted((run for run, _ in producers), key=lambda run: run["created_at"], reverse=True)
+            started = self.run["run_started_at"].replace(":", "%3A")
             routes[API + "actions/workflows/scan.yml/runs?branch=main&status=completed"
-                   "&created=%3E%3D2026-11-18T08%3A05%3A35Z&per_page=100"] = {
-                "total_count": len(listed), "workflow_runs": listed}
+                   f"&created=%3E%3D{started}&per_page=100"] = {"total_count": len(listed), "workflow_runs": listed}
         routes.update(self.extra_routes)
         return FakeGitHub(routes, blobs)
 
@@ -341,6 +343,8 @@ class RunAuthenticationTests(Harness):
             "other repository": (run(repository={"full_name": "Hexalith/Hexalith.Builds"}), "not a Hexalith.CiCd"),
             "in progress": (run(status="in_progress", conclusion=None), "not completed"),
             "push event": (run(event="push"), "neither schedule"),
+            "attempt start missing": (run(run_started_at=None), "attempt start time is malformed"),
+            "attempt start malformed": (run(run_started_at="2026-11-18 08:05:35"), "attempt start time is malformed"),
             "digest mismatch": (artifact(lambda metadata, payload: metadata.update(digest="sha256:" + "0" * 64)),
                                 "do not match its API digest"),
             "byte mismatch": (artifact(lambda metadata, payload: payload[:-1] + bytes([payload[-1] ^ 1])),
@@ -829,6 +833,12 @@ class ScanTests(Harness):
                                      "run-level errors"),
                  "finding": (lambda scan: scan["findings"].append(finding), {MODULES[0], MODULES[1]},
                              "cross-module duplicate findings"),
+                 "finding naming no modules": (lambda scan: scan["findings"].append(
+                     dict(finding, first={"path": "a.py"}, second={"path": "b.py"})), set(MODULES),
+                     "cross-module duplicate findings"),
+                 "finding with an empty module": (lambda scan: scan["findings"].append(
+                     dict(finding, second=dict(finding["second"], module=""))), set(MODULES),
+                     "cross-module duplicate findings"),
                  "controller": (lambda scan: scan.update(controllerRevision=""), set(MODULES), "controller revision"),
                  "schema": (lambda scan: scan.update(schema="other"), set(MODULES), "not hexalith.duplicate-scan.v1")}
         for name, (change, failed, message) in cases.items():
@@ -910,6 +920,80 @@ class ScanTests(Harness):
         self.assertIn("no completed scan.yml run", reason)
         self.assertIn("skipped scan.yml run 60001: scan report controller revision", reason)
         self.assertIn("skipped scan.yml run 60002: hexalith-nightly-scan-1 report.json is not JSON", reason)
+
+    def test_scan_yml_selection_starts_at_the_current_attempt(self):
+        world = World()
+        del world.jobs["scan"]
+        world.omit.add("scan")
+        world.run.update(run_attempt=2, run_started_at="2026-11-18T09:30:00Z")
+        failing = world.scan_report(**{module: (head(module), "fail", ["before the rerun"]) for module in MODULES})
+        world.scan_runs = [("2026-11-18T09:00:00Z", failing), ("2026-11-18T10:00:00Z", world.scan_report())]
+        code, report = self.judge(world)
+        self.assertEqual(code, 0)
+        self.assertEqual({item["scan"]["runId"] for item in report["modules"].values()}, {60002})
+        self.assertEqual((report["run"]["createdAt"], report["run"]["startedAt"]), (CREATED, "2026-11-18T09:30:00Z"))
+        self.assertIn(API + "actions/workflows/scan.yml/runs?branch=main&status=completed"
+                      "&created=%3E%3D2026-11-18T09%3A30%3A00Z&per_page=100", self.github_calls)
+        self.assertFalse([call for call in self.github_calls if "runs/60001" in call])
+
+    def test_scan_yml_attempt_changed_after_download_is_skipped(self):
+        world = World()
+        del world.jobs["scan"]
+        world.omit.add("scan")
+        world.scan_runs = [("2026-11-18T09:00:00Z", world.scan_report()), ("2026-11-18T10:00:00Z", world.scan_report())]
+        for change in ({"run_attempt": 2}, {"status": "in_progress"}, {"head_sha": "f" * 40}, {"id": 60003}):
+            with self.subTest(change=change):
+                github = world.github()
+                endpoint = API + "actions/runs/60001"
+                github.routes[endpoint] = dict(github.routes[endpoint], **change)
+                code, report = self.judge(github, *MODULES)
+                self.assertEqual(code, 0)
+                self.assertEqual({item["scan"]["runId"] for item in report["modules"].values()}, {60002})
+        github = world.github()
+        github.failing.add(API + "actions/runs/60001")
+        code, _ = self.judge(github, *MODULES)
+        self.assertEqual(code, 2)
+        self.assertIn("HTTP 502", self.stderr)
+        github = world.github()
+        github.routes[API + "actions/runs/60001"] = dict(github.routes[API + "actions/runs/60001"], run_attempt=2)
+        github.routes.pop(API + "actions/runs/60002")
+        code, report = self.judge(github, MODULES[0])
+        self.assertEqual(code, 1)
+        reason = self.reasons(report, MODULES[0])
+        self.assertIn("skipped scan.yml run 60001: attempt 1 changed while its report was read", reason)
+        self.assertIn("skipped scan.yml run 60002: the run is no longer found", reason)
+
+    def test_scan_artifact_with_stored_members_at_their_caps_is_read(self):
+        world = World()
+        cap = tool.MAX_MEMBER["report.json"]
+        world.scan["detector"] = {"padding": ""}
+        world.scan["detector"]["padding"] = "x" * (cap - len(json.dumps(world.scan).encode()))
+        report_bytes = json.dumps(world.scan).encode()
+        world.scan_summary = b"x" * tool.MAX_MEMBER["summary.md"]
+        self.assertEqual(len(report_bytes), cap)
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_STORED) as archive:
+            for member, document in (("report.json", report_bytes), ("summary.md", world.scan_summary)):
+                entry = zipfile.ZipInfo(member, date_time=(1980, 1, 1, 0, 0, 0))
+                entry.external_attr = 0o100600 << 16
+                archive.writestr(entry, document)
+        world.tamper["scan"] = replaced(stream.getvalue())
+        code, report = self.judge(world)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.verdicts(report), dict.fromkeys(MODULES, "pass"))
+        limit = sum(tool.MAX_MEMBER.values()) + tool.ZIP_OVERHEAD
+        world.tamper["scan"] = lambda metadata, payload: metadata.update(size_in_bytes=limit + 1)
+        code, _ = self.judge(world)
+        self.assertEqual(code, 2)
+        self.assertIn(f"hexalith-nightly-scan-1 size is malformed or over {limit // (1024 * 1024)} MiB", self.stderr)
+
+    def test_single_json_artifacts_keep_their_own_archive_limit(self):
+        world = World()
+        limit = tool.MAX_JSON + tool.ZIP_OVERHEAD
+        world.tamper["nightly"] = lambda metadata, payload: metadata.update(size_in_bytes=limit + 1)
+        code, _ = self.judge(world)
+        self.assertEqual(code, 2)
+        self.assertIn(f"hexalith-nightly-nightly-1 size is malformed or over {limit // (1024 * 1024)} MiB", self.stderr)
 
     def test_scan_yml_digest_mismatch_rejects(self):
         world = World()
@@ -1273,6 +1357,13 @@ class GapCandidateTests(unittest.TestCase):
             self.assertIn("not a candidate: ", err)
             self.assertIn(message, err)
 
+    def test_a_finding_naming_no_module_is_never_a_candidate(self):
+        report = self.report([located("scripts/start.py", 10, INVOCATION, COMPUTED)])
+        report["findings"].append({"first": {"path": "a.py"}, "second": {"module": None}})
+        code, _, err = self.run_generator(report, *self.options())
+        self.assertEqual(code, 1)
+        self.assertIn("not a candidate: Hexalith.Alpha: 1 cross-module duplicate findings fail acceptance", err)
+
     def test_unrecordable_diagnostics_are_notes_beside_the_other_candidates(self):
         long = INVOCATION + "; " + "x" * tool.MAX_DIAGNOSTIC
         errors = [located("scripts/start.py", 10, INVOCATION, COMPUTED), located("scripts/start.py", 12, long, "y"),
@@ -1575,10 +1666,15 @@ class ProducerContractTests(unittest.TestCase):
 
     @staticmethod
     def source_constant(path, name):
+        """A literal, or a product of literals such as 16 * 1024 * 1024."""
+        def value(node):
+            if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+                return value(node.left) * value(node.right)
+            return ast.literal_eval(node)
         for node in ast.parse((ROOT / path).read_bytes()).body:
             if isinstance(node, ast.Assign) and [target.id for target in node.targets
                                                  if isinstance(target, ast.Name)] == [name]:
-                return ast.literal_eval(node.value)
+                return value(node.value)
         raise AssertionError(f"{path} has no {name}")
 
     def test_mirrored_contracts_equal_their_producers(self):
@@ -1592,6 +1688,9 @@ class ProducerContractTests(unittest.TestCase):
         # scan.py's constant is read from source: importing it needs PyYAML,
         # which this stdlib-only suite does not carry.
         self.assertEqual(tool.SCAN_SCHEMA, self.source_constant("tools/scan.py", "SCHEMA"))
+        # scan.py bounds both report.json and summary.md by MAX_REPORT.
+        report_limit = self.source_constant("tools/scan.py", "MAX_REPORT")
+        self.assertEqual(tool.MAX_MEMBER, {"report.json": report_limit, "summary.md": report_limit})
         # These producers write their schema inline and expose no constant.
         self.assertEqual(self.source_schemas("tools/bump.py"), {tool.BUMP_SCHEMA})
         self.assertEqual(self.source_schemas("tools/bump_push.py") - {"hexalith.nightly-bump-qualification.v1"},

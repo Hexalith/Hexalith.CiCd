@@ -34,7 +34,9 @@ dependency path fail discovery.
 A source blob is capped at 2 MiB; a module selects at most 2,000 files and 32 MiB; aggregate
 staging is capped at 128 MiB, reports at 16 MiB and findings at 1,000. Fetch, parsing, discovery, unsafe
 path, symlink, gitlink and capacity failures are explicit. A failed module cannot
-prevent healthy siblings from contributing files and findings.
+prevent healthy siblings from contributing files and findings. Exceeding the
+aggregate staging cap is also a run-level error, because omitted sources leave
+every module's cross-module coverage incomplete.
 
 An empty registry succeeds with an explicit zero scope. A registered repository
 with no custom-action sources also succeeds with zero files after recording its
@@ -788,14 +790,16 @@ main revisions may differ.
 For a module's release acceptance, the read-only acceptance tool checks the
 scan row for its exact dispatch commit. It uses the same attempt's artifact for
 historical Nightly runs with a scan job. To qualify a newer Nightly on demand,
-start the scan after Nightly starts while the live module heads still match its
-dispatch SHAs. The reader evaluates a single listing of at most 100 completed
-independent scans on `main` since Nightly started. It uses the current attempt
+start the scan after the current Nightly attempt starts while the live module
+heads still match its dispatch SHAs; a Nightly rerun needs a new scan. The
+reader evaluates a single listing of at most 100 completed independent scans on
+`main` since the current Nightly attempt started. It uses the current attempt
 of the first qualifying run, ordered by creation time and run ID, with a row
-for the exact dispatch commit. A failed row or duplicate involving the module
-still fails acceptance if a later scan passes. Record the deciding scan run and
-attempt, artifact name, ID and SHA-256 digest, and dispatch SHA alongside the
-compact receipt. See [Testing on demand](nightly.md#testing-on-demand).
+for the exact dispatch commit, and skips a run whose attempt changes while its
+report is read. A failed row or duplicate involving the module still fails
+acceptance if a later scan passes. Record the deciding scan run and attempt,
+artifact name, ID and SHA-256 digest, and dispatch SHA alongside the compact
+receipt. See [Testing on demand](nightly.md#testing-on-demand).
 
 For a standalone local scan, use an existing checkout and toolchain and retain
 outputs outside disposable scratch. `UV_NO_CACHE=1` puts uv's temporary cache and

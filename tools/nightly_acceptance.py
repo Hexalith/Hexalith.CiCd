@@ -97,10 +97,12 @@ STORY = re.compile(r"[0-9a-z]{1,16}(?:-[0-9a-z]{1,16}){0,3}\Z")
 DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
 MAX_GAPS = 1000
 MAX_DIAGNOSTIC = 2000
-MAX_ZIP = 8 * 1024 * 1024
 MAX_JSON = 2 * 1024 * 1024
 MAX_RESPONSE = 16 * 1024 * 1024
+# tools/scan.py writes report.json and summary.md up to its MAX_REPORT each.
 MAX_MEMBER = {"report.json": 16 * 1024 * 1024, "summary.md": 16 * 1024 * 1024}
+# An artifact may hold its members at their caps stored uncompressed, plus ZIP framing.
+ZIP_OVERHEAD = 1024 * 1024
 MAX_RECEIPT = 16 * 1024
 MAX_REASON = 200
 PAGE = 100
@@ -261,6 +263,10 @@ def authenticate_run(github, run_id):
         timestamp(run.get("created_at"))
     except ValueError:
         raise Rejected(f"run {run_id} creation time is malformed") from None
+    try:
+        timestamp(run.get("run_started_at"))
+    except ValueError:
+        raise Rejected(f"run {run_id} attempt start time is malformed") from None
     return run
 
 
@@ -282,8 +288,9 @@ def download(github, metadata, run, members, clock, *, repository=CICD):
     size, digest = metadata.get("size_in_bytes"), metadata.get("digest")
     if not positive(metadata.get("id")) or not isinstance(digest, str) or not DIGEST.fullmatch(digest):
         raise Rejected(f"artifact {name} id or digest is malformed")
-    if not positive(size) or size > MAX_ZIP:
-        raise Rejected(f"artifact {name} size is malformed or over 8 MiB")
+    archive_limit = sum(MAX_MEMBER.get(member, MAX_JSON) for member in members) + ZIP_OVERHEAD
+    if not positive(size) or size > archive_limit:
+        raise Rejected(f"artifact {name} size is malformed or over {archive_limit // (1024 * 1024)} MiB")
     payload = github.blob(f"repos/{OWNER}/{repository}/actions/artifacts/{metadata['id']}/zip")
     if len(payload) != size:
         raise Rejected(f"artifact {name} downloaded {len(payload)} bytes, API size is {size}")
@@ -846,7 +853,8 @@ def match_gaps(row, recorded):
 def involving(findings, name):
     """Findings with an endpoint in the module; a malformed finding involves every module."""
     return [item for item in findings if not isinstance(item, dict) or name in (
-        endpoint.get("module") if isinstance(endpoint, dict) else name
+        endpoint["module"] if isinstance(endpoint, dict) and isinstance(endpoint.get("module"), str)
+        and endpoint["module"] else name
         for endpoint in (item.get("first"), item.get("second")))]
 
 
@@ -974,10 +982,11 @@ class ScanSource:
 
     def scan_runs(self):
         if self.runs is None:
-            created = self.run["created_at"]
+            # The current attempt's start: a Scan created before a rerun began is not eligible.
+            started = self.run["run_started_at"]
             listed = listing(self.github, f"repos/{OWNER}/{CICD}/actions/workflows/scan.yml/runs?branch=main"
-                             f"&status=completed&created={quote('>=' + created, safe='')}", "workflow_runs")
-            start = timestamp(created)
+                             f"&status=completed&created={quote('>=' + started, safe='')}", "workflow_runs")
+            start = timestamp(started)
             def eligible(item):
                 try:
                     return (positive(item.get("id")) and positive(item.get("run_attempt"))
@@ -993,11 +1002,23 @@ class ScanSource:
         return self.runs
 
     def report(self, producer):
-        """The run's report, None without one, or the Unproven naming the run; read once."""
+        """The listed attempt's report, None without one, or the Unproven naming the run; read once.
+
+        The run is reread after the download: a rerun since listing leaves the report unproven.
+        """
         if producer["id"] not in self.reports:
             artifacts = Artifacts(self.github, producer, self.clock)
             try:
-                self.reports[producer["id"]] = artifacts.document("scan", "report.json")
+                report = artifacts.document("scan", "report.json")
+                try:
+                    current = self.github.json(f"repos/{OWNER}/{CICD}/actions/runs/{producer['id']}")
+                except NotFound:
+                    raise Unproven("the run is no longer found") from None
+                if (not isinstance(current, dict) or not same(current.get("id"), producer["id"])
+                        or not same(current.get("run_attempt"), producer["run_attempt"])
+                        or current.get("head_sha") != producer["head_sha"] or current.get("status") != "completed"):
+                    raise Unproven(f"attempt {producer['run_attempt']} changed while its report was read")
+                self.reports[producer["id"]] = report
             except Unproven as error:
                 self.reports[producer["id"]] = Unproven(f"scan.yml run {producer['id']}: {error}")
             finally:
@@ -1180,7 +1201,8 @@ def judge(run_id, modules, checkpoint=None, *, github, clock=time.time):
     report = {
         "schema": REPORT_SCHEMA,
         "run": {"id": run_id, "attempt": attempt, "event": run["event"], "head": run["head_sha"],
-                "createdAt": run["created_at"], "conclusion": clean(run.get("conclusion"), 20),
+                "createdAt": run["created_at"], "startedAt": run["run_started_at"],
+                "conclusion": clean(run.get("conclusion"), 20),
                 "link": run_link(CICD, run_id)},
         "night": {"result": nightly["result"], "errors": [clean(error) for error in nightly["errors"][:20]]},
         "modules": verdicts,

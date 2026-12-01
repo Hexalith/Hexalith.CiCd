@@ -3975,9 +3975,12 @@ class ScanTests(acceptance_tests.Harness):
         self.assertTrue(any("module selected-file limit exceeded" in error for error in row["errors"]), row)
         self.assertEqual(row["errorSources"], [None] * len(row["errors"]))
         with mock.patch.object(sc, "MAX_EXPORT", 1):
-            row = w.scan(self.factory)["modules"][0]
+            report = w.scan(self.factory)
+        row = report["modules"][0]
         self.assertIn("aggregate selected-source limit exceeded", row["errors"])
         self.assertEqual(row["errorSources"], [None] * len(row["errors"]))
+        self.assertIn("aggregate selected-source limit exceeded; cross-module coverage is incomplete",
+                      report["errors"])
         workspace, _ = self.pinned_workspace("bash references/Hexalith.Dependency/eng/launcher.sh", configured=False)
         row = workspace.scan(self.factory)["modules"][0]
         self.assertTrue(any("not authorized by committed setup" in error for error in row["errors"]), row)
@@ -4666,10 +4669,22 @@ class ScanTests(acceptance_tests.Harness):
         w.commit(w.cicd)
         report = w.scan(sc.Detector)
         self.assertIn("invalid central detector policy", report["errors"])
+        first = report["modules"][0]
+        first_size = sum((w.paths[first["module"]] / item["path"]).stat().st_size for item in first["files"])
         with mock.patch.object(sc, "MAX_EXPORT", 1):
             report = w.scan(self.factory)
         self.assertEqual(report["result"], "fail")
         self.assertTrue(all(row["errors"] for row in report["modules"]))
+        self.assertIn("aggregate selected-source limit exceeded; cross-module coverage is incomplete",
+                      report["errors"])
+        # A limit reached only after the first module's staging still fails every module's acceptance.
+        self.assertTrue(first["files"], first)
+        with mock.patch.object(sc, "MAX_EXPORT", first_size):
+            report = w.scan(self.factory)
+        self.assertEqual([bool(row["errors"]) for row in report["modules"]], [False, True])
+        self.assertIn("aggregate selected-source limit exceeded; cross-module coverage is incomplete",
+                      report["errors"])
+        self.assertEqual(report["result"], "fail")
 
     def test_wrong_version_missing_config_integrity_and_report_failure(self):
         w = self.workspace(())
