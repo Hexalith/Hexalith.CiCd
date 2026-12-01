@@ -698,3 +698,95 @@ source_spec: `spec-15-migrate-mcpcli.md`
 severity: medium
 reason: The aggregate export limit raises a module-local error. The affected staging root is omitted from the detector, and other modules can still pass acceptance with incomplete cross-module coverage.
 status: open
+
+## Deferred from: code review of spec-15-migrate-mcpcli.md (2026-12-01)
+
+### DW-57: Authenticate same-SHA release publication proof.
+
+origin: Story 15 full migration review
+location: tools/nightly_acceptance.py:1081
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: The controller authenticates publication proof only for an outcome with a different source SHA. The ordinary same-SHA path relies on the successful release run and outcome. The authenticated `v5.0.3` publication asset separately confirmed this release's source and pair.
+status: open
+
+### DW-58: Bind standalone live execution to the preparation checkout.
+
+origin: Story 15 full migration review
+location: references/Hexalith.McpCli/tools/live-topology/ci.py:1755
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: The standalone lane retains pre-migration behavior and loads preparation with source binding disabled. The split hosted lane validates the exact clean checkout. Bind the standalone receipt to the current source on entry and before accepting execution.
+status: open
+
+### DW-59: Clean standalone native scratch after execution and failure.
+
+origin: Story 15 full migration review
+location: references/Hexalith.McpCli/tools/live-topology/ci.py:827
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: The pre-existing prepare/run pair retains a private tree under runner or system scratch. The documented standalone invocation has no outer scratch cleanup. Preserve diagnostics while removing private runtime, fixtures, and caches after use or failed preparation.
+status: open
+
+### DW-60: Keep platform diagnostics available after Linux-only failures.
+
+origin: Story 15 full migration review
+location: rendered/Hexalith.McpCli/.github/workflows/ci.yml:21
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: Windows and macOS depend on the entire shared CI job even after the Linux hook uploads their package pair. The existing job split proposal is tracked at Hexalith/Hexalith.CiCd#12.
+status: open
+
+### DW-61: Qualify the combined Linux deadline and diagnostics headroom.
+
+origin: Story 15 full migration review
+location: setup/Hexalith.McpCli.yml:4
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium (unverified)
+reason: Product phase caps total 345 minutes before kill graces, leaving as little as 12 minutes in the 360-minute job for shared stages and artifacts. Hosted CI run 46590525360 took about 81 minutes. An end-to-end timing exercise near the individual limits would establish whether diagnostic retention is lost before the job deadline.
+status: open
+
+### DW-62: Sanitize the platform test suite's nested artifact capture.
+
+origin: Story 15 full migration review
+location: references/Hexalith.McpCli/scripts/run-paired-platform-tests.py:46
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium
+reason: The child suite files contain raw stdout, stderr, and XML. This predates shared CI and runs outside the outer process redactor. Filter unnecessary credentials from the child environment and use the existing redaction routines before artifact retention. No disclosure was established for the reviewed runs.
+status: open
+
+### DW-63: Update McpCli agent instructions for shared commit validation.
+
+origin: Story 15 full migration review
+location: references/Hexalith.McpCli/AGENTS.md:108
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: low
+reason: The synchronized AGENTS.md, CLAUDE.md, and Copilot guidance reference the removed root npm manifest and commitlint workflow. Update the foreign guidance without touching the delivered ownership blocks.
+status: open
+
+### DW-64: Qualify repeated cancellation during product subprocess cleanup.
+
+origin: Story 15 full migration review
+location: references/Hexalith.McpCli/scripts/product_process.py:188
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: medium (unverified)
+reason: A second cancellation during supervisor cleanup can enter a fallback that only handles the immediate child. Settle with a controlled repeated-SIGTERM fixture that requires an owned detached descendant to be reaped and a foreign process to survive.
+status: open
+
+### DW-65: Enforce approval for future stable McpCli releases.
+
+origin: Story 15 full migration review
+location: rendered/Hexalith.McpCli/.github/workflows/release.yml:27
+source_spec: `spec-15-migrate-mcpcli.md`
+severity: high
+reason: The release environment readback lists a branch policy and zero required reviewers. McpCli's release procedure calls for a joint release-track decision and reviewer before stable publication. The user confirmed use of the already-published `5.0.3` during review. Coordinate future enforcement with the release owners.
+status: open
+
+## Deferred from the Story 15 review follow-up (2026-12-01)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-15-migrate-mcpcli.md`
+  summary: Publish only successfully sanitized live test XML and other live diagnostics.
+  evidence: The original live runners write test XML into the directory uploaded by the diagnostics step even if later redaction fails. No credential disclosure was established.
+- source_spec: `_bmad-output/implementation-artifacts/spec-15-migrate-mcpcli.md`
+  summary: Preserve live test failure details when terminal report publication fails.
+  evidence: Terminal report replacement is a separate filesystem operation in both split phases. A replacement failure during exception unwinding becomes the visible error and can leave the persisted report at running.

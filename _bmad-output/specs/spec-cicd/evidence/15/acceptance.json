@@ -263,6 +263,12 @@
       "updated_at": "2026-12-01T12:21:20Z",
       "url": "https://github.com/Hexalith/Hexalith.McpCli/actions/runs/46641848897",
       "version": "5.0.3",
+      "stable_version_decision": {
+        "version": "5.0.3",
+        "decision": "Use as the stable McpCli version",
+        "source": "User confirmation during the Story 15 review after publication",
+        "date": "2026-12-01"
+      },
       "codeql": {
         "job_id": 142623040307,
         "name": "release / Release CodeQL (csharp)",
