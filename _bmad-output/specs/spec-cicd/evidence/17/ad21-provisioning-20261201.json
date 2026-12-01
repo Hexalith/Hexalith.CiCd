@@ -1,0 +1,244 @@
+{
+  "schema": "hexalith.story17-ad21-provisioning.v1",
+  "date": "2026-12-01",
+  "started_at": "2026-12-01T18:03:42.956501+00:00",
+  "repository": "Hexalith/Hexalith.Folders",
+  "repository_id": 1229485448,
+  "administration_profile": "/home/administrator/.config/gh",
+  "operations": [
+    {
+      "recorded_at": "2026-12-01T18:03:43.304195+00:00",
+      "operation": "verify maintainer account",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:43.756527+00:00",
+      "operation": "list Folders rulesets",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:44.261249+00:00",
+      "operation": "create Protect main ruleset",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:44.767860+00:00",
+      "operation": "create v tags ruleset",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:45.540568+00:00",
+      "operation": "create hexalith-release environment",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:46.115719+00:00",
+      "operation": "add main branch policy to hexalith-release",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:46.555936+00:00",
+      "operation": "grant org actions/secrets/HEXALITH_REGISTRY_PULL_USERNAME to Folders",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:47.014666+00:00",
+      "operation": "grant org actions/secrets/HEXALITH_REGISTRY_PULL_PASSWORD to Folders",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:47.403663+00:00",
+      "operation": "grant org dependabot/secrets/HEXALITH_REGISTRY_PULL_USERNAME to Folders",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:47.818457+00:00",
+      "operation": "grant org dependabot/secrets/HEXALITH_REGISTRY_PULL_PASSWORD to Folders",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:48.246965+00:00",
+      "operation": "grant org actions/variables/HEXALITH_NUGET_USER to Folders",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:48.487028+00:00",
+      "operation": "kube get configmap/distribution-registry-config",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:48.853417+00:00",
+      "operation": "kube get secret/distribution-registry-htpasswd",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:49.147398+00:00",
+      "operation": "kube get deployment/distribution-registry",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:50.086632+00:00",
+      "operation": "set hexalith-release HEXALITH_REGISTRY_USERNAME",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:50.838540+00:00",
+      "operation": "set hexalith-release HEXALITH_REGISTRY_PASSWORD",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:51.108118+00:00",
+      "operation": "kube patch secret/distribution-registry-htpasswd",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:51.403263+00:00",
+      "operation": "kube patch configmap/distribution-registry-config",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:03:51.682976+00:00",
+      "operation": "kube patch deployment/distribution-registry",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:04:03.276641+00:00",
+      "operation": "wait distribution-registry rollout",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:04:03.526039+00:00",
+      "operation": "kube get configmap/distribution-registry-config",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:04:03.754201+00:00",
+      "operation": "kube get secret/distribution-registry-htpasswd",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:04:03.976187+00:00",
+      "operation": "kube get deployment/distribution-registry",
+      "exit": 0
+    },
+    {
+      "recorded_at": "2026-12-01T18:04:15.073688+00:00",
+      "operation": "readback hexalith-release secrets",
+      "exit": 0
+    }
+  ],
+  "account": {
+    "login": "jpiquot",
+    "id": 6775094
+  },
+  "rulesets": [
+    {
+      "id": 28500217,
+      "name": "Protect main",
+      "target": "branch",
+      "enforcement": "active"
+    },
+    {
+      "id": 28500220,
+      "name": "v tags",
+      "target": "tag",
+      "enforcement": "active"
+    }
+  ],
+  "environment": {
+    "name": "hexalith-release",
+    "deployment_branch_policy": {
+      "protected_branches": false,
+      "custom_branch_policies": true
+    },
+    "branch_policy": {
+      "id": 69082235,
+      "name": "main",
+      "type": "branch"
+    }
+  },
+  "org_grants_added": [
+    "actions/secrets/HEXALITH_REGISTRY_PULL_USERNAME",
+    "actions/secrets/HEXALITH_REGISTRY_PULL_PASSWORD",
+    "dependabot/secrets/HEXALITH_REGISTRY_PULL_USERNAME",
+    "dependabot/secrets/HEXALITH_REGISTRY_PULL_PASSWORD",
+    "actions/variables/HEXALITH_NUGET_USER"
+  ],
+  "zot": {
+    "username": "hexalith-folders-publish",
+    "repository_patterns": [
+      "hexalith-folders-server",
+      "hexalith-folders-server/**",
+      "hexalith-folders-ui",
+      "hexalith-folders-ui/**",
+      "hexalith-folders-workers",
+      "hexalith-folders-workers/**"
+    ],
+    "actions": [
+      "read",
+      "create",
+      "update"
+    ],
+    "bcrypt_cost": 12,
+    "config_sha256": "3ec02f0937f0f961fd3b46da2914f79293805cf6d1f23c2814973c0de31319f3",
+    "resourceVersions": {
+      "secret_before": "52580666",
+      "secret_after": "54030068",
+      "configmap_before": "52580667",
+      "configmap_after": "54030076",
+      "deployment_before": "53617801",
+      "deployment_after": "54030178"
+    },
+    "authentication_probes": [
+      {
+        "method": "GET",
+        "endpoint": "/v2/",
+        "status": 200,
+        "expected": 200
+      },
+      {
+        "method": "POST",
+        "endpoint": "/v2/commons/blobs/uploads/",
+        "status": 403,
+        "expected": 403
+      },
+      {
+        "method": "POST",
+        "endpoint": "/v2/story-17-unrelated/blobs/uploads/",
+        "status": 403,
+        "expected": 403
+      }
+    ],
+    "environment_secret_names": [
+      "HEXALITH_REGISTRY_PASSWORD",
+      "HEXALITH_REGISTRY_USERNAME"
+    ],
+    "secret_values_persisted_locally": false
+  },
+  "preservation": {
+    "orphan_tag_v1_1_0_preserved": true,
+    "legacy_production_environment_preserved": true,
+    "legacy_NUGET_USER_variable_preserved": true,
+    "immutable_releases_enabled_yet": false,
+    "additive_nuget_trusted_publishing_policy": {
+      "status": "active-reload-verified",
+      "policy_id": 30307,
+      "name": "Hexalith.Folders hexalith-release",
+      "package_owner": "Hexalith",
+      "repository_owner": "Hexalith#80614290",
+      "repository": "Hexalith.Folders#1229485448",
+      "workflow": "release.yml",
+      "environment": "hexalith-release",
+      "package_glob": "Hexalith.Folders*",
+      "scopes": "Push new packages and package versions",
+      "unlist": false,
+      "stage": false,
+      "legacy_policy_preserved_id": 17941,
+      "legacy_policy_name": "folders-production",
+      "total_policies_before": 24,
+      "total_policies_after": 25
+    }
+  },
+  "completed_at": "2026-12-01T18:04:15.073786+00:00",
+  "result": "pass"
+}

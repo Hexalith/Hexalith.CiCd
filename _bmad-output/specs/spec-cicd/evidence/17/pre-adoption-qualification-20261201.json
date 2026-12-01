@@ -1,0 +1,263 @@
+{
+  "schema": "hexalith.story17-pre-adoption-qualification.v1",
+  "date": "2026-12-01",
+  "status": "qualified-local-branch-ready-for-publication",
+  "authority": {
+    "approval": "_bmad-output/implementation-artifacts/spec-17-migrate-folders.md (Human decision, 2026-11-16)",
+    "procedure": "docs/pre-adoption-publication.md",
+    "ad21_provisioning": "_bmad-output/specs/spec-cicd/evidence/17/ad21-provisioning-20261201.json",
+    "adoption_status": "unadopted (no .github/hexalith-ci.json on base origin/main)"
+  },
+  "sources": {
+    "cicd_base_head": "6bd0997180fafdca500c88825fad209ca03440ad",
+    "scan_coverage_gaps_sha256": "a6cf0eedadb0c57afc83691e9d4fdf8f3d133956e5ae3e5497acfa41080d5add",
+    "builds_tag": "v6.12.1",
+    "builds_commit": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+    "builds_tree": "5d35e16bf77356d9f2942277237049742d72647d",
+    "builds_guard_lock_blob": "26dd11b8b9627210faba13b9d14fb1a35ca0674a",
+    "builds_guard_lock_sha256": "6d5eb3e51a8cf1c7bdc0349444d8d09b4bc9f5a37d91447795008c09861fdb46",
+    "folders_repository": "Hexalith/Hexalith.Folders",
+    "folders_local_branch": "story/17-adoption-cleanup",
+    "folders_base_main": "9a37ff6da43d493714bc5ec4e6f7d5381ebb8371",
+    "folders_base_tree": "35de220dddc402bb48c022c6419a52e424891a6f",
+    "folders_head": "b2a4ce7e7ce5dd136f187c788b5005cb655bbe0d",
+    "folders_tree": "04224c4e586aa378c9c7dabef40e250e0fd93988",
+    "folders_commit_subject": "chore(ci): retire legacy workflow assertions and npm release tooling for adoption",
+    "folders_direct_dependencies": {
+      "Hexalith.McpCli": "4dea2534d4b5e20765acb16753f884e43bb6160d",
+      "Hexalith.Memories": "85b44f3118ca568ef7b66ef132b2512c635da081",
+      "Hexalith.Platform": "e1be7961807b90743f46f5cb88c44540e200e258",
+      "Hexalith.Tenants": "a8a1c272abf973c5363db41f90f14a1d73f6ab53"
+    }
+  },
+  "changed_paths": {
+    "total_changed": 33,
+    "owned_changed": 0,
+    "deleted": [
+      "package-lock.json",
+      "package.json",
+      "scripts/tests/test_ci_cd_tooling.py",
+      "scripts/tests/test_prepare_ci_topology_projects.py",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/AccessibilityCiWorkflowConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/BaselineCiWorkflowConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/ContractParityCiWorkflowConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/E2eCiWorkflowConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/HonestGreenGateBaselineConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/NfrTraceabilityConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/PinnedDomainCiWorkflow.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/ScheduledDriftAndPolicyWorkflowConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/SecurityRedactionCiWorkflowConformanceTests.cs",
+      "tests/tools/run-nfr-traceability-gates.ps1",
+      "tests/tools/run-scheduled-policy-conformance-gates.ps1"
+    ],
+    "modified": [
+      "_bmad-output/implementation-artifacts/evidence/story-12-2-v2-source-requalification-pending-2026-11-12.yaml",
+      "scripts/pd10-v2-story-owned-paths.txt",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/AdrRunbookDocsConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/CapacityCalibrationConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/CapacitySmokeCiWorkflowConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/ConsumerDocsConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/OperationsAuditDocsConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/ProductionObservabilityConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/ProviderErrorDocsConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/Deployment/RetentionAndTenantDeletionConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/OpenApi/ContractSpineCiGateTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/OpenApi/DaprPolicyConformanceTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/OpenApi/GovernanceCompletenessGateTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/OpenApi/Pd10ConformanceSetTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/OpenApi/SafetyInvariantGateTests.cs",
+      "tests/Hexalith.Folders.Contracts.Tests/OpenApi/TenantFolderProviderContractGroupTests.cs",
+      "tests/fixtures/safety-channel-inventory.json",
+      "tests/tools/run_capacity_calibration_gates.py"
+    ]
+  },
+  "checks": {
+    "owned_tree_preservation": {
+      "range": "9a37ff6da43d493714bc5ec4e6f7d5381ebb8371..b2a4ce7e7ce5dd136f187c788b5005cb655bbe0d",
+      "product_paths_changed": 33,
+      "owned_paths_changed": 0,
+      "owned_ls_tree_sha256": "d1644696ee979fec6155b1b1f58897ecd44ce4d947bd42f56cc7ba778c0c4a95",
+      "result": "pass"
+    },
+    "released_audit_lint_v6_12_1": {
+      "builds_commit": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+      "exit_code": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": "pass"
+    },
+    "released_guard_actions_v6_12_1": {
+      "builds_commit": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+      "exit_code": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": "pass"
+    },
+    "released_commitlint_v6_12_1": {
+      "range": "9a37ff6da43d493714bc5ec4e6f7d5381ebb8371..b2a4ce7e7ce5dd136f187c788b5005cb655bbe0d",
+      "guard_lock_blob": "26dd11b8b9627210faba13b9d14fb1a35ca0674a",
+      "guard_lock_sha256": "6d5eb3e51a8cf1c7bdc0349444d8d09b4bc9f5a37d91447795008c09861fdb46",
+      "npm_ci_log_sha256": "93d3403dc37d5098772c8d0a535d62229fe76ce82ce8765d294e918e0cbb3115",
+      "exit_code": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": "pass"
+    },
+    "cicd_scan_discovery_and_gap_parity": {
+      "files_selected": 15,
+      "powershell_errors": 0,
+      "python_candidate_gaps": 26,
+      "non_candidate_notes": 0,
+      "approved_in_policy": 26,
+      "unreviewed_gaps": 0,
+      "unused_gaps": 0,
+      "result": "pass"
+    },
+    "audited_release_restore": {
+      "solution": "Hexalith.Folders.CI.slnx",
+      "exit_code": 0,
+      "output_sha256": "d66763e04fc6b1f59b17e318a468436aaa3fc4dcedeb6e1115c3310fd9cf2f66",
+      "result": "pass"
+    },
+    "audited_release_build": {
+      "solution": "Hexalith.Folders.CI.slnx",
+      "flags": "-c Release --no-restore -p:UseHexalithProjectReferences=false -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low -warnaserror -m:1",
+      "warnings": 0,
+      "errors": 0,
+      "exit_code": 0,
+      "output_sha256": "a18a00d0d12439b96d0e7fc303e4ee41655a77d900fb30ae59d0697a0e055ef3",
+      "result": "pass"
+    },
+    "format_whitespace": {
+      "exit_code": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": "pass"
+    },
+    "format_analyzers_ci_true": {
+      "exit_code": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": "pass"
+    },
+    "shared_stage3_non_excluded_unit_projects": {
+      "Hexalith.Folders.Sample.Tests": {
+        "summary": "total: 10, failed: 0, succeeded: 10, skipped: 0",
+        "output_sha256": "88a0006de36e3ee55c021f82dd3cbbef4a9b0992d6a8b41f5987381f5a4155c4",
+        "result": "pass"
+      },
+      "Hexalith.Folders.Cli.Tests": {
+        "summary": "total: 812, failed: 0, succeeded: 812, skipped: 0",
+        "output_sha256": "662958f75af76ae3354cb68a08fb394889928e4253b68c395611cfd740b42a3e",
+        "result": "pass"
+      },
+      "Hexalith.Folders.EventStore.Tests": {
+        "summary": "total: 219, failed: 0, succeeded: 219, skipped: 0",
+        "output_sha256": "419f96689c2baab966944143d34d8c3a6109c7865aa417b0c3fd8ef8c2a5d66d",
+        "result": "pass"
+      },
+      "Hexalith.Folders.LoadTests.Tests": {
+        "summary": "total: 12, failed: 0, succeeded: 12, skipped: 0",
+        "output_sha256": "8991f910d2d42c4369cff9ab5772a2957fe95be7e788d4c1322c7466931ba60d",
+        "result": "pass"
+      },
+      "Hexalith.Folders.Mcp.Tests": {
+        "summary": "total: 760, failed: 0, succeeded: 760, skipped: 0",
+        "output_sha256": "7529716ffc4df4429f34303c9c1796fe492ace3379c7cb58631b86d9370a8718",
+        "result": "pass"
+      },
+      "Hexalith.Folders.Testing.Tests": {
+        "summary": "total: 154, failed: 0, succeeded: 154, skipped: 0",
+        "output_sha256": "48b2728b8d67b42e7f6a013e1bd82c6e329e20c492e5b2197faa359ca6adf0dd",
+        "result": "pass"
+      },
+      "Hexalith.Folders.UI.Tests": {
+        "summary": "total: 558, failed: 0, succeeded: 558, skipped: 0",
+        "output_sha256": "08d617c3e4e2d9f6d846e87c5a1b0256830b6cac02e7f63f78caa4a776d18937",
+        "result": "pass"
+      },
+      "Hexalith.Folders.Workers.Tests": {
+        "summary": "total: 209, failed: 0, succeeded: 209, skipped: 0",
+        "output_sha256": "e57b322971b2722cb83389f10a8ef606a0e34ce8e38b1363f6f8b4d45f708ea3",
+        "result": "pass"
+      }
+    },
+    "hook_contracts_tests": {
+      "command": "python3 -B tests/tools/run_complete_project_tests.py --project-name Hexalith.Folders.Contracts.Tests",
+      "summary": "Total: 718, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+      "exit_code": 0,
+      "output_sha256": "db52a5c5ed830eb02d7e4ac3597a4f5f087c042ccaf249cd4c77be9bf2d57be2",
+      "result": "pass"
+    },
+    "hook_client_tests": {
+      "command": "python3 -B tests/tools/run_complete_project_tests.py --project-name Hexalith.Folders.Client.Tests",
+      "summary": "Total: 451, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+      "exit_code": 0,
+      "output_sha256": "56a5c97da56f722235817db17c998cc92abc6a58c0485eb27ec4d1dfd5f88cfe",
+      "result": "pass"
+    },
+    "hook_core_tests": {
+      "command": "python3 -B tests/tools/run_complete_project_tests.py --project-name Hexalith.Folders.Tests",
+      "summary": "Total: 2783, Errors: 0, Failed: 0, Skipped: 0, Not Run: 2",
+      "exit_code": 0,
+      "output_sha256": "6e9a83f105767f5c4422b72449a9b6929f73703e7f84e9b859a5a099b271c2b8",
+      "result": "pass"
+    },
+    "hook_server_tests_and_keycloak_spi": {
+      "command": "python3 -B tests/tools/run_complete_project_tests.py --project-name Hexalith.Folders.Server.Tests",
+      "summary": "Total: 1810 (1799 non-explicit + 11/11 live Keycloak 26.6.4 --sdk-assembly controls), Errors: 0, Failed: 0, Skipped: 0",
+      "exit_code": 0,
+      "output_sha256": "c68be7433d03d697e5a25a4b9441df2e120343535b1153ee28cc627f46cb6aa7",
+      "result": "pass"
+    },
+    "hook_apphost_tests_and_keycloak_cohort": {
+      "command": "python3 -B tests/tools/run_complete_project_tests.py --project-name Hexalith.Folders.AppHost.Tests",
+      "summary": "Total: 196 (180 model-only + 5/5 live Keycloak 26.6.4 --apphost-assembly consumer-cohort controls), Errors: 0, Failed: 0, Skipped: 0",
+      "exit_code": 0,
+      "output_sha256": "8f36b512597eec7224fb8b85b47f27f73c3ca9b6d06983e4884de5f96ac86d85",
+      "result": "pass"
+    },
+    "hook_ui_e2e_tests": {
+      "command": "python3 -B tests/tools/run_complete_project_tests.py --project-name Hexalith.Folders.UI.E2E.Tests",
+      "summary": "Total: 64, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+      "exit_code": 0,
+      "output_sha256": "e6da5afe6eb7855e09873133421d9b3c98cc4839452682441e4d38512e8e9f65",
+      "result": "pass"
+    },
+    "hook_release_packages": {
+      "command": "python3 -m scripts.tests.test_release_packages",
+      "summary": "Ran 5 tests, OK",
+      "exit_code": 0,
+      "output_sha256": "0f7e4b97443e54aca647179972594d13bb587afcbf151fab8228148587ea844a",
+      "result": "pass"
+    },
+    "hook_capacity_smoke": {
+      "command": "python3 -B tests/tools/run_capacity_smoke_ci_gates.py",
+      "exit_code": 0,
+      "output_sha256": "34fe1458dda0c06f2684d4edcc1a5ebb7b3354a8cca6037d456218342292c713",
+      "result": "pass"
+    },
+    "hook_capacity_calibration": {
+      "command": "python3 -B tests/tools/run_capacity_calibration_gates.py",
+      "summary": "CAPACITY-CALIBRATION status=passed",
+      "exit_code": 0,
+      "output_sha256": "0a312858e096a6455ca12dde62a679a284454f9470b3f0b88d4b3730e49d0dd5",
+      "result": "pass"
+    },
+    "hook_nightly_drift": {
+      "command": "python3 -B tests/tools/run_nightly_drift_gates.py --provider-profile pinned-snapshots",
+      "exit_code": 0,
+      "output_sha256": "2065f9d077a7c7ad415afc8b6b539e14b8a4dec859ba03b5ca01a3c7df535b2e",
+      "result": "pass"
+    },
+    "hook_nightly_forgejo_alpine_smoke": {
+      "command": "python3 -B tests/tools/run_forgejo_smart_http_alpine_smoke.py",
+      "context": "clean nightly-hook checkout (matching release.yml without prior CI.slnx build)",
+      "summary": "Forgejo 16.0.3 (Total: 1, Failed: 0, Skipped: 0) and Forgejo 15.0.7 (Total: 1, Failed: 0, Skipped: 0)",
+      "exit_code": 0,
+      "output_sha256": "9976119f968bbef8ed2aba7d8171cd4f283c29bdc65a746ac70f763857dcf78b",
+      "result": "pass"
+    }
+  },
+  "publication": {
+    "pushed": false,
+    "claims_adoption": false,
+    "claims_hosted_ci_or_nightly": false,
+    "note": "Re-fetch Hexalith.Folders origin/main immediately before module-agent publication; refuse if origin/main moved."
+  }
+}

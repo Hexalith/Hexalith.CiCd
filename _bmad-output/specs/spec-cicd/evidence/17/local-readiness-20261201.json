@@ -1,0 +1,225 @@
+{
+  "schema": "hexalith.story17-readiness.v1",
+  "date": "2026-12-01",
+  "status": "blocked-on-ad21-and-adoption-sequenced-cleanup",
+  "sources": {
+    "cicd_head": "6bd0997180fafdca500c88825fad209ca03440ad",
+    "builds_tag": "v6.12.1",
+    "builds_commit": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+    "builds_tree": "5d35e16bf77356d9f2942277237049742d72647d",
+    "folders_live_main": "fcedb1dd3d28a03071d7d81a4d2d7f50646ab0b0",
+    "folders_tree": "8cc37a5ae974a9572cc10e534833089958ad8a9b",
+    "folders_python_hooks_ancestor": "3f0b1b303c7a648f2406e16194f36d931e225bac",
+    "folders_ahead_of_python_hooks_by": 49,
+    "folders_direct_dependencies": {
+      "Hexalith.McpCli": "4dea2534d4b5e20765acb16753f884e43bb6160d",
+      "Hexalith.Memories": "85b44f3118ca568ef7b66ef132b2512c635da081",
+      "Hexalith.Platform": "e1be7961807b90743f46f5cb88c44540e200e258",
+      "Hexalith.Tenants": "a8a1c272abf973c5363db41f90f14a1d73f6ab53"
+    },
+    "scan_discovery_blob": "7c7dc8a88de41afbe062be6aed898d960ea0ea3e",
+    "scan_gap_candidates_blob": "7ddfd99290b47cdac1fd9bce8093d03c44e5739b"
+  },
+  "predecessor_status": {
+    "story_11_pilot": "done",
+    "story_12_ai_tools": "done",
+    "story_13_works": "done (spec-13-migrate-works-2)",
+    "story_14_agents": "done",
+    "story_15_mcpcli": "done",
+    "story_16_conversations": "done",
+    "all_predecessors_satisfied": true
+  },
+  "live_readonly_preflight": {
+    "profile": "/home/administrator/.config/gh-cicd-agent",
+    "folders_live_main": "fcedb1dd3d28a03071d7d81a4d2d7f50646ab0b0",
+    "rulesets": [],
+    "environments": [
+      "production"
+    ],
+    "orphan_tag_v1_1_0": {
+      "ref": "refs/tags/v1.1.0",
+      "commit": "e88aca956ff24cd6371a5fe3446034c45c70e644",
+      "release_http_status": 404
+    },
+    "container_repositories": [
+      "hexalith-folders-server",
+      "hexalith-folders-ui",
+      "hexalith-folders-workers"
+    ],
+    "maintainer_only_endpoints_http_403": [
+      "repos/Hexalith/Hexalith.Folders/actions/variables",
+      "repos/Hexalith/Hexalith.Folders/code-scanning/default-setup",
+      "repos/Hexalith/Hexalith.Folders/code-scanning/analyses",
+      "repos/Hexalith/Hexalith.Folders/immutable-releases"
+    ],
+    "note": "AD-7 prohibits using the maintainer personal gh profile in unattended sessions; AD-21 provisioning requires an explicitly authorized interactive maintainer session plus authenticated nuget.org and Zot access."
+  },
+  "checks": {
+    "production_render_check": {
+      "command": "run-with-temp uv run --locked --script --python 3.12 tools/render.py --check",
+      "exit_code": 0,
+      "result": "pass"
+    },
+    "candidate_v6_12_1_render_check": {
+      "note": "Disposable copy under $TMPDIR; production setup/ and rendered/ untouched",
+      "exit_code": 0,
+      "result": "pass"
+    },
+    "released_audit_lint_v6_12_1": {
+      "builds_commit": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+      "exit_code": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": "pass"
+    },
+    "released_guard_actions_v6_12_1": {
+      "builds_commit": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+      "exit_code": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": "pass"
+    },
+    "audited_release_restore_v6_12_1": {
+      "solution": "Hexalith.Folders.CI.slnx",
+      "exit_code": 0,
+      "output_sha256": "31c8edda535a389c3f1371878cdec9790e553cffb8381ea2e5ad2478b2533241",
+      "result": "pass"
+    },
+    "audited_release_build_v6_12_1": {
+      "solution": "Hexalith.Folders.CI.slnx",
+      "flags": "-c Release --no-restore -p:UseHexalithProjectReferences=false -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low -warnaserror -m:1",
+      "exit_code": 0,
+      "warnings": 0,
+      "errors": 0,
+      "output_sha256": "8d426fc819e3ff8139da45990c7d9b4c81bc93cea77495fc032d56863738a9f1",
+      "result": "pass"
+    },
+    "format_whitespace": {
+      "exit_code": 0,
+      "output_sha256": "239c224f01960886368326d9ef5ebdcce071dcd0996d157bef6a963fc1eaa49c",
+      "result": "pass"
+    },
+    "format_analyzers_ci_true": {
+      "note": "Passes with CI=true (matches GitHub Actions; Directory.Build.props defaults to source-mode Debug when CI is unset)",
+      "exit_code": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": "pass"
+    },
+    "shared_stage3_non_excluded_unit_projects": {
+      "Hexalith.Folders.Sample.Tests": {
+        "summary": "total: 10, failed: 0, succeeded: 10, skipped: 0",
+        "output_sha256": "16541cbe67b9544bcaa70c1a1504419e07dcac281cf17a9de8332ba4251e17c7",
+        "result": "pass"
+      },
+      "Hexalith.Folders.Cli.Tests": {
+        "summary": "total: 812, failed: 0, succeeded: 812, skipped: 0",
+        "output_sha256": "570a426aea67305c636bec65fffe17b1e3d548125d6043b590c2b5827558681e",
+        "result": "pass"
+      },
+      "Hexalith.Folders.EventStore.Tests": {
+        "summary": "total: 219, failed: 0, succeeded: 219, skipped: 0",
+        "output_sha256": "acd1f2bebe0ded2d71422f2213b6788c1d7b5364083d03ed143f61d4cd325c5",
+        "result": "pass"
+      },
+      "Hexalith.Folders.LoadTests.Tests": {
+        "summary": "total: 12, failed: 0, succeeded: 12, skipped: 0",
+        "output_sha256": "f23980f50844217f09c9c4fe1a27547ae9bdd585eef6ecdab9c1cd65ce7e6b70",
+        "result": "pass"
+      },
+      "Hexalith.Folders.Mcp.Tests": {
+        "summary": "total: 760, failed: 0, succeeded: 760, skipped: 0",
+        "output_sha256": "d708ca2f02ea4c772f299807af641e12a318f51a20cedee8a20193a784126e9d",
+        "result": "pass"
+      },
+      "Hexalith.Folders.Testing.Tests": {
+        "summary": "total: 154, failed: 0, succeeded: 154, skipped: 0",
+        "output_sha256": "bff87829eac26fdf03cf016247618138e98152e82dbebf5091e71eba103535aa",
+        "result": "pass"
+      },
+      "Hexalith.Folders.UI.Tests": {
+        "summary": "total: 558, failed: 0, succeeded: 558, skipped: 0",
+        "output_sha256": "7a197c0494c5d5b29a79992cc667ecf435eb7583ac98a6f511feee0c4c90ead5",
+        "result": "pass"
+      },
+      "Hexalith.Folders.Workers.Tests": {
+        "summary": "total: 209, failed: 0, succeeded: 209, skipped: 0",
+        "output_sha256": "24c0471810ae9b4aeb14b13b6b272f7449c7a9732e865c9b3d4c37902ec6cbe9",
+        "result": "pass"
+      }
+    },
+    "hook_contracts_tests": {
+      "summary": "Total: 805, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+      "exit_code": 0,
+      "output_sha256": "b8b96b34eed9bf6f4250684f82360470d0b0eb52254829cebe741bcae226ef2c",
+      "result": "pass"
+    },
+    "hook_client_tests": {
+      "summary": "Total: 447, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0",
+      "exit_code": 0,
+      "output_sha256": "813ac86c11366b36dbd46827184d377ca1a2580c6e570ea219210ca6f475589e",
+      "result": "pass"
+    },
+    "hook_core_tests": {
+      "summary": "Total: 2763, Errors: 0, Failed: 0, Skipped: 0, Not Run: 2",
+      "exit_code": 0,
+      "output_sha256": "cf70f0f0caa0c3ab9dfda75b384b50aa08981f880b2dcaf61c68dd58d667b568",
+      "result": "pass"
+    },
+    "hook_release_packages": {
+      "summary": "Ran 5 tests, OK",
+      "exit_code": 0,
+      "output_sha256": "baf49b59538192f3e136ca0404cac516ecb8dd2fe5ba1416604056f3080fa49c",
+      "result": "pass"
+    },
+    "hook_capacity_smoke": {
+      "exit_code": 0,
+      "output_sha256": "34fe1458dda0c06f2684d4edcc1a5ebb7b3354a8cca6037d456218342292c713",
+      "result": "pass"
+    },
+    "hook_capacity_calibration": {
+      "summary": "CAPACITY-CALIBRATION status=passed",
+      "exit_code": 0,
+      "output_sha256": "665262902757c8f9ba9316619a1da31cf19f0407f1137c3b8eaf7aad6c2a5da4",
+      "result": "pass"
+    },
+    "hook_nightly_drift": {
+      "exit_code": 0,
+      "output_sha256": "2065f9d077a7c7ad415afc8b6b539e14b8a4dec859ba03b5ca01a3c7df535b2e",
+      "result": "pass"
+    },
+    "scan_discovery_and_gap_candidates": {
+      "files_selected": 15,
+      "powershell_errors": 0,
+      "total_errors": 26,
+      "python_candidate_gaps": 26,
+      "non_candidate_notes": 0,
+      "observations": 0,
+      "errors_by_path": {
+        "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/component_fixture.py": 2,
+        "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/run_owned.py": 6,
+        "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/run_owned_component.py": 4,
+        "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/verify_component.py": 2,
+        "tests/tools/run_forgejo_smart_http_alpine_smoke.py": 12
+      },
+      "result": "pass-pending-human-gap-review"
+    },
+    "builds_v6_12_1_native_coverage_probe": {
+      "project": "tests/Hexalith.Folders.Tests/Hexalith.Folders.Tests.csproj",
+      "observed_lines": "66.47% (25034/37661)",
+      "observed_named_branches": "77.32% (75/97) on FolderArchiveTenantGate.cs",
+      "missing_scope": "src/Hexalith.Folders.Aspire/",
+      "finding": "Builds v6.12.1 ci_config.py forbids excluded projects in tests.reports.coverage.projects; Folders legacy 75% line / 80% branch gate required the union of all 12 unit projects (including Contracts, Client, Server, AppHost)."
+    }
+  },
+  "setup_findings": {
+    "module_manifest_role": "module/hexalith.module-manifest.v2.json is only packed/copied as a <None> data file in EventStoreExtensions, Workers.Tests, and EventStore.Tests; moduleManifest should remain null.",
+    "container_images": "Three projects declare <ContainerRepository> (hexalith-folders-server, hexalith-folders-ui, hexalith-folders-workers); AD-21 requires an isolated Zot push identity in hexalith-release.",
+    "active_hook_cap10_defect": "tests/tools/run_capacity_calibration_gates.py:226 reads .github/workflows/release.yml to check for recursive submodule flags; remove that workflow path before adoption.",
+    "concurrent_worktree_preserved": "/home/administrator/projects/hexalith/folders has uncommitted Story 12/DW edits on 786ea59063a9bbe1381c91acd7a766331e32b8b4 and was left untouched."
+  },
+  "open_blockers": [
+    "AD-21 administration on Hexalith/Hexalith.Folders is unprovisioned (0 rulesets, no hexalith-release environment, unassessed orphan tag v1.1.0, unverified/unprovisioned org grants, stale CodeQL analysis cleanup, isolated Zot push pair for hexalith-folders-{server,ui,workers}, and additive Hexalith.Folders* NuGet Trusted Publishing policy). Requires an explicitly authorized interactive maintainer session.",
+    "Re-retire legacy workflow-YAML assertions in Folders sequenced with adoption (20 C# test files in tests/Hexalith.Folders.Contracts.Tests/, scripts/tests/test_prepare_ci_topology_projects.py, and active hook tests/tools/run_capacity_calibration_gates.py:226); removing Contracts workflow tests before adoption would break unadopted legacy contract-spine.yml.",
+    "Record human review decision in Spec Change Log and tools/scan-coverage-gaps.json for the 26 Python scan coverage-gap candidates (14 in pinned Platform Keycloak scripts, 12 in tests/tools/run_forgejo_smart_http_alpine_smoke.py).",
+    "Decide legacy coverage gate disposition for setup/Hexalith.Folders.yml (v6.12.1 forbids excluded projects in tests.reports.coverage.projects, and Hexalith.Folders.Tests alone reaches 66.47% line / 77.32% branch without Aspire coverage).",
+    "After AD-21 and sequenced product cleanup: commit setup/Hexalith.Folders.yml + rendered/ + references/Hexalith.Folders, validate, deliver adoption, immediately enable immutable releases, retire legacy Folders NuGet/secret/Zot access, verify normal check.py, green hosted CI, and CAP-13 nightly + scan acceptance."
+  ]
+}
