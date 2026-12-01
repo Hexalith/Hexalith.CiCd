@@ -1,0 +1,40 @@
+diff --git a/.github/workflows/mutation-property-nightly.yml b/.github/workflows/mutation-property-nightly.yml
+index 5d9a9dbb..65c47b59 100644
+--- a/.github/workflows/mutation-property-nightly.yml
++++ b/.github/workflows/mutation-property-nightly.yml
+@@ -43,10 +43,15 @@ jobs:
+           submodules: false
+ 
+       - name: Prepare mutation container prerequisites and cache
++        timeout-minutes: 5
+         run: |
+           set -euo pipefail
+-          apt-get update
+-          apt-get install -y --no-install-recommends python3 patch
++          sed -i -E 's#^URIs: http://(archive|security)\.ubuntu\.com/ubuntu/$#URIs: https://\1.ubuntu.com/ubuntu/#' /etc/apt/sources.list.d/ubuntu.sources
++          apt_options=(-o Acquire::Retries=3 -o Acquire::https::Timeout=30)
++          apt-get "${apt_options[@]}" update --error-on=any
++          apt-get "${apt_options[@]}" install -y --no-install-recommends python3 patch
++          python3 --version
++          patch --version
+           test -n "$HOME"
+           mutation_packages="$HOME/.nuget/packages"
+           mkdir -p "$mutation_packages"
+@@ -135,10 +140,15 @@ jobs:
+           submodules: false
+ 
+       - name: Prepare mutation container prerequisites and cache
++        timeout-minutes: 5
+         run: |
+           set -euo pipefail
+-          apt-get update
+-          apt-get install -y --no-install-recommends python3 patch
++          sed -i -E 's#^URIs: http://(archive|security)\.ubuntu\.com/ubuntu/$#URIs: https://\1.ubuntu.com/ubuntu/#' /etc/apt/sources.list.d/ubuntu.sources
++          apt_options=(-o Acquire::Retries=3 -o Acquire::https::Timeout=30)
++          apt-get "${apt_options[@]}" update --error-on=any
++          apt-get "${apt_options[@]}" install -y --no-install-recommends python3 patch
++          python3 --version
++          patch --version
+           test -n "$HOME"
+           mutation_packages="$HOME/.nuget/packages"
+           mkdir -p "$mutation_packages"
