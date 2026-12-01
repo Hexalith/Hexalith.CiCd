@@ -94,6 +94,8 @@ jobs:
         id: g6_tests
         if: ${{ inputs.delivery == 'projects-g6-catalog' || inputs.delivery == 'projects-g6-story-7-1' }}
         run: |
+          builds_tag="$(cat builds-version)"
+          git -C references/Hexalith.Builds -c submodule.recurse=false fetch --no-recurse-submodules --no-tags --depth=1 origin "refs/tags/${builds_tag}:refs/tags/${builds_tag}"
           uv run --locked --script --python 3.12 tools/tests/test_prepare_g6_catalog.py
           uv run --locked --script --python 3.12 tools/tests/test_deliver_g6_catalog.py
           uv run --locked --script --python 3.12 tools/tests/test_delivery_workflow.py
