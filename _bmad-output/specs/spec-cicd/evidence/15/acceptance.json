@@ -1,7 +1,430 @@
 {
-  "recorded_at": "2026-11-29T06:40:00+01:00",
+  "recorded_at": "2026-12-01T14:28:00+01:00",
   "initial_recorded_at": "2026-11-17T21:16:00+00:00",
-  "status": "incomplete",
+  "status": "complete",
+  "cap13_acceptance_20261201": {
+    "recorded_at": "2026-12-01T14:28:00+01:00",
+    "result": "pass",
+    "controller": {
+      "head_sha": "df567837b689e4a65123eba244ba8ee6416483ab",
+      "head_tree": "789c0289308e6b506f36845bd004e9378e0887f0",
+      "nightly_head_sha": "31ec156b6bf17e1e93b7a63f75b3e20718c3c82a",
+      "nightly_head_tree": "4a956cb8366d1d93e5e90c49c7e29991a38cf077",
+      "nightly_dispatched_delivered_sha": "9690a9a5966067dabb3c8ec897f4eb77ad062148",
+      "current_delivered_mcpcli_ref": "31ec156b6bf17e1e93b7a63f75b3e20718c3c82a",
+      "builds_version": "v6.12.1",
+      "builds_commit": "dd4b4864bc44cdde05e9273b1654eeaef56befde",
+      "builds_perimeter_py_blob": "6049279065c27a36ff16f09184375a7fbe480e64",
+      "builds_perimeter_py_sha256": "c467869ace3d46d125d0c9fbc237afafc1594f242332c2f5b59cc1259cc88d44",
+      "gap_policy_blob": "8331f4be80236df8a3785018a9cb3521f4084da9",
+      "gap_policy_sha256": "a1d11903a0a33ea54cf274bba072c03260027626d12f2769adc813fd37cc9cb8",
+      "rendered_and_policy_unchanged_9690a9a5_to_df567837": true,
+      "delivery_runs": [
+        {
+          "id": 46614564993,
+          "attempt": 1,
+          "event": "push",
+          "head_sha": "9690a9a5966067dabb3c8ec897f4eb77ad062148",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-01T09:14:58Z",
+          "updated_at": "2026-12-01T09:52:37Z",
+          "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46614564993",
+          "role": "Delivered 9690a9a5 (active deliveredSha read by Nightly 46641569317 and nightly_acceptance.py).",
+          "jobs": [
+            {"id": 142536366284, "name": "validate", "conclusion": "success"},
+            {"id": 142548481657, "name": "deliver", "conclusion": "success"}
+          ]
+        },
+        {
+          "id": 46623265309,
+          "attempt": 1,
+          "event": "push",
+          "head_sha": "31ec156b6bf17e1e93b7a63f75b3e20718c3c82a",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-01T10:06:40Z",
+          "updated_at": "2026-12-01T10:06:56Z",
+          "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46623265309",
+          "role": "Validated 31ec156b (gitlink-only push; deliver job skipped).",
+          "jobs": [
+            {"id": 142558258181, "name": "validate", "conclusion": "success"},
+            {"id": 142558407298, "name": "deliver", "conclusion": "skipped"}
+          ]
+        },
+        {
+          "id": 46645319382,
+          "attempt": 1,
+          "event": "schedule",
+          "head_sha": "31ec156b6bf17e1e93b7a63f75b3e20718c3c82a",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-01T12:21:29Z",
+          "updated_at": "2026-12-01T12:25:38Z",
+          "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46645319382",
+          "role": "Scheduled delivery advancing origin/delivered/Hexalith.McpCli to 31ec156b after Nightly 46641569317 dispatched.",
+          "jobs": [
+            {"id": 142634897953, "name": "validate", "conclusion": "success"},
+            {"id": 142635250079, "name": "deliver", "conclusion": "success"}
+          ]
+        },
+        {
+          "id": 46650663575,
+          "attempt": 1,
+          "event": "push",
+          "head_sha": "df567837b689e4a65123eba244ba8ee6416483ab",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-01T12:53:27Z",
+          "updated_at": "2026-12-01T12:53:41Z",
+          "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46650663575",
+          "role": "Validated df567837 (gitlink-only push; deliver job skipped).",
+          "jobs": [
+            {"id": 142653646947, "name": "validate", "conclusion": "success"},
+            {"id": 142653784543, "name": "deliver", "conclusion": "skipped"}
+          ]
+        }
+      ]
+    },
+    "mcpcli": {
+      "sha": "4dea2534d4b5e20765acb16753f884e43bb6160d",
+      "tree": "d5febc7c0d426bcdfb4ce0c98716d7c06e10dc24",
+      "ci_run": {
+        "id": 46590525360,
+        "attempt": 1,
+        "workflow": ".github/workflows/ci.yml",
+        "event": "push",
+        "head_branch": "main",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-01T06:27:04Z",
+        "updated_at": "2026-12-01T07:53:32Z",
+        "url": "https://github.com/Hexalith/Hexalith.McpCli/actions/runs/46590525360",
+        "jobs": [
+          {"id": 142446965380, "name": "ci / Build and tests", "conclusion": "success"},
+          {"id": 142482919899, "name": "windows-windows-product", "conclusion": "success"},
+          {"id": 142482919887, "name": "windows-macos-product", "conclusion": "success"},
+          {"id": 142482920939, "name": "ci / Restore owned CI/CD content", "conclusion": "skipped"}
+        ]
+      },
+      "linux_artifact": {
+        "id": 15463557399,
+        "name": "mcpcli-linux-product-diagnostics",
+        "created_at": "2026-12-01T07:47:18Z",
+        "size": 5647366,
+        "sha256": "d59b2c385c2a72fac88cb2f9432da314a97f41f4088701a0244a451cef5eada5",
+        "members_verified": {
+          "ci_live": {
+            "path": "Hexalith.McpCli/Hexalith.McpCli/TestResults/live-ci/ci-live.json",
+            "sha256": "950d1d84063be10b9591652275caa34076007289b926d128df46efa491071c9c"
+          },
+          "vectors_live_lane": {
+            "path": "Hexalith.McpCli/Hexalith.McpCli/TestResults/live-ci/e366ef014bad443db07a8541c3e340e6/vectors/live-lane.json",
+            "sha256": "d4ecf444441752bc7e93f5fcc729cb8cae003f35fed7d557402d14c454341b60"
+          },
+          "boundary_receipt": {
+            "path": "Hexalith.McpCli/Hexalith.McpCli/TestResults/live-ci/boundary-receipt.json",
+            "sha256": "781de649862d410622dbe85e519101c52581a8436d14e01634a60f7a4a04a2b7"
+          },
+          "installed_tool_smoke": {
+            "path": "_temp/mcpcli-product/linux/installed-tool/smoke.json",
+            "sha256": "05d3f2a031eaef1237c2ed62ee1b0710df4b4e92a32c0c843829856a2c79985f"
+          },
+          "census": {
+            "path": "_temp/mcpcli-product/diagnostics/census.json",
+            "sha256": "63d77df8ab5c7ebc3b997744e982453434becc1cfb45e2f327598ee4b4bf5cdb"
+          }
+        },
+        "result": "ci-live.json recorded fullLiveAccepted=true with 8 passed vectors (0 skipped in vectors/live-lane.json), passed boundary and smoke receipts, and census.json recorded 0 errors at 4dea2534d4b5e20765acb16753f884e43bb6160d."
+      },
+      "perimeter": {
+        "manifest_blob": "0235cbb1c88d8968e0b29eeae083324dc3d42152",
+        "entries": 17,
+        "drift": 0,
+        "result_sha256": "a03c5d02f29d4b798e537366be9fb99dcc167c03e0606e61cfc0828c68515bad",
+        "serialization": "canonical JSON (sort_keys=True) over {builds, cicd, drift, entries, mcpcli}"
+      },
+      "offline_discovery_replay": {
+        "python": "3.14.4",
+        "complete": true,
+        "selected_files": 45,
+        "diagnostics": 48,
+        "observations": 0,
+        "matched_policy_occurrences": 48,
+        "unused_policy_entries": 20,
+        "unused_policy_occurrences": 21,
+        "unused_policy_disposition": "Pre-existing unused McpCli allowances in tools/scan-coverage-gaps.json (20 of 67 entries / 21 of 69 occurrences) are retained unchanged in this Story 15 closing pass; pruning stale allowances is deferred to a separate reviewed gap-policy cleanup.",
+        "discovery_row_sha256": "29ec07fc2a4b6dc92380d10aaadcdfc8b146c440fb77b521f7d6b22043a63b6f"
+      }
+    },
+    "nightly": {
+      "id": 46641569317,
+      "attempt": 1,
+      "workflow": ".github/workflows/nightly.yml",
+      "event": "workflow_dispatch",
+      "head_branch": "main",
+      "head_sha": "31ec156b6bf17e1e93b7a63f75b3e20718c3c82a",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-01T11:58:26Z",
+      "updated_at": "2026-12-01T12:54:39Z",
+      "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46641569317",
+      "nightly_json_sha256": "315c155576ba1a0d4a38e49ce62ed1de5690d7bfaec3a4552482f31b2da2f66e",
+      "jobs": [
+        {"id": 142621802954, "name": "dispatch", "conclusion": "success"},
+        {"id": 142622916932, "name": "wait", "conclusion": "success"},
+        {"id": 142651586858, "name": "publish-ready", "conclusion": "failure"},
+        {"id": 142651804799, "name": "bump", "conclusion": "success"},
+        {"id": 142654069492, "name": "bump-push", "conclusion": "failure"},
+        {"id": 142654210405, "name": "keepalive", "conclusion": "success"},
+        {"id": 142654212343, "name": "delivery-wait", "conclusion": "skipped"}
+      ],
+      "mcpcli_target_row": {
+        "repository": "Hexalith.McpCli",
+        "workflow": ".github/workflows/release.yml",
+        "eligibility": "eligible",
+        "dispatch": "dispatched",
+        "deliveredSha": "9690a9a5966067dabb3c8ec897f4eb77ad062148",
+        "dispatchHead": "4dea2534d4b5e20765acb16753f884e43bb6160d",
+        "runId": 46641848897,
+        "runAttempt": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "publication": "pending",
+        "verdict": "pass",
+        "reason": "release workflow succeeded"
+      },
+      "bump_outcome": {
+        "tag": "v6.12.3",
+        "candidate": "06fb41f00987229c105c7596f4ae9c9520373416",
+        "base": "31ec156b6bf17e1e93b7a63f75b3e20718c3c82a",
+        "bump_result": "candidate",
+        "bump_push_result": "failed",
+        "bump_push_reason": "CiCd main advanced beyond captured candidate parent",
+        "delivery_dispatched": false,
+        "delivery_wait_conclusion": "skipped"
+      },
+      "note": "Overall nightly failed on unrelated module Hexalith.Conversations (release failure), publish-ready, and bump-push (main advanced past 31ec156b, so delivery-wait was skipped); Hexalith.McpCli passed on its own rows per the 2026-11-18 approved change.",
+      "artifacts": [
+        {
+          "id": 15484304809,
+          "name": "hexalith-nightly-dispatch-1",
+          "created_at": "2026-12-01T12:00:24Z",
+          "sha256": "dd222401ba1266e35af43e35b64169bde6fb1018237c33e7f388ac58af4ee62b"
+        },
+        {
+          "id": 15489667337,
+          "name": "hexalith-nightly-wait-1",
+          "created_at": "2026-12-01T12:49:58Z",
+          "sha256": "d953a020320b24a32501f8a5951ea3073a40f1fce8909ab3de291343addaeaa9"
+        },
+        {
+          "id": 15488753699,
+          "name": "hexalith-nightly-nightly-1",
+          "created_at": "2026-12-01T12:50:21Z",
+          "sha256": "a9c20647e5604c9213ddd56075850cd9e7548868c4301b8fc0a0c5e9e46f9d87"
+        },
+        {
+          "id": 15488988272,
+          "name": "hexalith-nightly-bump-1",
+          "created_at": "2026-12-01T12:54:05Z",
+          "sha256": "5e301a5981340f1409a7be4a2b65725d6232309498a8f2b2c7c9a15f4ce26729"
+        },
+        {
+          "id": 15488819282,
+          "name": "hexalith-nightly-bump-report-1",
+          "created_at": "2026-12-01T12:54:06Z",
+          "sha256": "0815f678fe3f61857d1726d5320781fbd6202a50f8b5ef9d0e25ce8ad88e951e"
+        },
+        {
+          "id": 15488969512,
+          "name": "hexalith-nightly-bump-push-1",
+          "created_at": "2026-12-01T12:54:22Z",
+          "sha256": "7555e6d57821e085c6403bd9e7c81be54d138a05fbb2b96f7433daa8b4f71e09"
+        },
+        {
+          "id": 15489403348,
+          "name": "hexalith-nightly-keepalive-1",
+          "created_at": "2026-12-01T12:54:36Z",
+          "sha256": "59757736d3f281fdf9d8951e9e42c7394f1f7cb2cd7bb692290e9405c6852896"
+        }
+      ]
+    },
+    "mcpcli_release": {
+      "id": 46641848897,
+      "attempt": 1,
+      "workflow": ".github/workflows/release.yml",
+      "event": "workflow_dispatch",
+      "head_branch": "main",
+      "head_sha": "4dea2534d4b5e20765acb16753f884e43bb6160d",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-01T12:00:13Z",
+      "updated_at": "2026-12-01T12:21:20Z",
+      "url": "https://github.com/Hexalith/Hexalith.McpCli/actions/runs/46641848897",
+      "version": "5.0.3",
+      "codeql": {
+        "job_id": 142623040307,
+        "name": "release / Release CodeQL (csharp)",
+        "conclusion": "success",
+        "languages": ["csharp"]
+      },
+      "publish_job": 142628368532,
+      "build_artifact": {
+        "id": 15486391459,
+        "name": "release",
+        "created_at": "2026-12-01T12:09:41Z",
+        "sha256": "b2e63a6a549f587a7037fbdcd66bc17f800b352b265b42e335a65e0775f02948"
+      },
+      "outcome_artifact": {
+        "id": 15487961123,
+        "name": "hexalith-release-outcome",
+        "created_at": "2026-12-01T12:21:18Z",
+        "sha256": "b562f087206828d2d9d943de3066d8f13ff588839722f43713cb9ea70229dc4e",
+        "json_sha256": "6d243bda992138e7ea0e9bab30c48cdc86f015f9dc68d70cb0f6d642994cac5c",
+        "outcome": "published",
+        "draft_id": 464719777,
+        "last_tag": "v5.0.2"
+      },
+      "immutable_release": {
+        "id": 464719777,
+        "tag_name": "v5.0.3",
+        "target_commitish": "4dea2534d4b5e20765acb16753f884e43bb6160d",
+        "peeled_tag_commit_sha": "4dea2534d4b5e20765acb16753f884e43bb6160d",
+        "tag_ref_type": "commit",
+        "draft": false,
+        "prerelease": false,
+        "immutable": true,
+        "author": "github-actions[bot]",
+        "published_at": "2026-12-01T12:21:16Z",
+        "html_url": "https://github.com/Hexalith/Hexalith.McpCli/releases/tag/v5.0.3",
+        "trailers": [
+          "hexalith-release: 4dea2534d4b5e20765acb16753f884e43bb6160d",
+          "hexalith-release-run: 46641848897",
+          "hexalith-release-artifact: 15486391459 sha256:b2e63a6a549f587a7037fbdcd66bc17f800b352b265b42e335a65e0775f02948",
+          "hexalith-release-packages: Hexalith.McpCli,Hexalith.McpCli.Abstractions",
+          "hexalith-release-containers: "
+        ]
+      },
+      "package_publication_asset": {
+        "id": 817304305,
+        "name": "hexalith-package-publication.v1.json",
+        "size": 10775,
+        "sha256": "fbd87e10f658acec429584708da3b6a5523b5206799c72f64ea9f5633ed4f74f",
+        "schema": "hexalith.package-publication.v1",
+        "artifact_run": 46641848897,
+        "artifact_id": 15486391459,
+        "artifact_sha256": "b2e63a6a549f587a7037fbdcd66bc17f800b352b265b42e335a65e0775f02948",
+        "packages": [
+          {
+            "id": "Hexalith.McpCli",
+            "archive_sha256": "7df037f2c722c6623bc1d46798214d978ce626461af7539f7b3e024aa31da44b",
+            "files_count": 79
+          },
+          {
+            "id": "Hexalith.McpCli.Abstractions",
+            "archive_sha256": "f6079f49a5a999b4be04e749f07e1475c3f13619f0e6f2d5433e2ed0b7639346",
+            "files_count": 8
+          }
+        ]
+      }
+    },
+    "deciding_independent_scan": {
+      "id": 46653156652,
+      "attempt": 1,
+      "workflow": ".github/workflows/scan.yml",
+      "event": "workflow_dispatch",
+      "head_branch": "main",
+      "head_sha": "df567837b689e4a65123eba244ba8ee6416483ab",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-01T13:08:04Z",
+      "updated_at": "2026-12-01T13:11:28Z",
+      "url": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46653156652",
+      "aggregate_result": "fail",
+      "run_errors": 0,
+      "total_duplicate_findings": 0,
+      "mcpcli_duplicate_findings": 0,
+      "mcpcli_row": {
+        "revision": "4dea2534d4b5e20765acb16753f884e43bb6160d",
+        "result": "fail",
+        "files": 45,
+        "errors": 48,
+        "observations": 0,
+        "accepted_gap_occurrences": 48,
+        "unused_policy_entries": 20,
+        "unused_policy_occurrences": 21,
+        "gap_policy_revision": "df567837b689e4a65123eba244ba8ee6416483ab",
+        "gap_policy_blob": "8331f4be80236df8a3785018a9cb3521f4084da9"
+      },
+      "artifact": {
+        "id": 15490637539,
+        "name": "hexalith-nightly-scan-1",
+        "created_at": "2026-12-01T13:11:25Z",
+        "sha256": "2dfec84ee10ba297a14812229402d1074952660a5b63875e3f9ad7b80ed9f22a",
+        "report_json_sha256": "251b8812de7341c16d7c974c89381adff03df93df9d3768a231aa76abe8a88fc"
+      }
+    },
+    "acceptance": {
+      "command": "python3 -I tools/nightly_acceptance.py --run 46641569317 --module Hexalith.McpCli --receipt <tmp>",
+      "credential_provenance": {
+        "profile_role": "CiCd-agent",
+        "account": "jpiquot",
+        "token_overrides_present": false
+      },
+      "exit_code": 0,
+      "verdict": "pass",
+      "reasons": [],
+      "report_sha256": "b87dc93907b0757b2c2e8846bea65cec8050a1c168224cf86333cd996865930d",
+      "receipt_sha256": "5b28c4dedda529d0e49e5d0e1e69be89aef94b00c266a2b112b71707cdd2ceb0",
+      "receipt": {
+        "artifacts": [
+          {
+            "digest": "sha256:a9c20647e5604c9213ddd56075850cd9e7548868c4301b8fc0a0c5e9e46f9d87",
+            "id": 15488753699,
+            "name": "hexalith-nightly-nightly-1"
+          },
+          {
+            "digest": "sha256:7555e6d57821e085c6403bd9e7c81be54d138a05fbb2b96f7433daa8b4f71e09",
+            "id": 15488969512,
+            "name": "hexalith-nightly-bump-push-1"
+          },
+          {
+            "digest": "sha256:2dfec84ee10ba297a14812229402d1074952660a5b63875e3f9ad7b80ed9f22a",
+            "id": 15490637539,
+            "name": "hexalith-nightly-scan-1"
+          }
+        ],
+        "checkpoint": null,
+        "modules": {
+          "Hexalith.McpCli": {
+            "reasons": [],
+            "reviewedGaps": {
+              "accepted": 48,
+              "blob": "8331f4be80236df8a3785018a9cb3521f4084da9",
+              "revision": "df567837b689e4a65123eba244ba8ee6416483ab",
+              "unused": 21
+            },
+            "verdict": "pass"
+          }
+        },
+        "run": {
+          "attempt": 1,
+          "event": "workflow_dispatch",
+          "head": "31ec156b6bf17e1e93b7a63f75b3e20718c3c82a",
+          "id": 46641569317
+        },
+        "schema": "hexalith.nightly-acceptance-receipt.v1"
+      }
+    },
+    "local_checks": {
+      "render_check": "pass (uv run --locked --script --python 3.12 tools/render.py --check, exit 0)",
+      "test_nightly_acceptance": "pass (python3 -B tools/tests/test_nightly_acceptance.py -v, 64 OK)",
+      "test_check_evidence": "pass (python3 -B tools/tests/test_check_evidence.py -v, 8 OK)",
+      "worktree_evidence_hygiene": "pass (valid JSON, regular 100644 files, both modified _bmad-output files well under 256 KiB cap; no code, template, setup, or rendered files modified)",
+      "committed_candidate_checks": "pending commit (tools/check_evidence.py inspects committed HEAD ranges; tools/check_global.py and tools/validate.py inspect committed inputs/renders)"
+    }
+  },
   "resume_20261130": {
     "cicd_pr": {
       "url": "https://github.com/Hexalith/Hexalith.CiCd/pull/13",
@@ -243,9 +666,16 @@
     }
   },
   "platform_live_acceptance": {
-    "linux": false,
-    "windows": false,
-    "macos": false
+    "linux": true,
+    "windows": true,
+    "macos": true,
+    "ci_run": 46590525360,
+    "sha": "4dea2534d4b5e20765acb16753f884e43bb6160d",
+    "initial_adopted_run_44175925587": {
+      "linux": false,
+      "windows": false,
+      "macos": false
+    }
   },
   "immutable_releases": true,
   "legacy_nuget_policy_20113_removed": true,
@@ -253,7 +683,7 @@
   "expired_nuget_key_954800_preserved": true,
   "perimeter_match": true,
   "sole_parent": "aad8894e24b28b254d1ffa69c16b7353a70452fa",
-  "note": "App delivery, perimeter match, immutable releases and exact NuGet policy 20113 deletion are authenticated. The adopted CI and recorded nightly failed. Follow-up platform, live and release results are unverified.",
+  "note": "App delivery, perimeter match, immutable releases, exact NuGet policy 20113 deletion, green Linux/Windows/macOS CI (46590525360), immutable v5.0.3 release (46641848897), deciding independent scan (46653156652), and exit-0 CAP-13 acceptance (Nightly 46641569317) are authenticated at McpCli 4dea2534d4b5e20765acb16753f884e43bb6160d (see cap13_acceptance_20261201). Initial 2026-11-17 adopted CI (44175925587) and scheduled nightly (44282863616) failures remain retained below as historical evidence.",
   "shared_builds_source_sha": "0ccd12af6576a3aac601340dec7dba53e86768c3",
   "ordered_provisioning": "complete; post-adoption immutable releases enabled and policy 20113 deleted with 27180 and unrelated policies retained",
   "local_verification": {
@@ -898,11 +1328,7 @@
       "note": "The six recorded pre-fix runs failed at this restore within 39 to 61 minutes. Job logs become readable only after completion, so this establishes no stage result."
     }
   },
-  "blockers": [
-    "The live McpCli main observed at 2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b matches all 17 AD-4 perimeter entries. Hosted CI failed when Tenants did not reach Running during parties.get-party fixture initialization. Windows and macOS were skipped on this SHA. The intervening a2422b4230259cfa58598951cb7339ffd2bc6e5a passed all three jobs. See acceptance_readback_20261130.",
-    "The baseline hosted Scan confirmed seven unapproved diagnostics at the observed McpCli main. The owner-directed Git discovery change on CiCd main reduced those to three exact candidate gaps in the follow-up hosted Scan. The existing gap policy remains in force. Reverify and obtain the required exact owner decision when a live McpCli main SHA has green CI. See git_discovery_followup_20261130.",
-    "Record green hosted CI, a qualifying CAP-13 Nightly, the first qualifying completed independent Scan, and the exit-0 tools/nightly_acceptance.py verdict for one exact live McpCli main SHA. Any new push or dispatch requires human go-ahead under the Story 15 decision."
-  ],
+  "blockers": [],
   "duplicate_scan_resolution": {
     "recorded_at": "2026-11-27T02:05:00+01:00",
     "python": "3.14.4",
