@@ -1,0 +1,164 @@
+{
+  "schema": "hexalith.story-17-task7-closure.v1",
+  "date": "2026-12-01",
+  "story": "17",
+  "module": "Hexalith.Folders",
+  "status": "done",
+  "supersedes": "local-readiness-20261201.json",
+  "canonicalCommits": {
+    "platformKeycloakGidFix": {
+      "repository": "Hexalith/Hexalith.Platform",
+      "baseMain": "0620502c6d1681f7d1c7a2468b086f5b6556a23b",
+      "commit": "4327b5d6c4a046529d0c9b80a183c73c456c06fa",
+      "change": "infrastructure/keycloak-workload-binding/verify_component.py:76 --user os.getuid():0"
+    },
+    "folders": {
+      "repository": "Hexalith/Hexalith.Folders",
+      "preAdoptionBaseMain": "9a37ff6da43d493714bc5ec4e6f7d5381ebb8371",
+      "preparedCleanupCommit": "b2a4ce7e7ce5dd136f187c788b5005cb655bbe0d",
+      "adoptedV6121Commit": "49edc5f0d1fc5bf098ae93d9e908af72ab53209d",
+      "platformPinBumpCommit": "723f8023100835dcd74e53dc02761f29a0f14baa",
+      "deliveredV6124DispatchHead": "153124f7195a86f62201298e953f86a505803bd1"
+    },
+    "cicd": {
+      "repository": "Hexalith/Hexalith.CiCd",
+      "registrationAndGapsCommit": "222b0d98d334dfcf800b2095a008bbb3fce384ec",
+      "buildsV6124BumpCommit": "beabddb80d50f04da06a230337ed403d825ee9a2"
+    }
+  },
+  "deliveryAndAdoption": {
+    "initialAdoptionRunId": 46720479050,
+    "initialDeliveredRef": "222b0d98d334dfcf800b2095a008bbb3fce384ec",
+    "initialDeliveryReportSha256": "eb6aca08e625bace4c8b03cca9a2a06e66d7ec62a6b2f4687b1cbfd24b556d71",
+    "adoptionCommit": "49edc5f0d1fc5bf098ae93d9e908af72ab53209d",
+    "adoptionSoleParent": "b2a4ce7e7ce5dd136f187c788b5005cb655bbe0d",
+    "v6124DeliveryRunId": 46738548610,
+    "v6124DeliveredRef": "beabddb80d50f04da06a230337ed403d825ee9a2",
+    "v6124DeliveryCommit": "153124f7195a86f62201298e953f86a505803bd1"
+  },
+  "postAdoptionVerification": {
+    "standaloneCheckPy": {
+      "adoptedV6121Commit": "49edc5f0d1fc5bf098ae93d9e908af72ab53209d",
+      "platformPinBumpCommit": "723f8023100835dcd74e53dc02761f29a0f14baa",
+      "exitCode": 0,
+      "guardPassed": true,
+      "readmeFindings": 0,
+      "stage3Failures": 0,
+      "stage3Skips": 0
+    },
+    "hostedCiRuns": [
+      {
+        "runId": 46739318359,
+        "headSha": "723f8023100835dcd74e53dc02761f29a0f14baa",
+        "buildsTag": "v6.12.1",
+        "conclusion": "success"
+      },
+      {
+        "runId": 46743025046,
+        "headSha": "153124f7195a86f62201298e953f86a505803bd1",
+        "buildsTag": "v6.12.4",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "postAdoptionHardeningAndLegacyRetirement": {
+    "immutableReleases": {
+      "enabled": true,
+      "httpStatus": 204
+    },
+    "githubVariableDeleted": {
+      "name": "NUGET_USER",
+      "httpStatus": 204,
+      "remainingVariables": [
+        "HEXALITH_RELEASE_PUBLISH_ENABLED=true"
+      ]
+    },
+    "githubEnvironmentDeleted": {
+      "name": "production",
+      "httpStatus": 204,
+      "remainingEnvironments": [
+        "hexalith-release"
+      ]
+    },
+    "legacyOrgSecretsMembership": {
+      "NUGET_API_KEY": false,
+      "HEXALITH_ZOT_API_KEY": false,
+      "HEXALITH_ZOT_USERNAME": false,
+      "SONAR_TOKEN": false
+    },
+    "nugetLegacyPolicy": {
+      "retiredPolicyId": 17941,
+      "retiredPolicyName": "folders-production",
+      "reloadVerifiedAbsent": true,
+      "preservedScopedPolicyId": 30307,
+      "preservedScopedPolicyName": "Hexalith.Folders hexalith-release",
+      "preservedScope": "environment: hexalith-release, release.yml, Hexalith.Folders*, push-only",
+      "remainingPoliciesCount": 24
+    },
+    "staleCodeqlLatestDeleted": {
+      "analysisId": 2290379858,
+      "category": ".github/workflows/codeql.yml:analyze",
+      "openAlerts": 0
+    },
+    "zotIsolatedPrincipal": {
+      "username": "hexalith-folders-publish",
+      "receipt": "ad21-provisioning-20261201.json",
+      "repositories": [
+        "hexalith-folders-server",
+        "hexalith-folders-ui",
+        "hexalith-folders-workers"
+      ]
+    }
+  },
+  "decidingNightlyAndScan": {
+    "nightlyRun": {
+      "id": 46744385431,
+      "attempt": 1,
+      "event": "workflow_dispatch",
+      "qualifyBump": false,
+      "controllerHead": "beabddb80d50f04da06a230337ed403d825ee9a2",
+      "artifactName": "hexalith-nightly-nightly-1",
+      "artifactId": 15546479261,
+      "artifactDigest": "sha256:adc0fa28920dbea0caa23f210267a60479821d3a9dbbbf15c22e16fe66ca655b",
+      "foldersReleaseRunId": 46753997877,
+      "foldersDispatchSha": "153124f7195a86f62201298e953f86a505803bd1",
+      "codeqlLanguage": "csharp",
+      "codeqlConclusion": "success",
+      "outcome": "published",
+      "version": "2.4.0",
+      "tag": "v2.4.0",
+      "immutable": true,
+      "publishedAt": "2026-12-01T22:42:34Z",
+      "nugetPackagesVerifiedLive": [
+        "Hexalith.Folders",
+        "Hexalith.Folders.Contracts",
+        "Hexalith.Folders.Client",
+        "Hexalith.Folders.Testing",
+        "Hexalith.Folders.Aspire"
+      ]
+    },
+    "scanRun": {
+      "id": 46744392190,
+      "attempt": 1,
+      "controllerHead": "beabddb80d50f04da06a230337ed403d825ee9a2",
+      "foldersDispatchSha": "153124f7195a86f62201298e953f86a505803bd1",
+      "artifactName": "hexalith-nightly-scan-1",
+      "artifactId": 15537589422,
+      "artifactDigest": "sha256:14a51e9fc9e5b58051bea29fb268f977433b460b7fd780cf44b2bc2e3c0ffed7",
+      "duplicateFindings": 0,
+      "scanObservations": 0
+    },
+    "nightlyAcceptance": {
+      "receipt": "nightly-acceptance-46744385431.json",
+      "exitCode": 0,
+      "verdict": "pass",
+      "reviewedGaps": {
+        "accepted": 26,
+        "unused": 0,
+        "revision": "beabddb80d50f04da06a230337ed403d825ee9a2",
+        "blob": "70976fada943b59aeabb67e240cad182107f4258"
+      }
+    }
+  },
+  "remainingBlockers": []
+}

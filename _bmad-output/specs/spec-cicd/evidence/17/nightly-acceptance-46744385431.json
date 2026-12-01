@@ -1,0 +1,400 @@
+{
+  "artifacts": [
+    {
+      "digest": "sha256:adc0fa28920dbea0caa23f210267a60479821d3a9dbbbf15c22e16fe66ca655b",
+      "id": 15546479261,
+      "name": "hexalith-nightly-nightly-1"
+    },
+    {
+      "digest": "sha256:14a51e9fc9e5b58051bea29fb268f977433b460b7fd780cf44b2bc2e3c0ffed7",
+      "id": 15537589422,
+      "name": "hexalith-nightly-scan-1"
+    }
+  ],
+  "checkpoint": null,
+  "modules": {
+    "Hexalith.Folders": {
+      "codeql": {
+        "jobs": [
+          {
+            "conclusion": "success",
+            "name": "release / Release CodeQL (csharp)"
+          }
+        ],
+        "languages": [
+          "csharp"
+        ]
+      },
+      "reasons": [],
+      "release": {
+        "attempt": 1,
+        "conclusion": "success",
+        "dispatchHead": "153124f7195a86f62201298e953f86a505803bd1",
+        "link": "https://github.com/Hexalith/Hexalith.Folders/actions/runs/46753997877",
+        "outcome": "published",
+        "publication": "pending",
+        "runId": 46753997877,
+        "version": "2.4.0"
+      },
+      "scan": {
+        "reviewedGaps": {
+          "accepted": [
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+              "line": 122,
+              "lineSha256": "2e69dd9aeec74c9779a70a24507fa0f1e2abf51bd7f65161b5f75beff3886750",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/component_fixture.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+              "line": 26,
+              "lineSha256": "2fae2e271e55329b59fa1fc84b1158c2d1edf6948809aa6f4716d45998bdf7e8",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/component_fixture.py"
+            },
+            {
+              "callerSha256": [
+                "78f90aac937c128d1d8f296eef64d82fe9b58fd9059038ba498b7bc5d95b85ad"
+              ],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: forwarded wrapper call at line 299: unresolved computed subprocess env",
+              "line": 50,
+              "lineSha256": "842233edaec14eafab6361c0098834083e09bfbb62b74fa6ee40b1695995e5ed",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/run_owned.py"
+            },
+            {
+              "callerSha256": [
+                "8a86170aa5b7ca7cc0a45d562af0fab3dfcda1ba7bad9a985116c19a6c8ba89e"
+              ],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: forwarded wrapper call at line 503: unresolved computed subprocess env",
+              "line": 50,
+              "lineSha256": "842233edaec14eafab6361c0098834083e09bfbb62b74fa6ee40b1695995e5ed",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/run_owned.py"
+            },
+            {
+              "callerSha256": [
+                "f1b483d07ff4722e7d4bdd9c16d979649bb39d6ec536afd2cf07eb44c3f3047c"
+              ],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: forwarded wrapper call at line 521: unresolved computed subprocess env",
+              "line": 50,
+              "lineSha256": "842233edaec14eafab6361c0098834083e09bfbb62b74fa6ee40b1695995e5ed",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/run_owned.py"
+            },
+            {
+              "callerSha256": [
+                "38a2eda265b815884cc8abd7154e15f12c08b7f6d7ec9094ef8036fd39a29793"
+              ],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved forwarded wrapper options at line 334",
+              "line": 50,
+              "lineSha256": "842233edaec14eafab6361c0098834083e09bfbb62b74fa6ee40b1695995e5ed",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/run_owned.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed subprocess env",
+              "line": 704,
+              "lineSha256": "06cd0636c51bc9ba682a9597b61ed995c7e0c54ecaf27d88e1238fb3848b66cf",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/run_owned.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unsupported Python process/import API: os.execvpe",
+              "line": 757,
+              "lineSha256": "dcfaaf7dddba83874376afbee9754dea901db4eef5d0c3ea864f57d3c0fb5d7f",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/run_owned.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 182,
+              "lineSha256": "4e2c86cc7331f27236d3ac446447b251b2d60ac7b2c889723f17b6dd2e28ed6e",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/run_owned_component.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved subprocess positional/options expansion",
+              "line": 241,
+              "lineSha256": "12c0a4590fac4dcd0fdd228b13a1ce059a3ef928627480ab7daee87d65919c84",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/run_owned_component.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+              "line": 324,
+              "lineSha256": "1a28245a82a2e1b485c9cbb1fdba333c5fcecfb06d7f988a64d4b4180d48c7de",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/run_owned_component.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+              "line": 358,
+              "lineSha256": "b7bcd6ff5879185aeb0ac043d4594a2de894d68111bd3c5bb649eeaad8bf29a1",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/run_owned_component.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 241,
+              "lineSha256": "a6a07e884240d0f880007fa4494ace2775addd05708eea02901940f4dc674714",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/verify_component.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 250,
+              "lineSha256": "a8fa59e8acf299091b06e6a7b987224bcc4ee20c877ef53125746f11e4451161",
+              "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/verify_component.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 107,
+              "lineSha256": "ef0fe1a6f4fb2154f95af73f150963ec29159443abcee7fe118d59d3a0f9e893",
+              "path": "tests/tools/run_forgejo_smart_http_alpine_smoke.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 135,
+              "lineSha256": "a3f7f77af41a6101c8cb98d5d2606bfdf52992411792a059f1e0dff01417b76b",
+              "path": "tests/tools/run_forgejo_smart_http_alpine_smoke.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 139,
+              "lineSha256": "823c72c33372563774e1363d718091144cc658089a1aefe7d38914ee5c8014e3",
+              "path": "tests/tools/run_forgejo_smart_http_alpine_smoke.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 183,
+              "lineSha256": "a4fd78df9d292fa981e9805f4780c2d2dc5dba4354d0624a6495e33e28f66c8f",
+              "path": "tests/tools/run_forgejo_smart_http_alpine_smoke.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 198,
+              "lineSha256": "0e22b86671694bfa5dcda5ad4e3cd923961d943bfa5627e8e4e44bf9aca28878",
+              "path": "tests/tools/run_forgejo_smart_http_alpine_smoke.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 223,
+              "lineSha256": "5958a929adc3f562af9c95378f0457d52c5a2fea2862f698e014d94d5e3d8289",
+              "path": "tests/tools/run_forgejo_smart_http_alpine_smoke.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 250,
+              "lineSha256": "ac41ac90ca9e6772299c5212a86a57511c8f12b1141e36690dee9ed951c7ecf8",
+              "path": "tests/tools/run_forgejo_smart_http_alpine_smoke.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 298,
+              "lineSha256": "5010d5a95eb2a333d7aee8c9fcecd3676dba4ce26fb8735167014381816ac12c",
+              "path": "tests/tools/run_forgejo_smart_http_alpine_smoke.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 305,
+              "lineSha256": "d5ee1f42164ba142897474377f328d99debc98d68a5ddd68dd34766de58272ed",
+              "path": "tests/tools/run_forgejo_smart_http_alpine_smoke.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 311,
+              "lineSha256": "ef3b119bc7920a4b24dc36dd4f57bf7506c41e8e0767691fd921e239828213a0",
+              "path": "tests/tools/run_forgejo_smart_http_alpine_smoke.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 63,
+              "lineSha256": "37edc5cf0c8b53410205b809f6d1309ff81ac58cd5ea883edc7ca0dfcfba8524",
+              "path": "tests/tools/run_forgejo_smart_http_alpine_smoke.py"
+            },
+            {
+              "callerSha256": [],
+              "decision": {
+                "date": "2026-12-01",
+                "story": "17"
+              },
+              "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+              "line": 88,
+              "lineSha256": "65efba90a96cae83945c2785ca159482db958aa1b2293cb993889a4c2f73659e",
+              "path": "tests/tools/run_forgejo_smart_http_alpine_smoke.py"
+            }
+          ],
+          "blob": "70976fada943b59aeabb67e240cad182107f4258",
+          "revision": "beabddb80d50f04da06a230337ed403d825ee9a2",
+          "unused": []
+        },
+        "runId": 46744392190,
+        "source": "scan.yml"
+      },
+      "verdict": "pass"
+    }
+  },
+  "night": {
+    "errors": [],
+    "result": "fail"
+  },
+  "others": {
+    "Hexalith.AI.Tools": {
+      "reason": "release workflow succeeded",
+      "verdict": "pass"
+    },
+    "Hexalith.Agents": {
+      "reason": "release workflow succeeded",
+      "verdict": "pass"
+    },
+    "Hexalith.Builds": {
+      "reason": "release workflow succeeded",
+      "verdict": "pass"
+    },
+    "Hexalith.Commons": {
+      "reason": "release workflow succeeded",
+      "verdict": "pass"
+    },
+    "Hexalith.Conversations": {
+      "reason": "release run concluded failure",
+      "verdict": "fail"
+    },
+    "Hexalith.McpCli": {
+      "reason": "release run concluded failure",
+      "verdict": "fail"
+    },
+    "Hexalith.PolymorphicSerializations": {
+      "reason": "release workflow succeeded",
+      "verdict": "pass"
+    },
+    "Hexalith.Works": {
+      "reason": "release run concluded failure",
+      "verdict": "fail"
+    }
+  },
+  "push": {
+    "state": "not-run"
+  },
+  "run": {
+    "attempt": 1,
+    "conclusion": "failure",
+    "createdAt": "2026-12-01T21:02:16Z",
+    "event": "workflow_dispatch",
+    "head": "beabddb80d50f04da06a230337ed403d825ee9a2",
+    "id": 46744385431,
+    "link": "https://github.com/Hexalith/Hexalith.CiCd/actions/runs/46744385431",
+    "startedAt": "2026-12-01T21:02:16Z"
+  },
+  "schema": "hexalith.nightly-acceptance.v1",
+  "verdict": "pass"
+}
