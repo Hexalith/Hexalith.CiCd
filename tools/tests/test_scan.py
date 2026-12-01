@@ -2459,6 +2459,27 @@ class ScanTests(acceptance_tests.Harness):
         self.assert_coverage(report, "scripts/helper.py", None)
         self.assertTrue(all(not row["errors"] for row in report["modules"]), report)
 
+    def test_npm_recipe_discovers_each_distinct_operand_set(self):
+        # Module operands are not path literals in the shell script, so only recipe
+        # expansion selects them. The old (directory, recipe) cache kept the second.
+        files = {
+            "package.json": json.dumps({"scripts": {"go": "python3 -m"}}),
+            "package-lock.json": '{"lockfileVersion":3,"packages":{}}',
+            "pkg/__init__.py": "",
+            "pkg/one.py": "import helper_one\n",
+            "pkg/two.py": "import helper_two\n",
+            "helper_one.py": block("python", "npm-first-operand"),
+            "helper_two.py": block("python", "npm-second-operand"),
+            "tools/run-both.sh": ("#!/usr/bin/env bash\n"
+                                  "npm run go -- pkg.one\n"
+                                  "npm run go -- pkg.two\n"),
+        }
+        report = self.coverage_case([("bash", "bash tools/run-both.sh", "")], files,
+                                    modules=("Hexalith.Alpha",))
+        self.assertEqual(report["modules"][0]["errors"], [], report)
+        selected = {item["path"] for item in report["modules"][0]["files"]}
+        self.assertTrue({"pkg/one.py", "pkg/two.py", "helper_one.py", "helper_two.py"} <= selected, selected)
+
     def test_javascript_computed_import_process_and_config_fail_closed(self):
         for source, diagnostic in (
             ("import(process.env.TARGET);", "computed JavaScript import"),
@@ -4038,10 +4059,14 @@ class ScanTests(acceptance_tests.Harness):
                 with mock.patch.object(sc.PinnedSources, "__call__", tracked_call):
                     row = workspace.scan(self.factory)["modules"][0]
                 self.assertEqual(calls, [pin_path], row)
-                self.assertEqual(len(row["errors"]), 1, row)
+                self.assertEqual(len(row["errors"]), 2, row)
+                self.assertTrue(row["errors"][0].startswith(pin_path + ": pinned-source probe failed:"), row)
+                self.assertIn(expected_error, row["errors"][0], row)
+                self.assertEqual(row["errorSources"][0], None, row)
                 self.assertEqual(
-                    [(item["path"], item["line"], item["lineSha256"]) for item in row["errorSources"]],
-                    [("scripts/start.py", 18, hashlib.sha256(target_line.encode()).hexdigest())],
+                    (row["errorSources"][1]["path"], row["errorSources"][1]["line"],
+                     row["errorSources"][1]["lineSha256"]),
+                    ("scripts/start.py", 18, hashlib.sha256(target_line.encode()).hexdigest()),
                 )
 
                 # An executing reference alongside the non-executing probes in the same scan
@@ -4155,8 +4180,10 @@ class ScanTests(acceptance_tests.Harness):
                 with ctx, mock.patch.object(sc.PinnedSources, "__call__", tracked_auth):
                     auth_row = auth_ws.scan(self.factory)["modules"][0]
                 self.assertEqual(auth_calls, ["references/Hexalith.Dependency"], auth_row)
-                self.assertEqual(len(auth_row["errors"]), 1, auth_row)
-                self.assertEqual(auth_row["errorSources"], [None], auth_row)
+                self.assertEqual(len(auth_row["errors"]), 2, auth_row)
+                self.assertTrue(auth_row["errors"][0].startswith(
+                    "references/Hexalith.Dependency: pinned-source acquisition failed:"), auth_row)
+                self.assertEqual(auth_row["errorSources"], [None, None], auth_row)
 
     def pinned_workspace(self, command, *, declaration=True, origin=None, duplicate=False, configured=True,
                          gitlink=True, symlink=False, check_source="import helper\n",
@@ -4297,6 +4324,71 @@ class ScanTests(acceptance_tests.Harness):
                 report = workspace.scan(self.factory)
                 self.assertEqual(report["modules"][0]["errors"], expected, report)
 
+    def test_docker_and_git_recheck_tracked_binaries_in_later_pinned_sources(self):
+        launcher = "references/Hexalith.Dependency/eng/launcher.sh"
+        cases = (
+            ("docker", "subprocess.run(['docker', 'rm', container])\n",
+             ({}, []),
+             ({"eng/docker": "#!/bin/sh\n:"},
+              ["entry.py:2: local-script discovery: unproved Docker executable: tracked Docker command"])),
+            ("git", "subprocess.run(['git', 'status'])\n",
+             ({}, []),
+             ({"eng/git": "#!/bin/bash\necho shadow\n"},
+              ["entry.py:2: local-script discovery: unproved Git executable: tracked Git command"])),
+        )
+        for name, call, clean_case, dirty_case in cases:
+            for files, expected in (clean_case, dirty_case):
+                with self.subTest(tool=name, files=files):
+                    workspace, _ = self.pinned_workspace("python3 entry.py", dependency_files=files)
+                    workspace.write("Hexalith.Alpha", "entry.py",
+                                    "import subprocess\n" + call + f"subprocess.run(['bash', {launcher!r}])\n")
+                    module = workspace.paths["Hexalith.Alpha"]
+                    git(module, "add", "entry.py")
+                    git(module, "commit", "--quiet", "-m", f"record late {name} pin")
+                    report = workspace.scan(self.factory)
+                    self.assertEqual(report["modules"][0]["errors"], expected, report)
+
+    def test_pin_probe_failure_alone_fails_the_module(self):
+        workspace, _ = self.pinned_workspace(
+            "python scripts/start.py",
+            configured=False,
+            repository="Hexalith.Dependency",
+            declaration=True,
+        )
+        module = workspace.paths["Hexalith.Alpha"]
+        workspace.write(
+            "Hexalith.Alpha",
+            "scripts/start.py",
+            "from pathlib import Path\n"
+            "ROOT = Path(__file__).resolve().parents[1]\n"
+            'CATALOG = ROOT / "references/Hexalith.Dependency/Props/Directory.Packages.props"\n'
+            'SIBLING = CATALOG.with_name("Directory.Build.props")\n',
+        )
+        git(module, "add", "scripts/start.py")
+        git(module, "commit", "--quiet", "-m", "probe-only unauthorized pin")
+        row = workspace.scan(self.factory)["modules"][0]
+        self.assertEqual(row["result"], "fail", row)
+        self.assertTrue(any(error.startswith("references/Hexalith.Dependency: pinned-source probe failed:")
+                            for error in row["errors"]), row)
+        # Probe-only failures do not take the pin_errors completeness path.
+        self.assertEqual(len(row["errorSources"]), len(row["errors"]), row)
+        self.assertTrue(all(item is None or item.get("path") for item in row["errorSources"]), row)
+
+    def test_npm_recipe_operand_sets_are_capped(self):
+        import scan_discovery as discovery
+        count = discovery.MAX_NPM_OPERAND_SETS + 1
+        files = {
+            "package.json": json.dumps({"scripts": {"go": "python3 -m"}}),
+            "package-lock.json": '{"lockfileVersion":3,"packages":{}}',
+            "pkg/__init__.py": "",
+            **{f"pkg/m{index}.py": "pass\n" for index in range(count)},
+            "tools/run-many.sh": ("#!/usr/bin/env bash\n"
+                                  + "".join(f"npm run go -- pkg.m{index}\n" for index in range(count))),
+        }
+        report = self.coverage_case([("bash", "bash tools/run-many.sh", "")], files,
+                                    modules=("Hexalith.Alpha",))
+        self.assertTrue(any("npm recipe operand limit exceeded" in error
+                            for error in report["modules"][0]["errors"]), report)
     def test_works_platform_boundary_follows_only_the_reviewed_inputs(self):
         import scan_discovery as discovery
 

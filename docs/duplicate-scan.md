@@ -212,7 +212,8 @@ Recognized forms supply the exact working directory, import roots and language:
   `rm CONTAINER`. Discovery checks the command and argument positions, the
   standard subprocess import and the absence of a tracked Docker executable.
   Shell invocation, alternate executables, callbacks and unproved environment
-  changes fail. Literal script operands stay in discovery.
+  changes fail. Literal script operands stay in discovery. Pinned sources
+  acquired later are checked again.
 - Python subprocess argv can terminate a Windows process tree with literal
   `taskkill /PID <pid> /T /F` (with `/PID <pid>`, `/T` and `/F` in supported
   literal flag orders). Discovery checks the standard subprocess import, the
@@ -233,7 +234,8 @@ Recognized forms supply the exact working directory, import roots and language:
   `clone`, `fetch` or `checkout --detach` requires safe literal flags and
   `--`. Computed verbs, Git aliases, `-c`, `config`, `hook`, and
   `submodule foreach` fail. Literal tracked scripts remain in scope, including
-  those under a proved literal working directory or `-C` path. Reviewed Git
+  those under a proved literal working directory or `-C` path. Pinned sources
+  acquired later are checked again for a tracked Git executable. Reviewed Git
   wrapper callsites in a hash-pinned Works Platform export module
   (`WORKS_PLATFORM_EXPORT`) clear only when the export's exact SHA-256 matches
   and no bytecode cache is present; any byte drift fails as `unproved`.
@@ -767,11 +769,12 @@ The durable output directory contains:
   The same holds when a site or caller has no statement, or the source has a
   lone CR, U+0085, U+2028 or U+2029. Every other error, and every error of a row
   whose discovery hit a coverage limit, a pinned-source failure or a failure
-  outside discovery, has a null entry. Non-executing speculative probes into
-  unconfigured gitlinks are treated as non-matching data rather than
-  pinned-source failures, whereas failures on authorized submodules or
-  executing/import references into unconfigured gitlinks still fail completeness
-  and emit null `errorSources`.
+  outside discovery, has a null entry. Non-executing speculative probes that
+  fail to acquire a pin still add a row error (`pinned-source probe failed` or
+  `pinned-source acquisition failed`). Only acquisition failures recorded in
+  `pin_errors` (authorized submodule failures, or an executing/import reference
+  into an unconfigured gitlink) blank every `errorSources` entry; probe-only
+  failures leave other located errors intact.
 - `summary.md`: the readable verdict, source coverage, diagnostics, boundary
   observations and copied fragments with the original locations of code to move
   into Builds. Each fragment is a top-level fenced block longer than any backtick
@@ -946,9 +949,11 @@ reported fragments.
 Story 18 adds JavaScript and TypeScript without changing the 10-line/50-token
 threshold, bounds, suppression rejection or cross-module-only failure policy.
 A literal `npm --prefix <directory> run <script>` or declared literal npm
-workspace follows its named recipe and applicable lifecycle recipes. The selected
-workspace must have regular committed `package.json` and `package-lock.json`
-inputs. All tracked JavaScript/TypeScript in that workspace is selected, including
+workspace follows its named recipe and applicable lifecycle recipes. Each
+distinct operand set on the main recipe is discovered separately, up to 32 sets
+per directory and recipe name; lifecycle `pre`/`post` recipes stay one-shot.
+The selected workspace must have regular committed `package.json` and
+`package-lock.json` inputs. All tracked JavaScript/TypeScript in that workspace is selected, including
 Playwright configuration, global setup and reporters. Fixed installed Playwright
 CLI invocations use this same scope; discovery never calls npx or evaluates a
 module's configuration to determine files.

@@ -616,7 +616,8 @@ location: tools/scan_discovery.py
 source_spec: `spec-15-migrate-mcpcli.md`
 severity: medium
 reason: Static review at CiCd c120b48c86b502c17ee80b5e00f44fd8b4268530 confirmed that a later authorized pinned-source acquisition can change the command inventory after a fixed Docker call has been classified. Discovery's final recheck omits Docker. Add coverage for the final inventory and resolve the order-dependent verdict.
-status: open
+status: done 2026-12-01
+resolution: Docker data operations record call sites and recheck for a tracked Docker binary after later pinned-source acquisition, matching the taskkill final inventory recheck. [Verification](spec-duplicate-scan-discovery-fail-closed.md)
 
 ### DW-48: Exercise the McpCli package controller's post-consumer byte check.
 
@@ -664,7 +665,8 @@ location: tools/scan_discovery.py
 source_spec: `spec-15-migrate-mcpcli.md`
 severity: medium
 reason: A disposable authorized pin containing a tracked Git executable changed the verdict for the same Git invocation depending on acquisition order. The final inventory recheck omits Git. This is related to the Docker case in DW-47.
-status: open
+status: done 2026-12-01
+resolution: Git subprocess discovery records call sites and rechecks for a tracked Git binary after later pinned-source acquisition, matching the taskkill final inventory recheck. [Verification](spec-duplicate-scan-discovery-fail-closed.md)
 
 ### DW-53: Align the duplicate-scan output bounds with the Nightly artifact reader.
 
@@ -683,7 +685,8 @@ location: tools/scan_discovery.py
 source_spec: `spec-15-migrate-mcpcli.md`
 severity: medium
 reason: A composed Python source path selected a script when an authorized pin loaded. When the pin loader failed, the scanner recorded the pin error internally and returned no diagnostic.
-status: open
+status: done 2026-12-01
+resolution: discover() appends a row error for every pin_errors entry and every pin_probe_errors entry that was not promoted into pin_errors, so a swallowed probe or acquisition failure cannot leave a passing module with an empty error list. [Verification](spec-duplicate-scan-discovery-fail-closed.md)
 
 ### DW-55: Discover operands for each invocation of an npm recipe.
 
@@ -692,7 +695,8 @@ location: tools/scan_discovery.py
 source_spec: `spec-15-migrate-mcpcli.md`
 severity: medium
 reason: Two calls to one workspace recipe with distinct Python script operands selected only the first script and returned no error. The cache key omits invocation arguments.
-status: open
+status: done 2026-12-01
+resolution: The main npm recipe npm_seen key includes the remaining operands, with a cap of 32 distinct operand sets per (directory, recipe); lifecycle pre/post keys stay (directory, selected). [Verification](spec-duplicate-scan-discovery-fail-closed.md)
 
 ### DW-56: Fail cross-module scan acceptance when aggregate source staging is incomplete.
 
