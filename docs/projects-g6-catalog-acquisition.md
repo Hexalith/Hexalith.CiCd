@@ -189,3 +189,30 @@ their unchanged-source causes are retained; existing gates are preserved.
 Delivery is complete. Hosted acquisition/G-6 runtime acceptance remains pending
 separate owner corrections and a fresh exact-source run. Receipts and diagnostics:
 `_bmad-output/implementation-artifacts/evidence/projects-g6-narrow-delivery-2026-11-16/accepted-resume-20261116T192656Z/README.md`.
+
+## Story 7.1 matching G-6 narrow delivery — 2026-12-01
+
+The closed `projects-g6-story-7-1` dispatch option in `.github/workflows/deliver.yml`
+(`story-7-1` profile in `tools/deliver_g6_catalog.py`) reuses the same isolated
+pre-adoption pattern without registering `Hexalith.Projects` in `setup/`, creating
+an accepted `delivered/Hexalith.Projects` ref, or broadening App tokens.
+
+`docs/proposals/projects-g6-story-7-1.json` and `docs/proposals/projects-g6-story-7-1.patch`
+bind the exact three-path update on Projects `main`:
+
+- `.github/workflows/ci.yml`: keep `dapr-version: '1.19.1'` and `.github/actions/prepare-g6-catalog/`
+  before Conversations `prepare-build`, pin `dapr-runtime-version: '1.19.2'` (and E2E
+  `runtime-version: '1.19.2'`), and select `tools/qualification/g6-current-policy-2026-11-30-dapr-runtime-1192.json`.
+- `.github/workflows/release.yml`: keep `.github/actions/prepare-g6-catalog/` before fresh
+  G-6 qualification and select `tools/qualification/g6-current-policy-2026-11-30-dapr-runtime-1192.json`
+  for execution and validation.
+- `references/Hexalith.Builds`: update the CiCd-owned Builds gitlink to the reviewed reachable
+  execution source `dd392e1da66ed5c89bcce27ff6979639ceae4e37` (catalog SHA-256
+  `d25b71e2f55c3bf2afd5e78424516831d933b2f3f550c4120597d9b56ca91519`).
+
+Owner dispatch command:
+
+```bash
+gh workflow run deliver.yml --repo Hexalith/Hexalith.CiCd --ref main \
+  -f delivery=projects-g6-story-7-1
+```

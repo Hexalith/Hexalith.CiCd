@@ -45,18 +45,35 @@ GATES_PATHS = ("tests/tools/test_render_skill.py", "tests/tools/test_release_wor
 GATES_SOURCES = ("tools/deliver_g6_catalog.py", "tools/delivery_runtime.py", GATES_MANIFEST,
                  GATES_PATCH, GATES_WORKFLOW, GATES_VALIDATION)
 
+STORY_7_1_MANIFEST = "docs/proposals/projects-g6-story-7-1.json"
+STORY_7_1_PATCH = "docs/proposals/projects-g6-story-7-1.patch"
+STORY_7_1_RELEASE = ".github/workflows/release.yml"
+STORY_7_1_BUILDS = "references/Hexalith.Builds"
+STORY_7_1_PATHS = (WORKFLOW, STORY_7_1_RELEASE, STORY_7_1_BUILDS)
+STORY_7_1_GITLINKS = frozenset({STORY_7_1_BUILDS})
+STORY_7_1_SOURCES = ("tools/deliver_g6_catalog.py", "tools/delivery_runtime.py",
+                     STORY_7_1_MANIFEST, STORY_7_1_PATCH)
+
 
 def configuration(name):
     """Select one reviewed, fixed perimeter; never accept caller-supplied paths."""
-    require(name in {"catalog", "ci-gates"}, "unknown closed Projects delivery profile")
+    require(name in {"catalog", "ci-gates", "story-7-1"}, "unknown closed Projects delivery profile")
     if name == "catalog":
         return {"manifest": MANIFEST, "patch": PATCH, "paths": PATHS, "sources": SOURCES,
-                "existing": {WORKFLOW}, "schema": "hexalith.projects-g6-catalog.v1",
+                "existing": {WORKFLOW}, "gitlinks": frozenset(),
+                "schema": "hexalith.projects-g6-catalog.v1",
                 "plan_schema": "hexalith.projects-g6-catalog-plan.v1",
                 "receipt_schema": "hexalith.projects-g6-catalog-delivery.v1",
                 "message": b"build(cicd): acquire reviewed Projects G-6 catalog\n"}
+    if name == "story-7-1":
+        return {"manifest": STORY_7_1_MANIFEST, "patch": STORY_7_1_PATCH, "paths": STORY_7_1_PATHS,
+                "sources": STORY_7_1_SOURCES, "existing": set(STORY_7_1_PATHS), "gitlinks": STORY_7_1_GITLINKS,
+                "schema": "hexalith.projects-g6-story-7-1.v1",
+                "plan_schema": "hexalith.projects-g6-story-7-1-plan.v1",
+                "receipt_schema": "hexalith.projects-g6-story-7-1-delivery.v1",
+                "message": b"build(cicd): pin Projects Story 7.1 G-6 workflows and Builds\n"}
     return {"manifest": GATES_MANIFEST, "patch": GATES_PATCH, "paths": GATES_PATHS,
-            "sources": GATES_SOURCES, "existing": {GATES_PATHS[0], *GATES_PATHS[6:]},
+            "sources": GATES_SOURCES, "existing": {GATES_PATHS[0], *GATES_PATHS[6:]}, "gitlinks": frozenset(),
             "schema": "hexalith.projects-ci-gates.v1", "plan_schema": "hexalith.projects-ci-gates-plan.v1",
             "receipt_schema": "hexalith.projects-ci-gates-delivery.v1",
             "message": b"build(cicd): restore reviewed Projects gate prerequisites\n"}
@@ -132,6 +149,10 @@ def manifest(data, profile="catalog"):
             if key == "before" and path not in config["existing"]:
                 require(item is None, "catalog action must be absent at reviewed base" if profile == "catalog"
                         else "new gate-repair paths must be absent at reviewed base")
+            elif path in config["gitlinks"]:
+                require(isinstance(item, list) and len(item) == 3 and item[:2] == ["160000", "commit"],
+                        "story-7-1 delivery requires commit gitlink for Builds")
+                rt.sha(item[2])
             else:
                 require(isinstance(item, list) and len(item) == 3 and item[:2] == ["100644", "blob"],
                         "catalog delivery requires regular nonexecutable blobs")
@@ -177,15 +198,24 @@ def proposal(owner, source, target, value, profile="catalog"):
     before = entries(target, base, value["before"])
     target.run("read-tree", value["base_tree"])
     target.run("apply", "--cached", "--whitespace=nowarn", data=patch)
+    for path in sorted(config["gitlinks"]):
+        mode, kind, sha = value["after"][path]
+        require((mode, kind) == ("160000", "commit"), "expected commit gitlink entry")
+        target.run("update-index", "--cacheinfo", f"{mode},{sha},{path}")
     tree = target.resolve(target.run("write-tree", "--missing-ok").decode().strip())
     require(tree == value["result_tree"], "complete proposal output tree mismatch")
     after = entries(target, tree, value["after"])
     changed = {path for path in set(before) | set(after) if before.get(path) != after.get(path)}
     require(changed == set(config["paths"]), "proposal changed paths outside the three-path correction"
-            if profile == "catalog" else "proposal changed paths outside the closed nine-path gate repair")
+            if profile == "catalog" else "proposal changed paths outside the closed Story 7.1 G-6 perimeter"
+            if profile == "story-7-1" else "proposal changed paths outside the closed nine-path gate repair")
     if profile == "catalog":
         for path in PATHS[1:]:
             require(target.blob(tree, path) == owner.blob(source, path), "catalog action differs from owner payload")
+    elif profile == "story-7-1":
+        for path in STORY_7_1_PATHS:
+            if path not in config["gitlinks"]:
+                require(target.blob(tree, path), "delivered Story 7.1 workflow payload is missing or empty")
     else:
         for path in GATES_PATHS:
             require(target.blob(tree, path), "repaired gate payload is missing or empty")
@@ -198,8 +228,9 @@ def plan(source, value, manifest_bytes, live, profile="catalog"):
             "pre_push_gate": value["pre_push_gate"],
             "base_commit": value["base_commit"], "base_tree": value["base_tree"],
             "result_tree": value["result_tree"], "observed_main": live}
-    if profile == "ci-gates":
+    if profile != "catalog":
         binding["profile"] = profile
+    if profile == "ci-gates":
         binding["module_validation_sha256"] = value["validation_sha256"]
     return binding
 
@@ -260,13 +291,15 @@ def execute(operation, context, report_path, *, transport=None, token="", scratc
         receipt["schema"] = config["receipt_schema"]
         require(operation in {"qualify", "deliver"}, "unsupported closed delivery operation")
         require(context.get("G6_PROFILE", profile) == profile, "delivery profile differs from invocation")
+        if profile == "story-7-1":
+            require(context.get("G6_PROFILE") == profile, "Story 7.1 delivery profile is required")
         if profile == "ci-gates":
             require(context.get("G6_PROFILE") == profile, "gate-repair profile is required")
             require(context.get("GITHUB_WORKFLOW_REF") ==
                     "Hexalith/Hexalith.CiCd/" + GATES_WORKFLOW + "@refs/heads/main",
                     "ineligible gate-repair owner workflow")
         receipt["failed_operation"] = "verify secret-free behavioral suites"
-        behavioral_default = None if profile == "ci-gates" and operation == "qualify" else "success"
+        behavioral_default = None if profile in {"ci-gates", "story-7-1"} and operation == "qualify" else "success"
         require(context.get("G6_BEHAVIORAL_RESULT", behavioral_default) == "success",
                 "secret-free behavioral qualification failed or was skipped")
         receipt["failed_operation"] = "authorize owner invocation"
@@ -386,12 +419,13 @@ def main(argv=None, *, transport=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("qualify", "deliver"))
     parser.add_argument("--report", required=True)
-    parser.add_argument("--profile", choices=("catalog", "ci-gates"), default="catalog")
+    parser.add_argument("--profile", choices=("catalog", "ci-gates", "story-7-1"), default=None)
     args = parser.parse_args(argv)
     context = os.environ.copy()
     tokens = rt.sanitize()
+    selected_profile = args.profile if args.profile is not None else (context.get("G6_PROFILE") or "catalog")
     result = execute(args.operation, context, args.report, transport=transport,
-                     token=tokens["MODULE_TOKEN"], scratch=context.get("TMPDIR"), profile=args.profile)
+                     token=tokens["MODULE_TOKEN"], scratch=context.get("TMPDIR"), profile=selected_profile)
     if args.operation == "qualify" and result["status"] == "qualified" and context.get("GITHUB_OUTPUT"):
         with open(context["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
             stream.write("plan=" + json.dumps(result["plan"], separators=(",", ":")) + "\n")

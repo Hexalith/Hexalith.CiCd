@@ -665,6 +665,138 @@ class CatalogDeliveryTests(unittest.TestCase):
             self.assertEqual(oid, value["after"][path][2])
 
 
+class Story71Workspace(CatalogWorkspace):
+    """Synthetic reviewed Projects source for Story 7.1 workflow + Builds gitlink delivery."""
+    def __init__(self, root):
+        super().__init__(root)
+        git(self.projects, "commit", "--quiet", "-m", "test: previously delivered acquisition")
+        release = self.projects / delivery.STORY_7_1_RELEASE
+        release.parent.mkdir(parents=True, exist_ok=True)
+        release.write_text("name: Release\n# --policy tools/qualification/g6-current-policy-2026-11-23-toolkit-preview.json\n")
+        git(self.projects, "add", "--", delivery.STORY_7_1_RELEASE)
+        old_builds = "1" * 40
+        new_builds = "2" * 40
+        git(self.projects, "update-index", "--add", "--cacheinfo", "160000", old_builds, delivery.STORY_7_1_BUILDS)
+        git(self.projects, "commit", "--quiet", "-m", "test: Story 7.1 reviewed base")
+        self.base = git(self.projects, "rev-parse", "HEAD")
+        self.base_tree = git(self.projects, "rev-parse", "HEAD^{tree}")
+        self.before = self.items(self.projects, self.base)
+        git(self.projects, "push", "--quiet", self.remote, "HEAD:main")
+        workflow = self.projects / delivery.WORKFLOW
+        workflow.write_text(workflow.read_text() + "# dapr-runtime-version: '1.19.2'\n")
+        release.write_text("name: Release\n# --policy tools/qualification/g6-current-policy-2026-11-30-dapr-runtime-1192.json\n")
+        git(self.projects, "add", "--", delivery.WORKFLOW, delivery.STORY_7_1_RELEASE)
+        git(self.projects, "update-index", "--cacheinfo", f"160000,{new_builds},{delivery.STORY_7_1_BUILDS}")
+        self.patch = subprocess.run(["git", "-C", str(self.projects), "diff", "--cached", "--binary", self.base,
+                                     "--", delivery.WORKFLOW, delivery.STORY_7_1_RELEASE],
+                                    check=True, capture_output=True).stdout
+        self.result_tree = git(self.projects, "write-tree")
+        self.after = self.items(self.projects, self.result_tree)
+        self.value = {"schema": "hexalith.projects-g6-story-7-1.v1", "repository": delivery.PROJECTS,
+                      "pre_push_gate": "reviewed-tree-owner-authorized",
+                      "base_commit": self.base, "base_tree": self.base_tree,
+                      "patch_sha256": delivery.digest(self.patch), "result_tree": self.result_tree,
+                      "before": {path: self.before.get(path) for path in delivery.STORY_7_1_PATHS},
+                      "after": {path: self.after.get(path) for path in delivery.STORY_7_1_PATHS}}
+        for path in delivery.STORY_7_1_SOURCES:
+            if path == delivery.STORY_7_1_MANIFEST:
+                continue
+            target = self.owner / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(self.patch if path == delivery.STORY_7_1_PATCH else (ROOT / path).read_bytes())
+        self.save_story_manifest()
+
+    def save_story_manifest(self):
+        target = self.owner / delivery.STORY_7_1_MANIFEST
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(self.value, indent=2) + "\n")
+        git(self.owner, "add", ".")
+        git(self.owner, "commit", "--quiet", "-m", "test: update Story 7.1 owner manifest")
+        self.sha = git(self.owner, "rev-parse", "HEAD")
+        git(self.owner, "push", "--quiet", self.owner_remote, "HEAD:main")
+
+    def context(self):
+        return super().context() | {"G6_PROFILE": "story-7-1", "G6_BEHAVIORAL_RESULT": "success"}
+
+    def run(self, operation="qualify", **context):
+        self.read_counts.clear()
+        return delivery.execute(operation, self.context() | context, self.report_path, transport=self.transport,
+                                token=self.token if operation == "deliver" else "", scratch=self.root,
+                                local_root=self.owner, profile="story-7-1")
+
+    def deliver(self, qualified=None, **context):
+        qualified = qualified or self.run()
+        assert qualified["status"] == "qualified", qualified
+        return self.run("deliver", G6_QUALIFICATION="success", G6_PLAN=json.dumps(qualified["plan"]), **context)
+
+
+class Story71DeliveryTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="g6-story-7-1-test-", dir=os.environ.get("TMPDIR"))
+        self.addCleanup(self.temporary.cleanup)
+        self.w = Story71Workspace(Path(self.temporary.name) / "work")
+        original = rt.environment
+        def file_transport():
+            result = original()
+            i = int(result["GIT_CONFIG_COUNT"])
+            result.update(GIT_CONFIG_COUNT=str(i + 1))
+            result[f"GIT_CONFIG_KEY_{i}"] = "protocol.file.allow"
+            result[f"GIT_CONFIG_VALUE_{i}"] = "always"
+            return result
+        self.patch = mock.patch.object(rt, "environment", side_effect=file_transport)
+        self.patch.start()
+        self.addCleanup(self.patch.stop)
+
+    def test_story_7_1_qualify_deliver_and_idempotent_noop_preserve_catalog_and_foreign(self):
+        qualified = self.w.run()
+        self.assertEqual(qualified["status"], "qualified", qualified)
+        self.assertEqual(qualified["plan"]["profile"], "story-7-1")
+        self.assertEqual(qualified["plan"]["schema"], "hexalith.projects-g6-story-7-1-plan.v1")
+        delivered = self.w.deliver(qualified)
+        self.assertEqual(delivered["status"], "delivered", delivered)
+        self.assertEqual(delivered["delivered_tree"], self.w.result_tree)
+        self.assertEqual(self.w.items(self.w.remote, delivered["delivered_sha"])[delivery.STORY_7_1_BUILDS],
+                         ["160000", "commit", "2" * 40])
+        for path in delivery.PATHS[1:]:
+            self.assertEqual(self.w.items(self.w.remote, delivered["delivered_sha"])[path], self.w.before[path])
+        self.assertEqual(self.w.items(self.w.remote, delivered["delivered_sha"])["references/Foreign"],
+                         self.w.before["references/Foreign"])
+        self.w.pushes.clear()
+        noop = self.w.deliver()
+        self.assertEqual(noop["status"], "unchanged", noop)
+        self.assertEqual(self.w.pushes, [])
+
+    def test_story_7_1_rejects_missing_profile_behavioral_result_wrong_gitlink_mode_and_plan_swap(self):
+        missing_profile = self.w.run(G6_PROFILE="")
+        self.assertEqual(missing_profile["status"], "failed")
+        self.assertIn("profile", missing_profile["reason"])
+        missing_behavior = self.w.run(G6_BEHAVIORAL_RESULT="")
+        self.assertEqual(missing_behavior["status"], "failed")
+        self.assertEqual(missing_behavior["failed_operation"], "verify secret-free behavioral suites")
+        qualified = self.w.run()
+        swapped = copy.deepcopy(qualified["plan"])
+        swapped["profile"] = "catalog"
+        refused = self.w.run("deliver", G6_QUALIFICATION="success", G6_PLAN=json.dumps(swapped))
+        self.assertEqual(refused["status"], "failed")
+        self.assertIn("binding mismatch", refused["reason"])
+        bad_mode = copy.deepcopy(self.w.value)
+        bad_mode["after"][delivery.STORY_7_1_BUILDS] = ["100644", "blob", "2" * 40]
+        with self.assertRaisesRegex(rt.DeliveryError, "commit gitlink"):
+            delivery.manifest(json.dumps(bad_mode).encode(), "story-7-1")
+
+    def test_production_story_7_1_manifest_is_closed_and_matches_reviewed_pins(self):
+        value = delivery.manifest((ROOT / delivery.STORY_7_1_MANIFEST).read_bytes(), "story-7-1")
+        self.assertEqual(value["pre_push_gate"], "reviewed-tree-owner-authorized")
+        patch_bytes = (ROOT / delivery.STORY_7_1_PATCH).read_bytes()
+        self.assertEqual(value["patch_sha256"], hashlib.sha256(patch_bytes).hexdigest())
+        self.assertEqual(value["after"][delivery.STORY_7_1_BUILDS],
+                         ["160000", "commit", "dd392e1da66ed5c89bcce27ff6979639ceae4e37"])
+        patch_text = patch_bytes.decode("utf-8")
+        self.assertIn("+      dapr-runtime-version: '1.19.2'", patch_text)
+        self.assertIn("+          runtime-version: '1.19.2'", patch_text)
+        self.assertIn("tools/qualification/g6-current-policy-2026-11-30-dapr-runtime-1192.json", patch_text)
+
+
 def advertisement_driver():
     """Reuse the real-Git driver, substituting only ls-remote response I/O."""
     import delivery_support

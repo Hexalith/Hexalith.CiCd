@@ -808,6 +808,39 @@ class NarrowWorkflowTests(unittest.TestCase):
                 self.assertEqual(workflow.mints, [])
                 self.assertEqual(git(catalog.remote, "rev-parse", "main"), catalog.base)
 
+    def test_story_7_1_narrow_branch_uses_isolated_group_and_delivers_exact_tree(self):
+        from test_deliver_g6_catalog import Story71Workspace, delivery
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        w = Workspace(Path(temporary.name) / "workspace", (delivery.PROJECTS,))
+        (w.candidate / "setup" / (delivery.PROJECTS + ".yml")).unlink()
+        (w.candidate / "setup/Hexalith.Unrelated.yml").write_text("{}\n")
+        story = Story71Workspace(w.root / "story71")
+        for path in delivery.STORY_7_1_SOURCES:
+            target = w.candidate / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(story.owner / path, target)
+        w.config["modules"][delivery.PROJECTS] = str(story.remote)
+        w.commit()
+        w.ref("Hexalith.Unrelated", w.sha)
+        validation = Workflow(w, event="workflow_dispatch", delivery="projects-g6-story-7-1", job="validate")
+        self.assertEqual(validation.execute(), "success")
+        self.assertEqual(validation.concurrency_group, "deliver-projects-g6-story-7-1")
+        self.assertFalse(validation.cancel_in_progress)
+        self.assertEqual(validation.mints, [])
+        binding = json.loads(validation.lookup("steps.g6_qualify.outputs.plan"))
+        self.assertEqual(binding["profile"], "story-7-1")
+        writer = Workflow(w, event="workflow_dispatch", delivery="projects-g6-story-7-1", g6_plan=binding)
+        self.assertEqual(writer.execute(), "success")
+        self.assertEqual(writer.concurrency_group, "deliver-projects-g6-story-7-1")
+        self.assertEqual(writer.writer_concurrency_group, "deliver-owned-writes")
+        self.assertEqual([inputs["repositories"] for _, inputs in writer.mints], ["Hexalith.Projects"])
+        result = json.loads(writer.uploads[0][1])
+        self.assertEqual(result["status"], "delivered")
+        self.assertEqual(result["delivered_tree"], story.result_tree)
+        self.assertEqual(git(w.remote, "for-each-ref", "--format=%(refname)", "refs/heads/delivered/"),
+                         "refs/heads/delivered/Hexalith.Unrelated")
+
 
 if __name__ == "__main__":
     unittest.main()

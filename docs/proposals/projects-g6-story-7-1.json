@@ -1,0 +1,43 @@
+{
+  "schema": "hexalith.projects-g6-story-7-1.v1",
+  "repository": "Hexalith.Projects",
+  "pre_push_gate": "reviewed-tree-owner-authorized",
+  "base_commit": "cae5acd51abc1805d678bb171b67a30c592328b9",
+  "base_tree": "41f2afce75dcffbeca88de6d793dc8fbd20d69dc",
+  "patch_sha256": "f9ecb1fc5d0cdf82a9c50e9d55be3bce091c0ab17714b16fd088295156d15eaf",
+  "result_tree": "6cebb5aafae94d3d89f90f97010f862802f57c47",
+  "before": {
+    ".github/workflows/ci.yml": [
+      "100644",
+      "blob",
+      "52a6ddda4139380c6e9d50d1fc95f5282d0ebd7c"
+    ],
+    ".github/workflows/release.yml": [
+      "100644",
+      "blob",
+      "e91973d9d3c62c2114d3c5ef7ee6b9e551e185d8"
+    ],
+    "references/Hexalith.Builds": [
+      "160000",
+      "commit",
+      "28c6d245bcb1584efbb6e8e1cbbcb12b7feeb250"
+    ]
+  },
+  "after": {
+    ".github/workflows/ci.yml": [
+      "100644",
+      "blob",
+      "7df8cf8c26ded8cf453d7beef6fb0ed3591898b2"
+    ],
+    ".github/workflows/release.yml": [
+      "100644",
+      "blob",
+      "4e2e4d7b6c23c25040bcf45c8505ef6c8ac7321e"
+    ],
+    "references/Hexalith.Builds": [
+      "160000",
+      "commit",
+      "dd392e1da66ed5c89bcce27ff6979639ceae4e37"
+    ]
+  }
+}
