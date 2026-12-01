@@ -89,6 +89,10 @@ TASKKILL_OPERATIONS = (
     ("taskkill", "/T", "/F", "/PID", None),
 )
 TASKKILL_EXECUTABLES = {"taskkill", "taskkill.exe", "taskkill.cmd", "taskkill.bat", "taskkill.com"}
+DOCKER_EXECUTABLES = {"docker", "docker.exe", "docker.cmd", "docker.bat", "docker.com"}
+GIT_EXECUTABLES = {"git", "git.exe", "git.cmd", "git.bat", "git.com"}
+# Distinct operand sets discovered for one (directory, recipe) npm invocation.
+MAX_NPM_OPERAND_SETS = 32
 # These Docker forms manage image data and stopped containers without running
 # a container. Match the literal operation and option positions in argv.
 DOCKER_DATA_OPERATIONS = (
@@ -799,6 +803,9 @@ class Discovery:
         self.dotnet_assembly_sites = []
         # Windows taskkill launches; rechecked if pinned sources acquired later add a shadow binary.
         self.taskkill_sites = []
+        # Fixed Docker and Git launches; rechecked the same way after later pins.
+        self.docker_sites = []
+        self.git_sites = []
         self.forward_stack, self.forward_budget = (), 0
         # Sources other discovered code imports, the files importing each, and
         # proofs that only see callers and mutations inside their own source.
@@ -2402,9 +2409,17 @@ class Discovery:
                 continue
             if not isinstance(scripts[selected], str):
                 raise DeliveryError("unresolved npm lifecycle recipe")
-            key = (directory, selected)
+            if selected == recipe:
+                operands = tuple(remaining[1:] if remaining and remaining[0] == "--" else remaining)
+                key = (directory, selected, operands)
+            else:
+                key = (directory, selected)
             if key in self.npm_seen:
                 continue
+            if (selected == recipe
+                    and sum(1 for item in self.npm_seen if len(item) == 3 and item[0] == directory
+                            and item[1] == selected) >= MAX_NPM_OPERAND_SETS):
+                raise DeliveryError("npm recipe operand limit exceeded: " + clean(str(recipe)))
             self.npm_seen.add(key)
             command = scripts[selected]
             if selected == recipe and remaining:
@@ -5086,12 +5101,13 @@ class Discovery:
             return ()
         if not standard_api or self.import_module("subprocess", path, cwd, action, roots=roots):
             raise DeliveryError("unproved subprocess API for Git discovery")
-        if any(posixpath.basename(item).lower() in {"git", "git.exe", "git.cmd", "git.bat", "git.com"}
-               for item in self.items):
-            raise DeliveryError("unproved Git executable: tracked Git command")
+        message = self.git_error()
+        if message:
+            raise DeliveryError(message)
         if not all(self.git_data_argv(variant) for variant in variants):
             raise DeliveryError("unsupported Git mode or unresolved Git options")
         self.export_wrappers(wrappers, path, node.lineno + offset, parents)
+        self.git_sites.append((path, node.lineno + offset, self.window == path))
         return variants
 
     def include_git_operands(self, variants, path, cwd, action, line):
@@ -5471,6 +5487,18 @@ class Discovery:
         """A tracked taskkill binary would shadow the Windows process-termination utility."""
         if any(posixpath.basename(item).lower() in TASKKILL_EXECUTABLES for item in self.items):
             return "unproved taskkill executable: tracked taskkill command"
+        return None
+
+    def docker_error(self):
+        """A tracked Docker binary would shadow the host Docker CLI."""
+        if any(posixpath.basename(item).lower() in DOCKER_EXECUTABLES for item in self.items):
+            return "unproved Docker executable: tracked Docker command"
+        return None
+
+    def git_error(self):
+        """A tracked Git binary would shadow the host Git CLI."""
+        if any(posixpath.basename(item).lower() in GIT_EXECUTABLES for item in self.items):
+            return "unproved Git executable: tracked Git command"
         return None
 
     def managed_assembly_argv(self, first, call, path, cwd, action, roots, names, parents, nodes):
@@ -6183,13 +6211,14 @@ class Discovery:
                             or not self.proof_import(node.func.value.id, "subprocess", nodes, parents)
                             or self.import_module("subprocess", path, cwd, action, roots=roots)):
                         raise DeliveryError("unproved subprocess API for Docker discovery")
-                    if any(posixpath.basename(item).lower() in {"docker", "docker.exe", "docker.cmd", "docker.bat", "docker.com"}
-                           for item in self.items):
-                        raise DeliveryError("unproved Docker executable: tracked Docker command")
+                    message = self.docker_error()
+                    if message:
+                        raise DeliveryError(message)
                     if any(keyword.arg == "preexec_fn" and not (
                             isinstance(keyword.value, ast.Constant) and keyword.value.value is None)
                            for keyword in node.keywords):
                         raise DeliveryError("unsupported subprocess pre-execution callback")
+                    self.docker_sites.append((path, node.lineno + offset, self.window == path))
                     return
                 taskkill_data = (bool(fixed) and isinstance(fixed[0], str)
                                  and fixed[0].lower() in {"taskkill", "taskkill.exe"}
@@ -6647,11 +6676,20 @@ class Discovery:
         # Pinned sources acquired later can add a host, SDK selection or command.
         for sites, error in ((self.dotnet_directory_sites, self.dotnet_selection_error),
                              (self.dotnet_assembly_sites, self.dotnet_command_error),
-                             (self.taskkill_sites, self.taskkill_error)):
+                             (self.taskkill_sites, self.taskkill_error),
+                             (self.docker_sites, self.docker_error),
+                             (self.git_sites, self.git_error)):
             message = error() if sites else None
             if message:
                 for path, line, site in sites:
                     self.error(path, line, "local-script discovery: " + message, boundary=site)
+        # A swallowed probe or acquisition failure must still fail the row.
+        for path, message in sorted(self.pin_errors.items()):
+            self.errors.append(f"{clean(path)}: pinned-source acquisition failed: {clean(message)}")
+        for path, message in sorted(self.pin_probe_errors.items()):
+            if path in self.pin_errors:
+                continue
+            self.errors.append(f"{clean(path)}: pinned-source probe failed: {clean(message)}")
         for path, line, message in self.tentative:
             if path in boundary:
                 observations.add((clean(path), line, clean(message)))
