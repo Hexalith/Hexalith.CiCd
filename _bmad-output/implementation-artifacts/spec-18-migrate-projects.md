@@ -1241,6 +1241,153 @@ Builds; `gh-module-agent` for Tenants, Folders, and Projects):
   delivery, cleanup, the normal checker, adopted CI and CAP-13/CAP-16
   acceptance remain pending.
 
+### Local browser and source-mapper repairs
+
+- Projects package candidate tree `e50cfa038ae84f0c51effd1fe631ad388503d5c6`
+  passed audited restore and Release build on the EventStore 5.8.0 cohort.
+  The private prebuilt fixture loads the Fluent UI initializer, opts into the
+  operator audit preview and requires signed authority for audit and task-status
+  queries. Chromium verified that the advisory disclosure leaves persisted
+  state unchanged and that no selection or association action is available.
+  The complete actual-owner case and its telemetry and durable-state checks
+  passed on Node 24.22.1 and Dapr 1.19.2 (one Chromium pass, zero skips,
+  SHA-256 `9f317fb79327e651f5110f316b11804989f7bf075daaf53b5fbfc5baef0af6c6`).
+  The scratch driver selected this phase only. It does not qualify the full
+  nightly hook or the compatibility lane.
+- Builds' source mapper now binds each required submodule to its own root by
+  item identity. The regression reproduces Commons being checked under
+  Platform on the old mapper and still refuses a missing Commons file on the
+  corrected mapper even if the file is present under Platform. The workspace
+  suite passed 137 tests with two existing Platform-layout skips and no
+  failures (SHA-256 `5ed155f64fe9cbcc8faba0f07552c09e1bc5cfa933a43a58333fe5b38303cb2f`).
+- Projects source tree `709143383b6bb0479e338bda9c47e17d274325af` with
+  that unreleased mapper patch passed all 77 v4 comparisons and seven
+  authenticated rollback reads. Missing or regressed security evidence was
+  refused (rollback proof SHA-256
+  `9f4f9df6f5d5be0fcda33d613176cc45f8376e7d37035dfb80505df35c8cc1ab`).
+  This separate diagnostic does not establish owner acceptance of the final
+  Projects candidate. Hosted restore was not rerun.
+- `durable-story-7-1` still needs an authenticated runner-owned package topology
+  and a released shared integration stage that consumes its handoff. The
+  released runner refuses the current source declaration. No adoption,
+  publication, App delivery or acceptance status changed.
+
+### Current local pass — durable Platform integration
+
+This pass is limited to `durable-story-7-1`. Implement a supported package
+profile with authenticated runner-owned Platform topology and make the shared
+integration stage verify the owner handoff and reuse prebuilt Release outputs.
+Keep the existing source profile and both native cases intact. Prove both
+cases run through the package route and that missing or mismatched owner
+evidence is rejected. Do not relabel the source profile, hand-build a receipt,
+or skip a check. If owner enrollment is missing, record the exact owning
+repository and the contract change needed. Preserve the existing local
+Projects browser and Builds source mapper fixes. Record exact inputs and
+verification in this section. All work in this pass is local. Do not push,
+release, register, adopt, or implement the remaining execution tasks in this pass.
+
+#### Shared Builds consumer and Platform owner gap, 2026-12-02
+
+- The local shared integration stage now selects an opted-in manifest package
+  suite in place of bare `dotnet test` for that project. Other classified
+  projects keep their ordinal execution and test policy. The stage requires
+  prior verified package preparation and matching successful unit state. It
+  passes the build-step receipt path and independent digest to the pinned
+  module tool, which verifies the sealed Release inventory before allocation.
+  Success also requires the same-job receipt, matching durable owner and
+  selected package profile, a passing content-bound native TRX with distinct
+  results and the configured minimum, and verified exact-run cleanup. The
+  separately bounded finalizer retries only that owner on interruption. The
+  runner-owned path refuses shared report/coverage aggregation rather than
+  discarding it.
+- **Enrollment remains blocked in `Hexalith.Platform`.** Projects pins
+  `5e513e0f8802f371b9e91489afad5a33c1304e31` (tree
+  `7acd6e4ffd3b6f2d0d1727933d70c1bdf45bda36`). In that object,
+  `PlatformNativeBuildProducer.cs` (blob
+  `b97f482014aef3f3823633a0fcad866b8c0e25ca`) accepts package companion
+  preparation only for Parties and emits no Projects owner role.
+  `PlatformAppModel.cs` (blob `952388b12b52abaaa4fb77775ed9f964e01c61f1`)
+  admits prepared runs only for Parties and cannot start a sealed
+  `projects/domain` entry. `PlatformServerBindings.cs` (blob
+  `c5d0599d790b4ba4208ca1c72a088fd133b0db7e`) maps that owner only as a
+  source project. The Platform owner must enroll Projects in both companion
+  preparation and authenticated prepared launch, selecting a sealed
+  `owner.projects` Release executable and the matching EventStore gateway,
+  catalog reader and authenticated dependency closure. That closure must
+  admit the actual catalog-pinned dependency bindings, including Parties,
+  Folders and Conversations, and preserve the signed workload authentication,
+  route bindings and isolated stores. The corresponding Builds contract is
+  `CompositionDeclarationClosure` (current blob
+  `bd5935958161137c26433c197ebe90f1f96f6bb1`). Its ordinary module selector
+  only loads EventStore, Tenants and Memories reference declarations. Expand
+  the authenticated closure for the Projects selector and require the
+  release commit and manifest hash to match the selected catalog. Platform's
+  respective Parties, Folders and Conversations snapshots already exist in
+  provenance blob `3d48c023e8fe1f4a9c29a060b2185834c26efadd`. A Parties
+  manifest or an owner-name allowlist change alone does not supply these
+  contracts.
+- The Projects manifest and native cases were not changed. After the Platform
+  enrollment is available, add a distinct package profile for the existing MTP
+  project, preserve `durable-story-7-1` in source mode, and require a minimum
+  of two native cases in the eventual shared CI configuration. The managed
+  route also requires the Projects tool manifest to declare the exact compatible
+  `hexalith-module` version with `rollForward: false`. The current tool
+  manifest (blob `aefac09e99685879d0512141fd41e77c4ed39872`) pins
+  6.12.1 and omits that field. The pinned Platform contract (blob
+  `da93327ece242d641b8b102a797f283e37cf9454`) admits
+  `[6.12.2, 7.0.0-0)`, and its `eng/builds-tool.lock.json` (blob
+  `626d1b1e0981deab1f0de64c47e6514035f25769`) locks 6.12.2. Select a
+  compatible released CLI and matching Builds/Platform package locks
+  after enrollment. Qualify both native
+  cases with the real runner-owned descriptor and retain their TRX and verified
+  cleanup before using this path as adoption evidence. No package profile,
+  registration or hosted operation was performed in this pass.
+
+| Builds verification | Exact inputs and outcome |
+| --- | --- |
+| Shared pipeline and owner helper | Local candidate tree `0adf82349adf004a941fa51de0d4f2a42ce48ecc` on Builds `b25188c36e607bf5827d43ca0dfb1ee3bbd039c2` includes the pre-existing source mapper patch. This pass's diff SHA-256 is `1e91e1c2aa08ef0ef59309ff13999f7a2ddfb04683f6dc6a11c2313e1c0ba97c`. Pipeline suite passed 58 tests on Python 3.14.4 (log SHA-256 `c4d2ded8006f048fd37a7c7d892eb1c5a45b7d6f8e7740b22be011652019ea20`). Owner suite passed 77 tests on Python 3.12.13 (log SHA-256 `71ddfe5100a625e96830472946fb916b50929b3b177f3350be45dd5ebdaee434`). The latter exercised missing/foreign job, owner, profile, result and report evidence, tampered report bytes, duplicate cases and skips. These are harness controls, not Platform product passes. `actionlint .github/workflows/ci.yml` and `git diff --check` exited 0. |
+| Actual Builds CLI and prepared plan negative controls | Source tree `0c775a9f75a66ccf554aa9e9e97e5b8e69c38df2` contains Builds `b25188c36e607bf5827d43ca0dfb1ee3bbd039c2` plus the pre-existing source mapper patch. Audited restore and analyzer-enabled Release build of `Hexalith.Builds.Module.Tests` passed (log SHA-256 `36ab9d704b9e2f99bc78ba2b97d20163bb1def49a916114e12c8a37543f9dd17` and `fff98e10c9984b675365c280878ce8ef8cfdb8f6c6aa7f0002410ce8050559be`). The focused `PreparedNativeReceiptRefusesBeforeStartupAsync` and `PreparedNativePlanRejectsInventoryTampering` cases recorded three passes with no errors, failures, skips or unrun cases (log SHA-256 `679df98c97fdcc6569ac33b4c8618fdbd4b08a8fc2231813cd7d7e6a42abbb93`). |
+| Shared CI adjacent controls | Python 3.14.4 `unittest discover -s Github/lib/tests` with `-p test_restore_adapter.py` and `-p test_ci_environment.py` passed 4 and 45 tests (log SHA-256 `fe0cc85cf7a3019d3126258ad0db1ca2f34bb91c56c6cccd06ebd946bf55a963` and `1770576f487a0a87e0750395bfde119f0dc63f93ae23c2cdaeb41c50fb2cb412`). |
+
+Both unchanged Projects cases remain **unqualified through the owner-backed
+package route**. A green local shared-stage control or a refusal of missing
+evidence does not establish Platform enrollment.
+
+#### Independent Projects negative controls, 2026-12-02
+
+- The unchanged Projects source declaration (Git blob
+  `44148c0379abe93e6558da390d672cd2137d3663`) was passed to the exact
+  Projects-pinned cached CLI. `dotnet <cli.dll> test --manifest
+  module/hexalith.module-manifest.v2.json --profile durable-story-7-1
+  --mode package --output json` returned exit 1, `HXC002` (mode mismatch),
+  and no run ID. CLI `6.12.1+dd4b4864bc44cdde05e9273b1654eeaef56befde`,
+  assembly SHA-256 `02662e16df318ec16c2eb45d8eb3b21585830151e1b7df8f4930ec9f788a7caf`,
+  stdout SHA-256 `a5f83564c27a505cb8447d44a67f2fc7a7446935a19fc7bec01b3d5595c23801`.
+- A separate disposable negative control archived Projects
+  `9dade3284acc5895fd244565e16434500bd20580` (tree
+  `d40db3050cdc30dfb7e9c252f47d62b52a79d483`) and imported `Props/` and
+  `NuGet.ci.Config` from Builds `b25188c36e607bf5827d43ca0dfb1ee3bbd039c2`
+  (tree `581fb2fddd6b141ea1fc605e491583782494f542`). With SDK 11.0.100,
+  `Configuration=Release`, `ContinuousIntegrationBuild=true`,
+  `UseHexalithProjectReferences=false`, all-level NuGet audit (low threshold)
+  and warnings as errors, signed-source restore and `--no-restore` build of
+  `Hexalith.Projects.Platform.IntegrationTests.csproj` passed. The project
+  resolved `Hexalith.EventStore.Testing.Integration/5.8.0`. Restore and build
+  log SHA-256 digests are
+  `defc63b9430314c50e74bfcdd4baec8a4df3231a032677fc35abca1483333278` and
+  `2049d9fdf5a225b6ce26d8910fc4c48bc060d57d50c966679889da49024cb835`.
+- Running the original Release DLL (SHA-256
+  `76160f45ca50b4b23688d885a2a3d94db7ba9260733f49ddf992c5c90e2cf261`)
+  directly with `--report-xunit-trx` and the descriptor environment variable
+  unset produced exit 2. Both
+  `ProjectsDomainAndEventStoreBindingsAreReadyWithOwnedPersistenceAsync` and
+  `EventStoreGatewayRefusesAnonymousCommandStatusAsync` refused initialization
+  with `HXT106`. Native total/fail/skip counts were 2/2/0. Log and TRX SHA-256
+  are `1fb6a58c28881763da05fa9b6e79f1c20553e1d85400a474a9f14d33cfe5528f`
+  and `2cdda1763e181742f7346d78c6718879845db98add596120bca6bf577922b992`.
+  This proves missing-handoff refusal in both unchanged native cases. It
+  does not establish a successful package route or a product assertion pass.
+
 ## Spec Change Log
 
 - 2026-11-18 — Human approved the [on-demand nightly sprint change](../planning-artifacts/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines, including frozen ones; no other constraint changed.
