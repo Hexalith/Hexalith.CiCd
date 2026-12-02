@@ -890,6 +890,166 @@ the CI configuration digest above. Setup SHA-256 is
 verification log SHA-256 is
 `97fb6bac0a6cba186232ff10865ac256f87013e1ee6b1c4997b385c67fb087d3`.
 
+### Local qualification refresh, 2026-12-02
+
+- The standalone Projects checkout and its cached `origin/main` both resolve
+  to `055dd9921c0586b8170eda63d3e4e0c0c616264d`, tree
+  `f5eac4932b9e4a1b4286b375c80871d36856688c`. Both product hooks and the
+  package fixture projects are already committed there. The historical staged
+  candidate was not replayed over the newer G-6 successor changes, and the
+  previously accepted v4 packet remains bound to its recorded source.
+- The standalone Release/package run checked out these direct dependencies
+  from the current Projects source, not from the historical registration
+  rehearsal.
+
+  | Dependency | Commit | Tree |
+  | --- | --- | --- |
+  | Builds | `dd392e1da66ed5c89bcce27ff6979639ceae4e37` | `a5d1a36629530604d9d2b6040f9665b394071ad0` |
+  | EventStore.PackageMode | `c9098cd83a7ba600907c6ad7a5747530f8121ea3` | `c450b8e169e16c797fcadfd412dce89e515f34e1` |
+  | Tenants | `793d805d7220fc0e40f8d4bedcd371bd480e9927` | `c2263dd0ad8bac421179cab7399682d778baa583` |
+  | Folders | `37da86751ec255e68cd8d51277b0aeef8b715eda` | `4c2641465dd049dd201c53382fb16ee97633fe5d` |
+  | Platform | `48560933950907204433377fb590fd4858aa01a7` | `30673fdb0376a9a2630df60c72cf60b9380400c5` |
+
+  Audited restore and analyzer-enabled Release/package build passed without
+  warnings or errors (log SHA-256
+  `d4b8fca0b0afb3eaf6ff90563db517859b72f60cb2c7f286bb0764edb7e1413f`
+  and `2662e378a68e624b9bc159ec0026cc9e0c4239cf4e7341523268b2f555a1427b`).
+  The nine C# assemblies discovered 3,435 tests. There were 3,432 passes, two
+  Platform failures described below and one Dapr-gated restart test skipped
+  (suite receipt SHA-256
+  `f4d16698d97b2abb4225c9bbb1ed0fc714c7b3bc879251dd6c970754b6bfd61d`).
+  A focused run of the 92 fixture controls passed with no skips (log SHA-256
+  `87a9d5819355d42379883c9f1bdfe465753e2e9f8989d9045a3ed7d4713d6f5f`).
+  Locked npm install and TypeScript checks passed offline. All six candidate
+  packages passed inventory and payload checks. The module tool restore and
+  isolated package-consumer restore could not reach NuGet in the offline job
+  (log SHA-256 `04ac904178203775458478a19500279f9b0615a1eb0e65aa886860f0289afc01`
+  and `48668b4ff0e2bcb53b437c419b0c1fffb055e8ab617fbd415cc61b57618dc065`).
+  This does not qualify the inspector or isolated consumer hook.
+
+  The package AppHost still resolved published EventStore 5.6.0 libraries
+  and Aspire 17.0.0 (assets SHA-256
+  `937f4ca0edd64bfa6d0155cb47358cedf138e40c2ac4735e9682fb4ef8b231c9`).
+  Its compiled Gateway source, however, uses the current package-mode
+  gitlink, not the previously approved EventStore v5.6.0 source commit.
+  The `SubmitCommandResponse.cs` blob changed from
+  `167f128a4353645da6111c0fe268dfff456a1862` to
+  `3f428b4e251edffe4e829863405386062e779f1e`, adding
+  `ResultPayloadOmissionReason`. Record and requalify the intended Gateway
+  source before using this run for adoption. Neither gitlink was changed.
+- An inactive preview from CiCd `0a57e336a36db0fc6c51d7681add07286ba83b83`
+  and Builds v6.12.4 `a22f775d9a96b6cf5e4f065bf8ed24106577ba99` used the
+  existing setup candidate (SHA-256
+  `db5d710f2be6596755dd8dd63a5b2864cbd5dad4753ea454cf7f01117be15068`).
+  It generated five Projects files without changing any of the eight
+  registered modules. Render reproducibility, schemas and pinned caller
+  interfaces passed for all nine registrations in the preview. The Projects
+  CI configuration SHA-256 is
+  `6d5b8b685540e88896de8795c7e0506ec9fa476f2d001c4ad25e8f3ee4325c5c`.
+  The locked offline renderer suite passed 53 tests without failures or skips.
+- Local discovery with the locked TypeScript parser selected 56 sources from
+  the Projects commit and refused only the still-active legacy G-6 action at
+  `.github/actions/prepare-g6-catalog/prepare.py:47`. Simulating the approved
+  post-adoption removal in a private Git index produced tree
+  `7451339e4d35205916d20d1bde53050c3ed4ee92`, with 54 selected sources, zero
+  diagnostics and source manifest SHA-256
+  `8838a230abe99a29430e83cc54a4ab8636515b9c587fa51194f7f930b25c1a5e`.
+  This was a discovery rehearsal, not a hosted duplicate-scan verdict.
+- The new `Hexalith.Projects.Platform.IntegrationTests` native suite is in
+  the CI solution and is selected by the preview's default integration
+  classification. Its two tests failed `HXT106` without
+  `HEXALITH_TEST_ENVIRONMENT_PATH` (log SHA-256
+  `3e906441b43faf7516b77b17cb1e183a773e23c2ab23780d8dff4bdb69dd945f`).
+  Projects manifest blob `44148c0379abe93e6558da390d672cd2137d3663` declares
+  `durable-story-7-1` as a source suite. A direct check with the pinned
+  Builds integration runner, blob `ea4f7371c80b5d002aff4da0ef513e30ff299a2f`,
+  refused it with `integration requires declared package suites`. Before
+  registration, qualify a lifecycle that supplies the real runner-owned
+  descriptor and runs both native checks. Do not silently drop either test,
+  fabricate the descriptor or change the declared mode without qualification.
+- The unchanged nightly fixture ran with Dapr 1.19.2 sidecars (executable
+  SHA-256 `96d2a0aeaafc8993ed41151e184e2b1c67dc03fc21c9ba561c92e34cb5696596`)
+  and 1.19.2 control-plane images. `main` canceled at startup. During
+  `duplicate`, the EventStore Gateway's `ObservedRouteCatalogHost` refused
+  activation because installed owner operation schemas or eligibility differed
+  from the proposed generation (Gateway blob
+  `d04eeee46c5491c34c7d8957c32cf637cc0b91ae`, diagnostic SHA-256
+  `db8114c9f73a260ec7145903151a75c9208324cb19f86678890ee855301a88ae`).
+  This proves an inventory mismatch, not which operation or source change
+  caused it. `full-replay` started but was interrupted. Tenant-access
+  recovery, compatibility and actual-owner browser phases were unrun. No
+  native scenario passes or Chromium cases were recorded (exit 143, log
+  SHA-256 `d02a7a842b9797c4f179a4dbdfcbb1ee81dd08d532796fdb72251a88af9da31e`).
+  Scoped cleanup verified zero remaining fixture processes or containers and
+  no scratch directory (receipt SHA-256
+  `a011126cc4233040ab091a2e1025e48683908cfae7e7fbce3e802625c82b40a9`).
+- Story 18 remains in progress. Reconcile the Gateway and owner catalog
+  observations, qualify the current read-routing evidence and unchanged
+  browser suite, and supply the real Platform test lifecycle before
+  registration. The bmad-build implementation step permits only local work.
+  Active registration, hosted validation, App delivery, the normal checker
+  and post-adoption CI/nightly acceptance remain unperformed.
+
+### Fixture shutdown and Gateway alignment, 2026-12-02
+
+- The local Projects fixture now coordinates SIGINT/SIGTERM through the
+  driver, awaits current-phase disposal, and does not allocate another phase
+  on cancellation. Package-only AppHost cleanup also checks the phase's
+  isolation ID, private mTLS mount, full Docker ID, control-plane role and
+  nonpersistent DCP label before removing a leftover session container.
+  No production code, existing assertions, pins or owned policy changed.
+  The local patch is against Projects commit
+  `055dd9921c0586b8170eda63d3e4e0c0c616264d`; an isolated index reproduced
+  the candidate tree `6b55a3feedc3c68c5126adee3888c0f4fe200ba4`.
+- Scratch qualification used the previously approved package Gateway
+  `295b5a6ba584167f21cfef40787477b8814e32da` (tree
+  `32c0e679697bcaaea104e21477b3aec6555b9a73`), Builds v6.12.4
+  `a22f775d9a96b6cf5e4f065bf8ed24106577ba99` (tree
+  `ed15e8a3664c93d69ef065eaa620b219f0b61eba`), and the Tenants,
+  Folders and Platform pins recorded above. The final patch passed audited
+  Release/package restore and build with zero warnings or errors, and all
+  99 focused C# controls passed. Restore, build and test SHA-256 digests are
+  `32495d6b48d7d86342e087fb1c99638f35f83fcefb9b0bbb285fad7898f04e9f`,
+  `3f6d2347d0089b0ae1bc6b153a0a8a99e5afbad5f2bc771cb160c1b293f7f3c6` and
+  `cf358e8c6d92515aaa87ba5d0ff40ec0d10cb7022e40cdfc66b6c7fae3b6ee34`.
+  Live startup SIGTERM exited 1, started no next phase, cleaned up all
+  three fixture-owned Dapr control-plane containers and private scratch, and
+  preserved a foreign Keep container. The observer verified DCP process
+  drain after 27.67 seconds without forced cleanup. Signal receipt SHA-256
+  is `20e7468289b915a47fee1eeb619c21028a108ffd4d0f4a0fa056f0e221553d23`.
+- On the same dependency tuple, an earlier cancellation-only patch ran
+  the standard `npm --prefix tests/e2e run test:package` with verified
+  Dapr 1.19.2. The prior catalog refusal did not recur. Native `main`
+  passed all nine controls and `duplicate` passed its one control. The
+  local diagnostic deadline interrupted `full-replay` during authenticated
+  seeding after bootstrap and writer activation. Tenant-access recovery,
+  compatibility and actual-owner browser were not run. The observer removed
+  six residual control-plane containers, which prompted the final teardown
+  change above. Runtime SHA-256 is
+  `1cff6beb7a9869d3e2a9b5c46f173c35133a5a7cd79fa3d4abb67caa7e60453b`.
+  Those runtime results do not qualify the final patch, and neither the
+  current nor the previously approved Gateway pin was changed in Projects.
+- Before registration, run the unchanged package driver on the intended
+  final tuple with the current-source read-routing and rollback evidence.
+  Separately qualify the real Platform topology lifecycle. Builds v6.12.4
+  native build sealing selects only package-mode profiles, while Projects
+  declares `durable-story-7-1` in source mode. The shared integration stage
+  alone does not supply the required runner-owned descriptor. Do not mark
+  either native test as covered or remove it from the lane.
+- The released Builds CLI 6.12.4 source runner also refused this profile
+  before startup on clean Projects
+  `055dd9921c0586b8170eda63d3e4e0c0c616264d` with all 14 committed
+  direct gitlinks. It returned exit 3, `HXP020`:
+  `parties: identity.dependencies: owner declaration is unavailable.`
+  The Parties gitlink contains a manifest, but the normal composition's
+  reference-owner selection and `--with-owner` both support only EventStore,
+  Tenants and Memories. The runner needs an owner-supported composition
+  that loads the Projects closure, not just another checkout of Parties.
+  CLI assembly, diagnostic and evidence SHA-256 digests are
+  `ba596a8016fb32b8e1bea4e0185c408f2709db78fb0d47518dc482c5422e204d`,
+  `55faf1bf348396291a981a80d78144cb7ae1e19b1efc85afd9e8ca56b694f98f` and
+  `8a3e3029cb8d725fbb856069ae24e519c872707a179feb942c39c23ca7ba1bc4`.
+
 ## Spec Change Log
 
 - 2026-11-18 — Human approved the [on-demand nightly sprint change](../planning-artifacts/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines, including frozen ones; no other constraint changed.
