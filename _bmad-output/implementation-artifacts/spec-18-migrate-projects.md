@@ -64,6 +64,29 @@ context:
 - Given qualified package-mode hooks, when shared CI/checker run, then build/unit stages and enabled product checks succeed without repeated generic setup, source-mode substitution or workflow assertions.
 - Given adopted green main, when a nightly run (CAP-13) after adoption finishes, then authentic successful release or nothing-to-release, scan and delivery outcomes establish CAP-16 completion.
 
+### Review Findings
+
+- [ ] [Review][Patch] (Resolved from Decision D1) Update `Hexalith.Projects` non-owned `references/Hexalith.Tenants` (`7023a1b7`) and `references/Hexalith.Folders` (`feacfe13`) gitlinks (leaving `references/Hexalith.Builds` for release/delivery) [Hexalith.Projects/references/Hexalith.Tenants]
+- [ ] [Review][Patch] (Resolved from Decision D2) Run the retained `Hexalith.Projects` nightly browser hook (`npm --prefix tests/e2e run test:package`) on `EventStore v5.8.0` [Hexalith.Projects/.github/actions/nightly/action.yml]
+- [ ] [Review][Patch] (Resolved from Decision D3) Run `Hexalith.Tenants` missing Story 23 substitute checks (`test_eventstore_cohort_compilation.py`, full package-mode unit suites, action-policy lint) on `7023a1b7` (and after Tenants patches) [Hexalith.Tenants/tests/scripts/test_eventstore_cohort_compilation.py]
+- [ ] [Review][Patch] (Resolved from Decision D4) Add `HexalithCatalogMcpCliVersion` catalog-parity escape hatch in `Hexalith.Tenants` `Directory.Build.targets` matching `HexalithEventStoreVersion` [Hexalith.Tenants/Directory.Build.targets:56]
+- [ ] [Review][Patch] Add Builds regression test verifying `Hexalith.Projects.CI.slnx` layout resolves neutral catalog defaults (no retired 5.6.0 override) [Hexalith.Builds/Tools/test-authoritative-package-catalog.ps1:230]
+- [ ] [Review][Patch] Add Folders test verifying packed `Hexalith.Folders.Contracts` inherits the central `HexalithMcpCliVersion` [Hexalith.Folders/tests/Hexalith.Folders.Contracts.Tests/McpCli/PackedContractsClosureTests.cs:32]
+- [ ] [Review][Patch] Add Projects check verifying `references/Hexalith.EventStore.PackageMode` matches the released `v5.8.0` cohort commit (`b100b81c`) [Hexalith.Projects/tests/tools/test_release_package_tools.py:718]
+- [ ] [Review][Patch] Derive `Hexalith.EventStore.Server` version from `tools/release-packages.json` in `_consumer_packages.py` and verify restored manifest dependency versions [Hexalith.Projects/scripts/_consumer_packages.py:52]
+- [ ] [Review][Patch] Include `mcp=mcp` in `self.subTest(...)` to disambiguate `5.0.2` vs `5.0.3` profiles [Hexalith.Tenants/tests/scripts/test_catalog_package_consumer.py:49]
+- [ ] [Review][Patch] Add mixed `5.0.2`/`5.0.3` and `5.0.3-preview.1`/`5.0.4` rejection cases to `test_catalog_package_consumer.py` [Hexalith.Tenants/tests/scripts/test_catalog_package_consumer.py:161]
+- [ ] [Review][Patch] Assert ordinary default `HexalithMcpCliVersion == '5.0.3'` in `test_catalog_artifact_guards.py` [Hexalith.Tenants/tests/scripts/test_catalog_artifact_guards.py:107]
+- [x] [Review][Defer] Remaining Story 18 Acceptance Criteria and four Execution Tasks outside Blocker 1 remain uncompleted [Hexalith.CiCd/_bmad-output/implementation-artifacts/spec-18-migrate-projects.md:53] — deferred: pre-existing remaining Story 18 scope outside this Blocker 1 cohort slice (Platform integration lifecycle, full browser qualification on `EventStore v5.8.0`, CiCd registration, App delivery, post-adoption cleanup, and genuine CAP-13/CAP-16 nightly acceptance).
+
+#### Rejected
+
+- **`false` (`blind-hunter`) — `Hexalith.Builds/Tools/package-version-audit.json` refreshes `hexalith-projects` instead of `hexalith-eventstore`/`hexalith-conversations`/`hexalith-tenants`:** Refuted — deleting the Projects `<When>` block changed `catalogRawSha256` without changing any neutral `PackageVersion` entry; `validate-package-version-audit.ps1:1266` requires a non-empty `refreshedFamilies` array in incremental mode and passes cleanly with zero stale entries.
+- **`false` (`blind-hunter`) — Stale `Hexalith.EventStore.PackageMode` SHA (`295b5a6b`) in `Hexalith.Projects/.g6-local-audit/current-audit.json`:** Refuted — `git grep` across `Hexalith.Projects` confirms zero active code, tests, or CI workflows read `.g6-local-audit/current-audit.json`; it is a pre-existing historical local snapshot (`rootSha: 8c3119f47`) whose other gitlinks are also historical.
+- **`spec-edit` (`acceptance-auditor`) — Missing SHA-256 digests/run links for pre-push policy checks, owned-tree proofs, Builds validators, and Folders `check.py`, plus 8-char Builds SHA `7891ec12` in `spec-18-migrate-projects.md:1127-1150`:** Confirmed factual omission (`medium`), rejected from code patching per review rule because the fix edits the spec under review.
+- **`spec-edit` (`blind-hunter`) — `spec-18-migrate-projects.md:1058-1065` misattributes `1cf7346b`'s `NU1109` failure to `Hexalith.Builds v6.13.0` (`46ccf744`) instead of untagged `fb30a006`:** Confirmed factual inaccuracy (`medium`, `1cf7346b:references/Hexalith.Builds` is `fb30a00693d797c4063af0b6e573664b89c09570`, sharing `Props/Directory.Packages.props` blob `c12a1e0d`), rejected from code patching per review rule because the fix edits the spec under review.
+- **`spec-edit` (`blind-hunter`) — Missing Builds `commitlint`, `tools/check_evidence.py`, Tenants approval citation, and release-sequencing notes in `spec-18-migrate-projects.md`:** Verified `tools/check_evidence.py` passes on `48c94f29..106fa2d5` and the substantive Tenants approval gap is tracked under the `decision-needed` entry above; the remaining omissions only edit the spec under review and are rejected per review rule.
+
 ## Implementation Notes
 
 - 2026-11-17: Local implementation and reconciliation are recorded in

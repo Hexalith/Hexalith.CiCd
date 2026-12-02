@@ -799,3 +799,7 @@ status: open
 - source_spec: `_bmad-output/implementation-artifacts/spec-15-migrate-mcpcli.md`
   summary: Preserve live test failure details when terminal report publication fails.
   evidence: Terminal report replacement is a separate filesystem operation in both split phases. A replacement failure during exception unwinding becomes the visible error and can leave the persisted report at running.
+
+## Deferred from: code review of spec-18-migrate-projects.md (2026-12-02)
+
+- Remaining Story 18 Acceptance Criteria and four Execution Tasks outside Blocker 1 remain uncompleted (`Hexalith.CiCd/_bmad-output/implementation-artifacts/spec-18-migrate-projects.md:53-65`): Platform integration suite lifecycle (`Hexalith.Projects.Platform.IntegrationTests` / `durable-story-7-1`), full compatibility + actual-owner browser qualification on `EventStore v5.8.0`, active CiCd registration (`setup/Hexalith.Projects.yml`, `rendered/`), App delivery, post-adoption legacy cleanup, normal `check.py`, and genuine CAP-13/CAP-16 nightly acceptance remain open for subsequent Story 18 slices.
