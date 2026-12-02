@@ -1050,6 +1050,112 @@ verification log SHA-256 is
   `55faf1bf348396291a981a80d78144cb7ae1e19b1efc85afd9e8ca56b694f98f` and
   `8a3e3029cb8d725fbb856069ae24e519c872707a179feb942c39c23ca7ba1bc4`.
 
+### Projects `1cf7346b` and Builds `v6.13.0` cohort refresh, 2026-12-02
+
+- Projects `main` advanced to `1cf7346ba3cf1cb5b25a577cb119c09323455f6c`
+  (tree `521ec2fac917f87693abb026a8a737d33a25bfde`), which includes the fixture
+  cleanup commit `a27d80de5c62afbecbdddac3cda22ce8a78cd73c` (green legacy CI
+  run `46835590574`) followed by a submodule sync commit whose
+  [legacy CI run `46839337308`](https://github.com/Hexalith/Hexalith.Projects/actions/runs/46839337308)
+  failed `Restore` with `NU1109`: `Hexalith.Builds` `v6.13.0`
+  (`46ccf74424acb17366f556aec3222ad2b6c8d99f`, tree
+  `5945a55fa2e572228d6ab8dd0f3cfbe793d444c8`, `Props/Directory.Packages.props`
+  blob `c12a1e0d413dd0c388d8ff51400b927e7885af08`) bumped `HexalithFoldersVersion`
+  to `2.4.0` (requiring `Hexalith.EventStore.* >= 5.8.0`) while retaining its
+  stale `<When>` override pinning Projects to `HexalithEventStoreVersion=5.6.0`.
+  Projects `1cf7346b` also moved `references/Hexalith.EventStore.PackageMode` to
+  unreleased `21f66f7916c5a5e436d5ca53ac5461d63079265a` (past `v5.8.0` and
+  breaking `9fd733c39`).
+- A standalone `run-with-temp` probe on Projects `1cf7346b` with released
+  `Hexalith.Builds` `v6.13.0` (`46ccf744`), `Hexalith.EventStore` `v5.8.0`
+  (`b100b81c756c257dd3b58fe21a465890323d1680`, tree
+  `e3a930f2f22e84024a01bcf3f493364bb9910261`), `Hexalith.Folders` `v2.4.0`
+  (`153124f7195a86f62201298e953f86a505803bd1`, tree
+  `76ed53c433f0da71a08d723119071ed4c8a5da5a`), `Hexalith.Tenants` `v8.1.3`
+  (`793d805d7220fc0e40f8d4bedcd371bd480e9927`, tree
+  `c2263dd0ad8bac421179cab7399682d778baa583`) and `Hexalith.Platform`
+  `5e513e0f8802f371b9e91489afad5a33c1304e31` (tree
+  `7acd6e4ffd3b6f2d0d1727933d70c1bdf45bda36`) exposed a three-way
+  `Hexalith.McpCli.Abstractions` mismatch when moving to the `5.8.0` cohort:
+  `Hexalith.Builds` `v6.13.0` defaults to `5.0.3`, `Hexalith.Folders`
+  `Directory.Packages.props` (blob `1ec2121b6914cb115ed877e961ed83c6b13de704`)
+  defaults to `5.0.0` under `UseNuGetDeps=true`, and `Hexalith.Tenants`
+  `Directory.Build.targets` (blob `3b4db70dda26f4f30167420d5d0fe8ff3b3d69d9`)
+  requires exact `5.0.2`.
+- Passing `-p:HexalithEventStoreVersion=5.8.0 -p:HexalithConversationsVersion=2.3.0 -p:HexalithTenantsVersion=8.1.3 -p:HexalithMcpCliVersion=5.0.2`
+  in the disposable workspace passed trusted audited Restore (log SHA-256
+  `3d83e0eeda10d5d41107cf3bb32c1d9c7fadd547b9c454dc81d1cf1e4bcfef9d`),
+  analyzer-enabled Release/package Build with zero warnings/errors (log SHA-256
+  `64d4185bfa42525ba4d0a7a342b6d1943057ad41feb69ced3097f0213cce15a3`),
+  FrontComposer `6.4.0` retained-output inspection (62 generated files, zero
+  warnings/errors), and all eight non-Platform C# test suites (3,439 passed,
+  0 failed, 1 Dapr-gated restart skip).
+- In a second disposable probe with scratch catalog alignment,
+  `scripts/check-package-dependencies.py` packed all six candidate packages and
+  then failed manifest version checks because `tools/release-packages.json`
+  (blob `de96f5358a4a02ede523f8abb2c82ed6d7f2b8ae`) still pins
+  `Hexalith.EventStore.Contracts` (`5.6.0`) and `Hexalith.McpCli.Abstractions`
+  (`5.0.1`), and `scripts/_consumer_packages.py` (blob
+  `03e5c640e2da13acd08b277720baad56f9229a3c`) pins `Hexalith.EventStore.Server`
+  at `[5.6.0]`. Moving package mode from the 2026-11-26 approved `v5.6.0`
+  Gateway pin to `v5.8.0` also requires an explicit decision and coordinated
+  catalog/manifest updates across Builds, Tenants, Folders and Projects.
+- `Hexalith.Builds` `v6.13.0` retains both Platform-suite blockers unchanged:
+  `Github/run-module-integration/run_module_integration.py` (blob
+  `ea4f7371c80b5d002aff4da0ef513e30ff299a2f`) still rejects `mode: source`
+  (`durable-story-7-1` in `module/hexalith.module-manifest.v2.json`, blob
+  `44148c0379abe93e6558da390d672cd2137d3663`), and
+  `src/libraries/Hexalith.Builds.Tooling/Runtime/CompositionQualificationOwners.cs`
+  (blob `1346fd2c754460a7a13bd8692ed4dd858624d170`) still restricts
+  `--with-owner` to `eventstore`, `tenants` and `memories`.
+- `tools/render.py --check` passed on the clean CiCd tree (`48c94f29`). Story
+  18 remains `in-progress`: active registration, App delivery, post-adoption
+  cleanup, normal `check.py`, adopted CI and genuine nightly acceptance remain
+  blocked by the package cohort conflict, the Platform integration lifecycle,
+  and complete compatibility plus actual-owner browser qualification.
+
+### Blocker 1 cohort alignment (`EventStore 5.8.0` / `McpCli 5.0.3`), 2026-12-02
+
+Following the 2026-12-02 approval to align Projects package mode with the latest
+released EventStore `v5.8.0` (`b100b81c756c257dd3b58fe21a465890323d1680`,
+verified on GitHub `refs/tags/v5.8.0`), verified commits were prepared,
+fast-forwarded to `main`, and pushed in dependency order (`gh-cicd-agent` for
+Builds; `gh-module-agent` for Tenants, Folders, and Projects):
+
+| Repository | Base (`origin/main`) | Local commit | Tree | Verification summary |
+| --- | --- | --- | --- | --- |
+| `Hexalith.Builds` | `46ccf74424acb17366f556aec3222ad2b6c8d99f` | `b25188c36e607bf5827d43ca0dfb1ee3bbd039c2` (on `7891ec12`) | `581fb2fddd6b141ea1fc605e491583782494f542` | Removed stale Projects `5.6.0` `<When>` override in `Props/Directory.Packages.props` and incrementally refreshed `Tools/package-version-audit.json`. Passed all 7 PowerShell catalog/audit validators and 3 Python catalog test suites. |
+| `Hexalith.Tenants` | `eff81297cb98bddf6d03fa429ff1fb3bcf10a39c` | `7023a1b767d0fe743c96066e1dcfca9e74d64fbc` | `6e23984320cd30a0c7df207c569d82d0101eac08` | Aligned canonical `HexalithMcpCliVersion` to `5.0.3` (retaining historical `5.0.2` archive verification). Passed `test_catalog_package_consumer.py` (22/22), `test_catalog_artifact_guards.py` (4/4), `PackageGovernanceTests` (486/486), and `QuickstartDocumentationTests` (7/7). |
+| `Hexalith.Folders` | `a20d9966ddc43adc71ee7628c5f4f1c0dcf9cd3e` | `feacfe136fb5a7252cfe7915134eb3ffdef5822e` | `18d52c5f922e17075d3cc8bcadbba7ace6d155e8` | Removed stale `UseNuGetDeps=true` `HexalithMcpCliVersion=5.0.0` default in `Directory.Packages.props` via isolated worktree (leaving `main` checkout untouched). Passed full `references/Hexalith.Builds/check.py` cleanly. |
+| `Hexalith.Projects` | `1cf7346ba3cf1cb5b25a577cb119c09323455f6c` | `9dade3284acc5895fd244565e16434500bd20580` | `d40db3050cdc30dfb7e9c252f47d62b52a79d483` | Pinned `references/Hexalith.EventStore.PackageMode` to `v5.8.0` (`b100b81c756c257dd3b58fe21a465890323d1680`), updated `tools/release-packages.json` (`EventStore 5.8.0`, `McpCli 5.0.3`), `scripts/_consumer_packages.py` (`Hexalith.EventStore.Server` `[5.8.0]`), and `tests/tools/test_release_package_tools.py` (46/46 passed). Owned-path diff against `1cf7346b` is empty. |
+
+- **Combined no-override `run-with-temp` verification** assembled Projects
+  `9dade328` with Builds `b25188c3`, EventStore `v5.8.0` (`b100b81c7`), Tenants
+  `7023a1b7`, Folders `feacfe13`, and Platform `5e513e0f`, with zero `-p:`
+  package version overrides and isolated `DOTNET_CLI_HOME`:
+  - Audited Restore (`NuGet.ci.Config`): PASS (SHA-256 `ae923d17120beecb19d791e3d02236818a10bc0c51112c87398b122d4b80bf1a`).
+  - Release/package Build (`ContinuousIntegrationBuild=true`, `-warnaserror`): PASS, 0 warnings / 0 errors (SHA-256 `aebbef0002613bf64d96232f73a9459b8f66b5c262251930612e2e4cb222b58c`).
+  - FrontComposer `6.4.0` retained-output check (`scripts/check-frontcomposer-output.py`): PASS (SHA-256 `4362ca83f640bb5b95abf3d766e37adaf503a5b8843095d806fa229dbbc10fca`).
+  - Package dependency & isolated consumer gate (`scripts/check-package-dependencies.py`): PASS — packed and validated all 6 candidates, all 6 isolated real-API consumers, and the `Hexalith.Projects.EventStoreExtensions` + `Hexalith.EventStore.Server` `[5.8.0]` host probe (SHA-256 `f94737cba005051fd1ab7fca246dd7ddf94c583742938a08037c6d2fd5c3ef05`).
+  - All 8 non-Platform C# test suites: PASS — 3,439 passed, 0 failed, 1 Dapr-gated restart skip in `Hexalith.Projects.Server.Tests` (aggregate SHA-256 `7b0cf55d96ba9a5e1af58f2b2042c05a938b77491776e215fbbb260a3fd20e16`).
+- **Pre-push released policy checks (`Hexalith.Builds v6.13.0` `46ccf744`,
+  `Github/guard/package-lock.json` blob
+  `26dd11b8b9627210faba13b9d14fb1a35ca0674a`) and publication readback:**
+  - `Hexalith.Tenants` (`eff81297..7023a1b7`): released `audit_lint` and pinned
+    `commitlint` passed, owned-path diff is empty, and audited Release/package
+    `Hexalith.Tenants.slnx` build passed (SHA-256
+    `f2341c2d725a76b7bf1ef90c00006063907278f30d44517e21c2370702e6f9d2`).
+  - `Hexalith.Projects` (`1cf7346b..9dade328`): released `audit_lint` and pinned
+    `commitlint` passed and owned-path diff is empty.
+  - Authenticated remote `refs/heads/main` readbacks after push matched exact
+    published commits: `Builds` `b25188c3`, `Tenants` `7023a1b7`, `Folders`
+    `feacfe13`, `Projects` `9dade328`.
+- Remaining Story 18 blockers after Blocker 1 releases land: Platform
+  integration suite lifecycle (`Hexalith.Projects.Platform.IntegrationTests` /
+  `durable-story-7-1`), complete compatibility + actual-owner (`DW-80` on
+  Dapr `1.19.2`) browser qualification on `EventStore v5.8.0`, and active CiCd
+  registration/adoption/nightly acceptance.
+
 ## Spec Change Log
 
 - 2026-11-18 — Human approved the [on-demand nightly sprint change](../planning-artifacts/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines, including frozen ones; no other constraint changed.
@@ -1059,6 +1165,7 @@ verification log SHA-256 is
 - 2026-11-26 — The user approved removing the 414 identified legacy CodeQL analyses and the orphan Projects tag `v1.1.0` after the GitHub and NuGet release checks.
 - 2026-11-26 — The user approved the shared Zot restart to establish the Projects-specific publishing scope. The rollout targets the existing deployment and the `projects` and `projects/**` policies.
 - 2026-11-26 — The user approved the separate v5.6.0 Gateway pin for package mode and retained the existing EventStore source-mode pin.
+- 2026-12-02 — The user approved moving Projects' package-mode Gateway pin from EventStore `v5.6.0` (`295b5a6ba584167f21cfef40787477b8814e32da`) to the latest released `v5.8.0` (`b100b81c756c257dd3b58fe21a465890323d1680`), aligning Blocker 1 across Builds, Tenants, Folders, and Projects, and subsequently authorized merging and pushing all verified branches to `main`. Existing acceptance conditions apply.
 
 ## Review Triage Log
 
