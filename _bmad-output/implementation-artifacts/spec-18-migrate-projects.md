@@ -66,17 +66,17 @@ context:
 
 ### Review Findings
 
-- [ ] [Review][Patch] (Resolved from Decision D1) Update `Hexalith.Projects` non-owned `references/Hexalith.Tenants` (`7023a1b7`) and `references/Hexalith.Folders` (`feacfe13`) gitlinks (leaving `references/Hexalith.Builds` for release/delivery) [Hexalith.Projects/references/Hexalith.Tenants]
+- [x] [Review][Patch] (Resolved from Decision D1) Update `Hexalith.Projects` non-owned `references/Hexalith.Tenants` (`7023a1b7`) and `references/Hexalith.Folders` (`feacfe13`) gitlinks (leaving `references/Hexalith.Builds` for release/delivery) [Hexalith.Projects/references/Hexalith.Tenants] — staged locally only.
 - [ ] [Review][Patch] (Resolved from Decision D2) Run the retained `Hexalith.Projects` nightly browser hook (`npm --prefix tests/e2e run test:package`) on `EventStore v5.8.0` [Hexalith.Projects/.github/actions/nightly/action.yml]
-- [ ] [Review][Patch] (Resolved from Decision D3) Run `Hexalith.Tenants` missing Story 23 substitute checks (`test_eventstore_cohort_compilation.py`, full package-mode unit suites, action-policy lint) on `7023a1b7` (and after Tenants patches) [Hexalith.Tenants/tests/scripts/test_eventstore_cohort_compilation.py]
-- [ ] [Review][Patch] (Resolved from Decision D4) Add `HexalithCatalogMcpCliVersion` catalog-parity escape hatch in `Hexalith.Tenants` `Directory.Build.targets` matching `HexalithEventStoreVersion` [Hexalith.Tenants/Directory.Build.targets:56]
-- [ ] [Review][Patch] Add Builds regression test verifying `Hexalith.Projects.CI.slnx` layout resolves neutral catalog defaults (no retired 5.6.0 override) [Hexalith.Builds/Tools/test-authoritative-package-catalog.ps1:230]
-- [ ] [Review][Patch] Add Folders test verifying packed `Hexalith.Folders.Contracts` inherits the central `HexalithMcpCliVersion` [Hexalith.Folders/tests/Hexalith.Folders.Contracts.Tests/McpCli/PackedContractsClosureTests.cs:32]
-- [ ] [Review][Patch] Add Projects check verifying `references/Hexalith.EventStore.PackageMode` matches the released `v5.8.0` cohort commit (`b100b81c`) [Hexalith.Projects/tests/tools/test_release_package_tools.py:718]
-- [ ] [Review][Patch] Derive `Hexalith.EventStore.Server` version from `tools/release-packages.json` in `_consumer_packages.py` and verify restored manifest dependency versions [Hexalith.Projects/scripts/_consumer_packages.py:52]
-- [ ] [Review][Patch] Include `mcp=mcp` in `self.subTest(...)` to disambiguate `5.0.2` vs `5.0.3` profiles [Hexalith.Tenants/tests/scripts/test_catalog_package_consumer.py:49]
-- [ ] [Review][Patch] Add mixed `5.0.2`/`5.0.3` and `5.0.3-preview.1`/`5.0.4` rejection cases to `test_catalog_package_consumer.py` [Hexalith.Tenants/tests/scripts/test_catalog_package_consumer.py:161]
-- [ ] [Review][Patch] Assert ordinary default `HexalithMcpCliVersion == '5.0.3'` in `test_catalog_artifact_guards.py` [Hexalith.Tenants/tests/scripts/test_catalog_artifact_guards.py:107]
+- [x] [Review][Patch] (Resolved from Decision D3) Run `Hexalith.Tenants` missing Story 23 substitute checks (`test_eventstore_cohort_compilation.py`, full package-mode unit suites, action-policy lint) on `7023a1b7` (and after Tenants patches) [Hexalith.Tenants/tests/scripts/test_eventstore_cohort_compilation.py]
+- [x] [Review][Patch] (Resolved from Decision D4) Add `HexalithCatalogMcpCliVersion` catalog-parity escape hatch in `Hexalith.Tenants` `Directory.Build.targets` matching `HexalithEventStoreVersion` [Hexalith.Tenants/Directory.Build.targets:56]
+- [x] [Review][Patch] Add Builds regression test verifying `Hexalith.Projects.CI.slnx` layout resolves neutral catalog defaults (no retired 5.6.0 override) [Hexalith.Builds/Tools/test-authoritative-package-catalog.ps1:230]
+- [x] [Review][Patch] Add Folders test verifying packed `Hexalith.Folders.Contracts` inherits the central `HexalithMcpCliVersion` [Hexalith.Folders/tests/Hexalith.Folders.Contracts.Tests/McpCli/PackedContractsClosureTests.cs:32]
+- [x] [Review][Patch] Add Projects check verifying `references/Hexalith.EventStore.PackageMode` matches the released `v5.8.0` cohort commit (`b100b81c`) [Hexalith.Projects/tests/tools/test_release_package_tools.py:718]
+- [x] [Review][Patch] Derive `Hexalith.EventStore.Server` version from `tools/release-packages.json` in `_consumer_packages.py` and verify restored manifest dependency versions [Hexalith.Projects/scripts/_consumer_packages.py:52]
+- [x] [Review][Patch] Include `mcp=mcp` in `self.subTest(...)` to disambiguate `5.0.2` vs `5.0.3` profiles [Hexalith.Tenants/tests/scripts/test_catalog_package_consumer.py:49]
+- [x] [Review][Patch] Add mixed `5.0.2`/`5.0.3` and `5.0.3-preview.1`/`5.0.4` rejection cases to `test_catalog_package_consumer.py` [Hexalith.Tenants/tests/scripts/test_catalog_package_consumer.py:161]
+- [x] [Review][Patch] Assert ordinary default `HexalithMcpCliVersion == '5.0.3'` in `test_catalog_artifact_guards.py` [Hexalith.Tenants/tests/scripts/test_catalog_artifact_guards.py:107]
 - [x] [Review][Defer] Remaining Story 18 Acceptance Criteria and four Execution Tasks outside Blocker 1 remain uncompleted [Hexalith.CiCd/_bmad-output/implementation-artifacts/spec-18-migrate-projects.md:53] — deferred: pre-existing remaining Story 18 scope outside this Blocker 1 cohort slice (Platform integration lifecycle, full browser qualification on `EventStore v5.8.0`, CiCd registration, App delivery, post-adoption cleanup, and genuine CAP-13/CAP-16 nightly acceptance).
 
 #### Rejected
@@ -1178,6 +1178,68 @@ Builds; `gh-module-agent` for Tenants, Folders, and Projects):
   `durable-story-7-1`), complete compatibility + actual-owner (`DW-80` on
   Dapr `1.19.2`) browser qualification on `EventStore v5.8.0`, and active CiCd
   registration/adoption/nightly acceptance.
+
+### Local review follow-up on the EventStore 5.8.0 cohort
+
+- Projects candidate tree `52d15ecfc46c6a787abaa24dab4ddffefd89e42b` is
+  based on `9dade3284acc5895fd244565e16434500bd20580`. The non-owned Tenants
+  and Folders gitlinks are staged locally at the reviewed commits from the
+  cohort table. Their existing nested checkouts were not switched. The
+  owned Builds gitlink remains `fb30a00693d797c4063af0b6e573664b89c09570`.
+  The disposable qualification instead used Builds
+  `b25188c36e607bf5827d43ca0dfb1ee3bbd039c2` for the neutral catalog, the
+  committed EventStore `v5.8.0` package-mode gitlink
+  `b100b81c756c257dd3b58fe21a465890323d1680`, Folders
+  `feacfe136fb5a7252cfe7915134eb3ffdef5822e`, Tenants
+  `7023a1b767d0fe743c96066e1dcfca9e74d64fbc`, and Platform
+  `5e513e0f8802f371b9e91489afad5a33c1304e31`. This is not qualification of a
+  released Builds pin.
+- The first clean solution build dropped the Release configuration on
+  out-of-solution owner references. The launch guard correctly rejected
+  absent Release executables. The updated graph retains Release on those
+  edges. The next run exposed a clash between the fixture's published
+  `Hexalith.Folders` library and the actual Folders owner's project assembly.
+  The private fixture now uses the real prebuilt owner's assembly identity
+  and registers its reader before the owner applies its default. No
+  production isolation guard or browser assertion changed.
+
+| Check | Result | SHA-256 |
+| --- | --- | --- |
+| Projects audited restore and Release/package build | Passed with zero warnings, errors or Debug outputs. | `04d3d3df78b442f8fc53e5467e839a9be473fd5f0f056e922c7efdddff2654e7`, `23370cf3ae7b0605562f80b5fc22554b51cf10d0cae468f3fc030a673d6898a6` |
+| Projects fixture safety and eight non-Platform suites | 46 fixture controls passed with no skips. All eight suites reported 3,441 passes, no failures and one existing Dapr-gated restart skip. | `2ae8b286f43f2c85ada669eab1f99b8674a6379c58c2998ab67c1f7a4ee6cf13`, `d313e2c772b3ef81213f2ea02c3b59250a2ff40c1398f16892b4a00942ed07b7` |
+| Projects package dependency hook | All six packages and isolated real API consumers passed, including the EventStore host probe. The host now derives its SDK version from the manifest and validates resolved versions. | `00b5860f4b955f98d8e53b4de1dfe1d0c6199eefbc0387e502fc7cd8cc06bbf0` |
+| Tenants baseline and patched tree `03f850ce54a31518f0227b9b637007f44f8d4763` | All seven package-mode suites passed on each, 11,436 tests per tree with no skips. Cohort compilation, catalog guards, released audit/action policy and actionlint passed before and after the patch. | `097e9efd06370ce034bc9b7a14fdde0b57866bc5dd80e1d6f67873cde033bcf9`, `05ebdc9d22d01ee28445d00b0731cd51604b9259af1ecf64f6c2804417431177` |
+| Builds tree `aff33882d4e59baa88c03e24ae9d6e1dca70ab72` | Neutral catalog regression passed. The v6.13.0 override negative control rejected all four Projects layout cases. | `0f7131cfd145cc2d76550b51fc33ed9f2e6cab354ebfb109c893319ccff9cbed`, `046ba2e71820d15a8d99207008db0bd41e33788c9fca49b377c4c6996038a643` |
+| Folders tree `368a29d6a2a0f3d2193aedff2dbbae72e4905d04` | Real packed Contracts closure inherited the central McpCli version, one test passed with no skips. | `d73e1cc2f7d6a38c63acc63a84a069fe47a4d72c082abd189ec68ae5626e9c3b` |
+
+- The unchanged Projects nightly hook on Dapr 1.19.2 (executable SHA-256
+  `96d2a0aeaafc8993ed41151e184e2b1c67dc03fc21c9ba561c92e34cb5696596`)
+  passed all four native phases, including all nine `main` cases. It exited
+  1 after both Chromium phases ran with zero skips. Compatibility smoke
+  passed 7 of 8, failing the protected `project-detail-name` assertion
+  without current-source accepted read-routing evidence. Full, repeat,
+  retry and final compatibility assertions did not run. The actual-owner
+  browser case passed seed and advisory startup and reached the Archived
+  filter, then failed to observe `project-inventory-empty`. A scratch-only
+  replay reproduced the failure with the view staying on All and no
+  observed Blazor WebSocket around the click. That does not establish a
+  cause or license changing the assertion. Full hook and diagnostic log
+  SHA-256 are `03341ce99e762925fbde1d23e32c24e57d12ef084daa76234e48ad12c3d357df`
+  and `a64c3556983b5ce7e045d3161695254b5ba30dd8c8c2fdb38f4f40c21bceaa78`.
+- An inactive render preview on CiCd `28c133b0de7cc5569426b8768e8fc1e99a936ba1`
+  produced five Projects files and changed no existing module render.
+  The preview configuration SHA-256 is
+  `e71dc6c116396841cce26397d7bee41fd34914dfb3132ad203c8fdd973d5992b`.
+  Committed render parity also passed in a disposable local clone with the
+  v6.13.0 tag sourced from the standalone Builds repository. The working
+  submodule lacks that local tag and was not changed.
+  Active registration remains blocked by the red browser lane, a released
+  Builds catalog correction and the absence of a runner-owned topology for
+  `durable-story-7-1`. The released runner rejects source profiles and
+  its authenticated owner expansion cannot resolve Projects' Parties
+  dependency. No hosted operations or publication were performed. App
+  delivery, cleanup, the normal checker, adopted CI and CAP-13/CAP-16
+  acceptance remain pending.
 
 ## Spec Change Log
 
