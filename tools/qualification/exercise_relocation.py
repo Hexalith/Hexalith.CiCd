@@ -28,6 +28,10 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE = 'a' * 40
 HEAD = 'b' * 40
 BUILDS_SHA = 'fdda17c0a4538b0f7c99f813c20ca24b49006530'
+EVENTSTORE_BUILDS_TAG = 'v6.13.0'
+EVENTSTORE_BUILDS_SHA = '46ccf74424acb17366f556aec3222ad2b6c8d99f'
+EVENTSTORE_SOURCE_PINS = {'Hexalith.Builds': BUILDS_SHA, 'Hexalith.Tenants': '1' * 40,
+                         'Hexalith.Platform': '2' * 40, 'Hexalith.FrontComposer': '3' * 40}
 FOLDERS_BASE = 'a448d20873dc9e809623f85da206e8d8a13bb9ab'
 PARTIES_BASE = 'a575021fc97a8eda664711089270b60f5e570ded'
 
@@ -55,7 +59,7 @@ class Item:
 
 
 class Snapshot:
-    def __init__(self, candidate=False):
+    def __init__(self, candidate=False, *, eventstore=False):
         self.bodies = {
             'AGENTS.md': b'Controlled foreign instructions\n',
             'package-lock.json': json.dumps({'packages': {
@@ -66,8 +70,8 @@ class Snapshot:
         }
         self.items = {name: Item('100644', hashlib.sha1(body).hexdigest())
                       for name, body in self.bodies.items()}
-        self.items.update({'references/' + name: Item('160000', BUILDS_SHA)
-                           for name in ('Hexalith.Builds', 'Hexalith.Tenants', 'Hexalith.Platform', 'Hexalith.FrontComposer')})
+        self.items.update({'references/' + name: Item('160000', pin if eventstore else BUILDS_SHA)
+                           for name, pin in EVENTSTORE_SOURCE_PINS.items()})
 
     def read(self, path):
         return self.bodies[path]
@@ -120,7 +124,9 @@ class Boundaries:
                 elif option == '--git-common-dir':
                     # Real Git prints a relative common directory unless absolute paths are requested.
                     stdout = (str(self.layout / '.git') if '--path-format=absolute' in args else '.git') + '\n'
-                elif option.endswith('^{commit}'): stdout = BUILDS_SHA + '\n'
+                elif option == EVENTSTORE_BUILDS_TAG + '^{commit}' and self.kind == 'eventstore':
+                    stdout = EVENTSTORE_BUILDS_SHA + '\n'
+                elif option.endswith('^{commit}') and self.kind != 'eventstore': stdout = BUILDS_SHA + '\n'
                 elif self.kind == 'parties': stdout = PARTIES_BASE + '\n'
                 elif self.kind == 'eventstore': stdout = (BASE if option == 'origin/main' else HEAD) + '\n'
                 elif self.kind.startswith('folders'): stdout = ('c' * 40 if cwd == self.layout else FOLDERS_BASE) + '\n'
@@ -176,8 +182,9 @@ class Boundaries:
             elif '/heads/delivered/' in endpoint:
                 value = {'message': 'Not Found', 'status': '404', 'documentation_url': 'https://docs.github.com/rest/git/refs#get-a-reference'}
                 code, stderr = 1, 'gh: Not Found (HTTP 404)'
-            elif '/releases/tags/' in endpoint:
-                value = {'tag_name': 'v6.0.6', 'draft': False, 'immutable': True, 'prerelease': False, 'author': {'login': 'github-actions[bot]'}}
+            elif endpoint == 'repos/Hexalith/Hexalith.Builds/releases/tags/' + (
+                    EVENTSTORE_BUILDS_TAG if self.kind == 'eventstore' else 'v6.0.6'):
+                value = {'tag_name': endpoint.rsplit('/', 1)[-1], 'draft': False, 'immutable': True, 'prerelease': False, 'author': {'login': 'github-actions[bot]'}}
             else: raise AssertionError('Uncontrolled GitHub operation: ' + endpoint)
             stdout = json.dumps(value)
         elif tool == 'docker':
@@ -202,6 +209,9 @@ class Boundaries:
             else: raise AssertionError('Uncontrolled Docker operation: ' + repr(args))
         elif tool in ('dotnet', 'pwsh', 'dapr', 'npm', 'node', 'python3', Path(sys.executable).name):
             if '--list-sdks' in arguments: stdout = '10.0.404 [/controlled/sdk]\n11.0.100 [/controlled/sdk]\n'
+            elif tool == 'dotnet' and arguments[1:] == ['--list-runtimes'] and self.kind == 'eventstore':
+                stdout = ('Microsoft.AspNetCore.App 10.0.15 [/controlled/shared/Microsoft.AspNetCore.App]\n'
+                          'Microsoft.NETCore.App 10.0.15 [/controlled/shared/Microsoft.NETCore.App]\n')
             elif '-result-ctrf' in arguments:
                 result = Path(arguments[arguments.index('-result-ctrf') + 1])
                 result.write_text(json.dumps({'results': {'summary': {'passed': 1, 'skipped': 0, 'failed': 0}}}))
@@ -256,16 +266,17 @@ class Boundaries:
             def __init__(self, message, returncode=1): super().__init__(message); self.returncode = returncode
         @dataclass
         class PreparedConfig:
+            workspace: Path
             root: Path
-            source: Path
-            configuration: dict
+            document: dict
             solution: str
             global_json: str
-            dependencies: tuple
+            submodules: tuple
         module('audit_lint', lint=checked('audit_lint'))
         module('guard_actions', lint=checked('guard_actions'))
         module('guard_commitlint', lint=checked('guard_commitlint'), message=lambda *args: 'build: controlled product\n')
-        module('expected_state', Git=lambda root: root, tree_snapshot=lambda root, revision: Snapshot(revision == HEAD))
+        module('expected_state', Git=lambda root: root,
+               tree_snapshot=lambda root, revision: Snapshot(revision == HEAD, eventstore=self.kind == 'eventstore'))
         module('guard_tools', Tools=Tools, SOURCE=self.layout / 'controlled-tools')
         module('delivery_runtime', Git=lambda root: root)
         class Discovery:
@@ -403,7 +414,7 @@ def exercise(checkout, workspace, kind, *, refuse_policy=False, parties_case='so
                 token.write_text('relocation-exercise-placeholder')
                 namespace['main'].__globals__['MODULE_TOKEN_FILE'] = token
                 report = layout / 'eventstore-result.json'
-                sys.argv = [str(runner), BASE, HEAD, 'v6.0.6', BUILDS_SHA,
+                sys.argv = [str(runner), BASE, HEAD, EVENTSTORE_BUILDS_TAG, EVENTSTORE_BUILDS_SHA,
                             '--module', str(layout / 'references/Hexalith.EventStore'), '--report', str(report)]
                 exit_code = namespace['main']()
         except SystemExit as error:
@@ -457,7 +468,33 @@ def exercise(checkout, workspace, kind, *, refuse_policy=False, parties_case='so
         result['preserved_result'] = 'controlled product commands and G-6 result/cleanup checks completed'
     elif kind == 'eventstore':
         record = json.loads((layout / 'eventstore-result.json').read_text())
-        assert exit_code == 0 and record['result'] == 'passed', record
+        if exit_code != 0 or record['result'] != 'passed':
+            raise AssertionError(('EventStore preparation did not complete', record.get('failure')))
+        if 'pre-adoption/eventstore/fixtures/planned-configuration.json' not in fixture_reads:
+            raise AssertionError('EventStore did not read the current preparation plan')
+        projection = record['preparation_stage_projection']
+        if (projection['trusted_builds_tag'], projection['trusted_builds_sha']) != (EVENTSTORE_BUILDS_TAG, EVENTSTORE_BUILDS_SHA):
+            raise AssertionError('EventStore projection did not bind the selected Builds release')
+        preview = record['builds_product_preview']
+        if (preview['source_candidate_gitlink'] != EVENTSTORE_SOURCE_PINS['Hexalith.Builds'] or not preview['source_gitlink_unchanged']
+                or preview['disposable_export_revision'] != EVENTSTORE_BUILDS_SHA):
+            raise AssertionError('EventStore projection did not preserve the source Builds gitlink')
+        checkouts = [call[-1] for call in boundaries.calls if call[-3:-1] == ['checkout', '--detach']]
+        if checkouts != [HEAD, EVENTSTORE_BUILDS_SHA, EVENTSTORE_SOURCE_PINS['Hexalith.Tenants'],
+                         EVENTSTORE_SOURCE_PINS['Hexalith.Platform'], EVENTSTORE_SOURCE_PINS['Hexalith.FrontComposer']]:
+            raise AssertionError(('Wrong EventStore disposable checkout revisions', checkouts))
+        release_api = 'repos/Hexalith/Hexalith.Builds/releases/tags/' + EVENTSTORE_BUILDS_TAG
+        if (['gh', 'api', release_api] not in boundaries.calls
+                or not any(call[-2:] == ['rev-parse', EVENTSTORE_BUILDS_TAG + '^{commit}'] for call in boundaries.calls)
+                or not any(call[-4:] == ['merge-base', '--is-ancestor', EVENTSTORE_BUILDS_SHA, 'origin/main']
+                           for call in boundaries.calls)
+                or not {'audit_lint', 'guard_actions', 'guard_commitlint', 'validate_config', 'restore_and_build',
+                        'execute_unit_projects'} <= set(boundaries.policy_calls)):
+            raise AssertionError('EventStore preparation did not run the expected release and policy checks')
+        sdk = projection['additional_sdk_check']
+        if (sdk['sdk_policy'] != 'latestPatch' or sdk['compatible_installed_versions'] != ['10.0.404']
+                or sdk['historical_runtimes'] != {'Microsoft.AspNetCore.App': ['10.0.15'], 'Microsoft.NETCore.App': ['10.0.15']}):
+            raise AssertionError('EventStore projection did not prove the historical .NET 10 toolchain')
         assert len(record['unit_project_results']) == 1
         assert record['push_performed'] is False and record['azure_executed'] is False
         assert 'execute_unit_projects' in boundaries.policy_calls

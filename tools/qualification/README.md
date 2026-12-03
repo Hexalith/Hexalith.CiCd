@@ -7,13 +7,14 @@ does not qualify a new module candidate or expand publication authority.
 Inspect their pinned historical inputs before reuse and run disposable jobs
 with `run-with-temp`.
 
-| Entry point | Frozen inputs | Raw output |
+| Entry point | Qualification inputs | Raw output |
 | --- | --- | --- |
 | `qualify-owning-g6.py`, `run(root, scratch)` | `fixtures/deterministic-support.json`: the 21 retained `Hexalith.EventStore.Server.Tests` method selectors projected from Projects' historical attempt-16 G-6 capture; the Projects checkout under qualification no longer supplies them | Supplied `scratch` directory |
 | `pre-adoption/folders/verify-product-candidate.py` | Sibling `fixtures/` registration configuration and projected attempts 1/2 | `$TMPDIR/folders-product-results/` |
 | `pre-adoption/folders/verify-final-candidate.py` | Sibling `fixtures/` registration configuration and projected attempt 3 | `$TMPDIR/folders-final-results/` |
 | `pre-adoption/projects/local-package-build.py` | Direct source checkouts; G-6 resolves from this CiCd tools tree | `$TMPDIR`, stdout |
-| `pre-adoption/eventstore/pre-adoption-verify.py` | Sibling `fixtures/planned-configuration.json` | Explicit required `--report` outside the verifier's `$TMPDIR`; remaining work beneath it |
+| `pre-adoption/eventstore/pre-adoption-verify.py` | Current `fixtures/planned-configuration.json` | Explicit required `--report` outside the verifier's `$TMPDIR`; remaining work beneath it |
+| `pre-adoption/eventstore/qualify-eventstore-snapshot-candidate.py` | Frozen `fixtures/snapshot-planned-configuration.json` | Explicit required `--report` outside `$TMPDIR`; remaining work beneath it |
 | `pre-adoption/parties/qualify-push.py` | Sibling `fixtures/` state, accepted receipt, complete patch, normalization and projected dependency receipt | `$TMPDIR/parties-publication-results/` |
 
 The story 28-3 relocation record identifies the original and relocated runner
