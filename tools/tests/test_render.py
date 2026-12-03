@@ -583,6 +583,72 @@ class RenderTests(unittest.TestCase):
                     fixture.document({"job-timeout-minutes": invalid})
                     self.assert_failure_unchanged(fixture, contains="job-timeout-minutes")
 
+    def test_mcpcli_split_lanes_release_wait_and_platform_dependencies(self):
+        repository = "Hexalith.McpCli"
+        integration = "tests/Hexalith.McpCli.Integration.Tests/Hexalith.McpCli.Integration.Tests.csproj"
+        roots = [f"references/Hexalith.{name}" for name in ("EventStore", "Tenants", "Parties", "Platform")]
+        linux = {"linux-packages": 20, "linux-conformance": 90, "linux-live": 300}
+        platforms = {"windows-product": "windows-latest", "macos-product": "macos-latest"}
+        linux_setup = {"dapr": True, "aspire": True}
+        with workspace() as fixture:
+            fixture.document({
+                "solution": "Hexalith.McpCli.slnx", "dapr": False, "aspire": False, "hooks": [],
+                "ciTimeoutMinutes": 360, "job-timeout-minutes": 30, "submodules": roots,
+                "tests": {"exclude": {integration: "linux-live"}},
+                "jobs": {name: {"runner": "ubuntu-latest", "timeoutMinutes": minutes, "setup": linux_setup}
+                         for name, minutes in linux.items()} | {
+                    name: {"runner": runner, "timeoutMinutes": 60, "needs": ["linux-packages"]}
+                    for name, runner in platforms.items()},
+            }, name=repository)
+            fixture.cli()
+            fixture.cli("--check")
+            config = fixture.json(name=repository)
+            self.assertEqual((False, False, [], roots, {integration: "linux-live"}),
+                             (config["dapr"], config["aspire"], config["hooks"], config["submodules"],
+                              config["tests"]["exclude"]))
+            self.assertEqual(360, config["ciTimeoutMinutes"])
+            jobs = fixture.yaml(".github/workflows/ci.yml", repository)["jobs"]
+            self.assertEqual({"ci", *(f"custom-{role}" for role in linux), *(f"windows-{role}" for role in platforms)},
+                             set(jobs))
+            self.assertEqual({"job-timeout-minutes": 30}, jobs["ci"]["with"])
+            self.assertEqual(f"Hexalith/Hexalith.Builds/.github/workflows/ci.yml@{fixture.tag}", jobs["ci"]["uses"])
+            self.assertNotIn("needs", jobs["ci"])
+            for role, (job_id, runner, minutes, needs) in ({
+                name: (f"custom-{name}", "ubuntu-latest", timeout, ["ci"]) for name, timeout in linux.items()
+            } | {
+                name: (f"windows-{name}", platform, 60, ["ci", "custom-linux-packages"])
+                for name, platform in platforms.items()
+            }).items():
+                with self.subTest(role=role):
+                    job = jobs[job_id]
+                    self.assertEqual((runner, minutes, needs), (job["runs-on"], job["timeout-minutes"], job["needs"]))
+                    self.assertNotIn("if", job)
+                    self.assertNotIn("continue-on-error", job)
+                    prepare, action = job["steps"]
+                    self.assertEqual(f"Hexalith/Hexalith.Builds/Github/prepare@{fixture.tag}", prepare["uses"])
+                    self.assertEqual(f"./.github/actions/{role}", action["uses"])
+                    self.assertEqual(role, action["env"]["HEXALITH_JOB_NAME"])
+                    if role in linux:
+                        self.assertEqual({"job-name": role}, prepare["with"])
+                        self.assertEqual(linux_setup, config["jobs"][role]["setup"])
+                    else:
+                        self.assertEqual("${{ needs.ci.outputs.submodules }}", prepare["with"]["submodules"])
+            with renderer.pinned_contract(fixture.root) as contract:
+                # The caller timeout above is deliberately independent of the
+                # selected release resolver's whole-workflow wait.
+                output = run([sys.executable, "-IB", "-c", """
+import json
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+sys.path.insert(0, sys.argv[1])
+from release_state import dispatch_settings
+data = Path(sys.argv[2]).read_bytes()
+git = SimpleNamespace(blob=lambda *args: data)
+print(json.dumps(dispatch_settings(git, "a" * 40, "Hexalith/Hexalith.McpCli")))
+""", contract.root / "Github/lib", fixture.output(".github/hexalith-ci.json", repository)]).stdout
+            self.assertEqual(350, json.loads(output)["ci-wait-minutes"])
+
     def test_current_contract_renders_macos_jobs_and_aspire_budget(self):
         config = self.execution_config({
             "platform": {"runner": "macos-latest"},

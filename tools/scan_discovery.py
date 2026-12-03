@@ -21,7 +21,7 @@ from __future__ import annotations
 import ast
 from collections import deque
 from fnmatch import fnmatchcase
-from functools import lru_cache
+from functools import cached_property, lru_cache
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -211,9 +211,35 @@ NATIVE_PYTHON_COMMAND = re.compile(
     rf'[ \t]*(?P<timeout>timeout --signal=TERM --kill-after={TIMEOUT_DURATION} {TIMEOUT_DURATION} )'
     rf'{re.escape(NATIVE_PYTHON_EXPANSION)}(?P<arguments> [A-Za-z0-9_./-]+\.py(?: [A-Za-z0-9_./-]+)*)[ \t]*\n?')
 NATIVE_PYTHON_HOOK = ".github/actions/after-unit-tests"
-# The immutable v6 Builds contract prepares the venv before this hook from
-# v6.2.0 onward. A new major release needs explicit qualification.
+# The immutable v6 Builds contract prepares the venv in the shared hook and
+# the Linux prepare composite (using per-job setup) from v6.2.0 onward.
+# A new major release needs explicit qualification.
 NATIVE_PYTHON_RELEASE = re.compile(r"v6\.(?:[2-9]|[1-9][0-9]+)\.(?:0|[1-9][0-9]*)")
+MANAGED_CI_WORKFLOW = ".github/workflows/ci.yml"
+MCPCLI_ACTION_DIGESTS = {
+    # Exact reviewed action blobs at McpCli 2ac2ed19d71df24696f7e2a5522e33db70fff852.
+    "after-unit-tests": "071e2039d227d750aee193fe30989a03eeee952e1c7b8a8bb43d7d875586bd6d",
+    "linux-packages": "72d3de46dfc932b6fa9560e8486394234a56fe1b9853569ec01c6180d61ccfdf",
+    "linux-conformance": "4ea4987c6e4e5cd75d9793d5e178498275240fe1f7fbe49afe92d1f7d21834b6",
+    "linux-live": "bc1d8e2e939a226aa264416e707e2c2d6b4b3b739a35cd192f0385762b6bac00",
+}
+ACTION_METADATA = ("action.yml", "action.yaml")
+MCPCLI_ACTION_ROLES = {f".github/actions/{role}/{name}": role for role in MCPCLI_ACTION_DIGESTS
+                       for name in ACTION_METADATA}
+MCPCLI_PREPARED_CALLS = {
+    "linux-packages": ((300, "linux-packages"),),
+    "linux-conformance": ((900, "linux-census"), (3300, "linux-conformance")),
+}
+MCPCLI_VERSION_SOURCE = ('from importlib.metadata import version; import sys; '
+                         'sys.exit(None if version("jsonschema") == "4.26.0" else '
+                         '"Shared prepared Python requires jsonschema 4.26.0.")')
+MCPCLI_VERSION_GUARD = (
+    f"test -x {NATIVE_PYTHON_EXPANSION} || {{\n"
+    '  echo "Shared prepared Python is not executable." >&2\n'
+    "  exit 1\n"
+    "}\n"
+    f'''"$HEXALITH_CI_PYTHON" -c '{MCPCLI_VERSION_SOURCE}'\n'''
+)
 WORKS_PLATFORM_ENTRIES = {
     (WORKS_PLATFORM_PREPARE, 52, "subprocess.run"): ("eng/bound_builds.py", "python"),
     (WORKS_PLATFORM_PREPARE, 55, "subprocess.check_output"): ("eng/prepare_builds_artifacts.py", "python"),
@@ -757,6 +783,19 @@ def mapping(loader, node):
 
 
 ActionLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, mapping)
+
+
+class WorkflowLoader(ActionLoader):
+    """Keep GitHub workflow keys such as plain `on` as strings."""
+
+    yaml_implicit_resolvers = {
+        first: [(tag, pattern) for tag, pattern in resolves if tag != "tag:yaml.org,2002:bool"]
+        for first, resolves in ActionLoader.yaml_implicit_resolvers.items()
+    }
+
+
+WorkflowLoader.add_implicit_resolver("tag:yaml.org,2002:bool",
+                                     re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$"), list("tTfF"))
 
 
 def safe_path(value):
@@ -1345,25 +1384,202 @@ class Discovery:
                 and path.startswith(WORKS_PLATFORM_ROOT + "/")
                 and path[len(WORKS_PLATFORM_ROOT) + 1:] in WORKS_PLATFORM_EXPORT)
 
-    def native_python_command(self, command, path, cwd):
-        """Bind the shared CI's prepared venv in its default Linux hook."""
+    @cached_property
+    def mcpcli_prepared_callers(self):
+        """Bound and cache the caller inventory, including an inconclusive result."""
+        workflows, callers = {}, {role: [] for role in MCPCLI_ACTION_DIGESTS}
+        role_dirs = {f".github/actions/{role}": role for role in callers}
+        own_repo = "hexalith/hexalith.mcpcli/"
+
+        def is_workflow(path):
+            parent, name = posixpath.split(path)
+            return parent == ".github/workflows" and name.endswith((".yml", ".yaml"))
+
+        pending = deque(path for path in sorted(self.items) if is_workflow(path)
+                        or (path.startswith(".github/actions/") and posixpath.basename(path) in ACTION_METADATA))
+        queued = set(pending)
+        paths = {}
+        for path in self.items.keys() | self.directories:
+            paths.setdefault(path.casefold(), []).append(path)
+
+        def local_action(target):
+            parts = []
+            # Walk before normalizing so a symlink/gitlink followed by ".."
+            # does not disappear. Calls from platform jobs may ignore case.
+            for part in target.split("/"):
+                if part in ("", "."):
+                    continue
+                if part == ".." and parts:
+                    parts.pop()
+                else:
+                    candidate = "/".join([*parts, safe_path(part)])
+                    selected = paths.get(candidate.casefold(), [])
+                    if len(selected) != 1 or selected[0] not in self.directories or selected[0] in self.items:
+                        raise DeliveryError("unsafe or ambiguous local action: " + clean(target))
+                    parts.append(posixpath.basename(selected[0]))
+            directory = "/".join(parts)
+            metadata = [path for name in ACTION_METADATA for path in paths.get(f"{directory}/{name}".casefold(), [])]
+            if len(metadata) != 1 or not self.regular(metadata[0]):
+                raise DeliveryError("unsafe or ambiguous local action: " + clean(target))
+            return directory, metadata[0]
+
+        def check_steps(steps, path, job=None):
+            if not isinstance(steps, list):
+                raise ValueError
+            for index, step in enumerate(steps):
+                if not isinstance(step, dict):
+                    raise ValueError
+                if "uses" not in step:
+                    continue
+                target = step["uses"]
+                if not isinstance(target, str) or "${{" in target:
+                    raise ValueError
+                target = target.strip().replace("\\", "/")
+                if target.startswith("./"):
+                    directory, metadata = local_action(target)
+                    if metadata not in queued:
+                        # Outside the scanner's action roots, only a referenced
+                        # manifest is part of the caller proof.
+                        if len(queued) >= MAX_FILES:
+                            raise DeliveryError("module selected-file limit exceeded")
+                        pending.append(metadata)
+                        queued.add(metadata)
+                    role = role_dirs.get(directory.casefold())
+                else:
+                    remote, at, _ = target.casefold().partition("@")
+                    role = (role_dirs.get(posixpath.normpath(remote[len(own_repo):]))
+                            if at and remote.startswith(own_repo) else None)
+                if role is not None:
+                    callers[role].append((path, job, index))
+
+        total, path = 0, ".github"
+        try:
+            while pending:
+                if len(queued) > MAX_FILES:
+                    raise DeliveryError("module selected-file limit exceeded")
+                path = pending.popleft()
+                if not self.regular(path):
+                    raise ValueError
+                data = self.blob(path)
+                total += len(data)
+                if total > MAX_BYTES:
+                    raise DeliveryError("module selected-source byte limit exceeded")
+                workflow = is_workflow(path)
+                value = yaml.load(data, Loader=WorkflowLoader if workflow else ActionLoader)
+                if workflow:
+                    workflows[path] = value
+                    for job, options in value["jobs"].items():
+                        if not isinstance(options, dict):
+                            raise ValueError
+                        if "steps" in options:
+                            check_steps(options["steps"], path, job)
+                elif value["runs"]["using"] == "composite":
+                    check_steps(value["runs"]["steps"], path)
+        except (KeyError, AttributeError, TypeError, ValueError, yaml.YAMLError, RecursionError) as error:
+            detail = ": " + clean(error) if isinstance(error, DeliveryError) else ""
+            return None, None, "unproved McpCli prepared Python callers in " + clean(path) + detail
+        return workflows, callers, None
+
+    def mcpcli_prepared_python(self, path, role, config):
+        """Prove the managed caller or the exact dormant migration action."""
+        workflows, calls, failure = self.mcpcli_prepared_callers
+        if failure is not None:
+            raise DeliveryError(failure)
+        try:
+            hooks, jobs = config["hooks"], config["jobs"]
+            directory = posixpath.dirname(path)
+            if (not isinstance(hooks, list) or not all(isinstance(item, str) for item in hooks)
+                    or not isinstance(jobs, dict)
+                    or any(f"{directory}/{name}" in self.items for name in ACTION_METADATA
+                           if f"{directory}/{name}" != path)):
+                raise ValueError
+            workflow = workflows[MANAGED_CI_WORKFLOW]
+            explicit = calls[role]
+            hook = role == "after-unit-tests"
+            if hook and role in hooks:
+                if explicit or role in jobs:
+                    raise ValueError
+                return "hook"  # The existing shared CI proof still applies.
+            if role in hooks:
+                raise ValueError
+            if role not in jobs:
+                if explicit or hashlib.sha256(self.blob(path)).hexdigest() != MCPCLI_ACTION_DIGESTS[role]:
+                    raise DeliveryError("unproved dormant McpCli prepared Python action or competing caller")
+                return "dormant"
+            if hook:
+                raise ValueError
+
+            name = f"custom-{role}"
+            release = config["buildsTag"]
+            solution = config.get("solution")
+            job = workflow["jobs"][name]
+            step_env = {
+                "HEXALITH_JOB_NAME": role,
+                "HEXALITH_JOB_NEEDS": "${{ toJSON(needs) }}",
+                "HEXALITH_JOB_PARAMETERS": "{}",
+                "HEXALITH_QUALIFICATION_PARAMETERS": "{}",
+            }
+            setup = jobs[role]["setup"]
+            if (not isinstance(release, str) or not NATIVE_PYTHON_RELEASE.fullmatch(release)
+                    or not isinstance(solution, str) or not solution.endswith(".slnx")
+                    or not self.regular(safe_path(solution))
+                    or "env" in workflow or "defaults" in workflow
+                    or workflow["jobs"]["ci"]["uses"] != "Hexalith/Hexalith.Builds/.github/workflows/ci.yml@" + release
+                    or jobs[role]["runner"] != "ubuntu-latest" or jobs[role].get("trigger", "ci") != "ci"
+                    or not isinstance(setup, dict) or set(setup) != {"dapr", "aspire"}
+                    or setup["dapr"] is not True or setup["aspire"] is not True
+                    or explicit != [(MANAGED_CI_WORKFLOW, name, 1)]
+                    or set(job) - {"needs", "runs-on", "permissions", "steps", "timeout-minutes"}
+                    or job["runs-on"] != "ubuntu-latest" or job["needs"] != ["ci"]
+                    or job["steps"] != [
+                        {"uses": "Hexalith/Hexalith.Builds/Github/prepare@" + release, "with": {"job-name": role}},
+                        {"uses": f"./{directory}", "env": step_env},
+                    ]):
+                raise ValueError
+        except DeliveryError:
+            raise
+        except (KeyError, AttributeError, TypeError, ValueError):
+            raise DeliveryError("unproved McpCli prepared Python job binding or competing caller") from None
+        return "job"
+
+    def native_python_command(self, command, path, cwd, steps, index):
+        """Bind prepared Python in the native hook and approved McpCli callsites."""
         match = NATIVE_PYTHON_COMMAND.fullmatch(command)
+        role = MCPCLI_ACTION_ROLES.get(path) if self.module == "Hexalith.McpCli" else None
+        if cwd == "." and role in MCPCLI_PREPARED_CALLS and match is not None:
+            expected = MCPCLI_PREPARED_CALLS[role][:index + 1]
+            if len(expected) != index + 1:
+                return command
+            for step, (seconds, mode) in zip(steps, expected):
+                literal = (f"timeout --signal=TERM --kill-after=30s {seconds} "
+                           f"{NATIVE_PYTHON_EXPANSION} scripts/product_ci.py {mode}")
+                if (not isinstance(step, dict) or set(step) - {"name", "run", "shell"} or step.get("shell") != "bash"
+                        or step.get("run") not in (literal, literal + "\n")):
+                    return command
+            self.mcpcli_prepared_python(path, role, self.json(".github/hexalith-ci.json"))
+            return match["timeout"] + "python" + match["arguments"]
+        if cwd == "." and role == "linux-live" and command == MCPCLI_VERSION_GUARD:
+            if index != 0 or set(steps[index]) - {"name", "run", "shell"}:
+                return command
+            self.mcpcli_prepared_python(path, role, self.json(".github/hexalith-ci.json"))
+            # Keep the original line of the literal -c source and use the normal
+            # Python discovery path. The exact whole shell guard runs no script.
+            return "\n" * 4 + "python -c " + shlex.quote(MCPCLI_VERSION_SOURCE)
         if match is None or cwd != "." or path not in {
             NATIVE_PYTHON_HOOK + "/action.yml", NATIVE_PYTHON_HOOK + "/action.yaml"
         }:
             return command
         config = self.json(".github/hexalith-ci.json")
+        if role == "after-unit-tests" and self.mcpcli_prepared_python(path, role, config) == "dormant":
+            return match["timeout"] + "python" + match["arguments"]
         hooks = config.get("hooks")
         if config.get("aspire") is not True or not isinstance(hooks, list) or hooks.count("after-unit-tests") != 1:
             raise DeliveryError("shared prepared Python requires the enabled native CI hook")
-        workflow = ".github/workflows/ci.yml"
+        workflow = MANAGED_CI_WORKFLOW
         if not self.regular(workflow):
             raise DeliveryError("shared prepared Python requires the committed managed CI workflow")
         try:
-            # The renderer emits a literal GitHub Actions 'on' key. PyYAML's
-            # YAML 1.1 resolver would treat that plain key as a boolean.
-            source = re.sub(rb"^on:", b"'on':", self.blob(workflow), count=1, flags=re.M)
-            value = yaml.load(source, Loader=ActionLoader)
+            value = yaml.load(self.blob(workflow), Loader=WorkflowLoader)
             caller = value["jobs"]["ci"]
             release = config.get("buildsTag")
             arguments = caller.get("with", {})
@@ -1397,7 +1613,8 @@ class Discovery:
                 self.error(path, 1, "local-script discovery: " + clean(error))
         literals, cwds = [(1, item) for key, item in value.items() if key != "runs" for item in scalars(item)], ["."]
         # Each step is discovered independently and anchored at its own line.
-        for step in value["runs"]["steps"]:
+        steps = value["runs"]["steps"]
+        for index, step in enumerate(steps):
             line = getattr(step, "line", 1)
             try:
                 if not isinstance(step, dict):
@@ -1440,7 +1657,7 @@ class Discovery:
                         self.python(path, command, cwd, parent, roots=(cwd,), offset=run - 1)
                     elif interpreter in {"bash", "sh", "pwsh", "powershell"}:
                         if shell == "bash":
-                            command = self.native_python_command(command, path, cwd)
+                            command = self.native_python_command(command, path, cwd, steps, index)
                         self.commands(path, command, cwd, parent, offset=run - 1,
                                       powershell=interpreter in {"pwsh", "powershell"})
                     else:

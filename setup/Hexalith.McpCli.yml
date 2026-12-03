@@ -1,19 +1,33 @@
 solution: Hexalith.McpCli.slnx
-dapr: true
-aspire: true
+dapr: false
+aspire: false
 ciTimeoutMinutes: 360
-hooks:
-- after-unit-tests
+job-timeout-minutes: 30
+hooks: []
 jobs:
+  linux-packages:
+    runner: ubuntu-latest
+    timeoutMinutes: 20
+    setup: {dapr: true, aspire: true}
+  linux-conformance:
+    runner: ubuntu-latest
+    timeoutMinutes: 90
+    setup: {dapr: true, aspire: true}
+  linux-live:
+    runner: ubuntu-latest
+    timeoutMinutes: 300
+    setup: {dapr: true, aspire: true}
   windows-product:
     runner: windows-latest
     timeoutMinutes: 60
+    needs: [linux-packages]
   macos-product:
     runner: macos-latest
     timeoutMinutes: 60
+    needs: [linux-packages]
 tests:
   exclude:
-    tests/Hexalith.McpCli.Integration.Tests/Hexalith.McpCli.Integration.Tests.csproj: after-unit-tests
+    tests/Hexalith.McpCli.Integration.Tests/Hexalith.McpCli.Integration.Tests.csproj: linux-live
 submodules:
 - references/Hexalith.EventStore
 - references/Hexalith.Tenants

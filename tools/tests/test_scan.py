@@ -763,6 +763,233 @@ UNSET_ARGV = ("'env', '-u', 'GITHUB_ENV', '-u', 'GITHUB_PATH', '-u', 'GITHUB_OUT
 INHERITED = "; no test boundary: a unittest invocation can start it with the GitHub workflow command file variables"
 
 
+class McpCliPreparedPythonTests(unittest.TestCase):
+    FIXTURES = Path(__file__).with_name("fixtures") / "scan/mcpcli"
+    ROLES = ("linux-packages", "linux-conformance", "linux-live")
+
+    def snapshot(self, *, active, tag="v6.13.0"):
+        config = {"schema": "hexalith.ci.v1", "buildsTag": tag, "dapr": not active, "aspire": not active,
+                  "hooks": [] if active else ["after-unit-tests"], "jobs": {}, "solution": "Hexalith.McpCli.slnx"}
+        workflow = {"on": ["push"], "jobs": {"ci": {
+            "uses": f"Hexalith/Hexalith.Builds/.github/workflows/ci.yml@{tag}",
+            "with": {"job-timeout-minutes": 30 if active else 360},
+        }}}
+        if active:
+            for role in self.ROLES:
+                config["jobs"][role] = {"runner": "ubuntu-latest", "setup": {"dapr": True, "aspire": True}}
+                workflow["jobs"][f"custom-{role}"] = {"needs": ["ci"], "runs-on": "ubuntu-latest", "steps": [
+                    {"uses": f"Hexalith/Hexalith.Builds/Github/prepare@{tag}", "with": {"job-name": role}},
+                    {"uses": f"./.github/actions/{role}", "env": {
+                        "HEXALITH_JOB_NAME": role, "HEXALITH_JOB_PARAMETERS": "{}",
+                        "HEXALITH_JOB_NEEDS": "${{ toJSON(needs) }}", "HEXALITH_QUALIFICATION_PARAMETERS": "{}",
+                    }},
+                ]}
+        files = {f".github/actions/{role}/action.yml": (self.FIXTURES / f"{role}.yml").read_bytes()
+                 for role in (*self.ROLES, "after-unit-tests")}
+        files.update({"Hexalith.McpCli.slnx": b"<Solution />\n",
+                      "scripts/product_ci.py": b"import helper\n",
+                      "scripts/helper.py": b"print('selected through product_ci')\n",
+                      "tools/live-topology/prepare-ci.sh": b"#!/usr/bin/env bash\necho prepared\n",
+                      "tools/live-topology/ci.py": b"print('live checks')\n",
+                      "importlib/metadata.py": b"print('static import from the version guard')\n"})
+        return config, workflow, files
+
+    def discover(self, snapshot, module="Hexalith.McpCli", *, gitlinks=()):
+        config, workflow, files = snapshot
+        with tempfile.TemporaryDirectory(prefix="mcpcli-discovery-") as temp:
+            w = Workspace(Path(temp) / "workspace", (module,))
+            w.write(module, ".github/hexalith-ci.json", json.dumps(config))
+            w.write(module, ".github/workflows/ci.yml", workflow if isinstance(workflow, str) else json.dumps(workflow))
+            for path, data in files.items():
+                target = w.paths[module] / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if isinstance(data, str):
+                    target.symlink_to(data)
+                else:
+                    target.write_bytes(data)
+            revision = w.commit(w.paths[module])
+            if gitlinks:
+                for path in gitlinks:
+                    git(w.paths[module], "update-index", "--add", "--cacheinfo", "160000", revision, path)
+                git(w.paths[module], "commit", "--quiet", "-m", "fixture gitlinks")
+                revision = git(w.paths[module], "rev-parse", "HEAD")
+            discovery = sc.Discovery(rt.Git(w.paths[module]), revision, module=module)
+            return discovery.discover()
+
+    def test_prepared_actions_retain_exact_source_coverage_through_cutover(self):
+        staged, errors = self.discover(self.snapshot(active=False))
+        self.assertEqual([], errors)
+        for tag in ("v6.11.3", "v6.13.0"):
+            with self.subTest(tag=tag):
+                landed, errors = self.discover(self.snapshot(active=True, tag=tag))
+                self.assertEqual([], errors)
+                self.assertEqual(staged, landed)
+        self.assertTrue({"scripts/product_ci.py", "scripts/helper.py", "tools/live-topology/ci.py",
+                         "tools/live-topology/prepare-ci.sh", "importlib/metadata.py"} <= set(staged))
+        _, errors = self.discover(self.snapshot(active=False), module="Hexalith.Alpha")
+        for role in self.ROLES:
+            self.assertTrue(any(f"/{role}/action.yml:" in item for item in errors), errors)
+
+    def test_split_binding_requires_the_ordered_pinned_linux_caller(self):
+        role = "linux-conformance"
+        name = f"custom-{role}"
+        cases = {
+            "wrong tag": lambda config, workflow, job: job["steps"][0].update(
+                uses="Hexalith/Hexalith.Builds/Github/prepare@v6.11.3"),
+            "mutable tag": lambda config, workflow, job: (
+                config.update(buildsTag="main"),
+                workflow["jobs"]["ci"].update(uses="Hexalith/Hexalith.Builds/.github/workflows/ci.yml@main"),
+                job["steps"][0].update(uses="Hexalith/Hexalith.Builds/Github/prepare@main")),
+            "wrong job name": lambda config, workflow, job: job["steps"][0]["with"].update(
+                {"job-name": "linux-packages"}),
+            "wrong job identifier": lambda config, workflow, job: workflow["jobs"].update(
+                {role: workflow["jobs"].pop(name)}),
+            "wrong config runner": lambda config, workflow, job: config["jobs"][role].update(runner="macos-latest"),
+            "wrong workflow runner": lambda config, workflow, job: job.update({"runs-on": "macos-latest"}),
+            "no local dapr": lambda config, workflow, job: config["jobs"][role]["setup"].pop("dapr"),
+            "no local aspire": lambda config, workflow, job: config["jobs"][role]["setup"].update(aspire=False),
+            "non-boolean local setup": lambda config, workflow, job: config["jobs"][role]["setup"].update(dapr=1),
+            "missing solution config": lambda config, workflow, job: config.pop("solution"),
+            "disabled solution config": lambda config, workflow, job: config.update(solution="none"),
+            "untracked solution": lambda config, workflow, job: config.update(solution="missing.slnx"),
+            "override prepare": lambda config, workflow, job: job["steps"][0]["with"].update(environment="preserve"),
+            "override action": lambda config, workflow, job: job["steps"][1]["env"].update(HEXALITH_CI_PYTHON="tool"),
+            "workflow env": lambda config, workflow, job: workflow.update(env={"BASH_ENV": "tool"}),
+            "job defaults": lambda config, workflow, job: job.update(defaults={"run": {"working-directory": "tests"}}),
+            "reverse steps": lambda config, workflow, job: job["steps"].reverse(),
+            "intervening step": lambda config, workflow, job: job["steps"].insert(1, {"run": "echo missing"}),
+        }
+        for label, change in cases.items():
+            with self.subTest(label=label):
+                config, workflow, files = self.snapshot(active=True)
+                change(config, workflow, workflow["jobs"][name])
+                _, errors = self.discover((config, workflow, files))
+                self.assertTrue(any(f"/{role}/action.yml:" in item and "unproved McpCli" in item
+                                    for item in errors), errors)
+
+    def test_dormant_actions_require_exact_bytes_and_no_competing_callers(self):
+        for active in (False, True):
+            roles = ("after-unit-tests",) if active else self.ROLES
+            for role in roles:
+                with self.subTest(active=active, role=role):
+                    config, workflow, files = self.snapshot(active=active)
+                    files[f".github/actions/{role}/action.yml"] += b"\n# Not the reviewed byte sequence.\n"
+                    _, errors = self.discover((config, workflow, files))
+                    self.assertTrue(any(f"/{role}/action.yml:" in item and "unproved dormant" in item
+                                        for item in errors), errors)
+        for active, caller in ((False, "workflow"), (True, "workflow"), (False, "composite"), (True, "composite")):
+            with self.subTest(active=active, caller=caller):
+                config, workflow, files = self.snapshot(active=active)
+                if caller == "workflow":
+                    files[".github/workflows/other.yaml"] = json.dumps({"jobs": {"other": {"steps": [
+                        {"uses": "./.github/actions/../actions/linux-packages"}]}}}).encode()
+                else:
+                    workflow["jobs"]["wrapper"] = {"steps": [{"uses": "./tools/other"}]}
+                    files["tools/other/action.yaml"] = (
+                        b"runs:\n  using: composite\n  steps:\n    - uses: ./.github/actions/Linux-Packages\n")
+                _, errors = self.discover((config, workflow, files))
+                self.assertTrue(any("/linux-packages/action.yml:" in item and "competing caller" in item
+                                    for item in errors), errors)
+
+    def test_renamed_legacy_hook_still_refuses_a_competing_caller_and_ambiguous_metadata(self):
+        yml = ".github/actions/after-unit-tests/action.yml"
+        renamed = ".github/actions/after-unit-tests/action.yaml"
+        for active in (False, True):
+            with self.subTest(split_active=active):
+                config, workflow, files = self.snapshot(active=active)
+                files[renamed] = files.pop(yml)
+                _, errors = self.discover((config, workflow, files))
+                self.assertEqual([], errors)
+                workflow["jobs"]["second"] = {"steps": [{"uses": "./.github/actions/after-unit-tests"}]}
+                _, errors = self.discover((config, workflow, files))
+                self.assertTrue(any(renamed + ":" in item and "competing caller" in item for item in errors), errors)
+                del workflow["jobs"]["second"]
+                files[yml] = files[renamed]
+                _, errors = self.discover((config, workflow, files))
+                for path in (yml, renamed):
+                    self.assertTrue(any(path + ":" in item and "unproved McpCli" in item for item in errors), errors)
+
+    def test_referenced_aliases_and_self_repository_calls_cannot_hide_a_competing_caller(self):
+        for kind in ("symlink", "gitlink", "ambiguous", "self repository"):
+            with self.subTest(kind=kind):
+                config, workflow, files = self.snapshot(active=True)
+                alias = "tools/alias"
+                target = f"./{alias}"
+                gitlinks = ()
+                reason = "unsafe or ambiguous local action"
+                if kind == "symlink":
+                    files[alias] = "../.github/actions/linux-packages"
+                elif kind == "gitlink":
+                    gitlinks = (alias,)
+                elif kind == "ambiguous":
+                    for extension in ("yml", "yaml"):
+                        files[f"{alias}/action.{extension}"] = b"runs: {using: composite, steps: []}\n"
+                else:
+                    target = "Hexalith/Hexalith.McpCli/.github/actions/linux-packages@" + "a" * 40
+                    reason = "competing caller"
+                workflow["jobs"]["second"] = {"steps": [{"uses": target}]}
+                _, errors = self.discover((config, workflow, files), gitlinks=gitlinks)
+                self.assertTrue(any("/linux-packages/action.yml:" in item and reason in item for item in errors),
+                                errors)
+
+    def test_workflow_keys_and_out_of_scope_manifests_do_not_change_the_caller_proof(self):
+        for active in (False, True):
+            with self.subTest(active=active):
+                config, workflow, files = self.snapshot(active=active)
+                files["tools/unused/action.yml"] = b"fixture: [not a workflow"
+                text = "on : [push]\njobs: " + json.dumps(workflow["jobs"]) + "\n"
+                _, errors = self.discover((config, text, files))
+                self.assertEqual([], errors)
+        path = ".github/workflows/duplicate.yml"
+        files[path] = b"on : [push]\n'on': [pull_request]\njobs: {}\n"
+        with mock.patch.object(sc.Discovery, "blob", autospec=True, side_effect=sc.Discovery.blob) as read:
+            _, errors = self.discover((config, text, files))
+        self.assertTrue(any("unproved McpCli prepared Python callers in " + path in item for item in errors),
+                        errors)
+        self.assertEqual(1, sum(call.args[1] == path for call in read.call_args_list))
+
+    def test_caller_inventory_bounds_referenced_manifests(self):
+        workflow = b"jobs: {job: {steps: [{uses: ./tools/other}]}}\n"
+        files = {".github/workflows/ci.yml": workflow,
+                 "tools/other/action.yml": b"runs: {using: composite, steps: []}\n"}
+        for limit, value, reason in (("MAX_FILES", 1, "selected-file"), ("MAX_BYTES", len(workflow),
+                                                                      "selected-source byte")):
+            with self.subTest(limit=limit), mock.patch(f"scan_discovery.{limit}", value):
+                repo = mock.Mock()
+                repo.items.return_value = {path: ("100644", "blob", "a" * 40) for path in files}
+                repo.blob.side_effect = lambda revision, path: files[path]
+                result = sc.Discovery(repo, "b" * 40, module="Hexalith.McpCli").mcpcli_prepared_callers
+                self.assertIn(reason + " limit exceeded", result[2])
+
+    def test_active_package_and_conformance_commands_require_exact_arguments(self):
+        for role in ("linux-packages", "linux-conformance"):
+            with self.subTest(role=role):
+                config, workflow, files = self.snapshot(active=True)
+                path = f".github/actions/{role}/action.yml"
+                command = f"scripts/product_ci.py {role}\n".encode()
+                self.assertIn(command, files[path])
+                files[path] = files[path].replace(command, command.rstrip() + b" --alternate\n")
+                _, errors = self.discover((config, workflow, files))
+                self.assertTrue(any(path + ":" in item and "unresolved computed command" in item
+                                    for item in errors), errors)
+
+    def test_live_version_guard_must_match_as_a_whole(self):
+        path = ".github/actions/linux-live/action.yml"
+        for before, after in (
+            (b"4.26.0", b"4.26.1"),
+            (b"exit 1", b"exit 0"),
+            (b"      run: |", b"      env: {BASH_ENV: scripts/elsewhere.sh}\n      run: |"),
+            (b"        test -x", b"        bash scripts/elsewhere.sh\n        test -x"),
+        ):
+            with self.subTest(before=before, after=after):
+                config, workflow, files = self.snapshot(active=True)
+                files[path] = files[path].replace(before, after)
+                selected, errors = self.discover((config, workflow, files))
+                self.assertIn("importlib/metadata.py", selected)  # Even unproved calls keep literal coverage.
+                self.assertTrue(any(path + ":" in item and "unresolved computed command" in item
+                                    for item in errors), errors)
+
+
 class TestBoundaryTests(unittest.TestCase):
     """A test source reached only through unittest selection records its unresolved launches."""
 
