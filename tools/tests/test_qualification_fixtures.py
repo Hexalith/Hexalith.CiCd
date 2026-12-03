@@ -7,7 +7,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2] / "tools/qualification"
 FIXTURE_IDENTITIES = {
     'fixtures/deterministic-support.json': '1db3ba09bc31aa8d8e6bf8fbca73116ad81f760c874908d865b3b905b3b979a6',
-    'pre-adoption/eventstore/fixtures/planned-configuration.json': 'b7a6538611813290c1d10286863a47bfee8039d0a6f33028d342e87adce977b0',
+    'pre-adoption/eventstore/fixtures/snapshot-planned-configuration.json': 'b7a6538611813290c1d10286863a47bfee8039d0a6f33028d342e87adce977b0',
     'pre-adoption/folders/fixtures/attempt-1/product-verification.json': 'f1ebb8d194e1fb8e3e53a76970abeb473fed558e32f692f7f1640b186c53605a',
     'pre-adoption/folders/fixtures/attempt-2/product-verification.json': 'd6fdfba8dee398cc02e2484b4b559b0dd4cfa2c6578159975fb3843b40f085b8',
     'pre-adoption/folders/fixtures/attempt-3/product-verification.json': 'd6a1d18ac24ea6863cccadaec1c706badbbb8e3bf10a934ce6faf10d904d64a5',
