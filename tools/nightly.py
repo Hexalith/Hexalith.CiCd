@@ -21,7 +21,14 @@ rt = load("nightly_runtime.py", "_nightly_controller_runtime")
 
 # Controller budgets leave each job its checkout, trailing mint,
 # finalization and upload reserve after the last controller-scheduled work.
-SECONDS = {"dispatch": 170 * 60, "wait": 320 * 60, "publish-ready": 46 * 60}
+SECONDS = {"dispatch": 170 * 60, "wait": 320 * 60, "wait-continuation": 320 * 60, "publish-ready": 46 * 60}
+# Each wait job polls for at most 310 minutes from its own start. The first job
+# reaches every default 300-minute deadline; two jobs (620 minutes) always reach
+# the longest 615-minute horizon, because the continuation starts after the
+# first job's polling ends.
+WAIT_JOB_POLL_SECONDS = 310 * 60
+WAIT_PHASES = ("wait", "wait-continuation")
+UNFINISHED = "release unfinished at wait deadline or interrupted wait"
 DELIVERY_BARRIER_SECONDS = 120 * 60
 DELIVERY_BARRIER_SLICE_SECONDS = 45 * 60
 TARGET_SELECTION_SECONDS = 20
@@ -32,7 +39,9 @@ TARGET_REPORT_RESERVE = 120
 TARGET_DISPATCH_RESERVE = (
     (rt.CAPACITY + 1) * (TARGET_MINT_SECONDS + TARGET_OPERATION_SECONDS) + TARGET_REPORT_RESERVE + 30
 )
-PHASES = {"dispatch": "dispatch", "wait": "wait", "publish-ready": "nightly"}
+PHASES = {"dispatch": "dispatch", "wait": "wait", "wait-continuation": "wait", "publish-ready": "nightly"}
+# Each later job accepts only its immediate predecessor's artifact.
+PREDECESSORS = {"wait": "dispatch", "wait-continuation": "wait", "publish-ready": "wait-continuation"}
 STATUSES = {"queued", "requested", "waiting", "pending", "in_progress", "completed"}
 CONCLUSIONS = {"success", "failure", "neutral", "cancelled", "skipped", "timed_out", "action_required", "stale", "startup_failure"}
 SUPPRESSED = "further orchestration errors suppressed"
@@ -61,6 +70,7 @@ def identity(environment):
 def row(repository):
     return {"repository": repository, "workflow": ".github/workflows/" + ("builds-release.yml" if repository == rt.BUILDS else "release.yml"),
             "deliveredSha": "", "dispatchHead": "", "runId": 0, "runAttempt": 0, "link": "",
+            "hookMinutes": rt.HOOK_DEFAULT_MINUTES,
             "eligibility": "pending", "dispatch": "pending", "status": "", "conclusion": "", "outcome": None,
             "outcomeError": "", "publication": "pending", "verdict": "pending", "reason": ""}
 
@@ -121,8 +131,8 @@ def handoff(api, artifact, predecessor, expected, modules, token):
             or metadata.get("expired") is not False or not isinstance(metadata.get("workflow_run"), dict)
             or metadata["workflow_run"].get("id") != expected["runId"]):
         raise rt.NightlyError("handoff artifact does not belong to this nightly run/phase/attempt")
-    value = api.artifact_member(rt.CICD, metadata, predecessor + ".json", token)
-    return rt.validate_state(value, modules, identity=expected, phase=predecessor)
+    value = api.artifact_member(rt.CICD, metadata, PHASES[predecessor] + ".json", token)
+    return rt.validate_state(value, modules, identity=expected, phase=PHASES[predecessor])
 
 
 def initialize(phase, directory, project, expected, environment, transport, tokens, clock):
@@ -142,7 +152,7 @@ def initialize(phase, directory, project, expected, environment, transport, toke
         fail(state, "nightly initialization did not complete")
         rt.atomic(state_path(directory, phase), state)
         if phase != "dispatch":
-            predecessor = "dispatch" if phase == "wait" else "wait"
+            predecessor = PREDECESSORS[phase]
             try:
                 state = handoff(transport.api, environment.get("NIGHTLY_ARTIFACT_ID", ""), predecessor,
                                 expected, modules, tokens.get("HANDOFF_TOKEN", ""))
@@ -151,7 +161,9 @@ def initialize(phase, directory, project, expected, environment, transport, toke
                 fail(state, "missing or invalid " + predecessor + " handoff: " + str(error))
             state["phase"] = PHASES[phase]
         if phase == "wait":
-            state["wait"] = {"started": started, "deadline": started + 300 * 60}
+            # Only the first wait job starts the aggregate clock; a continuation
+            # inherits it unchanged from the validated handoff.
+            state["wait"] = {"started": started, "deadline": started + rt.wait_horizon(state["targets"])}
         if not state["builds"]["tag"]:
             tag = git.blob(expected["source"], "builds-version").decode("utf-8").strip()
             if not rt.TAG.fullmatch(tag):
@@ -197,6 +209,13 @@ def needs_poll(item):
         item["status"] != "completed" or item["outcome"] is None and not item["outcomeError"])
 
 
+def wait_limit(state, budget):
+    """Polling ends at the aggregate deadline or this wait job's polling window."""
+    if state["wait"] is None:
+        raise rt.NightlyError("aggregate wait clock unavailable; nothing polled")
+    return min(state["wait"]["deadline"], budget.started + WAIT_JOB_POLL_SECONDS)
+
+
 def permit(state, phase, slot, budget, directory, clock):
     budget.check()
     values = {"active": "false"}
@@ -206,9 +225,10 @@ def permit(state, phase, slot, budget, directory, clock):
         item = state["targets"][slot - 1]
         active = (item["eligibility"] == "eligible" and item["dispatch"] == "pending" if phase == "dispatch" else
                   publishable(item))
-    elif phase == "wait":
+    elif phase in WAIT_PHASES:
         pending = [item["repository"] for item in state["targets"] if needs_poll(item)]
-        active = bool(pending) and clock() < state["wait"]["deadline"]
+        now = clock()
+        active = bool(pending) and state["wait"] is not None and now < wait_limit(state, budget)
         values["repositories"] = ",".join(pending)
     else:
         active = not state["errors"] and not (directory / "barrier-cleared").is_file()
@@ -322,6 +342,16 @@ def select(state, transport, directory):
                     left, right = target.items(head, actual).get(actual), cicd.items(accepted, expected).get(expected)
                     if left is None or right is None or left[:2] != right[:2] or target.blob(head, actual) != cicd.blob(accepted, expected):
                         raise rt.NightlyError("live caller differs from delivered state: " + caller)
+                # The hook allowance comes only from the delivered render whose
+                # callers were just byte-verified, never from live module bytes.
+                config = rt.json_read(cicd.blob(accepted, f"rendered/{item['repository']}/.github/hexalith-ci.json"))
+                if not isinstance(config, dict):
+                    raise rt.NightlyError("delivered hexalith-ci.json is not an object")
+                try:
+                    hook = rt.hook_minutes(config.get("nightlyTimeoutMinutes", rt.HOOK_DEFAULT_MINUTES))
+                except rt.NightlyError as error:
+                    raise rt.NightlyError("delivered " + str(error)) from None
+                item["hookMinutes"] = hook
             item["eligibility"] = "eligible"
             values[f"slot_{index:02d}"] = item["repository"]
         except Exception as error:
@@ -424,7 +454,7 @@ def outcome(item, run, transport, token, helpers):
 def poll(state, transport, token, directory, persist, clock, sleep):
     if not token:
         raise rt.NightlyError("poll-scoped App mint unavailable; no stale token reused")
-    limit = min(clock() + 40 * 60, state["wait"]["deadline"])
+    limit = min(clock() + 40 * 60, wait_limit(state, transport.budget))
     transport.budget.deadline = limit
     helpers = transport.cached_helpers(state["builds"]["tag"], state["builds"]["sha"], directory / "trusted")
     unreadable = False
@@ -513,7 +543,7 @@ def target_budget(parent, state, phase, slot):
                      deadline=deadline, clock=parent.clock)
 
 
-def finalize(state, phase, cancelled, summary):
+def finalize(state, phase, cancelled, summary, clock=time.time):
     if cancelled:
         fail(state, "nightly orchestration was cancelled")
     if phase == "dispatch":
@@ -522,10 +552,15 @@ def finalize(state, phase, cancelled, summary):
                 item["dispatch"] = "failed"
                 fail(state, "target dispatch did not complete", item)
         return int(bool(state["errors"] or any(item["dispatch"] == "failed" for item in state["targets"])))
-    if phase == "wait":
+    if phase in WAIT_PHASES:
+        # The first job leaves a still-open aggregate wait to its continuation.
+        # Any job ending at or after the deadline, cancelled or without a
+        # clock, and the continuation always, records unfinished releases once.
+        final = (phase == "wait-continuation" or cancelled or state["wait"] is None
+                 or clock() >= state["wait"]["deadline"])
         for item in state["targets"]:
-            if item["dispatch"] == "dispatched" and item["status"] != "completed":
-                fail(state, "release unfinished at wait deadline or interrupted wait", item)
+            if final and item["dispatch"] == "dispatched" and item["status"] != "completed" and UNFINISHED not in item["reason"]:
+                fail(state, UNFINISHED, item)
         return int(bool(state["errors"]))
     publisher = load("nightly_publish.py", "_nightly_controller_publisher")
     return int(publisher.reduce_report(state, summary))
@@ -616,7 +651,8 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep):
             code = int(not publisher.publish_target(item, helpers, transport, directory / ("publication-" + str(args.slot)),
                                                     budget, tokens.get("TARGET_TOKEN", "")))
         else:
-            code = finalize(state, args.phase, environment.get("NIGHTLY_CANCELLED") == "true", environment.get("GITHUB_STEP_SUMMARY"))
+            code = finalize(state, args.phase, environment.get("NIGHTLY_CANCELLED") == "true",
+                            environment.get("GITHUB_STEP_SUMMARY"), clock)
     except Exception as error:
         if args.operation == "publish" and args.slot is not None and 1 <= args.slot <= len(state["targets"]):
             state["targets"][args.slot - 1].update(publication="failed", reason="publication failed: " + rt.clean(error))

@@ -130,6 +130,14 @@ one independently prepared custom job; its default is 30 and private jobs are
 limited to 180 minutes. Set limits from measured
 workloads. A 360-minute mutation allowance is not evidence of elapsed duration.
 
+The central nightly reads `nightlyTimeoutMinutes` from the delivered render and
+waits `300 + max(0, longest dispatched hook − 45)` minutes for all release runs,
+at most 615 minutes across two bounded wait jobs (see
+[nightly releases](../docs/nightly.md)). Only the hook extends that wait;
+`releaseTimeoutMinutes` does not, so a build that needs more than the default
+wait fails at the deadline. An invalid delivered value fails that module's
+nightly eligibility before dispatch.
+
 For example, a future compatible registration can express isolated product lanes:
 
 ```yaml

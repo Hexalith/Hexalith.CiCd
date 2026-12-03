@@ -765,9 +765,32 @@ def load_helpers(root):
     return SimpleNamespace(root=exported, **modules, **aliases)
 
 ROW_KEYS = frozenset(("repository", "workflow", "deliveredSha", "dispatchHead", "runId", "runAttempt", "link",
-                     "eligibility", "dispatch", "status", "conclusion", "outcome", "outcomeError", "publication",
-                     "verdict", "reason"))
+                     "hookMinutes", "eligibility", "dispatch", "status", "conclusion", "outcome", "outcomeError",
+                     "publication", "verdict", "reason"))
 STATE_KEYS = frozenset(("schema", "phase", "identity", "registry", "builds", "targets", "errors", "wait", "result"))
+# Builds `nightlyTimeoutMinutes`: the release hook allowance, 1-360 minutes,
+# 45 when omitted. Only a longer dispatched hook extends the 300-minute wait.
+HOOK_DEFAULT_MINUTES = 45
+HOOK_MAX_MINUTES = 360
+WAIT_BASE_MINUTES = 300
+
+
+def hook_minutes(value):
+    """Validate one delivered allowance; booleans, floats and strings are refused."""
+    if type(value) is not int or not 1 <= value <= HOOK_MAX_MINUTES:
+        raise NightlyError(f"nightlyTimeoutMinutes must be an integer from 1 to {HOOK_MAX_MINUTES}")
+    return value
+
+
+def wait_horizon(rows):
+    """Aggregate wait seconds: 300 + max(0, longest dispatched hook - 45) minutes.
+
+    Dispatch is final before the first wait job, so every later phase can
+    recompute the same horizon (at most 615 minutes) from its own rows.
+    """
+    longest = max((row["hookMinutes"] for row in rows if row["dispatch"] == "dispatched"),
+                  default=HOOK_DEFAULT_MINUTES)
+    return (WAIT_BASE_MINUTES + max(0, longest - HOOK_DEFAULT_MINUTES)) * 60
 
 
 def _text(value):
@@ -830,6 +853,11 @@ def validate_state(value, modules, identity=None, phase=None):
                 "verdict": {"pending", "pass", "fail", "skip"}}.items():
             if not isinstance(row[field], str) or row[field] not in allowed:
                 raise NightlyError("nightly state verdict/state malformed")
+        hook = row["hookMinutes"]
+        # Builds and rows never selected from a delivered render keep the default.
+        if (type(hook) is not int or not 1 <= hook <= HOOK_MAX_MINUTES
+                or hook != HOOK_DEFAULT_MINUTES and (repository == BUILDS or row["eligibility"] in {"pending", "not-adopted"})):
+            raise NightlyError("nightly state hook allowance malformed")
         if value["phase"] != "nightly" and (row["publication"] != "pending" or row["verdict"] != "pending"):
             raise NightlyError("prepublication state cannot authorize verified publication")
         for field in ("status", "conclusion"):
@@ -851,7 +879,7 @@ def validate_state(value, modules, identity=None, phase=None):
             raise NightlyError("nightly wait clock malformed")
         number(wait["started"], positive=True)
         number(wait["deadline"], positive=True)
-        if wait["deadline"] != wait["started"] + 300 * 60:
+        if wait["deadline"] != wait["started"] + wait_horizon(rows):
             raise NightlyError("nightly aggregate wait deadline mismatch")
     if value["phase"] == "dispatch" and wait is not None:
         raise NightlyError("dispatch state cannot contain a wait deadline")

@@ -35,7 +35,7 @@ jobs:
       - name: Seed conservative state before checkout
         id: seed
         run: >-
-          python3 -I -c "import json,os,pathlib; p=pathlib.Path(os.environ['NIGHTLY_DIRECTORY']); p.mkdir(mode=448,parents=True,exist_ok=True); r={'repository': 'Hexalith.Builds', 'workflow': '.github/workflows/builds-release.yml', 'deliveredSha': '', 'dispatchHead': '', 'runId': 0, 'runAttempt': 0, 'link': '', 'eligibility': 'pending', 'dispatch': 'pending', 'status': '', 'conclusion': '', 'outcome': None, 'outcomeError': '', 'publication': 'pending', 'verdict': 'pending', 'reason': 'checkout or initialization did not complete'}; d={'schema':'hexalith.nightly.v1','phase':'dispatch','identity':{'runId':int(os.environ['GITHUB_RUN_ID']),'attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'source':os.environ['GITHUB_SHA']},'registry':[],'builds':{'tag':'','sha':''},'targets':[r],'errors':['checkout or initialization did not complete'],'wait':None,'result':'pending'}; (p/'dispatch.json').write_text(json.dumps(d)+'\n')"
+          python3 -I -c "import json,os,pathlib; p=pathlib.Path(os.environ['NIGHTLY_DIRECTORY']); p.mkdir(mode=448,parents=True,exist_ok=True); r={'repository': 'Hexalith.Builds', 'workflow': '.github/workflows/builds-release.yml', 'deliveredSha': '', 'dispatchHead': '', 'runId': 0, 'runAttempt': 0, 'link': '', 'hookMinutes': 45, 'eligibility': 'pending', 'dispatch': 'pending', 'status': '', 'conclusion': '', 'outcome': None, 'outcomeError': '', 'publication': 'pending', 'verdict': 'pending', 'reason': 'checkout or initialization did not complete'}; d={'schema':'hexalith.nightly.v1','phase':'dispatch','identity':{'runId':int(os.environ['GITHUB_RUN_ID']),'attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'source':os.environ['GITHUB_SHA']},'registry':[],'builds':{'tag':'','sha':''},'targets':[r],'errors':['checkout or initialization did not complete'],'wait':None,'result':'pending'}; (p/'dispatch.json').write_text(json.dumps(d)+'\n')"
 
       - name: Checkout CiCd controllers
         id: checkout
@@ -663,7 +663,7 @@ jobs:
       - name: Seed conservative state before checkout
         id: seed
         run: >-
-          python3 -I -c "import json,os,pathlib; p=pathlib.Path(os.environ['NIGHTLY_DIRECTORY']); p.mkdir(mode=448,parents=True,exist_ok=True); r={'repository': 'Hexalith.Builds', 'workflow': '.github/workflows/builds-release.yml', 'deliveredSha': '', 'dispatchHead': '', 'runId': 0, 'runAttempt': 0, 'link': '', 'eligibility': 'pending', 'dispatch': 'pending', 'status': '', 'conclusion': '', 'outcome': None, 'outcomeError': '', 'publication': 'pending', 'verdict': 'pending', 'reason': 'checkout or initialization did not complete'}; d={'schema':'hexalith.nightly.v1','phase':'wait','identity':{'runId':int(os.environ['GITHUB_RUN_ID']),'attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'source':os.environ['GITHUB_SHA']},'registry':[],'builds':{'tag':'','sha':''},'targets':[r],'errors':['checkout or initialization did not complete'],'wait':None,'result':'pending'}; (p/'wait.json').write_text(json.dumps(d)+'\n')"
+          python3 -I -c "import json,os,pathlib; p=pathlib.Path(os.environ['NIGHTLY_DIRECTORY']); p.mkdir(mode=448,parents=True,exist_ok=True); r={'repository': 'Hexalith.Builds', 'workflow': '.github/workflows/builds-release.yml', 'deliveredSha': '', 'dispatchHead': '', 'runId': 0, 'runAttempt': 0, 'link': '', 'hookMinutes': 45, 'eligibility': 'pending', 'dispatch': 'pending', 'status': '', 'conclusion': '', 'outcome': None, 'outcomeError': '', 'publication': 'pending', 'verdict': 'pending', 'reason': 'checkout or initialization did not complete'}; d={'schema':'hexalith.nightly.v1','phase':'wait','identity':{'runId':int(os.environ['GITHUB_RUN_ID']),'attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'source':os.environ['GITHUB_SHA']},'registry':[],'builds':{'tag':'','sha':''},'targets':[r],'errors':['checkout or initialization did not complete'],'wait':None,'result':'pending'}; (p/'wait.json').write_text(json.dumps(d)+'\n')"
 
       - name: Checkout CiCd controllers
         id: checkout
@@ -937,8 +937,299 @@ jobs:
           path: ${{ env.NIGHTLY_DIRECTORY }}/wait.json
           if-no-files-found: error
           retention-days: 90
-  publish-ready:
+  wait-continuation:
     needs: wait
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.qualify-bump != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    environment: cicd-app
+    permissions:
+      contents: read
+      actions: read
+    env:
+      NIGHTLY_DIRECTORY: ${{ github.workspace }}-nightly-state-wait-continuation-${{ github.run_id }}-${{ github.run_attempt }}
+    outputs:
+      artifact_id: ${{ steps.state.outputs.artifact-id }}
+    steps:
+      - name: Seed conservative state before checkout
+        id: seed
+        run: >-
+          python3 -I -c "import json,os,pathlib; p=pathlib.Path(os.environ['NIGHTLY_DIRECTORY']); p.mkdir(mode=448,parents=True,exist_ok=True); r={'repository': 'Hexalith.Builds', 'workflow': '.github/workflows/builds-release.yml', 'deliveredSha': '', 'dispatchHead': '', 'runId': 0, 'runAttempt': 0, 'link': '', 'hookMinutes': 45, 'eligibility': 'pending', 'dispatch': 'pending', 'status': '', 'conclusion': '', 'outcome': None, 'outcomeError': '', 'publication': 'pending', 'verdict': 'pending', 'reason': 'checkout or initialization did not complete'}; d={'schema':'hexalith.nightly.v1','phase':'wait','identity':{'runId':int(os.environ['GITHUB_RUN_ID']),'attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'source':os.environ['GITHUB_SHA']},'registry':[],'builds':{'tag':'','sha':''},'targets':[r],'errors':['checkout or initialization did not complete'],'wait':None,'result':'pending'}; (p/'wait.json').write_text(json.dumps(d)+'\n')"
+
+      - name: Checkout CiCd controllers
+        id: checkout
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: false
+          persist-credentials: false
+
+      - name: Initialize conservative wait continuation state
+        id: initialize
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          NIGHTLY_ARTIFACT_ID: ${{ needs.wait.outputs.artifact_id }}
+          HANDOFF_TOKEN: ${{ github.token }}
+        run: python3 -I tools/nightly.py initialize --phase wait-continuation
+      - name: Record continuation poll slice 01 mint boundary
+        id: continue_01_budget
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 -I tools/nightly.py permit --phase wait-continuation
+      - name: Mint continue_01_token App token
+        id: continue_01_token
+        if: ${{ !cancelled() && steps.continue_01_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}
+          owner: Hexalith
+          repositories: ${{ steps.continue_01_budget.outputs.repositories }}
+          skip-token-revoke: true # zizmor: ignore[github-app] AD-7 forbids aged post-job token use; normal one-hour expiry applies
+          permission-actions: read
+
+      - name: Poll release continuation slice 01
+        if: ${{ !cancelled() && steps.continue_01_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        env:
+          POLL_TOKEN: ${{ steps.continue_01_token.outputs.token }}
+          NIGHTLY_MINT_EPOCH: ${{ steps.continue_01_budget.outputs.mint_epoch }}
+        run: python3 -I tools/nightly.py poll --phase wait-continuation
+      - name: Record continuation poll slice 02 mint boundary
+        id: continue_02_budget
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 -I tools/nightly.py permit --phase wait-continuation
+      - name: Mint continue_02_token App token
+        id: continue_02_token
+        if: ${{ !cancelled() && steps.continue_02_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}
+          owner: Hexalith
+          repositories: ${{ steps.continue_02_budget.outputs.repositories }}
+          skip-token-revoke: true # zizmor: ignore[github-app] AD-7 forbids aged post-job token use; normal one-hour expiry applies
+          permission-actions: read
+
+      - name: Poll release continuation slice 02
+        if: ${{ !cancelled() && steps.continue_02_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        env:
+          POLL_TOKEN: ${{ steps.continue_02_token.outputs.token }}
+          NIGHTLY_MINT_EPOCH: ${{ steps.continue_02_budget.outputs.mint_epoch }}
+        run: python3 -I tools/nightly.py poll --phase wait-continuation
+      - name: Record continuation poll slice 03 mint boundary
+        id: continue_03_budget
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 -I tools/nightly.py permit --phase wait-continuation
+      - name: Mint continue_03_token App token
+        id: continue_03_token
+        if: ${{ !cancelled() && steps.continue_03_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}
+          owner: Hexalith
+          repositories: ${{ steps.continue_03_budget.outputs.repositories }}
+          skip-token-revoke: true # zizmor: ignore[github-app] AD-7 forbids aged post-job token use; normal one-hour expiry applies
+          permission-actions: read
+
+      - name: Poll release continuation slice 03
+        if: ${{ !cancelled() && steps.continue_03_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        env:
+          POLL_TOKEN: ${{ steps.continue_03_token.outputs.token }}
+          NIGHTLY_MINT_EPOCH: ${{ steps.continue_03_budget.outputs.mint_epoch }}
+        run: python3 -I tools/nightly.py poll --phase wait-continuation
+      - name: Record continuation poll slice 04 mint boundary
+        id: continue_04_budget
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 -I tools/nightly.py permit --phase wait-continuation
+      - name: Mint continue_04_token App token
+        id: continue_04_token
+        if: ${{ !cancelled() && steps.continue_04_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}
+          owner: Hexalith
+          repositories: ${{ steps.continue_04_budget.outputs.repositories }}
+          skip-token-revoke: true # zizmor: ignore[github-app] AD-7 forbids aged post-job token use; normal one-hour expiry applies
+          permission-actions: read
+
+      - name: Poll release continuation slice 04
+        if: ${{ !cancelled() && steps.continue_04_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        env:
+          POLL_TOKEN: ${{ steps.continue_04_token.outputs.token }}
+          NIGHTLY_MINT_EPOCH: ${{ steps.continue_04_budget.outputs.mint_epoch }}
+        run: python3 -I tools/nightly.py poll --phase wait-continuation
+      - name: Record continuation poll slice 05 mint boundary
+        id: continue_05_budget
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 -I tools/nightly.py permit --phase wait-continuation
+      - name: Mint continue_05_token App token
+        id: continue_05_token
+        if: ${{ !cancelled() && steps.continue_05_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}
+          owner: Hexalith
+          repositories: ${{ steps.continue_05_budget.outputs.repositories }}
+          skip-token-revoke: true # zizmor: ignore[github-app] AD-7 forbids aged post-job token use; normal one-hour expiry applies
+          permission-actions: read
+
+      - name: Poll release continuation slice 05
+        if: ${{ !cancelled() && steps.continue_05_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        env:
+          POLL_TOKEN: ${{ steps.continue_05_token.outputs.token }}
+          NIGHTLY_MINT_EPOCH: ${{ steps.continue_05_budget.outputs.mint_epoch }}
+        run: python3 -I tools/nightly.py poll --phase wait-continuation
+      - name: Record continuation poll slice 06 mint boundary
+        id: continue_06_budget
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 -I tools/nightly.py permit --phase wait-continuation
+      - name: Mint continue_06_token App token
+        id: continue_06_token
+        if: ${{ !cancelled() && steps.continue_06_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}
+          owner: Hexalith
+          repositories: ${{ steps.continue_06_budget.outputs.repositories }}
+          skip-token-revoke: true # zizmor: ignore[github-app] AD-7 forbids aged post-job token use; normal one-hour expiry applies
+          permission-actions: read
+
+      - name: Poll release continuation slice 06
+        if: ${{ !cancelled() && steps.continue_06_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        env:
+          POLL_TOKEN: ${{ steps.continue_06_token.outputs.token }}
+          NIGHTLY_MINT_EPOCH: ${{ steps.continue_06_budget.outputs.mint_epoch }}
+        run: python3 -I tools/nightly.py poll --phase wait-continuation
+      - name: Record continuation poll slice 07 mint boundary
+        id: continue_07_budget
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 -I tools/nightly.py permit --phase wait-continuation
+      - name: Mint continue_07_token App token
+        id: continue_07_token
+        if: ${{ !cancelled() && steps.continue_07_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}
+          owner: Hexalith
+          repositories: ${{ steps.continue_07_budget.outputs.repositories }}
+          skip-token-revoke: true # zizmor: ignore[github-app] AD-7 forbids aged post-job token use; normal one-hour expiry applies
+          permission-actions: read
+
+      - name: Poll release continuation slice 07
+        if: ${{ !cancelled() && steps.continue_07_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        env:
+          POLL_TOKEN: ${{ steps.continue_07_token.outputs.token }}
+          NIGHTLY_MINT_EPOCH: ${{ steps.continue_07_budget.outputs.mint_epoch }}
+        run: python3 -I tools/nightly.py poll --phase wait-continuation
+      - name: Record continuation poll slice 08 mint boundary
+        id: continue_08_budget
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 -I tools/nightly.py permit --phase wait-continuation
+      - name: Mint continue_08_token App token
+        id: continue_08_token
+        if: ${{ !cancelled() && steps.continue_08_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}
+          owner: Hexalith
+          repositories: ${{ steps.continue_08_budget.outputs.repositories }}
+          skip-token-revoke: true # zizmor: ignore[github-app] AD-7 forbids aged post-job token use; normal one-hour expiry applies
+          permission-actions: read
+
+      - name: Poll release continuation slice 08
+        if: ${{ !cancelled() && steps.continue_08_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        env:
+          POLL_TOKEN: ${{ steps.continue_08_token.outputs.token }}
+          NIGHTLY_MINT_EPOCH: ${{ steps.continue_08_budget.outputs.mint_epoch }}
+        run: python3 -I tools/nightly.py poll --phase wait-continuation
+      - name: Record continuation poll slice 09 mint boundary
+        id: continue_09_budget
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 -I tools/nightly.py permit --phase wait-continuation
+      - name: Mint continue_09_token App token
+        id: continue_09_token
+        if: ${{ !cancelled() && steps.continue_09_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}
+          owner: Hexalith
+          repositories: ${{ steps.continue_09_budget.outputs.repositories }}
+          skip-token-revoke: true # zizmor: ignore[github-app] AD-7 forbids aged post-job token use; normal one-hour expiry applies
+          permission-actions: read
+
+      - name: Poll release continuation slice 09
+        if: ${{ !cancelled() && steps.continue_09_budget.outputs.active == 'true' }}
+        continue-on-error: true
+        env:
+          POLL_TOKEN: ${{ steps.continue_09_token.outputs.token }}
+          NIGHTLY_MINT_EPOCH: ${{ steps.continue_09_budget.outputs.mint_epoch }}
+        run: python3 -I tools/nightly.py poll --phase wait-continuation
+      - name: Finalize wait continuation state and verdicts
+        if: ${{ always() }}
+        env:
+          NIGHTLY_CANCELLED: ${{ job.status == 'cancelled' }}
+        run: python3 -I tools/nightly.py finalize --phase wait-continuation
+
+      - name: Report unavailable checkout
+        if: ${{ always() && steps.checkout.outcome != 'success' }}
+        run: >-
+          python3 -I -c "import os,pathlib; p=os.environ.get('GITHUB_STEP_SUMMARY'); pathlib.Path(p).open('a').write('Nightly releases: FAIL — controller checkout unavailable; persisted seed records the orchestration failure.\n') if p else None; raise SystemExit(1)"
+
+      - name: Upload token-free wait continuation state
+        id: state
+        if: ${{ always() }}
+        timeout-minutes: 3
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hexalith-nightly-wait-continuation-${{ github.run_attempt }}
+          path: ${{ env.NIGHTLY_DIRECTORY }}/wait.json
+          if-no-files-found: error
+          retention-days: 90
+  publish-ready:
+    needs: wait-continuation
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.qualify-bump != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -954,7 +1245,7 @@ jobs:
       - name: Seed conservative state before checkout
         id: seed
         run: >-
-          python3 -I -c "import json,os,pathlib; p=pathlib.Path(os.environ['NIGHTLY_DIRECTORY']); p.mkdir(mode=448,parents=True,exist_ok=True); r={'repository': 'Hexalith.Builds', 'workflow': '.github/workflows/builds-release.yml', 'deliveredSha': '', 'dispatchHead': '', 'runId': 0, 'runAttempt': 0, 'link': '', 'eligibility': 'pending', 'dispatch': 'pending', 'status': '', 'conclusion': '', 'outcome': None, 'outcomeError': '', 'publication': 'pending', 'verdict': 'fail', 'reason': 'checkout or initialization did not complete'}; d={'schema':'hexalith.nightly.v1','phase':'nightly','identity':{'runId':int(os.environ['GITHUB_RUN_ID']),'attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'source':os.environ['GITHUB_SHA']},'registry':[],'builds':{'tag':'','sha':''},'targets':[r],'errors':['checkout or initialization did not complete'],'wait':None,'result':'fail'}; (p/'nightly.json').write_text(json.dumps(d)+'\n')"
+          python3 -I -c "import json,os,pathlib; p=pathlib.Path(os.environ['NIGHTLY_DIRECTORY']); p.mkdir(mode=448,parents=True,exist_ok=True); r={'repository': 'Hexalith.Builds', 'workflow': '.github/workflows/builds-release.yml', 'deliveredSha': '', 'dispatchHead': '', 'runId': 0, 'runAttempt': 0, 'link': '', 'hookMinutes': 45, 'eligibility': 'pending', 'dispatch': 'pending', 'status': '', 'conclusion': '', 'outcome': None, 'outcomeError': '', 'publication': 'pending', 'verdict': 'fail', 'reason': 'checkout or initialization did not complete'}; d={'schema':'hexalith.nightly.v1','phase':'nightly','identity':{'runId':int(os.environ['GITHUB_RUN_ID']),'attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'source':os.environ['GITHUB_SHA']},'registry':[],'builds':{'tag':'','sha':''},'targets':[r],'errors':['checkout or initialization did not complete'],'wait':None,'result':'fail'}; (p/'nightly.json').write_text(json.dumps(d)+'\n')"
 
       - name: Checkout CiCd controllers
         id: checkout
@@ -970,7 +1261,7 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         env:
-          NIGHTLY_ARTIFACT_ID: ${{ needs.wait.outputs.artifact_id }}
+          NIGHTLY_ARTIFACT_ID: ${{ needs.wait-continuation.outputs.artifact_id }}
           HANDOFF_TOKEN: ${{ github.token }}
         run: python3 -I tools/nightly.py initialize --phase publish-ready
       - name: Record target 01 mint boundary

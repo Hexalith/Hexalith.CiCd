@@ -4,8 +4,9 @@
 The `nightly` concurrency group queues main runs without cancelling the active
 run; as with any GitHub concurrency group, a newer queued run replaces an older
 pending one. Skipped non-main dispatches use a separate group.
-It executes `dispatch → wait → publish-ready → bump → bump-push → delivery-wait
-→ keepalive`. Release dispatch, release wait, publication and delivery observation
+It executes `dispatch → wait → wait-continuation → publish-ready → bump →
+bump-push → delivery-wait → keepalive`. Release dispatch, release wait,
+publication and delivery observation
 use `cicd-app`. The bump producer uses only a read-only job token. The writer and
 keepalive use their own job tokens. There are no push or pull request triggers.
 
@@ -25,8 +26,16 @@ ref, its current anonymous main snapshot must contain a regular
 `.github/hexalith-ci.json`, and both caller files must have the same bytes and
 file modes as their delivered render. Immutable releases must be confirmed
 enabled. Failed adoption, caller drift or an unreadable setting fails that
-module without blocking healthy siblings. Builds is always a separate target,
-dispatched through `builds-release.yml` without module inputs.
+module without blocking healthy siblings. Dispatch also records each eligible
+module's release hook allowance, `nightlyTimeoutMinutes`, as `hookMinutes`. It
+reads the value only from `rendered/<Repo>/.github/hexalith-ci.json` at the
+delivered commit whose callers it just byte-verified, never from live module
+bytes. An omitted value records the 45-minute default. A value that is not an
+integer from 1 to 360 (for example `0`, `361`, `true`, `"120"` or `120.0`), or
+an unreadable render, fails that module's eligibility before any dispatch. Builds
+is always a separate target,
+dispatched through `builds-release.yml` without module inputs and records 45,
+as does a module that is not adopted.
 
 Every dispatch requests the API's exact created run identity. The controller
 never guesses a latest run or retries an uncertain dispatch. Modules receive
@@ -34,8 +43,32 @@ their pinned `delivered-sha`; their release workflow decides its own kill
 switch, green CI, security gates and release content.
 
 Wait polls those exact repository, caller, main and workflow-dispatch
-identities every 60 seconds. Its one five-hour deadline includes every polling
-slice and mint overhead. Wait ignores same-name artifacts created before the
+identities every 60 seconds. The first wait job starts one aggregate deadline,
+which includes every polling slice and mint overhead in both wait jobs:
+
+```text
+horizon = 300 + max(0, longest dispatched hookMinutes - 45) minutes
+```
+
+Only the hook extends the wait. Without an override the horizon stays 300
+minutes (five hours); ChatBot's 360-minute hook gives the maximum 615 minutes,
+so the hook's extra time is added to the default wait that already covers the
+later version, build, draft and outcome jobs. `releaseTimeoutMinutes` never
+extends the wait: a longer build that misses the deadline fails truthfully.
+Failed or skipped dispatches never extend it. Each wait job polls for at most
+310 minutes from its own start. The first job therefore reaches every default
+deadline. When the deadline is later, it leaves the still-open wait to
+`wait-continuation` without recording a failure. The continuation authenticates
+the first job's handoff, inherits its unchanged `wait.started` and
+`wait.deadline`, and polls only while targets are pending and the deadline has
+not passed. Because it starts after the first job's window, its own window
+always reaches the 615-minute maximum, so one continuation job suffices. With
+the default horizon it mints nothing and passes the state through unchanged.
+The continuation, or a wait job that ends at or after the deadline or is
+cancelled, records `release unfinished at wait deadline or interrupted wait` once
+on each unfinished target. A missing, foreign or invalid continuation handoff
+produces a conservative failed state with no poll mint. Wait ignores same-name
+artifacts created before the
 current attempt started. Each completed attempt must supply exactly one
 `hexalith-release-outcome` artifact. It must be unexpired, identify the
 correlated run and head, and contain only `outcome.json`. Wait checks the run
@@ -58,10 +91,11 @@ publication use one explicitly scoped token per target. The delivery barrier
 uses Actions read on CiCd. A dispatch token has Actions write on its one target,
 plus Administration read on a module for the immutable-release check. Wait uses
 Actions read on only its dispatched repositories. A publication token has
-Contents write, Workflows write and Actions read on its one target. Nine
-possible wait slices last at most 40 minutes each and
-share the aggregate deadline; the ninth keeps the five hours covered when one
-slice's mint fails. Mint epochs are recorded before the mint action;
+Contents write, Workflows write and Actions read on its one target. Each wait
+job has nine possible slices of at most 40 minutes each that share the
+aggregate deadline; eight cover a job's 310-minute window and the ninth keeps it
+covered when one slice's mint fails. Each slice mints a fresh token scoped to
+the targets still pending in that slice. Mint epochs are recorded before the mint action;
 every authenticated operation reserves time before the 50-minute use limit.
 Mint failure never falls back to an older token. `skip-token-revoke: true`
 prevents the action's post-job revocation from using an aged token; unused
@@ -73,20 +107,24 @@ permissions covering Actions read/write, Administration read, Contents write and
 Workflows write. A missing installation or permission fails only the affected
 mint and its target. `cicd-app` must let `main` runs, including scheduled ones,
 start without reviewer approval; otherwise the jobs wait instead of running
-unattended. Job limits are 180 minutes for dispatch, 330 for wait and 55 for
-publication. The dispatch and publication controllers stop scheduling work
-after 170 and 46 minutes respectively, leaving checkout, mint, finalization and
+unattended. Job limits are 180 minutes for dispatch, 330 for each of the two
+wait jobs and 55 for publication, all under GitHub's 6-hour job limit. The
+dispatch, wait and publication controllers stop scheduling work after 170, 320
+and 46 minutes respectively, leaving checkout, mint, finalization and
 upload reserve. No cache, module checkout or
 module code runs in an App job.
 
 The token-free phase artifacts are `hexalith-nightly-dispatch-<attempt>`
-(`dispatch.json`), `hexalith-nightly-wait-<attempt>` (`wait.json`) and
+(`dispatch.json`), `hexalith-nightly-wait-<attempt>` (`wait.json`),
+`hexalith-nightly-wait-continuation-<attempt>` (`wait.json`) and
 `hexalith-nightly-nightly-<attempt>` (`nightly.json`). They are kept for 90 days.
+Each job accepts only its immediate predecessor's artifact name, so
+`publish-ready` refuses the first wait job's artifact.
 Upstream artifact IDs are carried through job outputs; downloads authenticate
 the current nightly run, attempt, source, phase, registry and exact JSON member.
 ZIPs are bounded and read in memory. Tokens and keys never enter these files.
 Missing outputs or downloads produce explicit orchestration failures.
-Dispatch, wait and publish-ready use their existing job token for the Builds
+Dispatch, both wait jobs and publish-ready use their existing job token for the Builds
 release and tag REST checks during initialization. Git object fetches are
 credential-free and must match the verified tag and source identities.
 Terminal JSON API request failures retain bounded, credential-redacted response
@@ -117,8 +155,8 @@ run with observations already available. A fresh manual dispatch, or re-running
 all jobs, dispatches a new set of exact runs; target release workflows retain
 responsibility for safely completing their original drafts. Re-running only
 failed jobs is unsupported: GitHub reuses earlier attempts' job outputs, which
-the attempt-bound handoff refuses, so a rerun of a failed wait or
-publish-ready job fails closed without publishing. The dispatch job is red
+the attempt-bound handoff refuses, so a rerun of a failed wait, wait
+continuation or publish-ready job fails closed without publishing. The dispatch job is red
 whenever any target failed eligibility or dispatch; re-running failed jobs then
 re-runs dispatch and its dependents, which dispatches a fresh set of exact runs
 just like re-running all jobs. Unverified pre-existing publication is never
@@ -271,7 +309,8 @@ is secondary. If Nightly stops and workflows become disabled, the maintainer
 must re-enable them.
 
 New job limits are 55 minutes for bump, 55 for bump-push, 105 for propagation and
-15 for keepalive. Dispatch, release wait and publication use 105/330/55 minutes. Every App
+15 for keepalive. Dispatch, release wait, wait continuation and publication use
+180/330/330/55 minutes. Every App
 mint belongs to its job, records its epoch before the action starts, reserves
 time before the 50-minute use boundary and uses `skip-token-revoke: true`.
 No token is carried through reports or artifacts. Push/qualification observations

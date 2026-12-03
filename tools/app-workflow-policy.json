@@ -1,6 +1,6 @@
 {
   "schema": "hexalith.cicd-app-inventory.v1",
-  "reviewed_revision": "c5b19e8f4c53efce37c2ae1ef82e80ff8978dadd",
+  "reviewed_revision": "4a649b50a90247e18f9f2360fdaa7ce2dc0c99a1",
   "selector_sources": {
     "tools/delivery_bootstrap.py": {
       "sha256": "4432b135997e953c18d86e5ae249fb3fbe28514fcc75ca543847e4b1773b3beb",
@@ -15,12 +15,12 @@
       "bound": "Accepted-source module application; no change to validation verdict or product gates."
     },
     "tools/nightly.py": {
-      "sha256": "e8b0987f2d6d6b777d1e09220dff1a4ed3387b2e816bc923a4049e2fa4b6f5bd",
-      "bound": "At most three CiCd Actions-read barrier slices within two hours. At most 17 committed registry modules plus fixed Builds; slots, polls and handoff inventories validated against those identities."
+      "sha256": "d41a88803982b66dbc18ae00e005547810bf5c780efb79ee651d0de56aa93e22",
+      "bound": "At most three CiCd Actions-read barrier slices within two hours. At most 17 committed registry modules plus fixed Builds; slots, polls and handoff inventories validated against those identities. Hook allowances come only from the byte-verified delivered render (integer 1-360, default 45). Two wait jobs poll at most 310 minutes each, only pending targets, only before the inherited aggregate deadline of 300 + max(0, longest dispatched hook - 45) minutes (maximum 615); each later job accepts only its immediate predecessor's artifact."
     },
     "tools/nightly_runtime.py": {
-      "sha256": "a43f22c3a9509416534830236702aeb0b72a774552b24fd37db3265c239bed46",
-      "bound": "Only CiCd, Builds and validated registered module identities. Publication evidence reads use the selected target scope, controller and token budgets, and credential-free storage redirects. Ordinary artifact ZIPs remain capped at 8 MiB. Original release ZIPs stream to private scratch in at most 1 MiB chunks with a 2 GiB archive limit, bounded ZIP metadata and a 1 MiB manifest limit. The job token is used only for initialization handoffs and fixed, public Builds REST reads. Workflow enable is limited to CiCd's nightly.yml, deliver.yml and scan.yml."
+      "sha256": "6267ccc90d1e2da3441f74116d79a66c7d62faddbbbad1af086ab253cf182a24",
+      "bound": "Only CiCd, Builds and validated registered module identities. Publication evidence reads use the selected target scope, controller and token budgets, and credential-free storage redirects. Ordinary artifact ZIPs remain capped at 8 MiB. Original release ZIPs stream to private scratch in at most 1 MiB chunks with a 2 GiB archive limit, bounded ZIP metadata and a 1 MiB manifest limit. The job token is used only for initialization handoffs and fixed, public Builds REST reads. Workflow enable is limited to CiCd's nightly.yml, deliver.yml and scan.yml. Closed state rows carry hookMinutes (integer 1-360, 45 for Builds and unselected rows); the aggregate wait deadline is recomputed from dispatched rows."
     },
     "tools/nightly_publish.py": {
       "sha256": "f2a4454e333ae4f455d0c78eabbe2c314444c00542e51922224ad15714464665",
@@ -1446,7 +1446,7 @@
             {
               "index": 0,
               "identity": "seed",
-              "sha256": "bf1c027bc112580e40d5cfcadbb73c94c9c091c45f58a46ee846f26a8c20ee4a"
+              "sha256": "a053a85a4fd64b9c3ffe642e0bb5dd0ca3251085f1d6f8eb738c1f813719ed0a"
             },
             {
               "index": 1,
@@ -1885,7 +1885,7 @@
             {
               "index": 0,
               "identity": "seed",
-              "sha256": "33cce48cfe4ada32057697e06af78736d32991b2b2da9c7b698d8b84052399f1"
+              "sha256": "1a5371300659dcfb695596e47eba5e6e6242eb791650ed5e1a1894ce6e68b63d"
             },
             {
               "index": 1,
@@ -2004,9 +2004,323 @@
             }
           ]
         },
-        "publish-ready": {
+        "wait-continuation": {
           "boundary": {
             "needs": "wait",
+            "if": "${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.qualify-bump != true }}",
+            "runs-on": "ubuntu-latest",
+            "timeout-minutes": 330,
+            "environment": "cicd-app",
+            "permissions": {
+              "contents": "read",
+              "actions": "read"
+            },
+            "env": {
+              "NIGHTLY_DIRECTORY": "${{ github.workspace }}-nightly-state-wait-continuation-${{ github.run_id }}-${{ github.run_attempt }}"
+            },
+            "outputs": {
+              "artifact_id": "${{ steps.state.outputs.artifact-id }}"
+            }
+          },
+          "tokens": [
+            {
+              "index": 4,
+              "step": {
+                "name": "Mint continue_01_token App token",
+                "id": "continue_01_token",
+                "if": "${{ !cancelled() && steps.continue_01_budget.outputs.active == 'true' }}",
+                "continue-on-error": true,
+                "timeout-minutes": 1,
+                "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
+                "with": {
+                  "client-id": "${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}",
+                  "private-key": "${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}",
+                  "owner": "Hexalith",
+                  "repositories": "${{ steps.continue_01_budget.outputs.repositories }}",
+                  "skip-token-revoke": true,
+                  "permission-actions": "read"
+                }
+              }
+            },
+            {
+              "index": 7,
+              "step": {
+                "name": "Mint continue_02_token App token",
+                "id": "continue_02_token",
+                "if": "${{ !cancelled() && steps.continue_02_budget.outputs.active == 'true' }}",
+                "continue-on-error": true,
+                "timeout-minutes": 1,
+                "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
+                "with": {
+                  "client-id": "${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}",
+                  "private-key": "${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}",
+                  "owner": "Hexalith",
+                  "repositories": "${{ steps.continue_02_budget.outputs.repositories }}",
+                  "skip-token-revoke": true,
+                  "permission-actions": "read"
+                }
+              }
+            },
+            {
+              "index": 10,
+              "step": {
+                "name": "Mint continue_03_token App token",
+                "id": "continue_03_token",
+                "if": "${{ !cancelled() && steps.continue_03_budget.outputs.active == 'true' }}",
+                "continue-on-error": true,
+                "timeout-minutes": 1,
+                "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
+                "with": {
+                  "client-id": "${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}",
+                  "private-key": "${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}",
+                  "owner": "Hexalith",
+                  "repositories": "${{ steps.continue_03_budget.outputs.repositories }}",
+                  "skip-token-revoke": true,
+                  "permission-actions": "read"
+                }
+              }
+            },
+            {
+              "index": 13,
+              "step": {
+                "name": "Mint continue_04_token App token",
+                "id": "continue_04_token",
+                "if": "${{ !cancelled() && steps.continue_04_budget.outputs.active == 'true' }}",
+                "continue-on-error": true,
+                "timeout-minutes": 1,
+                "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
+                "with": {
+                  "client-id": "${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}",
+                  "private-key": "${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}",
+                  "owner": "Hexalith",
+                  "repositories": "${{ steps.continue_04_budget.outputs.repositories }}",
+                  "skip-token-revoke": true,
+                  "permission-actions": "read"
+                }
+              }
+            },
+            {
+              "index": 16,
+              "step": {
+                "name": "Mint continue_05_token App token",
+                "id": "continue_05_token",
+                "if": "${{ !cancelled() && steps.continue_05_budget.outputs.active == 'true' }}",
+                "continue-on-error": true,
+                "timeout-minutes": 1,
+                "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
+                "with": {
+                  "client-id": "${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}",
+                  "private-key": "${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}",
+                  "owner": "Hexalith",
+                  "repositories": "${{ steps.continue_05_budget.outputs.repositories }}",
+                  "skip-token-revoke": true,
+                  "permission-actions": "read"
+                }
+              }
+            },
+            {
+              "index": 19,
+              "step": {
+                "name": "Mint continue_06_token App token",
+                "id": "continue_06_token",
+                "if": "${{ !cancelled() && steps.continue_06_budget.outputs.active == 'true' }}",
+                "continue-on-error": true,
+                "timeout-minutes": 1,
+                "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
+                "with": {
+                  "client-id": "${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}",
+                  "private-key": "${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}",
+                  "owner": "Hexalith",
+                  "repositories": "${{ steps.continue_06_budget.outputs.repositories }}",
+                  "skip-token-revoke": true,
+                  "permission-actions": "read"
+                }
+              }
+            },
+            {
+              "index": 22,
+              "step": {
+                "name": "Mint continue_07_token App token",
+                "id": "continue_07_token",
+                "if": "${{ !cancelled() && steps.continue_07_budget.outputs.active == 'true' }}",
+                "continue-on-error": true,
+                "timeout-minutes": 1,
+                "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
+                "with": {
+                  "client-id": "${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}",
+                  "private-key": "${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}",
+                  "owner": "Hexalith",
+                  "repositories": "${{ steps.continue_07_budget.outputs.repositories }}",
+                  "skip-token-revoke": true,
+                  "permission-actions": "read"
+                }
+              }
+            },
+            {
+              "index": 25,
+              "step": {
+                "name": "Mint continue_08_token App token",
+                "id": "continue_08_token",
+                "if": "${{ !cancelled() && steps.continue_08_budget.outputs.active == 'true' }}",
+                "continue-on-error": true,
+                "timeout-minutes": 1,
+                "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
+                "with": {
+                  "client-id": "${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}",
+                  "private-key": "${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}",
+                  "owner": "Hexalith",
+                  "repositories": "${{ steps.continue_08_budget.outputs.repositories }}",
+                  "skip-token-revoke": true,
+                  "permission-actions": "read"
+                }
+              }
+            },
+            {
+              "index": 28,
+              "step": {
+                "name": "Mint continue_09_token App token",
+                "id": "continue_09_token",
+                "if": "${{ !cancelled() && steps.continue_09_budget.outputs.active == 'true' }}",
+                "continue-on-error": true,
+                "timeout-minutes": 1,
+                "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
+                "with": {
+                  "client-id": "${{ vars.HEXALITH_CICD_APP_CLIENT_ID }}",
+                  "private-key": "${{ secrets.HEXALITH_CICD_APP_PRIVATE_KEY }}",
+                  "owner": "Hexalith",
+                  "repositories": "${{ steps.continue_09_budget.outputs.repositories }}",
+                  "skip-token-revoke": true,
+                  "permission-actions": "read"
+                }
+              }
+            }
+          ],
+          "context_steps": [
+            {
+              "index": 0,
+              "identity": "seed",
+              "sha256": "1a5371300659dcfb695596e47eba5e6e6242eb791650ed5e1a1894ce6e68b63d"
+            },
+            {
+              "index": 1,
+              "identity": "checkout",
+              "sha256": "35e0dfe364eeb19143878422372ca038ee1ae1cc38a0dc7281da09158fb6a009"
+            },
+            {
+              "index": 2,
+              "identity": "initialize",
+              "sha256": "4cfff676f69a42db587c78eb97c4756c828e2849bb23dcb0441bc555dd510346"
+            },
+            {
+              "index": 3,
+              "identity": "continue_01_budget",
+              "sha256": "fedec738b47a7ba993936e145fdcbeb4db70ce360105563860de2743ac094d6c"
+            },
+            {
+              "index": 5,
+              "identity": "Poll release continuation slice 01",
+              "sha256": "8fa8b81dcf00ef6bab293f5d3a343ec926cb3c468a0bad3f42bcd34213efc359"
+            },
+            {
+              "index": 6,
+              "identity": "continue_02_budget",
+              "sha256": "bb23dd80f738eaa02d494d7ba86b2eb0cdd0d1f6bdd6159526590d4b60167cd1"
+            },
+            {
+              "index": 8,
+              "identity": "Poll release continuation slice 02",
+              "sha256": "60faeb66e2d882e4d5d78987e2ddae7758ca4c19cc30599fb324da64892371ec"
+            },
+            {
+              "index": 9,
+              "identity": "continue_03_budget",
+              "sha256": "69a385812f10f19573e20ba0264f064f74c193f695862fbc89e30c31b41f0bb4"
+            },
+            {
+              "index": 11,
+              "identity": "Poll release continuation slice 03",
+              "sha256": "df040b7236985a04f428dd1c589b9075550cb8b49981355c4e739ee5ad18004e"
+            },
+            {
+              "index": 12,
+              "identity": "continue_04_budget",
+              "sha256": "6c331f5711560bcc765e771a10ddb81501a4bb5945fadc4b9eb721b5e8453651"
+            },
+            {
+              "index": 14,
+              "identity": "Poll release continuation slice 04",
+              "sha256": "03c1bf7179085ed735ca1571cc777b4607b0d9d7744f6723ef11a61bb450c16b"
+            },
+            {
+              "index": 15,
+              "identity": "continue_05_budget",
+              "sha256": "f9269d1dd3384045587744a70d690cdfc94c1a11313cc7effeec8f2ae0cb8679"
+            },
+            {
+              "index": 17,
+              "identity": "Poll release continuation slice 05",
+              "sha256": "a33e08df0424ce22255970cdaecf85aff73d9bdd2ca6c43694a8f9391358dfe2"
+            },
+            {
+              "index": 18,
+              "identity": "continue_06_budget",
+              "sha256": "cfd93995317c2cd13ae4cd5849e0db725f96f258926dc7099d115cfa9e2fd56a"
+            },
+            {
+              "index": 20,
+              "identity": "Poll release continuation slice 06",
+              "sha256": "09fb3a8c73a64c4b630846d86c1145f2ecdc48f7a8dbe443741745fc92d6b396"
+            },
+            {
+              "index": 21,
+              "identity": "continue_07_budget",
+              "sha256": "30c8aeeafa5eb379ab6beedf7c9ba86f2a69071cc7fce46dd29fb9d73a77fd9b"
+            },
+            {
+              "index": 23,
+              "identity": "Poll release continuation slice 07",
+              "sha256": "e7abadada8d74c83ee14672e09bdf51f3f42b13cdabb907ee155aa068c50ac85"
+            },
+            {
+              "index": 24,
+              "identity": "continue_08_budget",
+              "sha256": "eda7b8e8c0255e1838ecea35d1427de6ba7d4a7fea0277644327f285ce8b983a"
+            },
+            {
+              "index": 26,
+              "identity": "Poll release continuation slice 08",
+              "sha256": "ad2d243357ee5889b7056917a3e5b1e1c8c17f40e7d39fb3227162746b31e1c4"
+            },
+            {
+              "index": 27,
+              "identity": "continue_09_budget",
+              "sha256": "629b354563444a2f3d8dbf4c7dcc981db521087192d8eeda2b8ea32b2d50d115"
+            },
+            {
+              "index": 29,
+              "identity": "Poll release continuation slice 09",
+              "sha256": "0a6d35f92baf3c099858f928f8fbcaed8baa228ec08e38309f2e383c82cd7813"
+            },
+            {
+              "index": 30,
+              "identity": "Finalize wait continuation state and verdicts",
+              "sha256": "96e0f01ed66f5c325c738ffabac54b671484efd306c9153236cad9d7207a9f13"
+            },
+            {
+              "index": 31,
+              "identity": "Report unavailable checkout",
+              "sha256": "902122186cc766c7f70a023482be7d66b85c8a15c4913922fbe26391aaae7354"
+            },
+            {
+              "index": 32,
+              "identity": "state",
+              "sha256": "e3b6545274a0f0f01cfd9e7b8f001b0acefd2418ee386103db4788007ca29770"
+            }
+          ]
+        },
+        "publish-ready": {
+          "boundary": {
+            "needs": "wait-continuation",
             "if": "${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.qualify-bump != true }}",
             "runs-on": "ubuntu-latest",
             "timeout-minutes": 55,
@@ -2406,7 +2720,7 @@
             {
               "index": 0,
               "identity": "seed",
-              "sha256": "1e6d5b36c9861382449f9e8c08e2336a05a3b8fc93d5ad8dddd8d9c6d4dad2b0"
+              "sha256": "70918478e02a396073d7f8169cbcaee5518743009b30de60bcdf60b6585601b2"
             },
             {
               "index": 1,
@@ -2416,7 +2730,7 @@
             {
               "index": 2,
               "identity": "initialize",
-              "sha256": "99a865898159f63c29111612d1ad13ab68cf2f31e7d5f325a870e7c6ad938595"
+              "sha256": "c3d9c700d7e58d3901e8465ba37149b75bde947fc286e1ca78e4ae934023f9bd"
             },
             {
               "index": 3,

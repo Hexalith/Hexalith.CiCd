@@ -1,7 +1,7 @@
 # CiCd App source inventory and hosted reconciliation
 
-The reviewed source contains seven App-consuming workflows, ten privileged jobs
-and 78 token-mint steps. The package visibility matrix executes its
+The reviewed source contains seven App-consuming workflows, eleven privileged jobs
+and 87 token-mint steps. The package visibility matrix executes its
 single mint once for each of two fixed owners. All tokens name owner `Hexalith`.
 The [reviewed policy](../tools/app-workflow-policy.json) records each exact job,
 condition, environment, token step, action pin, repository selection and requested
@@ -13,6 +13,7 @@ and owner retirement decisions have separate evidence below.
 | `deliver.yml` | `deliver` | 19 | CiCd: Contents/Workflows write, Actions read; 17 module slots: Contents/Workflows write and conditional Administration read; manual Projects catalog: Contents/Workflows write |
 | `nightly.yml` | `dispatch` | 21 | Three CiCd barrier mints with Actions read. 18 target slots with Actions write and Administration read except for Builds. |
 | `nightly.yml` | `wait` | 9 | Pending dispatched targets: Actions read |
+| `nightly.yml` | `wait-continuation` | 9 | Pending dispatched targets while the inherited aggregate deadline is open (only when a dispatched hook allowance extends it): Actions read |
 | `nightly.yml` | `publish-ready` | 18 | One successful target per slot: Contents/Workflows write, Actions read |
 | `nightly.yml` | `delivery-wait` | 4 | CiCd and authorized module delivery targets: Actions read |
 | `qualify-package-owner-access.yml` | `qualify` | 1 | One fixed matrix owner, EventStore or Projects: Contents read |
@@ -71,7 +72,8 @@ Dynamic selectors retain their existing limits:
   module names. Administration read is requested only for candidate registry checks.
 - Nightly selects at most 17 committed registered modules plus fixed Builds,
   giving 18 target slots. State and handoffs are validated against that inventory.
-  Poll tokens cover only pending targets. Publishing selects successful targets.
+  Poll tokens cover only pending targets, in both wait jobs, and only before the
+  aggregate deadline recomputed from the delivered hook allowances. Publishing selects successful targets.
 - Delivery propagation reads CiCd plus at most 17 modules from the confirmed
   bump registry and independently validated delivered refs.
 - The four prerequisite profiles are `eventstore-publisher`, `projects-publisher`,

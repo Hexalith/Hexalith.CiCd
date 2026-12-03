@@ -25,6 +25,7 @@ NIGHTLY_WORKFLOW = ROOT / ".github/workflows/nightly.yml"
 SCAN_WORKFLOW = ROOT / ".github/workflows/scan.yml"
 TOKENS = ("CICD_TOKEN", "TARGET_TOKEN", "POLL_TOKEN", "HANDOFF_TOKEN", "MODULE_TOKEN", "NIGHTLY_MINT_EPOCH",
           "GITHUB_TOKEN", "GH_TOKEN", "NODE_AUTH_TOKEN", "NPM_TOKEN")
+LONG_HOOK = '{"accepted":true,"nightlyTimeoutMinutes":360}\n'
 
 
 def artifact_path(inputs, workspace):
@@ -155,7 +156,7 @@ class Workflow(Expressions):
                             raise AssertionError("implicit scope or aged post-job revocation")
                         # The action ignores empty permission inputs.
                         permissions = {key: value for key, value in inputs.items() if key.startswith("permission-") and value}
-                        if phase == "wait":
+                        if phase in ("wait", "wait-continuation"):
                             if permissions != {"permission-actions": "read"}:
                                 raise AssertionError("wait token is not read-only")
                         elif phase == "publish-ready":
@@ -273,8 +274,8 @@ class ArtifactPathWorkflowTests(unittest.TestCase):
                 self.assertNotIn("include-hidden-files", inputs)
                 uploads.extend((phase, path) for path in paths)
         self.assertEqual({phase for phase, _ in uploads}, set(jobs))
-        self.assertEqual(len(uploads), 10)
-        self.assertEqual(len({path for _, path in uploads}), 10)
+        self.assertEqual(len(uploads), 11)
+        self.assertEqual(len({path for _, path in uploads}), 11)
 
     def test_upload_boundary_rejects_parent_current_hidden_and_relative_paths(self):
         checkout = "/runner/work/Repo/Repo"
@@ -288,10 +289,12 @@ class ArtifactPathWorkflowTests(unittest.TestCase):
 
 
 class NightlyWorkflowTests(unittest.TestCase):
-    def fixture(self, modules=("Hexalith.Alpha", "Hexalith.Beta")):
+    def fixture(self, modules=("Hexalith.Alpha", "Hexalith.Beta"), allowances=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         workspace = Workspace(Path(temporary.name) / "workspace", modules)
+        if allowances:
+            workspace.allowances(allowances)
         for repository in modules:
             workspace.ref(repository)
         return workspace
@@ -309,7 +312,7 @@ class NightlyWorkflowTests(unittest.TestCase):
                                      "nightly" if ref == "refs/heads/main" else "nightly-skipped-" + ref)
                 if ref != "refs/heads/main": self.assertFalse(workflow.mints)
                 elif result == "success":
-                    self.assertEqual(list(workflow.results), ["dispatch", "wait", "publish-ready"])
+                    self.assertEqual(list(workflow.results), ["dispatch", "wait", "wait-continuation", "publish-ready"])
                     self.assertEqual(workflow.uploads[-1][1]["result"], "pass")
 
     def test_all_17_modules_and_builds_keep_slot_scopes_and_inputs(self):
@@ -374,9 +377,9 @@ class NightlyWorkflowTests(unittest.TestCase):
         self.assertTrue(all(item["authorization"] for item in requests))
         builds_reads = [item for item in requests if item["authorization"] == "Bearer inert-handoff-token"
                         and item["path"].startswith("/repos/Hexalith/Hexalith.Builds/")]
-        self.assertEqual(len(builds_reads), 12)
+        self.assertEqual(len(builds_reads), 16)
         self.assertTrue(all(item["method"] == "GET" for item in builds_reads))
-        self.assertEqual(sum(item["path"].endswith("/releases/tags/" + TAG) for item in builds_reads), 3)
+        self.assertEqual(sum(item["path"].endswith("/releases/tags/" + TAG) for item in builds_reads), 4)
 
     def test_delivery_barrier_limits_mints_and_blocks_dispatch_on_failure(self):
         endpoint = "/repos/Hexalith/Hexalith.CiCd/actions/workflows/deliver.yml/runs?branch=main&status=in_progress&per_page=100&page=1"
@@ -430,7 +433,7 @@ class NightlyWorkflowTests(unittest.TestCase):
     def test_mint_failure_and_failed_upstream_still_collect_and_finalize(self):
         workflow = Workflow(self.fixture(), mint_fail=("Hexalith.Alpha",))
         self.assertEqual(workflow.execute(), "failure")
-        self.assertEqual(len(workflow.uploads), 3)
+        self.assertEqual(len(workflow.uploads), 4)
         report = workflow.uploads[-1][1]
         self.assertEqual([row["verdict"] for row in report["targets"]], ["fail", "pass", "pass"])
         self.assertEqual(workflow.results["dispatch"], "failure")
@@ -477,6 +480,71 @@ class NightlyWorkflowTests(unittest.TestCase):
         # Over five fake hours of polling still leaves checkout/mint/upload reserve.
         self.assertGreaterEqual(workflow.elapsed["wait"], 300 * 60)
         self.assertLess(workflow.elapsed["wait"] + 7 * 60, 330 * 60)
+        # A default horizon leaves the continuation nothing to mint or change.
+        self.assertFalse([mint for mint in workflow.mints if mint[0] == "wait-continuation"])
+        wait_report, continuation = (value for phase, value in workflow.uploads if phase in controller.WAIT_PHASES)
+        self.assertEqual(continuation, wait_report)
+        self.assertEqual(report["targets"][0]["reason"], controller.UNFINISHED)
+
+    def test_long_hook_wait_spans_two_bounded_jobs_with_fresh_mints(self):
+        for finished in (True, False):
+            with self.subTest(finished=finished):
+                workspace = self.fixture(allowances={"Hexalith.Alpha": LONG_HOOK})
+                # Alpha's release needs 600 of the 615 minutes, or never finishes.
+                workspace.config["pending_until"] = {"Hexalith.Alpha": workspace.clock() + (
+                    600 * 60 if finished else 24 * 3600)}
+                workflow = Workflow(workspace)
+                self.assertEqual(workflow.execute(), "success" if finished else "failure")
+                report = workflow.uploads[-1][1]
+                self.assertEqual(report["wait"]["deadline"] - report["wait"]["started"], 615 * 60)
+                self.assertEqual([row["hookMinutes"] for row in report["targets"]], [360, 45, 45])
+                self.assertEqual([row["verdict"] for row in report["targets"]],
+                                 ["pass" if finished else "fail", "pass", "pass"])
+                if not finished:
+                    self.assertEqual(report["targets"][0]["reason"], controller.UNFINISHED)
+                    self.assertEqual(workflow.results["wait-continuation"], "success")
+                polls = [item for item in workflow.commands if item[0] in controller.WAIT_PHASES and item[1] == "poll"]
+                self.assertEqual({item[0] for item in polls}, set(controller.WAIT_PHASES))
+                # Every poll uses its own job's fresh mint, well inside 50 minutes.
+                self.assertTrue(all(started - float(epoch) < 3000 for _, _, _, started, epoch, _ in polls))
+                requests = [json.loads(line) for line in Path(workspace.config["requests"]).read_text().splitlines()]
+                minted = {f"Bearer inert-{phase}-{identifier}": at for phase, identifier, at, _ in workflow.mints}
+                reads = [item for item in requests if item["authorization"] in minted
+                         and item["authorization"].startswith("Bearer inert-wait-")]
+                self.assertTrue(reads)
+                self.assertTrue(all(item["at"] - minted[item["authorization"]] < 50 * 60 - 30 for item in reads))
+                scopes = {inputs["repositories"] for phase, _, _, inputs in workflow.mints if phase == "wait-continuation"}
+                self.assertEqual(scopes, {"Hexalith.Alpha"})
+                for phase in controller.WAIT_PHASES:
+                    self.assertLessEqual(sum(mint[0] == phase for mint in workflow.mints), 9)
+                    self.assertLess(workflow.elapsed[phase] + 7 * 60, 330 * 60)
+                    self.assertLess(workflow.document["jobs"][phase]["timeout-minutes"], 360)
+                self.assertLessEqual(sum(workflow.elapsed[phase] for phase in controller.WAIT_PHASES),
+                                     615 * 60 + 2 * 60)
+
+    def temporary(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        return Path(temporary.name)
+
+    def test_every_seed_row_keeps_the_closed_row_contract(self):
+        runtime = controller.rt
+        for phase, job in yaml.safe_load(NIGHTLY_WORKFLOW.read_bytes())["jobs"].items():
+            seeds = [step for step in job["steps"] if step.get("id") == "seed"]
+            if phase not in controller.SECONDS:
+                continue
+            with self.subTest(phase=phase):
+                [seed] = seeds
+                directory = self.temporary() / "seed"
+                environment = {"NIGHTLY_DIRECTORY": str(directory), "GITHUB_RUN_ID": "101", "GITHUB_RUN_ATTEMPT": "1",
+                               "GITHUB_SHA": "a" * 40, "PATH": "/usr/bin:/bin"}
+                subprocess.run([sys.executable, *shlex.split(seed["run"])[1:]], env=environment, check=True)
+                [path] = directory.iterdir()
+                self.assertEqual(path.name, controller.PHASES[phase] + ".json")
+                value = json.loads(path.read_bytes())
+                self.assertEqual(set(value), runtime.STATE_KEYS)
+                self.assertEqual([set(row) for row in value["targets"]], [runtime.ROW_KEYS])
+                self.assertEqual(value["targets"][0]["hookMinutes"], runtime.HOOK_DEFAULT_MINUTES)
 
     def test_job_timeouts_cover_controller_budgets_and_unmetered_step_limits(self):
         for phase, job in yaml.safe_load((ROOT / ".github/workflows/nightly.yml").read_bytes())["jobs"].items():
@@ -511,28 +579,37 @@ class NightlyWorkflowTests(unittest.TestCase):
                 workflow.execute()
                 self.assertTrue(workflow.cancelled)
                 self.assertEqual(workflow.results["wait"], "skipped")
+                self.assertEqual(workflow.results["wait-continuation"], "skipped")
                 self.assertEqual(workflow.results["publish-ready"], "skipped")
                 self.assertEqual(len(workflow.uploads), 1)
                 self.assertTrue(workflow.uploads[0][1]["errors"])
                 self.assertFalse(Path(workflow.w.config["dispatches"]).exists())
 
     def test_cancel_in_wait_or_publish_ready_stops_later_mints_and_publication_but_uploads(self):
-        for phase, after, uploads in (("wait", "poll_01_budget", 2), ("publish-ready", "target_01_token", 3)):
+        for phase, after, uploads in (("wait", "poll_01_budget", 2), ("wait-continuation", "continue_01_budget", 3),
+                                      ("publish-ready", "target_01_token", 4)):
             with self.subTest(phase=phase, after=after):
-                workspace = self.fixture()
+                workspace = self.fixture(allowances={"Hexalith.Alpha": LONG_HOOK} if phase == "wait-continuation" else None)
                 workspace.ready("Hexalith.Alpha")
                 workspace.ready("Hexalith.Beta", release_id=881, producer_id=11, artifact_id=21)
+                if phase == "wait-continuation":
+                    # Alpha is still running when the continuation records its first mint boundary.
+                    workspace.config["pending_until"] = {"Hexalith.Alpha": workspace.clock() + 400 * 60}
                 workflow = Workflow(workspace, cancel_after=(phase, after))
                 workflow.execute()
                 self.assertTrue(workflow.cancelled)
+                if phase == "wait-continuation":
+                    self.assertEqual(workflow.uploads[-1][1]["targets"][0]["status"], "in_progress")
+                    self.assertEqual(workflow.uploads[-1][1]["targets"][0]["reason"], controller.UNFINISHED)
                 self.assertFalse(Path(workspace.config["publications"]).exists())
                 # The harness refuses any mint action after cancellation.
                 self.assertEqual([item[1] for item in workflow.mints if item[0] == phase],
-                                 [] if phase == "wait" else ["target_01_token"])
-                self.assertEqual([item[0] for item in workflow.uploads], ["dispatch", "wait", "publish-ready"][:uploads])
+                                 ["target_01_token"] if phase == "publish-ready" else [])
+                self.assertEqual([item[0] for item in workflow.uploads],
+                                 ["dispatch", "wait", "wait-continuation", "publish-ready"][:uploads])
                 final = workflow.uploads[-1][1]
                 self.assertIn("nightly orchestration was cancelled", final["errors"])
-                if phase == "wait":
+                if phase != "publish-ready":
                     self.assertEqual(workflow.results["publish-ready"], "skipped")
                     self.assertTrue(all(row["runId"] for row in final["targets"]))
                 else:
@@ -1028,7 +1105,7 @@ class PostReleaseWorkflowTests(unittest.TestCase):
 
     def test_exact_job_timeouts_and_controller_surface(self):
         document = yaml.safe_load((ROOT / ".github/workflows/nightly.yml").read_bytes())
-        expected = {"dispatch": 180, "wait": 330, "publish-ready": 55,
+        expected = {"dispatch": 180, "wait": 330, "wait-continuation": 330, "publish-ready": 55,
                     "bump": 55, "bump-push": 55, "delivery-wait": 105, "keepalive": 15}
         self.assertEqual({phase: job["timeout-minutes"] for phase, job in document["jobs"].items()}, expected)
         self.assertEqual(yaml.safe_load(SCAN_WORKFLOW.read_bytes())["jobs"]["scan"]["timeout-minutes"], 55)

@@ -23,6 +23,9 @@ NOW = 1_795_000_000.0
 STAMP = "2026-11-14T02:17:00Z"
 RELEASE_FIXTURE = {"tag": "v6.7.0", "commit": "763fc0e937413cb44e533391e573c43640263b40"}
 TAG, RELEASE = RELEASE_FIXTURE["tag"], RELEASE_FIXTURE["commit"]
+# Controller phase -> local state file stem (tools/nightly.py PHASES).
+STATE_FILES = {"wait-continuation": "wait", "publish-ready": "nightly"}
+ARTIFACT_IDS = {"dispatch": 7001, "wait": 7002, "wait-continuation": 7003}
 
 
 def zip_document(member, document):
@@ -142,13 +145,14 @@ class Workspace(DeliveryWorkspace):
 
     def state(self, phase="dispatch"):
         directory = self.root / ("nightly-" + phase)
-        return json.loads((directory / (("nightly" if phase == "publish-ready" else phase) + ".json")).read_bytes())
+        return json.loads((directory / (STATE_FILES.get(phase, phase) + ".json")).read_bytes())
 
     def artifact(self, phase, identity=None):
-        identity = identity or (7001 if phase == "dispatch" else 7002)
+        identity = identity or ARTIFACT_IDS.get(phase, 7009)
         directory = self.root / ("nightly-" + phase)
-        path = directory / (phase + ".json")
-        payload = zip_document(phase + ".json", json.loads(path.read_bytes()))
+        member = STATE_FILES.get(phase, phase) + ".json"
+        path = directory / member
+        payload = zip_document(member, json.loads(path.read_bytes()))
         archive = self.root / (phase + ".zip")
         archive.write_bytes(payload)
         self.config["handoffs"][str(identity)] = {"path": str(archive), "metadata": metadata(
@@ -197,9 +201,35 @@ class Workspace(DeliveryWorkspace):
             "version": version, "outcome": "ready", "draftId": release_id, "lastTag": last_tag}
         return live
 
+    def allowances(self, documents):
+        """Commit raw delivered hexalith-ci.json render text per module.
+
+        Call before ref() and initialization: the delivered refs and the
+        nightly source both move to the new candidate commit.
+        """
+        for repository, text in documents.items():
+            (self.candidate / "rendered" / repository / ".github/hexalith-ci.json").write_text(text)
+        self.accepted = self.commit()
+        return self.accepted
+
     def next_phase(self, phase, artifact_id):
         self.directory = self.root / ("nightly-" + phase)
         return self.call("initialize", phase=phase, NIGHTLY_ARTIFACT_ID=artifact_id)
+
+    def continue_wait(self, *, poll=False):
+        """Hand the first wait job's state through its continuation job.
+
+        Returns the continuation artifact that publish-ready accepts.
+        """
+        self.next_phase("wait-continuation", self.artifact("wait"))
+        while poll:
+            self.outputs.unlink(missing_ok=True)
+            self.call("permit", phase="wait-continuation")
+            if "active=true" not in self.outputs.read_text().splitlines():
+                break
+            self.call("poll", phase="wait-continuation", NIGHTLY_MINT_EPOCH=str(self.clock()))
+        self.call("finalize", phase="wait-continuation")
+        return self.artifact("wait-continuation")
 
 
 def fixture_transport(rt, config):
@@ -350,6 +380,10 @@ def fixture_transport(rt, config):
                 if repository in config["status_fail"]:
                     return 403, {}
                 status = "in_progress" if repository in config["pending"] else "completed"
+                # A long release finishes at a fixed fake-clock instant.
+                until = config.get("pending_until", {}).get(repository)
+                if until is not None and json.loads((Path(config["requests"]).parent / "clock.json").read_bytes()) < until:
+                    status = "in_progress"
                 return 200, {"id": identity, "repository": {"full_name": "Hexalith/" + repository},
                     "path": ".github/workflows/" + ("builds-release.yml" if repository == rt.BUILDS else "release.yml"),
                     "event": "workflow_dispatch", "head_branch": "main", "head_sha": source,

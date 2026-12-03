@@ -38,6 +38,22 @@ The human chose to build items 4–5 only after deciding ChatBot's product scope
 because ChatBot's required release cases cannot pass yet. See
 [story 19 blockers](../specs/spec-cicd/evidence/19/blockers-20261118.json).
 
+## Status, 2026-12-03 (story 29-3)
+
+Items 4–5 are implemented locally by story `29-3`, based on CiCd
+`4a649b50a90247e18f9f2360fdaa7ce2dc0c99a1`. They are **not shipped** until that
+change is merged to CiCd `main`. Dispatch records each eligible module's
+delivered `nightlyTimeoutMinutes` as `hookMinutes`. An invalid value fails that
+module's eligibility before dispatch. The first wait job sets one aggregate
+deadline of `300 + max(0, longest dispatched hookMinutes − 45)` minutes, at most
+615. A bounded `wait-continuation` job (330 minutes, nine fresh read-only poll
+mints) inherits that deadline from the authenticated handoff and keeps polling.
+`publish-ready` reads only the continuation's handoff. Only the hook extends the
+wait (human decision, 2026-12-03); `releaseTimeoutMinutes` does not. See
+[docs/nightly.md](../../docs/nightly.md) and
+[setup/README.md](../../setup/README.md). The prerequisite as a whole still
+needs that merge, and story 19 keeps its other blockers.
+
 ## Current evidence (2026-11-16)
 
 - Builds `v6.0.6` resolves to `fdda17c0a4538b0f7c99f813c20ca24b49006530`.

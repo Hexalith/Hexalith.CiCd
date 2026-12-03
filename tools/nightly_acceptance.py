@@ -65,8 +65,8 @@ GAPS_PATH = "tools/scan-coverage-gaps.json"
 # allowed row values), not imported: this tool runs under ``python3 -I``.
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}\Z")
 ROW_KEYS = frozenset(("repository", "workflow", "deliveredSha", "dispatchHead", "runId", "runAttempt", "link",
-                      "eligibility", "dispatch", "status", "conclusion", "outcome", "outcomeError", "publication",
-                      "verdict", "reason"))
+                      "hookMinutes", "eligibility", "dispatch", "status", "conclusion", "outcome", "outcomeError",
+                      "publication", "verdict", "reason"))
 STATE_KEYS = frozenset(("schema", "phase", "identity", "registry", "builds", "targets", "errors", "wait", "result"))
 ROW_VALUES = {"eligibility": {"pending", "eligible", "not-adopted", "failed"},
               "dispatch": {"pending", "dispatched", "failed", "skipped"},
@@ -411,6 +411,8 @@ def row_problems(row):
             problems.append(field + " is malformed")
     if not problems and row["link"] != (run_link(row["repository"], row["runId"]) if row["runId"] else ""):
         problems.append("run link does not match runId")
+    if type(row["hookMinutes"]) is not int or not 1 <= row["hookMinutes"] <= 360:
+        problems.append("hookMinutes is malformed")
     for field, allowed in ROW_VALUES.items():
         if not isinstance(row[field], str) or row[field] not in allowed:
             problems.append(field + " is malformed")

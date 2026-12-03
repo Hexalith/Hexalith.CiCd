@@ -32,7 +32,7 @@ CREATED = "2026-11-18T08:05:35Z"
 NOW = datetime(2026, 11, 18, 12, 0, tzinfo=timezone.utc).timestamp()
 MODULES = ("Hexalith.Alpha", "Hexalith.Beta", "Hexalith.Gamma")
 API = "repos/Hexalith/Hexalith.CiCd/"
-JOBS = ("dispatch", "wait", "publish-ready", "scan", "bump", "bump-push", "delivery-wait", "keepalive")
+JOBS = ("dispatch", "wait", "wait-continuation", "publish-ready", "scan", "bump", "bump-push", "delivery-wait", "keepalive")
 
 
 def zip_bytes(members):
@@ -178,7 +178,7 @@ class World:
         run_id = 7000 + index
         return {"repository": module, "workflow": workflow, "deliveredSha": SOURCE, "dispatchHead": head(module),
                 "runId": run_id, "runAttempt": 1,
-                "link": f"https://github.com/Hexalith/{module}/actions/runs/{run_id}",
+                "link": f"https://github.com/Hexalith/{module}/actions/runs/{run_id}", "hookMinutes": 45,
                 "eligibility": "eligible", "dispatch": "dispatched", "status": "completed", "conclusion": "success",
                 "outcome": {"schema": "hexalith.release-outcome.v1", "sha": head(module), "outcome": "published",
                             "version": "1.2.3"},
@@ -684,7 +684,11 @@ class ModuleVerdictTests(Harness):
                                                         link="", deliveredSha="", dispatchHead=""), "not-adopted"),
                  "outcome for another source": (lambda row: row["outcome"].update(sha="f" * 40),
                                                 "not the dispatched head"),
-                 "malformed row": (lambda row: row.update(verdict="green"), "nightly row: verdict is malformed")}
+                 "malformed row": (lambda row: row.update(verdict="green"), "nightly row: verdict is malformed"),
+                 "malformed hook allowance": (lambda row: row.update(hookMinutes=361),
+                                              "nightly row: hookMinutes is malformed"),
+                 "boolean hook allowance": (lambda row: row.update(hookMinutes=True),
+                                            "nightly row: hookMinutes is malformed")}
         for name, (change, message) in cases.items():
             with self.subTest(case=name):
                 world = World()

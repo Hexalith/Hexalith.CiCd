@@ -84,7 +84,7 @@ class PublicationFixture:
         self.set_original_inventory()
         self.run = {"repository": self.repository, "workflow": self.workflow, "deliveredSha": "b" * 40,
                     "dispatchHead": self.head, "runId": 99, "runAttempt": 1,
-                    "link": "https://github.com/Hexalith/" + self.repository + "/actions/runs/99",
+                    "link": "https://github.com/Hexalith/" + self.repository + "/actions/runs/99", "hookMinutes": 45,
                     "eligibility": "eligible", "dispatch": "dispatched", "status": "completed", "conclusion": "success",
                     "outcome": {"schema": "hexalith.release-outcome.v1", "sha": self.sha, "version": "1.1.0",
                                 "outcome": "ready", "draftId": 88, "lastTag": "v1.0.0"},
@@ -662,7 +662,9 @@ class TestNightlyPublication(unittest.TestCase):
         git(project, "commit", "--quiet", "-m", "Fixture")
         expected = {"runId": 100, "attempt": 2, "source": git(project, "rev-parse", "HEAD").decode().strip()}
         handoff = controller.initial(expected, ["Hexalith.Alpha"])
-        handoff.update(phase="wait", wait={"started": 1000, "deadline": 19000})
+        # A dispatched 360-minute hook extends the inherited horizon to 615 minutes.
+        handoff.update(phase="wait", wait={"started": 1000, "deadline": 1000 + 615 * 60})
+        handoff["targets"][0]["hookMinutes"] = 360
         handoff["builds"] = {"tag": BUILDS_TAG, "sha": self.helpers.source}
         for index, row in enumerate(handoff["targets"]):
             row.update(eligibility="eligible", dispatch="dispatched", status="completed", conclusion="success",
@@ -673,7 +675,7 @@ class TestNightlyPublication(unittest.TestCase):
         handoff["targets"][0]["outcome"] = {"outcome": "published", "hostile": True}
         class HandoffApi:
             def get(self, path, token):
-                return {"id": 123, "name": "hexalith-nightly-wait-2", "expired": False,
+                return {"id": 123, "name": "hexalith-nightly-wait-continuation-2", "expired": False,
                         "workflow_run": {"id": 100}}
 
             def artifact_member(self, repository, metadata, member, token):

@@ -19,10 +19,12 @@ controller = load(ROOT / "tools/nightly.py", "_nightly_controller_tests")
 
 
 class NightlyControllerTests(unittest.TestCase):
-    def fixture(self, modules=("Hexalith.Alpha", "Hexalith.Beta")):
+    def fixture(self, modules=("Hexalith.Alpha", "Hexalith.Beta"), allowances=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         workspace = Workspace(Path(temporary.name) / "workspace", modules)
+        if allowances:
+            workspace.allowances(allowances)
         for repository in modules:
             workspace.ref(repository)
         self.assertEqual(workspace.call("initialize"), 0)
@@ -379,7 +381,7 @@ class NightlyControllerTests(unittest.TestCase):
         workspace.next_phase("wait", workspace.artifact("dispatch"))
         self.assertEqual(workspace.call("poll", phase="wait"), 0)
         workspace.call("finalize", phase="wait")
-        workspace.next_phase("publish-ready", workspace.artifact("wait"))
+        workspace.next_phase("publish-ready", workspace.continue_wait())
         workspace.config["delays"] = {"GET /repos/Hexalith/Hexalith.Alpha/releases?per_page=100&page=1": 90}
         # A failed publication slot step is red in Actions; a published one is green.
         self.assertEqual(workspace.call("publish", phase="publish-ready", slot=1), 1)
@@ -408,7 +410,7 @@ class NightlyControllerTests(unittest.TestCase):
         self.assertEqual(recovered["outcome"]["outcome"], "nothing")
         self.assertEqual((recovered["status"], recovered["runAttempt"]), ("completed", 1))
         workspace.call("finalize", phase="wait")
-        workspace.next_phase("publish-ready", workspace.artifact("wait"))
+        workspace.next_phase("publish-ready", workspace.continue_wait())
         self.assertEqual(workspace.call("finalize", phase="publish-ready"), 1)
         self.assertEqual([item["verdict"] for item in workspace.state("publish-ready")["targets"]], ["fail", "pass"])
         writes = [json.loads(line) for line in Path(workspace.config["dispatches"]).read_text().splitlines()]
@@ -426,7 +428,7 @@ class NightlyControllerTests(unittest.TestCase):
         self.assertEqual(workspace.state("wait")["targets"][0]["outcome"]["outcome"], "ready")
         workspace.call("finalize", phase="wait")
         workspace.outputs.unlink(missing_ok=True)
-        workspace.next_phase("publish-ready", workspace.artifact("wait"))
+        workspace.next_phase("publish-ready", workspace.continue_wait())
         self.assertEqual(workspace.outputs.read_text(), "")
         workspace.call("permit", phase="publish-ready", slot=1)
         self.assertEqual(workspace.outputs.read_text(), "active=false\n")
@@ -505,9 +507,11 @@ class NightlyControllerTests(unittest.TestCase):
         self.assertEqual(workspace.call("poll", phase="wait"), 0)
         self.assertEqual(workspace.state("wait")["targets"][0]["outcome"]["outcome"], "ready")
         workspace.call("finalize", phase="wait")
+        handoff = workspace.continue_wait()
+        self.assertFalse(workspace.state("wait-continuation")["errors"])
         workspace.outputs.unlink(missing_ok=True)
         workspace.config["bad_release"] = True
-        workspace.next_phase("publish-ready", workspace.artifact("wait"))
+        workspace.next_phase("publish-ready", handoff)
         self.assertNotIn("slot_", workspace.outputs.read_text() if workspace.outputs.exists() else "")
         workspace.outputs.unlink(missing_ok=True)
         workspace.call("permit", phase="publish-ready", slot=1)
@@ -528,7 +532,7 @@ class NightlyControllerTests(unittest.TestCase):
         item = workspace.state("wait")["targets"][0]
         self.assertEqual((item["outcome"]["sha"], item["outcomeError"]), (older, ""))
         workspace.call("finalize", phase="wait")
-        workspace.next_phase("publish-ready", workspace.artifact("wait"))
+        workspace.next_phase("publish-ready", workspace.continue_wait())
         self.assertEqual(workspace.call("finalize", phase="publish-ready"), 0)
         self.assertEqual([row["verdict"] for row in workspace.state("publish-ready")["targets"]], ["pass", "pass"])
 
@@ -763,6 +767,257 @@ class NightlyControllerTests(unittest.TestCase):
         workspace.next_phase("publish-ready", "")
         self.assertEqual(workspace.call("finalize", phase="publish-ready"), 1)
         self.assertIn("Nightly releases: FAIL", (workspace.root / "summary.md").read_text())
+
+
+class WaitContinuationTests(unittest.TestCase):
+    """Story 29-3: hook allowances, the derived horizon and the continuation job."""
+
+    MINUTES = 60
+    LONG = '{"accepted":true,"nightlyTimeoutMinutes":360}\n'
+
+    def fixture(self, modules=("Hexalith.Alpha", "Hexalith.Beta"), allowances=None):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        workspace = Workspace(Path(temporary.name) / "workspace", modules)
+        if allowances:
+            workspace.allowances(allowances)
+        for repository in modules:
+            workspace.ref(repository)
+        self.assertEqual(workspace.call("initialize"), 0)
+        return workspace
+
+    def dispatch(self, workspace):
+        return NightlyControllerTests.dispatch(self, workspace)
+
+    def slices(self, workspace, phase, between=None):
+        """Run the job's nine permit/poll slices exactly as nightly.yml sequences them."""
+        polls = []
+        for index in range(9):
+            if between:
+                between(index)
+            workspace.outputs.unlink(missing_ok=True)
+            self.assertEqual(workspace.call("permit", phase=phase), 0)
+            values = dict(line.split("=", 1) for line in workspace.outputs.read_text().splitlines())
+            if values["active"] != "true":
+                continue
+            epoch = float(values["mint_epoch"])
+            started = workspace.clock()
+            self.assertEqual(workspace.call("poll", phase=phase, NIGHTLY_MINT_EPOCH=values["mint_epoch"]), 0)
+            polls.append((epoch, started, workspace.clock(), values["repositories"]))
+        return polls
+
+    def requests(self, workspace):
+        return [json.loads(line) for line in Path(workspace.config["requests"]).read_text().splitlines()]
+
+    def test_delivered_allowance_sets_horizon_and_builds_or_unadopted_keep_default(self):
+        workspace = self.fixture(allowances={"Hexalith.Alpha": self.LONG})
+        state = self.dispatch(workspace)
+        self.assertEqual([row["hookMinutes"] for row in state["targets"]], [360, 45, 45])
+        self.assertEqual([row["dispatch"] for row in state["targets"]], ["dispatched"] * 3)
+        workspace.next_phase("wait", workspace.artifact("dispatch"))
+        clock = workspace.state("wait")["wait"]
+        self.assertEqual(clock["deadline"] - clock["started"], (300 + 360 - 45) * self.MINUTES)
+        # Without its delivered ref the same render never extends the deadline.
+        workspace = self.fixture(allowances={"Hexalith.Alpha": self.LONG})
+        git(workspace.remote, "update-ref", "-d", "refs/heads/delivered/Hexalith.Alpha")
+        state = self.dispatch(workspace)
+        self.assertEqual([(row["eligibility"], row["hookMinutes"]) for row in state["targets"]],
+                         [("not-adopted", 45), ("eligible", 45), ("eligible", 45)])
+        workspace.next_phase("wait", workspace.artifact("dispatch"))
+        clock = workspace.state("wait")["wait"]
+        self.assertEqual(clock["deadline"] - clock["started"], 300 * self.MINUTES)
+
+    def test_invalid_allowance_fails_only_that_module_before_dispatch(self):
+        for raw in ("0", "361", "true", '"120"', "120.0", "1e2", "null"):
+            with self.subTest(raw=raw):
+                workspace = self.fixture(allowances={
+                    "Hexalith.Alpha": '{"accepted":true,"nightlyTimeoutMinutes":' + raw + "}\n",
+                    "Hexalith.Beta": '{"accepted":true,"nightlyTimeoutMinutes":200}\n'})
+                state = self.dispatch(workspace)
+                alpha, beta, builds = state["targets"]
+                self.assertEqual((alpha["eligibility"], alpha["dispatch"], alpha["runId"], alpha["hookMinutes"]),
+                                 ("failed", "failed", 0, 45))
+                self.assertIn("eligibility failed: delivered nightlyTimeoutMinutes must be an integer", alpha["reason"])
+                self.assertEqual((beta["dispatch"], beta["hookMinutes"]), ("dispatched", 200))
+                self.assertEqual(builds["dispatch"], "dispatched")
+                writes = [json.loads(line)["repository"] for line in Path(workspace.config["dispatches"]).read_text().splitlines()]
+                self.assertEqual(writes, ["Hexalith.Beta", "Hexalith.Builds"])
+                workspace.next_phase("wait", workspace.artifact("dispatch"))
+                clock = workspace.state("wait")["wait"]
+                self.assertEqual(clock["deadline"] - clock["started"], (300 + 200 - 45) * self.MINUTES)
+        workspace = self.fixture(("Hexalith.Alpha",), allowances={"Hexalith.Alpha": "[360]\n"})
+        self.assertEqual(workspace.call("barrier"), 0)
+        self.assertEqual(workspace.call("select"), 0)
+        alpha = workspace.state()["targets"][0]
+        self.assertEqual(alpha["eligibility"], "failed")
+        self.assertIn("not an object", alpha["reason"])
+
+    def test_long_hook_continues_with_fresh_bounded_slices_until_completion(self):
+        workspace = self.fixture(allowances={"Hexalith.Alpha": self.LONG})
+        self.dispatch(workspace)
+        workspace.config["pending"] = ["Hexalith.Alpha"]
+        workspace.next_phase("wait", workspace.artifact("dispatch"))
+        clock = workspace.state("wait")["wait"]
+        first = self.slices(workspace, "wait")
+        # The first job polls its 310-minute window, then leaves the open wait
+        # to its continuation without recording an untruthful deadline failure.
+        self.assertEqual(len(first), 8)
+        self.assertEqual(workspace.clock(), clock["started"] + 310 * self.MINUTES)
+        self.assertEqual(workspace.call("finalize", phase="wait"), 0)
+        first_state = workspace.state("wait")
+        self.assertEqual(first_state["targets"][0]["reason"], "")
+        workspace.next_phase("wait-continuation", workspace.artifact("wait"))
+        continuation = workspace.state("wait-continuation")
+        self.assertEqual(continuation["wait"], clock)
+        self.assertEqual(continuation["phase"], "wait")
+        def complete(index):
+            if index == 3:
+                workspace.config["pending"] = []
+        second = self.slices(workspace, "wait-continuation", complete)
+        self.assertEqual(len(second), 4)
+        self.assertLess(workspace.clock(), clock["deadline"])
+        # Each slice's fresh mint is scoped to the targets still pending then.
+        self.assertEqual(first[0][3], "Hexalith.Alpha,Hexalith.Beta,Hexalith.Builds")
+        for epoch, started, ended, repositories in first + second:
+            self.assertEqual(epoch, started)
+            self.assertLessEqual(ended - epoch, 40 * self.MINUTES)
+        self.assertEqual({item[3] for item in first[1:] + second}, {"Hexalith.Alpha"})
+        polls = [item for item in self.requests(workspace) if item["path"].endswith("/actions/runs/1001")
+                 and item["authorization"] == "Bearer inert-poll-token"]
+        self.assertTrue(all(any(epoch <= item["at"] < epoch + 3000 for epoch, _, _, _ in first + second) for item in polls))
+        self.assertEqual(workspace.call("finalize", phase="wait-continuation"), 0)
+        final = workspace.state("wait-continuation")
+        self.assertEqual(final["targets"][0]["outcome"]["outcome"], "nothing")
+        workspace.next_phase("publish-ready", workspace.artifact("wait-continuation"))
+        self.assertEqual(workspace.call("finalize", phase="publish-ready"), 0)
+        self.assertEqual([row["verdict"] for row in workspace.state("publish-ready")["targets"]], ["pass"] * 3)
+
+    def test_long_hook_unfinished_at_extended_deadline_fails_only_that_module(self):
+        workspace = self.fixture(allowances={"Hexalith.Alpha": self.LONG})
+        self.dispatch(workspace)
+        workspace.config["pending"] = ["Hexalith.Alpha"]
+        workspace.next_phase("wait", workspace.artifact("dispatch"))
+        deadline = workspace.state("wait")["wait"]["deadline"]
+        self.slices(workspace, "wait")
+        self.assertEqual(workspace.call("finalize", phase="wait"), 0)
+        workspace.next_phase("wait-continuation", workspace.artifact("wait"))
+        second = self.slices(workspace, "wait-continuation")
+        self.assertEqual(len(second), 8)
+        self.assertEqual(workspace.clock(), deadline)
+        self.assertEqual(workspace.call("finalize", phase="wait-continuation"), 0)
+        alpha = workspace.state("wait-continuation")["targets"][0]
+        self.assertEqual(alpha["reason"], controller.UNFINISHED)
+        workspace.next_phase("publish-ready", workspace.artifact("wait-continuation"))
+        self.assertEqual(workspace.call("finalize", phase="publish-ready"), 1)
+        report = workspace.state("publish-ready")
+        self.assertEqual(report["result"], "fail")
+        self.assertEqual([(row["verdict"], row["reason"]) for row in report["targets"]],
+                         [("fail", controller.UNFINISHED), ("pass", "release workflow succeeded"),
+                          ("pass", "release workflow succeeded")])
+
+    def test_default_continuation_mints_nothing_and_passes_state_through(self):
+        for pending in ((), ("Hexalith.Builds",)):
+            with self.subTest(pending=pending):
+                workspace = self.fixture(())
+                self.dispatch(workspace)
+                workspace.config["pending"] = list(pending)
+                workspace.next_phase("wait", workspace.artifact("dispatch"))
+                clock = workspace.state("wait")["wait"]
+                self.assertEqual(clock["deadline"] - clock["started"], 300 * self.MINUTES)
+                self.slices(workspace, "wait")
+                if pending:
+                    self.assertEqual(workspace.clock(), clock["deadline"])
+                self.assertEqual(workspace.call("finalize", phase="wait"), 0)
+                first = workspace.state("wait")
+                if pending:
+                    self.assertEqual(first["targets"][0]["reason"], controller.UNFINISHED)
+                before = len(self.requests(workspace))
+                workspace.next_phase("wait-continuation", workspace.artifact("wait"))
+                self.assertEqual(self.slices(workspace, "wait-continuation"), [])
+                self.assertEqual(workspace.call("finalize", phase="wait-continuation"), 0)
+                self.assertEqual(workspace.state("wait-continuation"), first)
+                # Only the job token's handoff and public Builds reads occurred.
+                self.assertTrue(all(item["authorization"] == "Bearer inert-handoff-token"
+                                    for item in self.requests(workspace)[before:]))
+                workspace.next_phase("publish-ready", workspace.artifact("wait-continuation"))
+                self.assertEqual(workspace.call("finalize", phase="publish-ready"), 1 if pending else 0)
+
+    def test_missing_foreign_or_invalid_continuation_handoff_is_failed_without_polling(self):
+        for mutation in ("missing", "foreign", "attempt", "deadline", "phase"):
+            with self.subTest(mutation=mutation):
+                workspace = self.fixture(())
+                self.dispatch(workspace)
+                workspace.config["pending"] = ["Hexalith.Builds"]
+                workspace.next_phase("wait", workspace.artifact("dispatch"))
+                workspace.call("finalize", phase="wait")
+                path = workspace.directory / "wait.json"
+                value = json.loads(path.read_bytes())
+                if mutation == "attempt": value["identity"]["attempt"] = 2
+                elif mutation == "deadline": value["wait"]["deadline"] += 60
+                elif mutation == "phase": value["phase"] = "dispatch"
+                path.write_text(json.dumps(value))
+                if mutation == "missing":
+                    artifact = ""
+                elif mutation == "foreign":
+                    artifact = workspace.artifact("dispatch")
+                else:
+                    artifact = workspace.artifact("wait")
+                before = len(self.requests(workspace))
+                self.assertEqual(workspace.next_phase("wait-continuation", artifact), 0)
+                state = workspace.state("wait-continuation")
+                self.assertIn("missing or invalid wait handoff", " ".join(state["errors"]))
+                self.assertIsNone(state["wait"])
+                self.assertEqual(state["targets"][0]["runId"], 0)
+                self.assertEqual(self.slices(workspace, "wait-continuation"), [])
+                self.assertEqual(workspace.call("finalize", phase="wait-continuation"), 1)
+                self.assertFalse(any(item["authorization"] == "Bearer inert-poll-token"
+                                     for item in self.requests(workspace)[before:]))
+                workspace.next_phase("publish-ready", workspace.artifact("wait-continuation"))
+                self.assertEqual(workspace.call("finalize", phase="publish-ready"), 1)
+                self.assertEqual(workspace.state("publish-ready")["result"], "fail")
+
+    def test_publish_ready_refuses_the_first_wait_artifact(self):
+        workspace = self.fixture(())
+        self.dispatch(workspace)
+        workspace.next_phase("wait", workspace.artifact("dispatch"))
+        self.assertEqual(workspace.call("poll", phase="wait"), 0)
+        workspace.call("finalize", phase="wait")
+        workspace.next_phase("publish-ready", workspace.artifact("wait"))
+        state = workspace.state("publish-ready")
+        self.assertIn("missing or invalid wait-continuation handoff", " ".join(state["errors"]))
+        self.assertEqual(workspace.call("finalize", phase="publish-ready"), 1)
+
+    def test_cancelled_continuation_suppresses_operations_and_records_failure(self):
+        workspace = self.fixture(allowances={"Hexalith.Alpha": self.LONG})
+        self.dispatch(workspace)
+        workspace.config["pending"] = ["Hexalith.Alpha"]
+        workspace.next_phase("wait", workspace.artifact("dispatch"))
+        self.slices(workspace, "wait")
+        workspace.call("finalize", phase="wait")
+        workspace.next_phase("wait-continuation", workspace.artifact("wait"))
+        workspace.outputs.unlink(missing_ok=True)
+        self.assertEqual(workspace.call("permit", phase="wait-continuation", NIGHTLY_CANCELLED="true"), 1)
+        self.assertNotIn("active=true", workspace.outputs.read_text())
+        self.assertEqual(workspace.call("poll", phase="wait-continuation", NIGHTLY_CANCELLED="true"), 1)
+        self.assertEqual(workspace.call("finalize", phase="wait-continuation", NIGHTLY_CANCELLED="true"), 1)
+        state = workspace.state("wait-continuation")
+        self.assertIn("nightly orchestration was cancelled", state["errors"])
+        self.assertEqual(state["targets"][0]["reason"], controller.UNFINISHED)
+        self.assertEqual(state["targets"][0]["status"], "in_progress")
+
+    def test_horizon_never_needs_more_than_one_continuation(self):
+        rt = controller.rt
+        rows = [{"hookMinutes": rt.HOOK_MAX_MINUTES, "dispatch": "dispatched"},
+                {"hookMinutes": 1, "dispatch": "dispatched"}]
+        self.assertEqual(rt.wait_horizon(rows), 615 * self.MINUTES)
+        self.assertEqual(rt.wait_horizon(rows[1:]), 300 * self.MINUTES)
+        self.assertEqual(rt.wait_horizon([rows[0] | {"dispatch": "failed"}]), 300 * self.MINUTES)
+        # The continuation starts after the first job's 310-minute window, so its
+        # own window always reaches the longest deadline: two wait jobs suffice.
+        self.assertLessEqual(rt.wait_horizon(rows), 2 * controller.WAIT_JOB_POLL_SECONDS)
+        self.assertLessEqual(300 * self.MINUTES, controller.WAIT_JOB_POLL_SECONDS)
+        self.assertLess(controller.WAIT_JOB_POLL_SECONDS, controller.SECONDS["wait"])
+        self.assertEqual(controller.SECONDS["wait"], controller.SECONDS["wait-continuation"])
 
 
 if __name__ == "__main__":

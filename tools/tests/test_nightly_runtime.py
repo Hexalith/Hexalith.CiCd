@@ -34,7 +34,7 @@ def state(modules=("Hexalith.Alpha",)):
     for repository in [*modules, rt.BUILDS]:
         rows.append({"repository": repository, "workflow": ".github/workflows/" + (
             "builds-release.yml" if repository == rt.BUILDS else "release.yml"), "deliveredSha": "", "dispatchHead": "",
-            "runId": 0, "runAttempt": 0, "link": "", "eligibility": "pending", "dispatch": "pending", "status": "",
+            "runId": 0, "runAttempt": 0, "link": "", "hookMinutes": 45, "eligibility": "pending", "dispatch": "pending", "status": "",
             "conclusion": "", "outcome": None, "outcomeError": "", "publication": "pending", "verdict": "pending", "reason": ""})
     return {"schema": rt.SCHEMA, "phase": "dispatch", "identity": {"runId": 101, "attempt": 1, "source": "a" * 40},
             "registry": list(modules), "builds": {"tag": TAG, "sha": RELEASE}, "targets": rows, "errors": [],
@@ -907,6 +907,53 @@ class RuntimeTests(unittest.TestCase):
         changed["wait"]["deadline"] += 1
         with self.assertRaises(rt.NightlyError):
             rt.validate_state(changed, original["registry"])
+
+    def test_hook_allowance_is_closed_and_recomputes_the_wait_deadline(self):
+        value = state(("Hexalith.Alpha", "Hexalith.Beta"))
+        value.update(phase="wait", wait={"started": 1000, "deadline": 1000 + 615 * 60})
+        alpha, beta, _ = value["targets"]
+        for index, row in enumerate((alpha, beta), 1):
+            row.update(eligibility="eligible", dispatch="dispatched", dispatchHead="b" * 40, runId=index,
+                       runAttempt=1, link=rt.run_link(row["repository"], index), status="in_progress")
+        alpha["hookMinutes"], beta["hookMinutes"] = 360, 120
+        rt.validate_state(value, value["registry"])
+        # Only the longest dispatched hook beyond 45 minutes extends 300 minutes.
+        for hooks, failed, minutes in (((45, 45), None, 300), ((46, 1), None, 301), ((1, 120), None, 375),
+                                       ((360, 200), "Hexalith.Alpha", 455), ((360, 360), "both", 300)):
+            with self.subTest(hooks=hooks, failed=failed):
+                changed = deepcopy(value)
+                rows = changed["targets"]
+                rows[0]["hookMinutes"], rows[1]["hookMinutes"] = hooks
+                for row in rows[:2]:
+                    if failed in ("both", row["repository"]):
+                        row.update(eligibility="failed", dispatch="failed", status="")
+                changed["wait"]["deadline"] = 1000 + minutes * 60
+                self.assertEqual(rt.wait_horizon(rows), minutes * 60)
+                rt.validate_state(changed, changed["registry"])
+                changed["wait"]["deadline"] = 1000 + (minutes + 1) * 60
+                with self.assertRaisesRegex(rt.NightlyError, "wait deadline mismatch"):
+                    rt.validate_state(changed, changed["registry"])
+        for replacement in (0, 361, -1, True, False, None, "45", 45.0, [45]):
+            with self.subTest(replacement=replacement):
+                changed = deepcopy(value)
+                changed["targets"][0]["hookMinutes"] = replacement
+                with self.assertRaisesRegex(rt.NightlyError, "hook allowance malformed"):
+                    rt.validate_state(changed, changed["registry"])
+        # Builds and rows never read from a delivered render keep the default.
+        for index, eligibility, dispatch in ((2, "pending", "pending"), (0, "pending", "pending"),
+                                             (0, "not-adopted", "skipped")):
+            with self.subTest(index=index, eligibility=eligibility):
+                changed = deepcopy(value)
+                changed["targets"][index].update(hookMinutes=200, eligibility=eligibility, dispatch=dispatch,
+                                                 status="", runId=0, runAttempt=0, link="", dispatchHead="")
+                with self.assertRaisesRegex(rt.NightlyError, "hook allowance malformed"):
+                    rt.validate_state(changed, changed["registry"])
+        self.assertIn("hookMinutes", rt.ROW_KEYS)
+        for raw in (1, 45, 360):
+            self.assertEqual(rt.hook_minutes(raw), raw)
+        for raw in (0, 361, True, "120", 120.0, None):
+            with self.subTest(raw=raw), self.assertRaisesRegex(rt.NightlyError, "integer from 1 to 360"):
+                rt.hook_minutes(raw)
 
     def test_wait_handoff_requires_clock_and_complete_dispatched_identities(self):
         value = state()
