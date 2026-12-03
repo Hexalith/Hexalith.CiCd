@@ -1,0 +1,134 @@
+{
+  "recorded_at": "2026-12-03T11:10:00Z",
+  "decision": "Story 29-3 shipped on CiCd main (Delivery run 47085356165 succeeded), ../chatbot-story-19-cutover was rebased onto live ChatBot origin/main 111a109144674eb46d2be5331c9455dcc80fe56d preserving its new DirectOwnerIngressShouldRefuseWithoutWritingInRealDaprTopology live test, and all 51 CiCd scan_discovery errors in .github/actions/** were eliminated (0 errors, 0 observations, 0 coverage gaps). Story 19 remains blocked on AD-21 maintainer provisioning and three ChatBot product blockers on live main. No remote mutations, product pushes, setup registration, adoption, or credential changes were performed.",
+  "cicd": {
+    "head_commit": "7ddc9d485b52d7d74a7cb322e98a50e8b5445623",
+    "head_tree": "9a3a71021d003c172ad39788121b5bca9f49a3a6",
+    "builds_version": "v6.13.0",
+    "story_29_3": {
+      "commits": [
+        "94af83a4c8434c69ec1baed730f7dcdf5c848584",
+        "7ddc9d485b52d7d74a7cb322e98a50e8b5445623"
+      ],
+      "merged_on_main": true,
+      "evidence_run": {
+        "id": 47085356235,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "delivery_run": {
+        "id": 47085356165,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    }
+  },
+  "chatbot_remote": {
+    "repository": "Hexalith/Hexalith.ChatBot",
+    "origin_main_commit": "111a109144674eb46d2be5331c9455dcc80fe56d",
+    "origin_main_tree": "4799e1803ef0989ebc2dec61485acfb9c01699ed",
+    "pushed_at": "2026-12-03T10:38:57Z",
+    "hexalith_ci_json_present": false,
+    "latest_ci_run": {
+      "id": 47088151580,
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  },
+  "ad21_readback": {
+    "profile": "/home/administrator/.config/gh-cicd-agent",
+    "gh_token_present": false,
+    "github_token_present": false,
+    "maintainer_profile_used": false,
+    "absent": {
+      "rulesets": [],
+      "environments": []
+    },
+    "unverified_http_403": [
+      "repos/Hexalith/Hexalith.ChatBot/actions/variables",
+      "repos/Hexalith/Hexalith.ChatBot/actions/permissions/artifact-and-log-retention",
+      "repos/Hexalith/Hexalith.ChatBot/code-scanning/default-setup",
+      "repos/Hexalith/Hexalith.ChatBot/automated-security-fixes",
+      "repos/Hexalith/Hexalith.ChatBot/immutable-releases"
+    ],
+    "external_unverified": [
+      "nuget.org scoped Trusted Publishing policy (release.yml + hexalith-release)",
+      "org secret/variable repository access (HEXALITH_REGISTRY_PULL_*, HEXALITH_NUGET_USER)"
+    ]
+  },
+  "cutover_candidate": {
+    "worktree": "../chatbot-story-19-cutover",
+    "base_commit": "111a109144674eb46d2be5331c9455dcc80fe56d",
+    "tracked_patch_sha256": "e15ee730684bd4a80e3fce183931a1e5ddf97fe28a0bb9f17e64286b506d0dd7",
+    "untracked_file_count": 16,
+    "untracked_manifest_sha256": "c310219ae3c9f33565612655163bbb0f87c9770896747f1f811d69b7b71c2998",
+    "protected_paths_unchanged": true,
+    "git_diff_check": "pass"
+  },
+  "disposable_checks_against_v6_13_0": {
+    "audit_lint": "pass",
+    "guard_actions_lint": "pass",
+    "cicd_scan_discovery": {
+      "result": "pass",
+      "selected_files": 8,
+      "error_count": 0,
+      "observations": 0,
+      "coverage_gaps_needed": 0
+    },
+    "action_unit_tests": {
+      "path": "tests/ci-actions/",
+      "result": "pass",
+      "count": 15
+    },
+    "prospective_setup_render_and_check": {
+      "result": "pass",
+      "nightly_timeout_minutes": 360,
+      "hooks": ["after-unit-tests", "after-integration-tests", "nightly"],
+      "tests_reports_trx": true,
+      "minimum_expected_tests": {
+        "tests/Hexalith.ChatBot.Live.IntegrationTests/Hexalith.ChatBot.Live.IntegrationTests.csproj": 4
+      },
+      "excluded_projects": 4,
+      "direct_submodules": 15
+    },
+    "full_solution_release_build_and_live_hooks": {
+      "result": "pass",
+      "log_sha256": "b20a14d153aec7be8ae01ea3f59698c8b6ce11a8d361145ab0733114572bd547",
+      "require_runtime_manifest": "pass",
+      "live_native_review_queues": {
+        "total": 2,
+        "succeeded": 2,
+        "failed": 0,
+        "skipped": 0,
+        "leftover_containers": 0,
+        "leftover_networks": 0
+      },
+      "discovered_tests": {
+        "Hexalith.ChatBot.Live.IntegrationTests": 4,
+        "Hexalith.ChatBot.Release.Tests": 2,
+        "Hexalith.ChatBot.Recovery.Tests": 1,
+        "Hexalith.ChatBot.RecoveryGate.Tests": 1
+      }
+    }
+  },
+  "open_blockers": [
+    {
+      "id": "ad21-maintainer-preconditions",
+      "summary": "Rulesets and hexalith-release environment are confirmed absent on Hexalith/Hexalith.ChatBot; variables, CodeQL default setup, Dependabot security updates, retention, immutable releases, org grants, and nuget.org Trusted Publishing policy are unverified/unprovisioned. Spec requires maintainer preconditions before product pushes."
+    },
+    {
+      "id": "chatbot-atomic-participation-a13",
+      "summary": "ChatBot main 111a1091 intentionally refuses owner commands while A13 is open (EventStore__OwnerCommandRefusals__Domains__chatbot=canonical_execution_unavailable; ValidateAtomicParticipationAsync refuses), blocking both retained positive Release.Tests checks."
+    },
+    {
+      "id": "chatbot-live-owner-sdk-mismatch",
+      "summary": "Required live checks fail at LiveCatalogFixture compiled-owner preparation due to Hexalith.EventStore.Contracts SDK identity mismatch."
+    },
+    {
+      "id": "chatbot-frontcomposer-catalog-conflict",
+      "summary": "Pinned FrontComposer 5b24140bed54fb7bce54d6e431ce295d0f4f776e sets HexalithConversationsVersion=2.2.1 vs Builds catalog 2.3.0, failing PackageCatalogAuthorityTests."
+    }
+  ],
+  "remote_mutations": false,
+  "nested_submodules_initialized": false
+}
