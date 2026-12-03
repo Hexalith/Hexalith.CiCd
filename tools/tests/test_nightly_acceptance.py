@@ -688,7 +688,15 @@ class ModuleVerdictTests(Harness):
                  "malformed hook allowance": (lambda row: row.update(hookMinutes=361),
                                               "nightly row: hookMinutes is malformed"),
                  "boolean hook allowance": (lambda row: row.update(hookMinutes=True),
-                                            "nightly row: hookMinutes is malformed")}
+                                            "nightly row: hookMinutes is malformed"),
+                 "not-adopted custom hook allowance": (lambda row: row.update(eligibility="not-adopted", dispatch="skipped",
+                                                                              runId=0, link="", deliveredSha="",
+                                                                              dispatchHead="", hookMinutes=120),
+                                                       "nightly row: hookMinutes is malformed"),
+                 "pending custom hook allowance": (lambda row: row.update(eligibility="pending", dispatch="pending",
+                                                                          runId=0, link="", deliveredSha="",
+                                                                          dispatchHead="", hookMinutes=120),
+                                                   "nightly row: hookMinutes is malformed")}
         for name, (change, message) in cases.items():
             with self.subTest(case=name):
                 world = World()
@@ -697,6 +705,9 @@ class ModuleVerdictTests(Harness):
                 self.assertEqual(code, 1)
                 self.assertEqual(self.verdicts(report), {MODULES[0]: "fail", MODULES[1]: "pass", MODULES[2]: "pass"})
                 self.assertIn(message, self.reasons(report, MODULES[0]))
+        builds = World().row(tool.BUILDS, 99)
+        builds["hookMinutes"] = 120
+        self.assertIn("hookMinutes is malformed", tool.row_problems(builds))
 
     def test_linked_release_run_must_match_the_row(self):
         for field, value in (("head_sha", "f" * 40), ("run_attempt", 2), ("conclusion", "failure"),

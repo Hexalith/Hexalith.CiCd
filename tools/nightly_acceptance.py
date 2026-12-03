@@ -411,7 +411,8 @@ def row_problems(row):
             problems.append(field + " is malformed")
     if not problems and row["link"] != (run_link(row["repository"], row["runId"]) if row["runId"] else ""):
         problems.append("run link does not match runId")
-    if type(row["hookMinutes"]) is not int or not 1 <= row["hookMinutes"] <= 360:
+    if (type(row["hookMinutes"]) is not int or not 1 <= row["hookMinutes"] <= 360
+            or row["hookMinutes"] != 45 and (row["repository"] == BUILDS or row["eligibility"] in ("pending", "not-adopted"))):
         problems.append("hookMinutes is malformed")
     for field, allowed in ROW_VALUES.items():
         if not isinstance(row[field], str) or row[field] not in allowed:

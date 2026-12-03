@@ -13,7 +13,7 @@ and owner retirement decisions have separate evidence below.
 | `deliver.yml` | `deliver` | 19 | CiCd: Contents/Workflows write, Actions read; 17 module slots: Contents/Workflows write and conditional Administration read; manual Projects catalog: Contents/Workflows write |
 | `nightly.yml` | `dispatch` | 21 | Three CiCd barrier mints with Actions read. 18 target slots with Actions write and Administration read except for Builds. |
 | `nightly.yml` | `wait` | 9 | Pending dispatched targets: Actions read |
-| `nightly.yml` | `wait-continuation` | 9 | Pending dispatched targets while the inherited aggregate deadline is open (only when a dispatched hook allowance extends it): Actions read |
+| `nightly.yml` | `wait-continuation` | 9 | Pending dispatched targets while the inherited aggregate deadline is open: Actions read |
 | `nightly.yml` | `publish-ready` | 18 | One successful target per slot: Contents/Workflows write, Actions read |
 | `nightly.yml` | `delivery-wait` | 4 | CiCd and authorized module delivery targets: Actions read |
 | `qualify-package-owner-access.yml` | `qualify` | 1 | One fixed matrix owner, EventStore or Projects: Contents read |

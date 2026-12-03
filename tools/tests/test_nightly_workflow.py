@@ -487,14 +487,14 @@ class NightlyWorkflowTests(unittest.TestCase):
         self.assertEqual(report["targets"][0]["reason"], controller.UNFINISHED)
 
     def test_long_hook_wait_spans_two_bounded_jobs_with_fresh_mints(self):
-        for finished in (True, False):
-            with self.subTest(finished=finished):
+        for finished, mint_fail in ((True, ()), (False, ()), (True, ("continue_02_token",))):
+            with self.subTest(finished=finished, mint_fail=mint_fail):
                 workspace = self.fixture(allowances={"Hexalith.Alpha": LONG_HOOK})
                 # Alpha's release needs 600 of the 615 minutes, or never finishes.
                 workspace.config["pending_until"] = {"Hexalith.Alpha": workspace.clock() + (
                     600 * 60 if finished else 24 * 3600)}
-                workflow = Workflow(workspace)
-                self.assertEqual(workflow.execute(), "success" if finished else "failure")
+                workflow = Workflow(workspace, mint_fail=mint_fail)
+                self.assertEqual(workflow.execute(), "success" if finished and not mint_fail else "failure")
                 report = workflow.uploads[-1][1]
                 self.assertEqual(report["wait"]["deadline"] - report["wait"]["started"], 615 * 60)
                 self.assertEqual([row["hookMinutes"] for row in report["targets"]], [360, 45, 45])
@@ -505,6 +505,10 @@ class NightlyWorkflowTests(unittest.TestCase):
                     self.assertEqual(workflow.results["wait-continuation"], "success")
                 polls = [item for item in workflow.commands if item[0] in controller.WAIT_PHASES and item[1] == "poll"]
                 self.assertEqual({item[0] for item in polls}, set(controller.WAIT_PHASES))
+                if mint_fail:
+                    continuation_polls = [item for item in polls if item[0] == "wait-continuation"]
+                    self.assertEqual(continuation_polls[1][-1], "")
+                    self.assertTrue(report["errors"])
                 # Every poll uses its own job's fresh mint, well inside 50 minutes.
                 self.assertTrue(all(started - float(epoch) < 3000 for _, _, _, started, epoch, _ in polls))
                 requests = [json.loads(line) for line in Path(workspace.config["requests"]).read_text().splitlines()]
@@ -530,9 +534,9 @@ class NightlyWorkflowTests(unittest.TestCase):
     def test_every_seed_row_keeps_the_closed_row_contract(self):
         runtime = controller.rt
         for phase, job in yaml.safe_load(NIGHTLY_WORKFLOW.read_bytes())["jobs"].items():
-            seeds = [step for step in job["steps"] if step.get("id") == "seed"]
             if phase not in controller.SECONDS:
                 continue
+            seeds = [step for step in job["steps"] if step.get("id") == "seed"]
             with self.subTest(phase=phase):
                 [seed] = seeds
                 directory = self.temporary() / "seed"
@@ -542,9 +546,9 @@ class NightlyWorkflowTests(unittest.TestCase):
                 [path] = directory.iterdir()
                 self.assertEqual(path.name, controller.PHASES[phase] + ".json")
                 value = json.loads(path.read_bytes())
-                self.assertEqual(set(value), runtime.STATE_KEYS)
-                self.assertEqual([set(row) for row in value["targets"]], [runtime.ROW_KEYS])
-                self.assertEqual(value["targets"][0]["hookMinutes"], runtime.HOOK_DEFAULT_MINUTES)
+                validated = runtime.validate_state(value, [], identity={"runId": 101, "attempt": 1, "source": "a" * 40},
+                                                   phase=controller.PHASES[phase])
+                self.assertEqual(validated["targets"][0]["hookMinutes"], runtime.HOOK_DEFAULT_MINUTES)
 
     def test_job_timeouts_cover_controller_budgets_and_unmetered_step_limits(self):
         for phase, job in yaml.safe_load((ROOT / ".github/workflows/nightly.yml").read_bytes())["jobs"].items():

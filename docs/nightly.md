@@ -31,7 +31,7 @@ module's release hook allowance, `nightlyTimeoutMinutes`, as `hookMinutes`. It
 reads the value only from `rendered/<Repo>/.github/hexalith-ci.json` at the
 delivered commit whose callers it just byte-verified, never from live module
 bytes. An omitted value records the 45-minute default. A value that is not an
-integer from 1 to 360 (for example `0`, `361`, `true`, `"120"` or `120.0`), or
+integer from 1 to 360 (for example `0`, `361`, `true`, `null`, `"120"` or `120.0`), or
 an unreadable render, fails that module's eligibility before any dispatch. Builds
 is always a separate target,
 dispatched through `builds-release.yml` without module inputs and records 45,
@@ -61,9 +61,13 @@ deadline. When the deadline is later, it leaves the still-open wait to
 `wait-continuation` without recording a failure. The continuation authenticates
 the first job's handoff, inherits its unchanged `wait.started` and
 `wait.deadline`, and polls only while targets are pending and the deadline has
-not passed. Because it starts after the first job's window, its own window
-always reaches the 615-minute maximum, so one continuation job suffices. With
-the default horizon it mints nothing and passes the state through unchanged.
+not passed. When the first job completes its 310-minute window (which tolerates up to one
+failed mint per job), the continuation's own 310-minute window reaches the
+615-minute maximum, so one continuation job suffices. Under a normal
+default-horizon wait that reaches completion or the 300-minute deadline, the
+continuation mints nothing and passes the state through unchanged; if the first
+job ended early before the deadline with targets still pending, the continuation
+may still poll until the deadline.
 The continuation, or a wait job that ends at or after the deadline or is
 cancelled, records `release unfinished at wait deadline or interrupted wait` once
 on each unfinished target. A missing, foreign or invalid continuation handoff

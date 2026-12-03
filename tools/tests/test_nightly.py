@@ -18,7 +18,7 @@ from nightly_publish_cases import TestNightlyPublication
 controller = load(ROOT / "tools/nightly.py", "_nightly_controller_tests")
 
 
-class NightlyControllerTests(unittest.TestCase):
+class _ControllerCase(unittest.TestCase):
     def fixture(self, modules=("Hexalith.Alpha", "Hexalith.Beta"), allowances=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -40,6 +40,9 @@ class NightlyControllerTests(unittest.TestCase):
                 self.assertEqual(code, 0 if workspace.state()["targets"][index - 1]["dispatch"] == "dispatched" else 1)
         workspace.call("finalize")
         return workspace.state()
+
+
+class NightlyControllerTests(_ControllerCase):
 
     def test_empty_registry_still_dispatches_only_builds(self):
         workspace = self.fixture(())
@@ -769,25 +772,11 @@ class NightlyControllerTests(unittest.TestCase):
         self.assertIn("Nightly releases: FAIL", (workspace.root / "summary.md").read_text())
 
 
-class WaitContinuationTests(unittest.TestCase):
+class WaitContinuationTests(_ControllerCase):
     """Story 29-3: hook allowances, the derived horizon and the continuation job."""
 
     MINUTES = 60
     LONG = '{"accepted":true,"nightlyTimeoutMinutes":360}\n'
-
-    def fixture(self, modules=("Hexalith.Alpha", "Hexalith.Beta"), allowances=None):
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        workspace = Workspace(Path(temporary.name) / "workspace", modules)
-        if allowances:
-            workspace.allowances(allowances)
-        for repository in modules:
-            workspace.ref(repository)
-        self.assertEqual(workspace.call("initialize"), 0)
-        return workspace
-
-    def dispatch(self, workspace):
-        return NightlyControllerTests.dispatch(self, workspace)
 
     def slices(self, workspace, phase, between=None):
         """Run the job's nine permit/poll slices exactly as nightly.yml sequences them."""
@@ -823,6 +812,32 @@ class WaitContinuationTests(unittest.TestCase):
         state = self.dispatch(workspace)
         self.assertEqual([(row["eligibility"], row["hookMinutes"]) for row in state["targets"]],
                          [("not-adopted", 45), ("eligible", 45), ("eligible", 45)])
+        workspace.next_phase("wait", workspace.artifact("dispatch"))
+        clock = workspace.state("wait")["wait"]
+        self.assertEqual(clock["deadline"] - clock["started"], 300 * self.MINUTES)
+        # releaseTimeoutMinutes never extends the wait (only nightlyTimeoutMinutes does).
+        workspace = self.fixture(allowances={"Hexalith.Alpha": '{"accepted":true,"releaseTimeoutMinutes":360}\n'})
+        state = self.dispatch(workspace)
+        self.assertEqual([row["hookMinutes"] for row in state["targets"]], [45, 45, 45])
+        workspace.next_phase("wait", workspace.artifact("dispatch"))
+        clock = workspace.state("wait")["wait"]
+        self.assertEqual(clock["deadline"] - clock["started"], 300 * self.MINUTES)
+        # An older delivered render wins over a newer undelivered CiCd HEAD render and drifted live config.
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        workspace = Workspace(Path(temporary.name) / "workspace", ("Hexalith.Alpha", "Hexalith.Beta"))
+        delivered_default = workspace.accepted
+        for repository in ("Hexalith.Alpha", "Hexalith.Beta"):
+            workspace.ref(repository, delivered_default)
+        workspace.allowances({"Hexalith.Alpha": self.LONG})
+        source = workspace.root / "Hexalith.Alpha-source"
+        (source / ".github/hexalith-ci.json").write_text(self.LONG)
+        git(source, "add", ".github/hexalith-ci.json")
+        git(source, "commit", "--quiet", "-m", "Drifted live config")
+        git(source, "push", "--quiet", workspace.remotes["Hexalith.Alpha"], "HEAD:refs/heads/main")
+        self.assertEqual(workspace.call("initialize"), 0)
+        state = self.dispatch(workspace)
+        self.assertEqual([row["hookMinutes"] for row in state["targets"]], [45, 45, 45])
         workspace.next_phase("wait", workspace.artifact("dispatch"))
         clock = workspace.state("wait")["wait"]
         self.assertEqual(clock["deadline"] - clock["started"], 300 * self.MINUTES)
@@ -1012,8 +1027,8 @@ class WaitContinuationTests(unittest.TestCase):
         self.assertEqual(rt.wait_horizon(rows), 615 * self.MINUTES)
         self.assertEqual(rt.wait_horizon(rows[1:]), 300 * self.MINUTES)
         self.assertEqual(rt.wait_horizon([rows[0] | {"dispatch": "failed"}]), 300 * self.MINUTES)
-        # The continuation starts after the first job's 310-minute window, so its
-        # own window always reaches the longest deadline: two wait jobs suffice.
+        # When the first job completes its 310-minute window (up to one failed
+        # mint per job), the continuation's window reaches the longest deadline.
         self.assertLessEqual(rt.wait_horizon(rows), 2 * controller.WAIT_JOB_POLL_SECONDS)
         self.assertLessEqual(300 * self.MINUTES, controller.WAIT_JOB_POLL_SECONDS)
         self.assertLess(controller.WAIT_JOB_POLL_SECONDS, controller.SECONDS["wait"])
