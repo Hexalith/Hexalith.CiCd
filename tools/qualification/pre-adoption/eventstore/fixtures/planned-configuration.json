@@ -1,12 +1,24 @@
 {
   "solution": "Hexalith.EventStore.slnx",
   "ciTimeoutMinutes": 180,
+  "releaseTimeoutMinutes": 60,
+  "nightlyTimeoutMinutes": 120,
   "dapr": true,
+  "aspire": true,
   "browsers": true,
+  "buildProjects": [],
+  "docs": "warn",
+  "dotnetTools": false,
+  "moduleManifest": null,
+  "nativeBuildReuse": false,
+  "npmWorkspaces": [],
+  "publishedBuilds": null,
   "registry": false,
+  "windowsCheckout": null,
   "codeql": [
     "csharp",
-    "python"
+    "python",
+    "javascript-typescript"
   ],
   "tests": {
     "integration": [],
@@ -17,8 +29,8 @@
       "tests/Hexalith.EventStore.Server.LiveSidecar.Tests/Hexalith.EventStore.Server.LiveSidecar.Tests.csproj": "after-integration-tests",
       "tests/Hexalith.EventStore.PublishedCompatibility.Tests/Hexalith.EventStore.PublishedCompatibility.Tests.csproj": "after-integration-tests"
     },
-    "minimumExpectedTests": {},
-    "failSkips": false
+    "failSkips": false,
+    "minimumExpectedTests": {}
   },
   "hooks": [
     "after-unit-tests",
@@ -49,10 +61,5 @@
     "references/Hexalith.Tenants",
     "references/Hexalith.Platform",
     "references/Hexalith.FrontComposer"
-  ],
-  "additionalSdkVersion": "10.0.404",
-  "npmWorkspaces": [],
-  "dotnetTools": false,
-  "moduleManifest": null,
-  "windowsCheckout": null
+  ]
 }

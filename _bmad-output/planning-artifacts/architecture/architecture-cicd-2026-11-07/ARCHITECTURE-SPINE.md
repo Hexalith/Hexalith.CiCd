@@ -340,6 +340,7 @@ These arrows are the allowed dependencies. Builds never names a module, module f
   - Optional `windowsCheckout` binds exact immutable archive tree IDs. Validated CI outputs also carry `global-json`, `module-manifest`, `module-authority`, `windows-checkout` and `source-revision`. The remote composite validates complete Git metadata, native ordinal path collisions and a protected temporary index for the materialized complement, computes a cone sparse-index checkout, and verifies exact tree/index identities. It never disables NTFS protection or expands the complete native index. Required direct gitlinks use contained separate exact checkouts, with no recursive or parent-helper initialization.
 
   - **Approved manual qualification (2026-11-16).** The generic qualification workflow uses explicit `job` selection on main, a designated private runner group/labels, approval environment and bounded timeout. Its default `nightly` choice never selects manual Azure qualification. Every selected private lane waits for fresh shared `qualification-ci` at the dispatch SHA. Builds `prepare` receives its successful `source-sha` and the dispatch `authority-sha256` in preservation mode. Only the product action receives literal configured secrets and `HEXALITH_AUTHORITY_SHA256`/`HEXALITH_SOURCE_SHA`; ordinary CI and release receive no Azure authority. Both mapped secrets and the compatible secret-name list plus `preparation: build-only` use this same model. Missing authority or prerequisites fail. Optional `ciTimeoutMinutes` keeps the selected contract's timeout/default and native-override precedence.
+  - **EventStore toolchain boundary.** The current selected release (v6.13.0) restricts `additionalSdkVersion` to an exact .NET 11 SDK. EventStore retains a historical SDK 10.0.402 compatibility consumer and net10.0 runtime checks. A local pre-adoption probe does not establish hosted support. Keep the module unregistered until the shared hosted preparation contract can supply the historical toolchain without changing the product fixtures.
 
 ### AD-13 — Test-stage classification
 
@@ -370,6 +371,7 @@ These arrows are the allowed dependencies. Builds never names a module, module f
   - It gets a read-only token. Every secret its job references is readable by all of that job's steps, so the CI job and `nightly-hook` hold only the pull-only registry pair. Private-service secrets go only to the approved manual qualification job (AD-12), passed explicitly by name; ordinary hooks and nightly receive no Azure authority.
   - Directories that are not enabled stay dormant: linted and scanned, never run.
   - Failure means a failed step. Actions may retain native product reports and bounded fixture diagnostics; story/agent/workflow governance evidence is not a product gate.
+  - EventStore's ordinary unit hook runs offline Azure authority-schema, payload and invariant checks on shared Release outputs, without Azure authority. Its other hooks retain historical package, native and broker fixture checks. Only the explicit manual job receives the exact source SHA, authority digest and two named Azure secrets. Run and provision that job only post-MVP under separate owner authority.
 
 ### AD-15 — Local check mirrors CI stages 1–3
 
@@ -415,6 +417,7 @@ These arrows are the allowed dependencies. Builds never names a module, module f
        3. Kill switch. `HEXALITH_RELEASE_PUBLISH_ENABLED` exactly `false` ends the run with "publishing disabled", creating or completing nothing. Exactly `true` continues. Any other value, including unset, fails red.
        4. Create mode: green CI (AD-16).
     2. **`codeql`** (a matrix over the `codeql` languages) and **`nightly-hook`** (AD-18) run at `github.sha`, whatever the kill switch says. The jobs below run only when `resolve` succeeded with the kill switch `true`, and `codeql` and `nightly-hook` each succeeded or were skipped.
+       EventStore's staged selection includes C#, Python and its Admin UI JavaScript. Retain the release and nightly-hook timeout budgets (60 and 120 minutes) for its retained package and sequential broker workloads, and verify CodeQL on the shared hosted lane before accepting it.
     3. **Create mode:**
        - `version` computes the next version with `@semantic-release/commit-analyzer` and `@semantic-release/release-notes-generator` over `<last v* tag reachable from the SHA>..<SHA>`; semantic-release core is not run. Nothing found: "nothing to release".
        - `build` builds and packs once at the release SHA with `-warnaserror:NU1900;NU1903;NU1904;NU1905 -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low` and the restore settings of the SDK convention, and builds containers once as uncompressed OCI archives (`containers/*.tar`), retaining the complete platform index and unchanged child manifests/configs/layers. With SDK 10.0.403, publish each platform once via single-RID SDK publication and assemble only the index packaging, avoiding its multi-RID colon-containing label truncation. Publisher-created rule, pending central Builds release: the build phase (`release_build.py --phase build`) reads the publisher clock once, accepts only an exact UTC RFC 3339 second with a real date and time (else it fails before any SDK command), and passes it as Builds' generic `-p:ContainerProvenanceCreated` with `-p:ContainerGenerateLabelsImageCreated=false` to every project-discovery and declared-build MSBuild evaluation, restore, build, declared build, pack and container publish of that phase; that switch turns off both SDK created labels, and `release.targets` rebinds both, so every image's `org.opencontainers.image.created` and `org.opencontainers.artifact.created` labels carry it, and payload inspection requires each child's `image.created`, and `artifact.created` when present, to equal it. There is no input, environment override or other time source; SDK config `created` and child digests are not rewritten, and complete mode reuses the stored labels. An audit failure fails with "vX.Y.Z blocked by a vulnerable package". It uploads the artifact `release` (`packages/*.nupkg`, `containers/*.tar`, kept 90 days) and outputs only its artifact ID and digest.
@@ -668,6 +671,13 @@ grants and stale-state cleanup.
   runner, approval environment, authority and secret custody provisioning until
   post-MVP. Close Story 20 with the normal checker, green adopted CI and
   EventStore's own authenticated nightly evidence under step 4.
+  Local candidate renders belong outside the live registry until the
+  preconditions and complete scanner qualification pass. The EventStore
+  stages 1–3 projection preserves the selected release's settings and maps
+  only the approved Azure live exclusion to the offline schema hook. The
+  current preparation checks the historical latest-patch SDK policy and
+  runtime locally.
+  It does not provision the hosted worker or substitute for hosted evidence.
   [Ordered adoption runbook](../../../../docs/ordered-module-adoption.md#adoption-blockers-and-evidence-boundaries)
 
 ## Consistency Conventions
@@ -804,7 +814,7 @@ Hexalith.<Module>/
 - **Story 1 tag check (resolved).** GitHub rejected GitHub Actions as a ruleset bypass actor. AD-21 therefore restricts updates and deletions of `v*` tags and leaves creation open. [Probe results](../../../specs/spec-cicd/enforcement.md#accepted-residuals)
 - **Story 8 check.** A `GITHUB_TOKEN` push that changes only `rendered/<Repo>/.github/workflows/*.yml` is accepted. If it isn't, `bump-push` runs in `cicd-app` with an App token scoped to CiCd Contents and Workflows write (still stdlib only), and its push triggers `deliver.yml`, so the explicit dispatch is dropped.
 - **Submodules beyond Builds (resolved).** Story 1 identified eight modules whose package-mode build or tests read sibling submodules. Story 2-3 defined the `submodules` list and story 2-4 implemented checkout and the workflow output in AD-12. [Story 1 inventory](../../../specs/spec-cicd/pipeline-stages.md)
-- **Hook and job secrets** (EventStore's Azure-backed tests). Added at story 20 as a minor Builds API change, passed explicitly by name. Story 20 decides where they go: the CI job, where every test can read them, or a dedicated job, which needs a spec change to the one-CI-job constraint and CAP-5.
+- **EventStore Azure qualification (contract resolved, execution deferred).** AD-12 and AD-14 reserve explicitly named Azure authority/custody secrets for the separately selected private manual job. Its provisioning and live execution remain post-MVP.
 - **Whether bot commits or the enable-API call reset the 60-day schedule disable.** This can't be tested within a story. The nightly enable-API call is the primary keepalive, and the keepalive commit is secondary. If both CiCd schedules stop, the maintainer re-enables them on GitHub's warning.
 - **`$/` failing in story 2.** Apply the AD-9 fallback.
 - **Aspire AppHost tests needing anything beyond the runner's Docker.** Confirmed in story 15 (McpCli).

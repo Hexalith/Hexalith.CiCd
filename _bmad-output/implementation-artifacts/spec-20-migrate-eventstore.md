@@ -247,6 +247,18 @@ validated by disposable rendering under `run-with-temp`; live `setup/` and
 `rendered/` remain clean until Phase 1 blockers clear. No commits, pushes,
 remote writes, or GitHub admin mutations were performed.
 
+**2026-12-03 continuation local handoff:** The
+[refreshed read-only preflight and candidate evidence](../specs/spec-cicd/evidence/20/local-continuation-2026-12-03.md)
+records the current Builds v6.13.0 contract and fresh EventStore main, a
+local-only EventStore preparation commit, and the staged registration
+verified outside the live registry. The refreshed pre-adoption verifier
+preserves the current settings and checks the historical .NET toolchain
+locally. Hosted SDK preparation, complete scanner coverage and AD-21
+maintainer prerequisites remain open. The exact preparation failed closed
+on the unchanged tracked-content security test. Focused offline Azure and
+payload checks passed locally, not as adopted CI. No downstream adoption,
+on-premises or live Azure qualification, or nightly outcome is claimed.
+
 ## Verification
 
 - Run affected Builds loader/pipeline/API suites and CiCd renderer/validator

@@ -774,6 +774,10 @@
     before preparation pushes, with exact source/Builds identities, unchanged
     owned portions and immediate freshness checks. This exception expires at
     accepted adoption; normal check.py then becomes mandatory.
+    Keep the conditional registration in evidence/20/planned-registration.yml
+    until the maintainer preflight, hosted historical .NET 10 toolchain, and
+    complete product-source scanner qualification pass. A local SDK probe or a
+    schema-valid render cannot substitute for those conditions.
     Product writes use module-agent, shared changes use CiCd-agent,
     and approved administration uses command-local maintainer access. Preserve
     legacy publishing until delivery adopts the module; retire tool-only npm

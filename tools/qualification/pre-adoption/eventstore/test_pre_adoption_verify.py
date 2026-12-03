@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -159,10 +160,9 @@ class CompletePreparationUnitsTests(unittest.TestCase):
             self.returncode = returncode
 
     def fixture(self, failures):
-        from types import SimpleNamespace
         self.projects = ('tests/A.Tests/A.Tests.csproj', 'tests/B.Tests/B.Tests.csproj', 'tests/C.Tests/C.Tests.csproj')
         self.classified = SimpleNamespace(unit=self.projects)
-        self.prepared = SimpleNamespace(root=Path('controlled-root'))
+        self.prepared = SimpleNamespace(root=Path('controlled-root'), document={'tests': {}})
         self.executed = []
         def execute(root, projects, *, runner):
             self.assertEqual(self.prepared.root, root)
@@ -199,6 +199,18 @@ class CompletePreparationUnitsTests(unittest.TestCase):
         self.assertEqual(list(self.projects), self.executed)
         self.assertEqual(['passed'] * 3, [value['result'] for value in results])
 
+    def test_released_unit_runner_receives_the_nondefault_test_policy(self):
+        api = self.fixture({})
+        counts = {self.projects[0]: 14, self.projects[2]: 2}
+        self.prepared.document['tests'].update(minimumExpectedTests=counts, failSkips=True)
+        api.execute_unit_projects = mock.Mock()
+        verifier.run_preparation_unit_projects(api, self.prepared, [])
+        self.assertEqual(
+            [mock.call(self.prepared.root, (project,), runner='controlled released runner',
+                       minimum_expected_tests=counts, fail_skips=True) for project in self.projects],
+            api.execute_unit_projects.call_args_list,
+        )
+
     def test_unexpected_errors_are_not_collected_or_suppressed(self):
         api = self.fixture({'tests/A.Tests/A.Tests.csproj': RuntimeError('unexpected infrastructure failure')})
         with self.assertRaisesRegex(RuntimeError, 'unexpected infrastructure failure'):
@@ -207,15 +219,16 @@ class CompletePreparationUnitsTests(unittest.TestCase):
 
 
 class ReleasedPreparationConfigurationTests(unittest.TestCase):
-    RELEASE_SHA = 'fdda17c0a4538b0f7c99f813c20ca24b49006530'
+    RELEASES = {
+        'v6.0.6': 'fdda17c0a4538b0f7c99f813c20ca24b49006530',
+        'v6.13.0': '46ccf74424acb17366f556aec3222ad2b6c8d99f',
+    }
 
     @classmethod
     def setUpClass(cls):
         # Only the loader and schema from the immutable release are needed.
-        cls.temporary = tempfile.TemporaryDirectory(prefix='eventstore-v606-contract-')
+        cls.temporary = tempfile.TemporaryDirectory(prefix='eventstore-released-contracts-')
         cls.addClassCleanup(cls.temporary.cleanup)
-        cls.release = Path(cls.temporary.name) / 'release'
-        cls.release.mkdir()
         source = verifier.ROOT / 'references/Hexalith.Builds'
         # Preserve protected safe.directory config for the real checkout while
         # ignoring repository/index overrides inherited from a hook.
@@ -223,28 +236,34 @@ class ReleasedPreparationConfigurationTests(unittest.TestCase):
         local -= {'GIT_CONFIG', 'GIT_CONFIG_PARAMETERS', 'GIT_CONFIG_COUNT'}
         env = {key: value for key, value in os.environ.items() if key not in local}
         env.update(GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1', GIT_CEILING_DIRECTORIES=str(source.parent))
-        for name in ('Github/lib/ci_config.py', 'schemas/hexalith.ci.v1.json'):
-            body = subprocess.check_output(['git', 'cat-file', 'blob', cls.RELEASE_SHA + ':' + name],
-                                           cwd=source, env=env, timeout=30)
-            destination = cls.release / name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(body)
-        spec = importlib.util.spec_from_file_location('eventstore_released_v606_config', cls.release / 'Github/lib/ci_config.py')
-        cls.loader = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(cls.loader)
         import jsonschema
-        cls.schema_validator = jsonschema.Draft202012Validator(json.loads((cls.release / 'schemas/hexalith.ci.v1.json').read_text()))
-        cls.schema_validator.check_schema(cls.schema_validator.schema)
+        cls.contracts = {}
+        for version, sha in cls.RELEASES.items():
+            release = Path(cls.temporary.name) / version
+            for name in ('Github/lib/ci_config.py', 'schemas/hexalith.ci.v1.json'):
+                body = subprocess.check_output(['git', 'cat-file', 'blob', sha + ':' + name],
+                                               cwd=source, env=env, timeout=30)
+                destination = release / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(body)
+            spec = importlib.util.spec_from_file_location(
+                'eventstore_released_config_' + version.replace('.', '_'), release / 'Github/lib/ci_config.py')
+            loader = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(loader)
+            schema = json.loads((release / 'schemas/hexalith.ci.v1.json').read_text())
+            jsonschema.Draft202012Validator.check_schema(schema)
+            cls.contracts[version] = (loader, jsonschema.Draft202012Validator(schema))
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='eventstore-stage-projection-')
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        self.plan = json.loads((Path(__file__).parent / 'fixtures/planned-configuration.json').read_text())
+        self.plan = json.loads((Path(__file__).parent / 'fixtures/snapshot-planned-configuration.json').read_text())
         self.sdk_output = '10.0.404 [/fixture/sdk]\n11.0.100 [/fixture/sdk]\n'
         self.bin = self.root / 'bin'
         self.bin.mkdir()
         self.calls = self.root / 'sdk-command.json'
+        self.loader, _ = self.contracts['v6.0.6']
 
     def project(self, plan=None):
         sdk = self.bin / 'dotnet'
@@ -255,12 +274,66 @@ class ReleasedPreparationConfigurationTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {'PATH': str(self.bin) + os.pathsep + os.environ['PATH']}):
             return verifier.preparation_stage_configuration(self.plan if plan is None else plan, 'v6.0.6', process, self.root)
 
-    def materialize_and_validate(self, configuration):
+    def materialize_and_validate(self, configuration, version='v6.0.6'):
         path = self.root / 'eventstore-preparation-stages-1-3.json'
         path.write_text(json.dumps(configuration))
-        loaded = self.loader.load_config(path, repository='Hexalith/Hexalith.EventStore')
-        self.schema_validator.validate(json.loads(path.read_text()))
+        loader, schema_validator = self.contracts[version]
+        loaded = loader.load_config(path, repository='Hexalith/Hexalith.EventStore')
+        schema_validator.validate(json.loads(path.read_text()))
         return loaded
+
+    def current_projection(self, runtime_output, sdk_output='10.0.402 [/fixture/sdk]\n11.0.100 [/fixture/sdk]\n'):
+        plan = json.loads((Path(__file__).parent / 'fixtures/planned-configuration.json').read_text())
+        command = mock.Mock(side_effect=[SimpleNamespace(stdout=sdk_output),
+                                         SimpleNamespace(stdout=runtime_output)])
+        return plan, command
+
+    def test_current_release_preserves_the_rendered_policy_and_separates_local_runtime(self):
+        plan, command = self.current_projection(
+            'Microsoft.NETCore.App 10.0.13 [/fixture/shared]\nMicrosoft.AspNetCore.App 10.0.13 [/fixture/shared]\n')
+        configuration, report = verifier.preparation_stage_configuration(plan, 'v6.13.0', command, self.root)
+        expected = deepcopy(plan)
+        expected.update(schema='hexalith.ci.v1', buildsTag='v6.13.0', jobs={})
+        expected['tests']['exclude'][verifier.AZURE_LIVE_PROJECT] = 'after-unit-tests'
+        self.assertEqual(expected, configuration)
+        self.assertEqual(configuration, self.materialize_and_validate(configuration, 'v6.13.0'))
+        self.assertNotIn('additionalSdkVersion', configuration)
+        self.assertEqual('10.0.402', report['additional_sdk_check']['required'])
+        self.assertEqual({'Microsoft.AspNetCore.App': ['10.0.13'], 'Microsoft.NETCore.App': ['10.0.13']},
+                         report['additional_sdk_check']['historical_runtimes'])
+        self.assertEqual([mock.call(['dotnet', '--list-sdks'], self.root),
+                          mock.call(['dotnet', '--list-runtimes'], self.root)], command.call_args_list)
+
+    def test_current_release_refuses_an_sdk_without_both_stable_dotnet_10_runtimes(self):
+        plan, command = self.current_projection(
+            'Microsoft.NETCore.App 10.0.13 [/fixture/shared]\nMicrosoft.AspNetCore.App 10.0.13-rc.1 [/fixture/shared]\n'
+            'Microsoft.AspNetCore.App 11.0.0 [/fixture/shared]\n')
+        with self.assertRaisesRegex(ValueError, 'Required stable .NET 10 runtimes are not installed: Microsoft.AspNetCore.App'):
+            verifier.preparation_stage_configuration(plan, 'v6.13.0', command, self.root)
+
+    def test_current_historical_sdk_uses_the_tagged_consumers_latest_patch_policy(self):
+        runtime = 'Microsoft.NETCore.App 10.0.13 [/fixture/shared]\nMicrosoft.AspNetCore.App 10.0.13 [/fixture/shared]\n'
+        other_sdks = '10.0.401 [/fixture/sdk]\n10.0.500 [/fixture/sdk]\n10.0.499-preview.1 [/fixture/sdk]\n11.0.100 [/fixture/sdk]\n'
+        plan, command = self.current_projection(runtime, other_sdks)
+        with self.assertRaisesRegex(ValueError, 'No locally installed .NET SDK satisfies latestPatch for 10.0.402'):
+            verifier.preparation_stage_configuration(plan, 'v6.13.0', command, self.root)
+        command.assert_called_once_with(['dotnet', '--list-sdks'], self.root)
+        plan, command = self.current_projection(runtime, other_sdks + '10.0.404 [/fixture/sdk]\n')
+        _, report = verifier.preparation_stage_configuration(plan, 'v6.13.0', command, self.root)
+        self.assertEqual('latestPatch', report['additional_sdk_check']['sdk_policy'])
+        self.assertEqual(['10.0.404'], report['additional_sdk_check']['compatible_installed_versions'])
+
+    def test_current_release_requires_a_configured_additional_sdk_to_be_locally_installed(self):
+        runtime = 'Microsoft.NETCore.App 10.0.13 [/fixture/shared]\nMicrosoft.AspNetCore.App 10.0.13 [/fixture/shared]\n'
+        plan, command = self.current_projection(runtime)
+        plan['additionalSdkVersion'] = '11.0.200'
+        with self.assertRaisesRegex(ValueError, 'Configured additional .NET SDK is not installed: 11.0.200'):
+            verifier.preparation_stage_configuration(plan, 'v6.13.0', command, self.root)
+        plan, command = self.current_projection(runtime)
+        plan['additionalSdkVersion'] = '11.0.100'
+        configuration, report = verifier.preparation_stage_configuration(plan, 'v6.13.0', command, self.root)
+        self.assertEqual('11.0.100', self.materialize_and_validate(configuration, 'v6.13.0')['additionalSdkVersion'])
+        self.assertEqual('11.0.100', report['additional_sdk_check']['configured_additional_sdk'])
 
     def test_released_loader_and_schema_accept_materialized_projection_preserving_routes(self):
         self.plan['tests']['integration'] = ['tests/First.Integration.Tests/First.Integration.Tests.csproj',

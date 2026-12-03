@@ -1,8 +1,6 @@
-# Staged v6.9.1-validated candidate only; do not move to setup/Hexalith.EventStore.yml
-# until Phase 1 blockers clear (AD-21 preconditions, .NET 10.0.402 SDK compatibility gap,
-# tools/scan.py 32 non-Python errors + unauthorized references/Hexalith.Builds pin, and
-# refreshed references/Hexalith.EventStore gitlink) and tests.failSkips /
-# tests.minimumExpectedTests budgets are audited before adoption.
+# Staged against Builds v6.13.0; do not promote to setup/Hexalith.EventStore.yml
+# until the Phase 1 handoff gates pass. This pin still cannot provide the hosted
+# .NET 10.0.402 SDK and net10.0 runtimes required by the retained product lanes.
 solution: Hexalith.EventStore.slnx
 ciTimeoutMinutes: 180
 releaseTimeoutMinutes: 60
@@ -14,6 +12,7 @@ registry: false
 codeql:
 - csharp
 - python
+- javascript-typescript
 tests:
   integration: []
   exclude:

@@ -40,6 +40,7 @@ PREPARATION_PATHS = frozenset({
     'scripts/ci-product-checks.py',
     'scripts/legacy_sidecar_runtime.py',
     'scripts/qualify-payload-azure.py',
+    'scripts/run-with-temp.sh',
     'src/Hexalith.EventStore.Contracts/Deployment/ProductionProfileValidationResult.cs',
     'tests/Hexalith.EventStore.Admin.UI.E2E/Hexalith.EventStore.Admin.UI.E2E.csproj',
     'tests/Hexalith.EventStore.Client.Tests/Projections/SharedProjectionControlIndexTests.cs',
@@ -47,10 +48,12 @@ PREPARATION_PATHS = frozenset({
     'tests/Hexalith.EventStore.Contracts.Tests/Packaging/CommitMessagePolicyTests.cs',
     'tests/Hexalith.EventStore.Contracts.Tests/Packaging/ContainerPublishingGovernanceTests.cs',
     'tests/Hexalith.EventStore.Contracts.Tests/Packaging/CorrectiveOciProvenanceReleaseTests.cs',
+    'tests/Hexalith.EventStore.Contracts.Tests/Packaging/DeferredWorkPathTests.cs',
     'tests/Hexalith.EventStore.Contracts.Tests/Packaging/PackageOwnershipGovernanceTests.cs',
     'tests/Hexalith.EventStore.Contracts.Tests/Packaging/PostgreSqlImageGovernanceTests.cs',
     'tests/Hexalith.EventStore.Contracts.Tests/Packaging/ProcessPackageContractTests.cs',
     'tests/Hexalith.EventStore.Contracts.Tests/Packaging/ReleasePackageManifestTests.cs',
+    'tests/Hexalith.EventStore.Contracts.Tests/Packaging/SharedInstructionEntryPointTests.cs',
     'tests/Hexalith.EventStore.Contracts.Tests/Packaging/TrustedPublishingReleaseTests.cs',
     'tests/Hexalith.EventStore.DeferredWorkGovernance.Tests/Dw6BookkeepingAtddTests.cs',
     'tests/Hexalith.EventStore.DeferredWorkGovernance.Tests/Dw6CheckerReportAtddTests.cs',
@@ -75,7 +78,9 @@ PREPARATION_PATHS = frozenset({
     'tools/folded-snapshot-compatibility/run.sh',
     'tools/pack-release-packages.py',
     'tools/prepare-route-catalog-tools.py',
+    'tools/tests/test_actor_admission_diagnostics.py',
     'tools/tests/test_check_committed_files.py',
+    'tools/tests/test_dapr_broker_execution_profile.py',
     'tools/tests/test_dapr_runtime_qualification.py',
     'tools/tests/test_ext_protection_1_cross_language.py',
     'tools/tests/test_ext_protection_1_loop7_installation.py',
@@ -84,6 +89,7 @@ PREPARATION_PATHS = frozenset({
     'tools/tests/test_published_compatibility_workflow.py',
     'tools/tests/test_published_runner_exit.py',
     'tools/tests/test_published_workflow_context.py',
+    'tools/tests/test_profile_bridge_build.py',
     'tools/tests/test_release_api_compatibility.py',
     'tools/tests/test_release_candidate.py',
     'tools/tests/test_release_publication_authority.py',
@@ -96,6 +102,8 @@ SHA = re.compile(r"[0-9a-f]{40}")
 
 EXPECTED_CI_ACCOUNT = {"login": "jpiquot"}
 MAIN_FETCH_REFSPEC = "+refs/heads/main:refs/remotes/origin/main"
+HISTORICAL_COMPATIBILITY_SDK = "10.0.402"
+HISTORICAL_COMPATIBILITY_RUNTIMES = {"Microsoft.AspNetCore.App", "Microsoft.NETCore.App"}
 AZURE_LIVE_PROJECT = "tests/Hexalith.EventStore.PayloadProtection.AzureKeyVault.LiveTests/Hexalith.EventStore.PayloadProtection.AzureKeyVault.LiveTests.csproj"
 AZURE_MANUAL_JOB = {
     "trigger": "manual",
@@ -107,6 +115,40 @@ AZURE_MANUAL_JOB = {
 }
 
 
+def require_preparation_toolchain(command, module, required_sdk, *, latest_patch=False, require_runtime=False):
+    observed = command(["dotnet", "--list-sdks"], module).stdout
+    installed = sorted({match.group(1) for line in observed.splitlines()
+                        if (match := re.fullmatch(r"([^\s]+)\s+\[[^\r\n]+\]\s*", line))})
+    compatible = [required_sdk] if required_sdk in installed else []
+    if latest_patch:
+        major, minor, floor = map(int, required_sdk.split("."))
+        for value in installed:
+            if value == required_sdk or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value):
+                continue
+            actual_major, actual_minor, patch = map(int, value.split("."))
+            if (actual_major, actual_minor, patch // 100) == (major, minor, floor // 100) and patch >= floor:
+                compatible.append(value)
+    if not compatible:
+        if latest_patch:
+            raise ValueError("No locally installed .NET SDK satisfies latestPatch for " + required_sdk)
+        raise ValueError("Required additional .NET SDK is not installed: " + required_sdk)
+    evidence = {"required": required_sdk, "installed_versions": installed, "command": ["dotnet", "--list-sdks"]}
+    if latest_patch:
+        evidence.update(sdk_policy="latestPatch", compatible_installed_versions=sorted(compatible))
+    if require_runtime:
+        runtimes = {}
+        runtime_output = command(["dotnet", "--list-runtimes"], module).stdout
+        for line in runtime_output.splitlines():
+            match = re.fullmatch(r"(\S+)\s+(10\.0\.[0-9]+)\s+\[[^\r\n]+\]\s*", line)
+            if match and match[1] in HISTORICAL_COMPATIBILITY_RUNTIMES:
+                runtimes.setdefault(match[1], set()).add(match[2])
+        missing = HISTORICAL_COMPATIBILITY_RUNTIMES - runtimes.keys()
+        if missing:
+            raise ValueError("Required stable .NET 10 runtimes are not installed: " + ", ".join(sorted(missing)))
+        evidence["historical_runtimes"] = {name: sorted(versions) for name, versions in sorted(runtimes.items())}
+    return evidence
+
+
 def preparation_stage_configuration(plan, builds_tag, command, module):
     """Project this EventStore preparation onto the released stages 1–3 contract.
 
@@ -116,24 +158,34 @@ def preparation_stage_configuration(plan, builds_tag, command, module):
     """
     configuration = deepcopy(plan)
     ignored_defaults = {}
-    for key, default in (("npmWorkspaces", []), ("dotnetTools", False),
-                         ("moduleManifest", None), ("windowsCheckout", None)):
+    tests = configuration["tests"]
+    timeout = None
+    required_sdk = HISTORICAL_COMPATIBILITY_SDK
+    legacy_projection = builds_tag == "v6.0.6"
+    unprepared = {"npmWorkspaces": [], "dotnetTools": False, "moduleManifest": None, "windowsCheckout": None}
+    for key, default in unprepared.items():
         if key in configuration:
-            value = configuration.pop(key)
+            value = configuration[key]
             if type(value) is not type(default) or value != default:
                 raise ValueError("Preparation cannot honor unsupported enabled policy: " + key)
-            ignored_defaults[key] = value
-    tests = configuration["tests"]
-    for key, default in (("minimumExpectedTests", {}), ("failSkips", False)):
-        if key in tests:
-            value = tests.pop(key)
-            if type(value) is not type(default) or value != default:
-                raise ValueError("Preparation cannot honor unsupported enabled policy: tests." + key)
-            ignored_defaults["tests." + key] = value
-    has_timeout = "ciTimeoutMinutes" in configuration
-    timeout = configuration.pop("ciTimeoutMinutes", None)
-    if has_timeout and (type(timeout) is not int or not 1 <= timeout <= 360):
-        raise ValueError("Invalid orchestration-only ciTimeoutMinutes")
+            if legacy_projection:
+                ignored_defaults[key] = configuration.pop(key)
+    if legacy_projection:
+        for key, default in {"minimumExpectedTests": {}, "failSkips": False}.items():
+            if key in tests:
+                value = tests.pop(key)
+                if type(value) is not type(default) or value != default:
+                    raise ValueError("Preparation cannot honor unsupported enabled policy: tests." + key)
+                ignored_defaults["tests." + key] = value
+        if "ciTimeoutMinutes" in configuration:
+            timeout = configuration.pop("ciTimeoutMinutes")
+            if type(timeout) is not int or not 1 <= timeout <= 360:
+                raise ValueError("Invalid orchestration-only ciTimeoutMinutes")
+        # This historical release had no additional-SDK input. Its original
+        # plan still requires that exact locally installed version.
+        required_sdk = configuration.pop("additionalSdkVersion", required_sdk)
+        if not isinstance(required_sdk, str) or re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", required_sdk) is None:
+            raise ValueError("Preparation requires an exact additional SDK version")
     jobs = configuration["jobs"]
     if (set(jobs) != {"payload-azure"} or jobs.get("payload-azure") != AZURE_MANUAL_JOB
             or [project for project, route in tests["exclude"].items() if route == "payload-azure"] != [AZURE_LIVE_PROJECT]
@@ -141,18 +193,17 @@ def preparation_stage_configuration(plan, builds_tag, command, module):
         raise ValueError("Preparation requires the exact Azure live project, manual job and offline hook route")
     tests["exclude"][AZURE_LIVE_PROJECT] = "after-unit-tests"
     del jobs["payload-azure"]
-    has_additional_sdk = "additionalSdkVersion" in configuration
-    required_sdk = configuration.pop("additionalSdkVersion", None)
-    sdk_check = None
-    if has_additional_sdk:
-        if not isinstance(required_sdk, str) or re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", required_sdk) is None:
-            raise ValueError("Preparation requires an exact additional SDK version")
-        observed = command(["dotnet", "--list-sdks"], module).stdout
-        installed = sorted({match.group(1) for line in observed.splitlines()
-                            if (match := re.fullmatch(r"([^\s]+)\s+\[[^\r\n]+\]\s*", line))})
-        if required_sdk not in installed:
-            raise ValueError("Required additional .NET SDK is not installed: " + required_sdk)
-        sdk_check = {"required": required_sdk, "installed_versions": installed, "command": ["dotnet", "--list-sdks"]}
+    # Hosted SDK preparation is independently gated by the renderer/Builds
+    # contract. A local SDK or runtime check is not evidence of hosted support.
+    sdk_check = require_preparation_toolchain(command, module, required_sdk, latest_patch=not legacy_projection,
+                                              require_runtime=not legacy_projection)
+    if "additionalSdkVersion" in configuration:
+        additional_sdk = configuration["additionalSdkVersion"]
+        if not isinstance(additional_sdk, str) or re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", additional_sdk) is None:
+            raise ValueError("Preparation requires an exact configured additional SDK version")
+        if additional_sdk not in sdk_check["installed_versions"]:
+            raise ValueError("Configured additional .NET SDK is not installed: " + additional_sdk)
+        sdk_check["configured_additional_sdk"] = additional_sdk
     configuration.update(schema="hexalith.ci.v1", buildsTag=builds_tag)
     return configuration, {"scope": "EventStore-only pre-adoption local stages 1–3; not an adoption configuration",
                            "disabled_policy_defaults": ignored_defaults, "orchestration_timeout_omitted": timeout,
@@ -218,10 +269,18 @@ def run_preparation_unit_projects(ci_pipeline, prepared, results):
     """Complete the released unit projects, then preserve every failure."""
     classified = ci_pipeline.classified_projects(prepared, repository="Hexalith/" + MODULE)
     runner = ci_pipeline.test_runner(prepared.root)
+    tests = prepared.document["tests"]
+    policy = {}
+    if tests.get("minimumExpectedTests"):
+        policy["minimum_expected_tests"] = tests["minimumExpectedTests"]
+    if tests.get("failSkips"):
+        policy["fail_skips"] = tests["failSkips"]
+    if "reports" in tests:
+        raise ValueError("Preparation cannot honor partitioned test reports")
     failures = []
     for project in classified.unit:
         try:
-            ci_pipeline.execute_unit_projects(prepared.root, (project,), runner=runner)
+            ci_pipeline.execute_unit_projects(prepared.root, (project,), runner=runner, **policy)
         except ci_pipeline.PipelineError as error:
             result = {"project": project, "result": "failed", "exit": error.returncode, "error": str(error)}
             failures.append(result)

@@ -150,8 +150,25 @@ runs browser and other ordinary integration projects. Enabled exclusions route
 Server.LiveSidecar, PublishedCompatibility and payload lifecycle/Kubernetes
 coverage to `after-integration-tests`, with fixture-owned runtimes: 1.18.2 private
 sidecar/control planes, private 1.18.4 compatibility archives, 1.18.7 payload and
-catalog executables, and 1.19.1 Kubernetes crypto plus kind 0.31.0. Shared 1.19.1
-infrastructure remains intact. The `nightly` action owns the real broker matrix.
+catalog executables, and 1.19.1 Kubernetes crypto plus kind 0.31.0. Shared
+infrastructure stays on the Builds pin (1.19.2 runtime in v6.13.0). The
+`nightly` action owns the real broker matrix.
+
+Ordinary CI also retains the actor-admission diagnostics, broker execution
+profile and profile bridge product controls. Browser JavaScript is included
+in the staged CodeQL language set alongside C# and Python. Record the shared
+hosted CodeQL run and review discovered/skipped test counts before promoting
+the candidate. Keep legacy publishing, root npm and Husky intact until
+accepted adoption.
+
+The immutable Builds v6.13.0 contract renders the planned lanes but only
+accepts an additional .NET 11 SDK. The tagged published consumers still select
+SDK 10.0.402 with its latest-patch policy and folded snapshot compatibility
+runs a net10.0 consumer. Require a hosted toolchain path supported by the
+shared contract before registering EventStore. The pre-adoption verifier
+checks the historical SDK's latest-patch policy and stable .NET 10
+Core/ASP.NET runtimes locally without projecting an unsupported setting into
+hosted CI.
 
 The sole Azure service lane uses the generic rendered `qualification.yml`: an
 explicit `job=payload-azure` dispatch plus exact `authority-sha256`. The default
@@ -162,3 +179,7 @@ the two named authority/custody secrets plus generic `HEXALITH_AUTHORITY_SHA256`
 and `HEXALITH_SOURCE_SHA` to the module action. No unattended
 release or nightly job runs Azure faults. Runtime-owner authority, private
 networking, source binding, expiry and custody checks remain unchanged.
+
+For MVP, qualify the applicable on-premises Kubernetes/kind and native
+routes. Live Azure and its private runner, environment, authority and
+custody provisioning are deferred until post-MVP.
