@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).resolve().parent / "fixtures/render"
 LEGACY_TAG = "v6.0.6"
 CURRENT_TAG = (ROOT / "builds-version").read_text().strip()
+PREPARED_INPUTS_CANDIDATE = None
 CURRENT_TEST_DEFAULTS = {"minimumExpectedTests": {}, "failSkips": False}
 _CORE_SCHEMA_DEFAULTS = {"solution", "dapr", "browsers", "registry", "hooks", "jobs", "submodules", "tests"}
 MANUAL_JOB = {
@@ -221,6 +222,58 @@ class RenderTests(unittest.TestCase):
                 dict(declaration, versions={"NuGetAudit": "false"})]})
             self.assertNotEqual(0, fixture.cli(check=False).returncode)
             self.assertEqual(before, fixture.output(".github/hexalith-ci.json").read_bytes())
+
+    def test_tagged_prepared_inputs_round_trip_and_old_tag_rejection(self):
+        def image(name, char):
+            return f"docker.io/library/{name}@sha256:{char * 64}"
+        project = "test/Product.Tests.csproj"
+        options = {
+            "tests": {
+                "debugSource": {"testProject": project, "submodules": ["references/Source"]},
+                "reports": {"coverage": {"projects": [project], "collector": "coverlet-mtp",
+                                         "filters": {"excludeByFile": ["**/obj/**"], "skipAutoProps": True}}},
+            },
+            "prerequisites": {"rollout": {"nodeImage": image("node", "a"), "sqlImage": image("sql", "b"),
+                                          "runtimeImages": [image("runtime", "c")]}},
+            "preparedOci": [{"id": "sample", "project": "src/Server.csproj", "dockerAmd64": True}],
+        }
+        default = {"solution": "Fixture.slnx"}
+        with workspace(tag="v6.13.1") as fixture:
+            fixture.document(default)
+            fixture.cli()
+            old_config = fixture.json()
+            before = file_bytes(fixture.root / "rendered")
+            for key, value in options.items():
+                with self.subTest(old_rejects=key):
+                    fixture.document(default | {key: value})
+                    self.assertNotEqual(0, fixture.cli(check=False).returncode)
+                    self.assertEqual(before, file_bytes(fixture.root / "rendered"))
+            if PREPARED_INPUTS_CANDIDATE is not None:
+                candidate_repository, candidate_tag = PREPARED_INPUTS_CANDIDATE
+                # Only test from a disposable repository's explicitly selected
+                # Git tag. Never use a candidate's mutable working files.
+                git(fixture.builds, "fetch", "--no-tags", str(Path(candidate_repository).resolve()),
+                    f"refs/tags/{candidate_tag}:refs/tags/{candidate_tag}")
+                fixture.select_tag(candidate_tag)
+            else:
+                fixture.select_tag(CURRENT_TAG)
+                schema = json.loads(git(fixture.builds, "show", f"{CURRENT_TAG}:schemas/hexalith.ci.v1.json"))
+                if "preparedOci" not in schema["properties"]:
+                    return  # Until the released pin exists, CI exercises the old-tag refutation.
+            fixture.document(default)
+            fixture.cli()
+            self.assertEqual(old_config | {"buildsTag": fixture.tag}, fixture.json())
+            caller_path = ".github/workflows/ci.yml"
+            default_caller = fixture.output(caller_path).read_bytes()
+            fixture.document(default | options)
+            fixture.cli()
+            output = fixture.json()
+            self.assertEqual(options["tests"]["debugSource"], output["tests"]["debugSource"])
+            self.assertEqual(options["tests"]["reports"], output["tests"]["reports"])
+            self.assertEqual(options["prerequisites"], output["prerequisites"])
+            self.assertEqual(options["preparedOci"], output["preparedOci"])
+            self.assertEqual(default_caller, fixture.output(caller_path).read_bytes())
+            fixture.cli("--check")
 
     def test_native_build_reuse_defaults_false_and_requires_a_module_manifest(self):
         with workspace() as fixture:
@@ -1639,7 +1692,11 @@ def lint_fixtures() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lint", action="store_true", help="Also install pinned linters and run online fixture audits")
+    parser.add_argument("--prepared-inputs-contract", nargs=2, metavar=("REPOSITORY", "TAG"),
+                        help="Exercise a local disposable Builds contract tag before an official release exists")
     args, remaining = parser.parse_known_args()
+    global PREPARED_INPUTS_CANDIDATE
+    PREPARED_INPUTS_CANDIDATE = args.prepared_inputs_contract
     result = unittest.main(argv=[sys.argv[0], *remaining], exit=False).result
     if not result.wasSuccessful():
         return 1

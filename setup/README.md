@@ -266,6 +266,56 @@ line coverage greater than 80 and branch coverage at least 100 on its named file
 The shared local checker uses the same unit report rules in stages 1–3; hosted
 integration, custom jobs and qualification still require separate evidence.
 
+The following independent options are accepted only at a Builds tag whose
+selected schema and strict reader support them. Omission does not add fields
+or change preparation for existing modules.
+
+- `tests.debugSource` takes one `testProject` and a `submodules` array of
+  source-only root-declared direct gitlinks, distinct from normal `submodules`.
+  Hosted Linux CI runs the complete test project in SDK 11.0.100 Debug/source
+  mode in isolated output directories. It verifies source selection and
+  consumes the exact committed checkout for every project reference. Normal
+  Release/package mode remains in place. Declare any metadata-only direct
+  checkout needed by ordinary packaged Aspire composition in normal
+  `submodules`, not in the Debug-only list.
+- `tests.reports.coverage.collector: coverlet-mtp` requires projects that
+  already include Coverlet for Microsoft.Testing.Platform. Optional
+  `filters` accepts four arrays of literal values, `include` and `exclude`
+  for Coverlet assembly/type filters, `excludeByFile` for relative globs, and
+  `excludeByAttribute` for dotted or simple attribute names.
+  `filters.skipAutoProps` is a boolean. These fields control instrumentation,
+  not which tests execute. Inspect fresh normalized reports in the existing
+  CI results artifact. Product hooks can use the completed
+  `TestResults/shared-ci/unit.json` and `TestResults/shared-ci/integration.json`
+  manifests to associate each report path and SHA-256 with its project and
+  target framework. Use the manifests for project identity, not the generated
+  directory names. Product-specific report and threshold checks remain
+  product-owned.
+- `prerequisites.rollout` takes `nodeImage`, `sqlImage`, and a nonempty
+  `runtimeImages` array of fully qualified OCI image references pinned by
+  `@sha256:` digest. The shared hosted Linux x64 workflow verifies and exports
+  kind, kubectl, and the catalog Dapr CLI on `PATH`, checks Docker, PowerShell
+  7.5 or later, curl, and OpenSSL, and pre-pulls the exact images. Hooks receive
+  the image mapping as `HEXALITH_ROLLOUT_IMAGES`. The product retains
+  selection of its pinned cluster runtime. Rollout setup does not run a
+  cluster or enable standalone Dapr.
+- `preparedOci` is a list of records with a unique lowercase kebab-case
+  `id`, a unique contained solution `project`, and the boolean `dockerAmd64`.
+  CI builds a private dual-architecture OCI archive per project. An action
+  reads the JSON `HEXALITH_PREPARED_OCI` map keyed by ID. Each entry contains
+  `oci`, `image`, and `platforms`, and includes a `dockerAmd64` loadable
+  archive if requested. The compatibility view uses the same amd64 config
+  and layers. The shared handoff checks a source/run/attempt/job-bound
+  receipt and file digests before hooks. `HEXALITH_PREPARED_INPUTS_RECEIPT`
+  and `HEXALITH_PREPARED_INPUTS_RECEIPT_SHA256` expose the verified receipt's
+  path and digest. Private files are scoped to that job.
+  Container preparation preserves the selected Linux ABI for both
+  architectures, using evaluated project RIDs or the base image's Alpine
+  family. Module actions consume these artifacts and retain their own test
+  cluster setup and cleanup. Independent prepare and nightly jobs do not
+  recreate these CI inputs.
+
+
 Prerequisites: `uv`, and an initialized `references/Hexalith.Builds` submodule
 whose local objects include the `builds-version` tag; rendering never fetches it.
 `--lint` also requires Linux x86_64 and network access, and downloads the pinned
