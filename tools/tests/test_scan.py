@@ -2707,6 +2707,52 @@ class ScanTests(acceptance_tests.Harness):
         selected = {item["path"] for item in report["modules"][0]["files"]}
         self.assertTrue({"pkg/one.py", "pkg/two.py", "helper_one.py", "helper_two.py"} <= selected, selected)
 
+    def test_npm_discovery_accepts_only_the_exact_engine_enforcement_setting(self):
+        files = {
+            "tests/e2e/package.json": '{"scripts":{"verify":"python3 check.py"}}',
+            "tests/e2e/package-lock.json": '{"lockfileVersion":3,"packages":{}}',
+            "tests/e2e/check.py": "pass\n",
+        }
+        for config in ("engine-strict=true\n", "engine-strict=true\r\n",
+                       "engine-strict=true\nscript-shell=./other.sh\n", "engine-strict=false\n"):
+            with self.subTest(config=config):
+                report = self.coverage_case(
+                    [("bash", "npm --prefix tests/e2e run verify", "")],
+                    {**files, "tests/e2e/.npmrc": config}, modules=("Hexalith.Alpha",))
+                row = report["modules"][0]
+                if config.rstrip("\r\n") == "engine-strict=true":
+                    self.assertEqual(row["errors"], [], row)
+                    self.assertIn("tests/e2e/check.py", {item["path"] for item in row["files"]})
+                else:
+                    self.assertTrue(any("unsupported tracked npm configuration" in error for error in row["errors"]), row)
+
+    def test_browser_discovery_covers_explicit_node_tests_and_both_server_branches(self):
+        files = {
+            "config-tests/server.test.mjs": "import './fixture.ts';\n",
+            "config-tests/fixture.ts": "export {}; declare global { interface Window { observed: boolean } }\n",
+            "playwright.config.ts": (
+                "export default defineConfig({webServer: process.env.EXTERNAL ? void 0 : {"
+                "command: process.env.CI ? 'python3 tools/ci.py' : 'python3 tools/dev.py'}});\n"),
+            "tools/ci.py": "pass\n",
+            "tools/dev.py": "pass\n",
+        }
+        command = (
+            "node --experimental-strip-types --test config-tests/server.test.mjs\n"
+            "node playwright.config.ts"
+        )
+        report = self.coverage_case([("bash", command, "")], files, modules=("Hexalith.Alpha",))
+        row = report["modules"][0]
+        self.assertEqual(row["errors"], [], row)
+        self.assertTrue(set(files) <= {item["path"] for item in row["files"]})
+
+        report = self.coverage_case(
+            [("bash", command.replace("--test config-tests/server.test.mjs", "--test --eval exit"), "")],
+            {**files, "playwright.config.ts": files["playwright.config.ts"].replace("'python3 tools/dev.py'", "run")},
+            modules=("Hexalith.Alpha",))
+        errors = report["modules"][0]["errors"]
+        self.assertTrue(any("unsupported JavaScript interpreter options" in error for error in errors), errors)
+        self.assertTrue(any("unresolved computed JavaScript webServer command" in error for error in errors), errors)
+
     def test_javascript_computed_import_process_and_config_fail_closed(self):
         for source, diagnostic in (
             ("import(process.env.TARGET);", "computed JavaScript import"),

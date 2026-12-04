@@ -2354,6 +2354,18 @@ class Discovery:
         if base in {"node", "nodejs", "tsx", "ts-node"}:
             if args in (["--version"], ["-v"], ["--help"]):
                 return cwd
+            if base in {"node", "nodejs"} and args[:2] == ["--experimental-strip-types", "--test"]:
+                # Only test mode with explicit files. Positional flags, implicit
+                # discovery and eval are not part of this form.
+                if len(args) < 3 or any(target.startswith("-") for target in args[2:]):
+                    raise DeliveryError("unsupported JavaScript interpreter options")
+                for operand in args[2:]:
+                    target = self.resolve(operand, path=path, cwd=cwd, action=action)
+                    fmt = FORMATS.get(PurePosixPath(target).suffix.lower())
+                    if fmt not in {"javascript", "typescript"}:
+                        raise DeliveryError("unsupported JavaScript interpreter target")
+                    self.add(target, fmt, cwd, action)
+                return cwd
             if not args or args[0].startswith("-"):
                 raise DeliveryError("unsupported JavaScript interpreter options")
             target = self.resolve(args[0], path=path, cwd=cwd, action=action)

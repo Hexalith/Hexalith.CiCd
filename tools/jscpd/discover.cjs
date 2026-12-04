@@ -72,6 +72,12 @@ function staticConfig(node) {
   if (ts.isConditionalExpression(node)) return staticConfig(node.whenTrue) && staticConfig(node.whenFalse);
   return false;
 }
+function branches(node) {
+  if (!node) return [];
+  if (ts.isParenthesizedExpression(node)) return branches(node.expression);
+  if (ts.isConditionalExpression(node)) return [...branches(node.whenTrue), ...branches(node.whenFalse)];
+  return [node];
+}
 function visit(node) {
   const scoped = ts.isBlock(node) || ts.isFunctionLike(node);
   const savedAliases = scoped ? new Map(aliases) : null;
@@ -121,14 +127,22 @@ function visit(node) {
   if (ts.isPropertyAssignment(node) && node.name.text === 'reporter' && !staticConfig(node.initializer))
     error(node, 'unresolved computed JavaScript reporter configuration');
   if (ts.isPropertyAssignment(node) && node.name.text === 'webServer') {
-    const servers = ts.isArrayLiteralExpression(node.initializer) ? node.initializer.elements : [node.initializer];
+    const servers = branches(node.initializer).flatMap(server =>
+      ts.isArrayLiteralExpression(server) ? server.elements : [server]);
     for (const server of servers) {
+      if (ts.isVoidExpression(server) && ts.isNumericLiteral(server.expression) && server.expression.text === '0') continue;
       if (!ts.isObjectLiteralExpression(server)) { error(node, 'unresolved JavaScript webServer configuration'); continue; }
-      const entries = new Map(server.properties.filter(ts.isPropertyAssignment).map(property => [property.name.text, property.initializer]));
-      const command = text(entries.get('command'));
-      if (command === null) error(node, 'unresolved computed JavaScript webServer command');
+      const entries = new Map(server.properties.map(property => [property.name?.text, property.initializer]));
+      if (server.properties.some(property => !ts.isPropertyAssignment(property) || ts.isComputedPropertyName(property.name))
+          || entries.size !== server.properties.length) {
+        error(node, 'unresolved JavaScript webServer configuration');
+        continue;
+      }
+      const commands = branches(entries.get('command')).map(text);
+      if (!commands.length || commands.includes(null)) error(node, 'unresolved computed JavaScript webServer command');
       else if (entries.has('cwd') && text(entries.get('cwd')) === null) error(node, 'unresolved JavaScript webServer cwd');
-      else result.commands.push({ line: line(node), command, ...(entries.has('cwd') ? {cwd: text(entries.get('cwd'))} : {}) });
+      else for (const command of commands)
+        result.commands.push({ line: line(node), command, ...(entries.has('cwd') ? {cwd: text(entries.get('cwd'))} : {}) });
     }
   }
   if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
@@ -183,6 +197,7 @@ function visit(node) {
     if (['process', 'globalThis', 'global'].includes(target) || reflectiveProcess(target) || /^(?:child_process|worker_threads|module|vm)(?:\.|$)/.test(target) || ['require', 'eval', 'Function', 'globalThis.eval', 'global.eval', 'globalThis.Function', 'global.Function', 'process.chdir', 'process.dlopen', 'process.getBuiltinModule'].includes(target)) {
       const parent = node.parent;
       const declaration = (ts.isVariableDeclaration(parent) && (parent.name === node || parent.initializer === node))
+        || (ts.isModuleDeclaration(parent) && parent.name === node && (parent.flags & ts.NodeFlags.GlobalAugmentation) !== 0)
         || ts.isImportClause(parent) || ts.isImportSpecifier(parent) || ts.isNamespaceImport(parent) || ts.isImportEqualsDeclaration(parent)
         || ts.isBindingElement(parent) || ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent)
         || ts.isPropertyAssignment(parent) && parent.name === node;
