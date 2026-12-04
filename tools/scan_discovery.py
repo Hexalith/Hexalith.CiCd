@@ -2522,7 +2522,11 @@ class Discovery:
         """Include every tracked JS/TS source in the selected literal workspace."""
         manifest = posixpath.join(directory, "package.json")
         for parent in (PurePosixPath(directory), *PurePosixPath(directory).parents):
-            if posixpath.normpath(posixpath.join(str(parent), ".npmrc")) in self.items:
+            config = posixpath.normpath(posixpath.join(str(parent), ".npmrc"))
+            # This exact setting enforces the declared engines. It cannot change
+            # the selected workspace, commands, executable, or lifecycle hooks.
+            if config in self.items and (not self.regular(config) or self.blob(config) not in {
+                    b"engine-strict=true", b"engine-strict=true\n", b"engine-strict=true\r\n"}):
                 raise DeliveryError("unsupported tracked npm configuration affecting execution")
         package = self.json(manifest)
         lock = self.json(posixpath.join(directory, "package-lock.json"))
