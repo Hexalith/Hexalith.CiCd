@@ -1,9 +1,9 @@
 ---
 title: Sample module self-test and the Windows job
-type: feature
+type: "feature"
 created: '2026-11-09'
-status: done
-baseline_revision: b3a5823f0db6324c87ee8a2c4f5f29f5fe0b2e7d
+status: "done"
+baseline_revision: "b3a5823f0db6324c87ee8a2c4f5f29f5fe0b2e7d"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: 5ec1779040606be89306129a7d2b245258c9acd2
 review_loop_iteration: 0
@@ -21,7 +21,18 @@ deferred:
     location: >-
       references/Hexalith.Builds/Github/lib/ci_pipeline.py:282
     severity: low
+ticket: 10
+v6_key: "2-6"
 ---
+
+## Migrated acceptance contract
+
+Add Samples/Hexalith.Sample/, importing Builds through the module MSBuild files, with its hook and job actions in Builds' root .github/actions/; a second builds-ci.yml call of the reusable ci.yml with the test-only module-root input; the ci.yml outputs that Windows prepare uses; the prepare composite; and one Windows job shaped like a rendered one (R5, R15; AD-12, AD-19). A Builds change that breaks the sample's CI fails Builds' CI.
+
+Original v6 acceptance and handoff (story 2-6)
+
+Work in references/Hexalith.Builds; commit and push there. Frozen files stay unchanged except tests (AD-20), including the composites modules call directly: initialize-dotnet, initialize-build, create-release, and verify.
+
 
 <intent-contract>
 

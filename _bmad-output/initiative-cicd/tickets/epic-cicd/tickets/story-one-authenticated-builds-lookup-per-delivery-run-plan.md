@@ -1,15 +1,26 @@
 ---
 title: One authenticated Builds lookup per delivery run
-type: bugfix
-baseline_revision: 7dc3a2ef50b06ed0b3e6cad93736a8d07741b830
+type: "bugfix"
+baseline_revision: "7dc3a2ef50b06ed0b3e6cad93736a8d07741b830"
 created: '2026-11-22'
-status: done
+status: "done"
 review_loop_iteration: 0
 followup_review_recommended: false
 context: []
 warnings: [oversized]
 deferred: []
+ticket: 282
+v6_key: "28-2"
 ---
+
+## Migrated acceptance contract
+
+The deliver controller verifies each distinct Builds tag once per run with an App token it already holds, and reuses the result for preflight and application of every module (R4; AD-6, AD-10).
+
+Original v6 acceptance and handoff (story 28-2)
+
+Production changes are limited to tools/deliver.py and tools/delivery_runtime.py. The human resolution on 2026-11-22 for run 20261122-125939-b817 permits one test exception: correct only the request-assertion block in tools/tests/test_deliver.py::test_failed_global_with_passing_names_keeps_refs_and_repairs_accepted_render to require nonempty Builds-only requests, the exact existing CiCd fixture token on every request, and exactly one release-tag read. Preserve every existing accepted-ref, skipped-advancement and rendered-repair assertion. All other tests and fixtures remain unchanged; the full verification gate must pass. This resolution supersedes the earlier two-file-only/test-freeze dispatch and proposal handoff solely for this correction. The immutable bootstrap and its pin stay unchanged. Acceptance criteria: story 28-2 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md). Qualify shared run state, object identity and bounded refusal diagnostics as specified in _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md (28-2).
+
 
 <intent-contract>
 
@@ -460,7 +471,7 @@ Files changed:
 - `tools/delivery_runtime.py`: authenticate and persist per-tag proofs/refusals; retain all acquisition and acceptability checks; sanitize bounded diagnostics.
 - `tools/tests/test_deliver.py`: only the authorized request-assertion correction; every existing repair assertion and fixture input is preserved.
 - This story: decisions, source identities, review triage, verification digests and hosted-observation limits.
-- `../stories.yaml`: preserve the human-approved resolution dispatch supplied at invocation.
+- `../../../archive-v6/spec-cicd/stories.yaml`: preserve the human-approved resolution dispatch supplied at invocation.
 
 Four review lenses completed. Ten observations were individually triaged:
 two medium entries patched, none deferred, and eight rejected with their

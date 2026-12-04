@@ -1,9 +1,9 @@
 ---
 title: 'Pilot migration: Commons and PolymorphicSerializations'
-type: 'chore'
+type: "chore"
 created: '2026-11-22'
-status: done
-baseline_revision: 052fe731f4ffb2d1f3c139e8562634d540ccd2ec
+status: "done"
+baseline_revision: "052fe731f4ffb2d1f3c139e8562634d540ccd2ec"
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
@@ -12,7 +12,18 @@ warnings: [oversized]
 deferred:
   - 'CiCd App 179966090 also selects Hexalith.Docs.'
   - 'Nine other repositories have active NuGet wildcard policies that overlap the pilot package IDs.'
+ticket: 11
+v6_key: "11"
 ---
+
+## Migrated acceptance contract
+
+Adopt both repos through the AD-21 sequence and apply the gate rule (R10, R16). The pause after this story is for watching one real nightly run, scheduled or dispatched (R13): the pilots' CodeQL and releases, the Builds bump, and delivery. At this existing pilot checkpoint, confirm 10-1's branch findings and test its deferred Update branch operation after real CiCd delivery. Create a product-only probe head/PR before delivery, then update it afterward. Confirm or correct 10-2's instruction restrictions before accepting the checkpoint.
+
+Original v6 acceptance and handoff (story 11)
+
+Check the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Commons and references/Hexalith.PolymorphicSerializations with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Before pilot adoption, use the restricted module credential to create a disposable product-only probe branch/PR from current main, with unchanged workflows; record its full base/head revisions. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push. After the first real delivery, use the same restricted credential from /home/administrator/.config/gh-module-agent/token to rerun a product-only branch push from current post-delivery main and attempt Update branch on the pre-delivery probe PR, bringing the actual delivery's workflow change into its head. Record actual delivery/base revisions and server outcomes; use disposable refs/PRs, change no owned file or main ref, do not merge, and clean up. Confirm or correct 10-2's instruction restrictions if findings differ, before accepting this existing pilot checkpoint.
+
 
 <intent-contract>
 
@@ -32,25 +43,25 @@ deferred:
 
 ## Code Map
 
-- `../evidence/11/planning-context-20261122.md` — investigation, exact baseline/probe/delivery identities, current AD-21 findings and evidence digests; implementation map for this handoff.
-- `_bmad-output/implementation-artifacts/spec-11-pilot-migration-commons-and-polymorphicserializations.md` — historical `done` authority, approved pilot-only pre-adoption substitute and 2026-11-19 checkpoint. Preserve its frozen contract and completed tasks.
-- `../SPEC.md`, companions and architecture spine AD-7/AD-21 — ownership, credentials and sequence. All 29 other id-keyed stories are done; use later dated results over historical blocked/planning notes.
+- `../../../../specs/spec-cicd/evidence/11/planning-context-20261122.md` — investigation, exact baseline/probe/delivery identities, current AD-21 findings and evidence digests; implementation map for this handoff.
+- `_bmad-output/initiative-cicd/archive-v6/implementation-artifacts/spec-11-pilot-migration-commons-and-polymorphicserializations.md` — historical `done` authority, approved pilot-only pre-adoption substitute and 2026-11-19 checkpoint. Preserve its frozen contract and completed tasks.
+- `../epic-cicd.md`, companions and architecture spine AD-7/AD-21 — ownership, credentials and sequence. All 29 other id-keyed stories are done; use later dated results over historical blocked/planning notes.
 - `references/Hexalith.Commons/.github/actions/after-unit-tests/action.yml`, `references/Hexalith.Commons/scripts/{pack-release-packages,validate-nuget-packages,validate-consumer-package-references}.py` — retained product packaging/consumer checks; preserve twelve payload/symbol pairs and isolated consumption.
 - `references/Hexalith.PolymorphicSerializations/.github/actions/after-unit-tests/action.yml`, `references/Hexalith.PolymorphicSerializations/scripts/validate-readme-sample.py` — later retained product hook; preserve it. Both pilots' tool-only root npm manifests are already removed; no original `.husky/` or NU190x waiver existed. Preserve Commons' distinct NU5104 packaging treatment.
 - `references/Hexalith.Builds/Props/Directory.Packages.props`, `builds-version`, `setup/Hexalith.{Commons,PolymorphicSerializations}.yml`, `rendered/` — central audit treatment, current exact `v6.6.1`, both solution/hook selections and owned desired state. Read schemas/runtime from the selected release, not the mutable Builds checkout.
-- `templates/partials/ownership-block.txt.j2:25`, `tools/tests/test_render.py`, `10-1-module-agent-token.md` and `10-2-agent-instructions-and-deny-entries.md` beside this story — already corrected Update branch rule and qualification addenda. Author any necessary correction here and deliver it.
+- `templates/partials/ownership-block.txt.j2:25`, `tools/tests/test_render.py`, `story-module-agent-token-plan.md` and `story-agent-instructions-and-deny-entries-plan.md` beside this story — already corrected Update branch rule and qualification addenda. Author any necessary correction here and deliver it.
 - `tools/nightly_acceptance.py:749`, `docs/nightly.md` — GET-only run/artifact judgment and small identity receipt; use the completed pilot run, not a new release dispatch for this reconciliation.
 
 ## Tasks & Acceptance
 
 **Execution (resumed 2026-11-22, with readback and maintainer acceptance below)**
 
-- [x] `../evidence/11/planning-context-20261122.md` and new identity receipts beside it — refresh AD-21 inventory before checkpoint work. In an explicitly authorized interactive maintainer session, repair Cursor installation `182926560` to exclude managed repositories and connector `77847816` to the modules that use it, excluding CiCd/Builds; preserve unrelated installation selections. Verify CiCd App `179966090` membership through available authorized settings access. Preserve exact 403 if access remains unavailable; do not switch tokens to evade it. The maintainer acceptance below records the additional CiCd App grant.
-- [x] `../evidence/11/` — authenticate current main-only `hexalith-release`, both module-specific Zot ACLs and environment binding using provisioning identities without exposing credentials; verify sole scoped NuGet policies `27048`/`27049`, package IDs, `release.yml`, environment and legacy key scope through authenticated NuGet access. Reconcile legacy key `954800` as expired/unmapped unless actual scope proves otherwise. Preserve historical additive-then-cleanup order, complete legacy-org-secret exclusions and narrow legacy Zot no-op. Verify stale CodeQL/draft/tag inventory, exact rulesets, scan/security settings, grants and retention. Record each success, failure and unverified item separately. The maintainer acceptance below records the cross-repository NuGet policy overlap.
-- [x] `../evidence/11/` and the legacy completed spec — verify product cleanup, retained hooks/tests, central waiver disposition and acceptable release pin from exact source trees. Both pilots are already adopted; use the normal standalone `python3 references/Hexalith.Builds/check.py` before any new module push. If a genuine product gap exists, fix only its module-owned source with the restricted credential after fresh-main qualification; central policy changes belong in CiCd/Builds. Do not invent waivers or rerun registration just to populate this record.
-- [x] `../evidence/11/` — revalidate historical base/head/preparation/adoption/update objects and HTTP outcomes from the digest-bound sources in the companion. Verify pre-delivery workflow equality, actual delivery workflow difference, fresh post-delivery branch parent and successful push, both Update branch HTTP 202 responses and exact resulting workflow/owned-tree imports. Bind the evidence to the restricted credential source, not account `admin:true`. Confirm PRs 52/19 remain closed unmerged and all recorded disposable refs absent. Keep the stale `remote_push_performed:false` discrepancy visible with the successful server readbacks; preserve raw historical files.
-- [x] `templates/partials/ownership-block.txt.j2`, `_bmad-output/specs/spec-cicd/stories/10-2-agent-instructions-and-deny-entries.md` and this story — confirm the published correction matches the actual allowance: GitHub permits importing workflows via Update branch with the restricted token, while agent policy forbids using it for owned CI/CD changes and requires a fresh-main product branch. Preserve observed commitlint failure on service-generated merge subjects; do not claim those probe heads passed product tests. Change canonical text/tests/render only if an actual mismatch remains, then validate and deliver through the normal path.
-- [x] `tools/nightly_acceptance.py` and a new compact receipt under `../evidence/11/` — read-only rejudge run `44566082537` for both pilots and `--checkpoint pilot`; bind authenticated artifacts, release CodeQL, release-or-nothing results, scan rows, bump/delivery and keepalive. Record unrelated module failures without using them to reject passing pilot rows. Evidence/access failure remains unverified and never becomes a fabricated new success. Record the reconciliation decision and any exceptions expressly accepted by the maintainer.
+- [x] `../../../../specs/spec-cicd/evidence/11/planning-context-20261122.md` and new identity receipts beside it — refresh AD-21 inventory before checkpoint work. In an explicitly authorized interactive maintainer session, repair Cursor installation `182926560` to exclude managed repositories and connector `77847816` to the modules that use it, excluding CiCd/Builds; preserve unrelated installation selections. Verify CiCd App `179966090` membership through available authorized settings access. Preserve exact 403 if access remains unavailable; do not switch tokens to evade it. The maintainer acceptance below records the additional CiCd App grant.
+- [x] `../../../../specs/spec-cicd/evidence/11/` — authenticate current main-only `hexalith-release`, both module-specific Zot ACLs and environment binding using provisioning identities without exposing credentials; verify sole scoped NuGet policies `27048`/`27049`, package IDs, `release.yml`, environment and legacy key scope through authenticated NuGet access. Reconcile legacy key `954800` as expired/unmapped unless actual scope proves otherwise. Preserve historical additive-then-cleanup order, complete legacy-org-secret exclusions and narrow legacy Zot no-op. Verify stale CodeQL/draft/tag inventory, exact rulesets, scan/security settings, grants and retention. Record each success, failure and unverified item separately. The maintainer acceptance below records the cross-repository NuGet policy overlap.
+- [x] `../../../../specs/spec-cicd/evidence/11/` and the legacy completed spec — verify product cleanup, retained hooks/tests, central waiver disposition and acceptable release pin from exact source trees. Both pilots are already adopted; use the normal standalone `python3 references/Hexalith.Builds/check.py` before any new module push. If a genuine product gap exists, fix only its module-owned source with the restricted credential after fresh-main qualification; central policy changes belong in CiCd/Builds. Do not invent waivers or rerun registration just to populate this record.
+- [x] `../../../../specs/spec-cicd/evidence/11/` — revalidate historical base/head/preparation/adoption/update objects and HTTP outcomes from the digest-bound sources in the companion. Verify pre-delivery workflow equality, actual delivery workflow difference, fresh post-delivery branch parent and successful push, both Update branch HTTP 202 responses and exact resulting workflow/owned-tree imports. Bind the evidence to the restricted credential source, not account `admin:true`. Confirm PRs 52/19 remain closed unmerged and all recorded disposable refs absent. Keep the stale `remote_push_performed:false` discrepancy visible with the successful server readbacks; preserve raw historical files.
+- [x] `templates/partials/ownership-block.txt.j2`, `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-agent-instructions-and-deny-entries-plan.md` and this story — confirm the published correction matches the actual allowance: GitHub permits importing workflows via Update branch with the restricted token, while agent policy forbids using it for owned CI/CD changes and requires a fresh-main product branch. Preserve observed commitlint failure on service-generated merge subjects; do not claim those probe heads passed product tests. Change canonical text/tests/render only if an actual mismatch remains, then validate and deliver through the normal path.
+- [x] `tools/nightly_acceptance.py` and a new compact receipt under `../../../../specs/spec-cicd/evidence/11/` — read-only rejudge run `44566082537` for both pilots and `--checkpoint pilot`; bind authenticated artifacts, release CodeQL, release-or-nothing results, scan rows, bump/delivery and keepalive. Record unrelated module failures without using them to reject passing pilot rows. Evidence/access failure remains unverified and never becomes a fabricated new success. Record the reconciliation decision and any exceptions expressly accepted by the maintainer.
 
 **Acceptance Criteria:**
 
@@ -62,7 +73,7 @@ deferred:
 
 ## Earlier execution revalidation — 2026-11-22
 
-The [execution reconciliation](../evidence/11/execution-reconciliation-20261122.md)
+The [execution reconciliation](../../../../specs/spec-cicd/evidence/11/execution-reconciliation-20261122.md)
 and compact receipts record completed source/probe/policy qualification and
 read-only nightly rejudgment. Tasks 3–5 pass without changing product or policy
 source. Both selected nightly rows and the pilot checkpoint pass, exit 0;
@@ -79,7 +90,7 @@ unchanged. No renewed checkpoint acceptance is asserted.
 
 ## Current AD-7 and AD-21 readback — 2026-11-22
 
-The [maintainer repair receipt](../evidence/11/ad-7-ad-21-maintainer-repair-20261122.json)
+The [maintainer repair receipt](../../../../specs/spec-cicd/evidence/11/ad-7-ad-21-maintainer-repair-20261122.json)
 records authenticated settings and NuGet readbacks, repository and source
 identities, and request and readback digests. Receipt SHA-256
 `f67ac3de9ace8527817e746558214daeb49b8abfdd3e7489dc49f31333d4942d`.
@@ -89,12 +100,12 @@ identities, and request and readback digests. Receipt SHA-256
   reloaded Codex connector `77847816` with the same 48 unrelated repositories
   plus `Hexalith.EventStore`, the only managed module in the maintainer's
   recorded allowlist. Both installations report selected scope through the
-  maintainer API. [Allowlist decision](1-maintainer-preconditions-and-remaining-checks.md#implementation-notes)
+  maintainer API. [Allowlist decision](story-maintainer-preconditions-and-remaining-checks-plan.md#implementation-notes)
 - The CiCd App `179966090` settings reload confirmed all 19 required
   repositories following the maintainer API's HTTP 403. The page also lists
   `Hexalith.Docs`. Required inclusion passes. The additional grant remains
   open against the AD-7 repository scope and was outside the authorized
-  repairs. [AD-7](../../../planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md#ad-7--credentials)
+  repairs. [AD-7](../../../architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-7--credentials)
 - The refreshed NuGet inventory for `jpiquot` shows one active push-only policy
   per pilot repository. Commons policy `27048` covers all 12 Commons IDs
   through `Hexalith.Commons*`. Policy `27049` covers
@@ -123,7 +134,7 @@ run `44566082537` remain the historical checkpoint.
 
 ## Completion reconciliation — 2026-11-22
 
-The [completion receipt](../evidence/11/completion-reconciliation-20261122.json)
+The [completion receipt](../../../../specs/spec-cicd/evidence/11/completion-reconciliation-20261122.json)
 binds this reconciliation to CiCd commit
 `052fe731f4ffb2d1f3c139e8562634d540ccd2ec`, tree
 `9a85174e9082a544037bf1371da3302a10f8b45b`, and the existing maintainer acceptance
@@ -200,7 +211,7 @@ Files changed:
 
 - This story: current baseline, completion decision, receipt link/digest, review
   triage and final workflow result.
-- [Completion receipt](../evidence/11/completion-reconciliation-20261122.json):
+- [Completion receipt](../../../../specs/spec-cicd/evidence/11/completion-reconciliation-20261122.json):
   bound evidence/source identities, authenticated cleanup/settings metadata,
   exact renderer verification, expired-key disposition and checkpoint judgment.
 
@@ -228,3 +239,7 @@ repair/reconciliation receipts and the legacy completed story remain unchanged.
 No remote setting, credential, product/policy source, ref or PR was changed;
 no adoption, probe replay, merge, release/nightly dispatch or push occurred.
 The workflow records these reviewed documentation changes in a local commit.
+
+## Prior builds
+
+- [spec-11-pilot-migration-commons-and-polymorphicserializations.md](../../../archive-v6/implementation-artifacts/spec-11-pilot-migration-commons-and-polymorphicserializations.md) (original status `done`). The unchanged record preserves prior criteria, implementation and review history.

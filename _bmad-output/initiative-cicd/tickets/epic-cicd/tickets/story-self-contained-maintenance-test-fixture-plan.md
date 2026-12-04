@@ -1,13 +1,25 @@
 ---
 title: 'Self-contained maintenance test fixture'
-type: 'bugfix'
+type: "bugfix"
 created: '2026-11-18'
-status: 'done'
+status: "done"
 route: 'oneshot'
 baseline_commit: '300cb754036739457693c980ddeb355cf679d0c4'
 review_loop_iteration: 0
 context: []
+ticket: 281
+v6_key: "28-1"
+baseline_revision: "300cb754036739457693c980ddeb355cf679d0c4"
 ---
+
+## Migrated acceptance contract
+
+test_maintenance.py builds its owner repository and target clone in its own temporary directory, so it passes from actions/checkout and from the bump's remote-less scratch checkout (R6; AD-18).
+
+Original v6 acceptance and handoff (story 28-1)
+
+Work in this repo. Keep every refusal in tools/maintenance.py unchanged. Acceptance criteria: story 28-1 in section 4.1 of _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md (approved 2026-11-18); write them into this story's file at plan time.
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -39,7 +51,7 @@ context: []
 - **Committed inputs only:** the policy and templates come from `HEAD`. An uncommitted edit under `policies/maintenance/` is therefore not tested until it is committed, as before this story; Actions and the bump always test committed content.
 - **Refusals are now specific:** each refusal test asserts its reason, and that the target workflows, the index and the output directory are unchanged. Surprise: in run 44264031228, three tests errored: `test_exact_named_branch_applies_only_committed_owned_templates`, `test_detached_render_is_labelled_and_cannot_apply` and `test_unrelated_dirty_content_is_preserved`. Eleven of the other twelve `refused_without_overwrite` tests passed only because the missing owner `origin` refused every call. The exception was `test_foreign_owner_origin_refuses_before_any_write`, whose clone of the enclosing checkout received a foreign `origin` and so refused for its own reason.
 - **New tests:** a changed executing tool, and a changed policy hash (changed template bytes, and a changed recorded `sha256`). The positive test now also checks `ownerPolicySha256`, and that each owned maintenance file equals its committed template. The two `production_branch` tests, which use only a mocked API, moved to their own `ProductionEnvironmentTests` class, and the reviewer refusal now asserts its reason. `execute()` takes the `(directory, revision)` pair from `make_owner`, so an owner cannot be paired with another owner's revision.
-- The acceptance criteria come from `_bmad-output/planning-artifacts/sprint-change-proposal-2026-11-18.md`, §4.1 (not the on-demand nightly proposal of the same date).
+- The acceptance criteria come from `_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md`, §4.1 (not the on-demand nightly proposal of the same date).
 
 
 ### Verification record

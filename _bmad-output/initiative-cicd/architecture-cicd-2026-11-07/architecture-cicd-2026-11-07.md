@@ -10,15 +10,16 @@ created: '2026-11-07'
 updated: '2026-11-19'
 binds: [CAP-1, CAP-2, CAP-3, CAP-4, CAP-5, CAP-6, CAP-7, CAP-8, CAP-9, CAP-10, CAP-11, CAP-12, CAP-13, CAP-14, CAP-15, CAP-16]
 sources:
-  - ../../../specs/spec-cicd/SPEC.md
-  - ../../../specs/spec-cicd/pipeline-stages.md
-  - ../../../specs/spec-cicd/enforcement.md
-  - ../../../specs/spec-cicd/gate-classification.md
-  - ../../../specs/spec-cicd/module-inventory.md
-  - ../../../specs/spec-cicd/baseline-and-targets.md
-  - ../../../specs/spec-cicd/stories.yaml
+  - ../tickets/epic-cicd/epic-cicd.md
+  - ../tickets/epic-cicd/pipeline-stages.md
+  - ../../specs/spec-cicd/enforcement.md
+  - ../../specs/spec-cicd/gate-classification.md
+  - ../tickets/epic-cicd/module-inventory.md
+  - ../tickets/epic-cicd/baseline-and-targets.md
+  - ../archive-v6/spec-cicd/stories.yaml
 companions:
   - .memlog.md
+title: "Architecture Spine — Hexalith.CiCd"
 ---
 
 # Architecture Spine — Hexalith.CiCd
@@ -216,9 +217,9 @@ These arrows are the allowed dependencies. Builds never names a module, module f
 - **Prevents:** unattended paths dying on token expiry; module runs or agents holding cross-repo write power; agents bypassing CiCd through its own repos; the App key or the publish credentials being reachable from a branch or from third-party code
 - **Rule:**
   - **The App.** The Hexalith organization installs `hexalith-cicd` with **All repositories** access, covering current and future organization repositories. The App has Contents, Workflows and Actions write, and Administration, Metadata and Code scanning alerts read. Every workflow token explicitly scopes its owner, repository set and required permissions to the reviewed job. The committed setup registry, accepted delivery refs and fixed migration profiles bound automation targets, with CiCd and Builds targeted by their named jobs. The maintainer checks preconditions outside the App's read access at onboarding (AD-21).
-  - **The key.** It exists only as a secret of the CiCd environment `cicd-app`. The standing consumers are `deliver.yml` (`deliver`) and `nightly.yml` (`dispatch`, `wait`, `publish-ready` and `delivery-wait`). The delivery job also carries the manual Projects G-6 catalog route. Five additional manual migration workflows reference the key. The [migration inventory](../../sprint-change-proposal-2026-11-19.md#app-key-inventory) identifies each job, owner role, repository selection, requested permissions and retirement decision. Review changes to any of these jobs, token steps or target selections against this boundary.
-    - The [reviewed App inventory](../../../../docs/cicd-app-inventory.md) names all seven workflows, ten privileged jobs and 76 mint steps. `tools/check_app_inventory.py` enforces `tools/app-workflow-policy.json` as an offline global check: environment and key discovery are independent; job conditions, token identities, every permission/input, manual profiles and matrix/selector context are bound. Trusted controller hashes preserve the dynamic repository bounds; expressions alone do not establish their runtime target set.
-    - On 2026-11-22 at 17:07–17:08 UTC, hosted readback verified the active installation's `all` mode, effective grants, environment client-ID binding and sole deployment branch `main`. The inventory preserves the earlier selected-mode observation and HTTP 403, story 11's historical `Hexalith.Docs` exception, the visibility diagnostic's inline non-isolated Python discrepancy and the optional proposal token's ungranted Pull requests write request. Each migration route/profile is retained until the corresponding owner explicitly confirms its documented retirement condition. [Hosted inventory](../../../../docs/cicd-app-inventory.md#hosted-observations-on-22-november-2026)
+  - **The key.** It exists only as a secret of the CiCd environment `cicd-app`. The standing consumers are `deliver.yml` (`deliver`) and `nightly.yml` (`dispatch`, `wait`, `publish-ready` and `delivery-wait`). The delivery job also carries the manual Projects G-6 catalog route. Five additional manual migration workflows reference the key. The [migration inventory](../sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md#app-key-inventory) identifies each job, owner role, repository selection, requested permissions and retirement decision. Review changes to any of these jobs, token steps or target selections against this boundary.
+    - The [reviewed App inventory](../../../docs/cicd-app-inventory.md) names all seven workflows, ten privileged jobs and 76 mint steps. `tools/check_app_inventory.py` enforces `tools/app-workflow-policy.json` as an offline global check: environment and key discovery are independent; job conditions, token identities, every permission/input, manual profiles and matrix/selector context are bound. Trusted controller hashes preserve the dynamic repository bounds; expressions alone do not establish their runtime target set.
+    - On 2026-11-22 at 17:07–17:08 UTC, hosted readback verified the active installation's `all` mode, effective grants, environment client-ID binding and sole deployment branch `main`. The inventory preserves the earlier selected-mode observation and HTTP 403, story 11's historical `Hexalith.Docs` exception, the visibility diagnostic's inline non-isolated Python discrepancy and the optional proposal token's ungranted Pull requests write request. Each migration route/profile is retained until the corresponding owner explicitly confirms its documented retirement condition. [Hosted inventory](../../../docs/cicd-app-inventory.md#hosted-observations-on-22-november-2026)
     - A job in `cicd-app` runs only stdlib Python (`python3 -I`) from CiCd's `tools/` and from Builds at an acceptable tag, git, and SHA-pinned actions, and parses only JSON. Render, validation, tests, linting and the scan run in jobs with no secrets.
     - Each job mints its own tokens with `actions/create-github-app-token`, passing `owner`, `repositories` and `permission-*` for each use. No token is used more than 50 minutes after it was minted. A job re-mints by running that action again as its own step (no CiCd script signs the App JWT), so a long wait alternates mint and poll steps.
     - The key is reachable by every CiCd Contents writer and every creator of an acceptable Builds tag: the org owners, CiCd-agent sessions and the CiCd App. A holder of the key could mint a token with the installation's grants across the organization. This is accepted under the careless-agent model. It never enters a module.
@@ -572,7 +573,7 @@ and commit checks, and exact fresh-main base/head preservation before each push.
 After delivery, the normal standalone module checker is mandatory. A failed hook
 source scan blocks registration; no release, provisioned state or nightly result
 is inferred from local preparation.
-The [2026-11-21 registration preparation](../../../specs/spec-cicd/evidence/14/registration-20261121/README.md)
+The [2026-11-21 registration preparation](../../specs/spec-cicd/evidence/14/registration-20261121/README.md)
 renders `setup/Hexalith.Agents.yml` at `v6.4.4`. That pin contains the shared
 count/skip fields and central NU1901/NU1902 treatment. The setup and render are
 not committed. A disposable committed candidate passes global and per-module
@@ -678,7 +679,7 @@ grants and stale-state cleanup.
   current preparation checks the historical latest-patch SDK policy and
   runtime locally.
   It does not provision the hosted worker or substitute for hosted evidence.
-  [Ordered adoption runbook](../../../../docs/ordered-module-adoption.md#adoption-blockers-and-evidence-boundaries)
+  [Ordered adoption runbook](../../../docs/ordered-module-adoption.md#adoption-blockers-and-evidence-boundaries)
 
 ## Consistency Conventions
 
@@ -811,9 +812,9 @@ Hexalith.<Module>/
 
 ## Deferred
 
-- **Story 1 tag check (resolved).** GitHub rejected GitHub Actions as a ruleset bypass actor. AD-21 therefore restricts updates and deletions of `v*` tags and leaves creation open. [Probe results](../../../specs/spec-cicd/enforcement.md#accepted-residuals)
+- **Story 1 tag check (resolved).** GitHub rejected GitHub Actions as a ruleset bypass actor. AD-21 therefore restricts updates and deletions of `v*` tags and leaves creation open. [Probe results](../../specs/spec-cicd/enforcement.md#accepted-residuals)
 - **Story 8 check.** A `GITHUB_TOKEN` push that changes only `rendered/<Repo>/.github/workflows/*.yml` is accepted. If it isn't, `bump-push` runs in `cicd-app` with an App token scoped to CiCd Contents and Workflows write (still stdlib only), and its push triggers `deliver.yml`, so the explicit dispatch is dropped.
-- **Submodules beyond Builds (resolved).** Story 1 identified eight modules whose package-mode build or tests read sibling submodules. Story 2-3 defined the `submodules` list and story 2-4 implemented checkout and the workflow output in AD-12. [Story 1 inventory](../../../specs/spec-cicd/pipeline-stages.md)
+- **Submodules beyond Builds (resolved).** Story 1 identified eight modules whose package-mode build or tests read sibling submodules. Story 2-3 defined the `submodules` list and story 2-4 implemented checkout and the workflow output in AD-12. [Story 1 inventory](../tickets/epic-cicd/pipeline-stages.md)
 - **EventStore Azure qualification (contract resolved, execution deferred).** AD-12 and AD-14 reserve explicitly named Azure authority/custody secrets for the separately selected private manual job. Its provisioning and live execution remain post-MVP.
 - **Whether bot commits or the enable-API call reset the 60-day schedule disable.** This can't be tested within a story. The nightly enable-API call is the primary keepalive, and the keepalive commit is secondary. If both CiCd schedules stop, the maintainer re-enables them on GitHub's warning.
 - **`$/` failing in story 2.** Apply the AD-9 fallback.

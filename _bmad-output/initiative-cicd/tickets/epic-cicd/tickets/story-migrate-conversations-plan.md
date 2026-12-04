@@ -1,8 +1,8 @@
 ---
 title: '16 — Migrate Conversations'
-type: 'chore'
+type: "chore"
 created: '2026-11-16'
-status: 'done'
+status: "done"
 baseline_commit: 'd04c9ab7a8fa43dc6dac1f15d34135aba8e79551'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -11,7 +11,19 @@ context:
   - '{project-root}/_bmad-output/specs/spec-cicd/evidence/16/gate-inventory.md'
   - '{project-root}/_bmad-output/specs/spec-cicd/evidence/16/shared-preparation-design.md'
   - '{project-root}/_bmad-output/specs/spec-cicd/evidence/16/windows-and-fixture-design.md'
+ticket: 16
+v6_key: "16"
+baseline_revision: "d04c9ab7a8fa43dc6dac1f15d34135aba8e79551"
 ---
+
+## Migrated acceptance contract
+
+Move Conversations onto the shared pipelines (R16). It is the first repo whose custom action needs a rendered job on another OS (Windows), fed by the ci job's outputs and with no environment setup.
+
+Original v6 acceptance and handoff (story 16)
+
+Check the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Conversations with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push.
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -176,8 +188,8 @@ Conversations' released-input qualification remains mandatory.
   adoption and scheduled-night acceptance are pending. The later explicit user
   instruction authorizes publishing and merging source changes; it does not waive
   product qualification or adoption gates. See the
-  [implementation handoff](../specs/spec-cicd/evidence/16/implementation-and-verification.md)
-  and [publication packet](../specs/spec-cicd/evidence/16/push-20261116T193523Z/README.md).
+  [implementation handoff](../../../../specs/spec-cicd/evidence/16/implementation-and-verification.md)
+  and [publication packet](../../../../specs/spec-cicd/evidence/16/push-20261116T193523Z/README.md).
 
 - Resumed administration on 2026-11-16 verified Conversations in the existing
   App installation, deleted all 296 inventoried legacy CodeQL analyses with
@@ -210,7 +222,7 @@ Conversations' released-input qualification remains mandatory.
   the central gate inventory and retired. Git identities preserve runtime
   source, the real warm-path benchmark/live projection suite, original fixture
   and named owned paths. This candidate is unpushed and has no released-input
-  execution claim. See the [resumed receipts](../specs/spec-cicd/evidence/16/resume-20261116/README.md).
+  execution claim. See the [resumed receipts](../../../../specs/spec-cicd/evidence/16/resume-20261116/README.md).
 
 
 - Operational prerequisite follow-up on 2026-11-17 preserves the frozen intent
@@ -270,7 +282,7 @@ Conversations' released-input qualification remains mandatory.
   retains v1/v2/v3/review bytes and adds 53 exact-scope control cases. Whole
   released-input execution on these final inputs remains required. NuGet
   authenticated readback as `jpiquot` verifies policies 18928/27245 and cleanup
-  readiness. See the [compact follow-up receipt](../specs/spec-cicd/evidence/16/resume-20261116/released-input-followup.json).
+  readiness. See the [compact follow-up receipt](../../../../specs/spec-cicd/evidence/16/resume-20261116/released-input-followup.json).
 
 - 2026-11-18 follow-up: hosted adopted CI failed at managed preparation because
   later submodule updates moved Platform from released `v2.1.10`
@@ -281,7 +293,7 @@ Conversations' released-input qualification remains mandatory.
   passed stages 1–3 on that commit. Immutable releases read back enabled.
   Hosted Linux/Windows CI, legacy NuGet 18928 retirement, npm cleanup and the
   next scheduled night remain. See
-  [adopted-platform-pin-20261118.json](../specs/spec-cicd/evidence/16/adopted-platform-pin-20261118.json).
+  [adopted-platform-pin-20261118.json](../../../../specs/spec-cicd/evidence/16/adopted-platform-pin-20261118.json).
 - 2026-11-18 follow-up: hosted Linux CI then failed
   `ScaffoldSmokeTest.SubmodulePathsShouldLiveUnderReferences` because an
   unregistered `references/Hexalith.CiCd` gitlink made `.gitmodules` count 13
@@ -298,9 +310,9 @@ Conversations' released-input qualification remains mandatory.
   before Windows can use it. Builds hosted CI run `44211694609` passed.
   Legacy NuGet 18928 retirement, npm cleanup and the next Conversations
   scheduled night remain. See
-  [adopted-cicd-gitlink-drop-20261118.json](../specs/spec-cicd/evidence/16/adopted-cicd-gitlink-drop-20261118.json)
+  [adopted-cicd-gitlink-drop-20261118.json](../../../../specs/spec-cicd/evidence/16/adopted-cicd-gitlink-drop-20261118.json)
   and
-  [hosted-windows-fetch-20261118.json](../specs/spec-cicd/evidence/16/hosted-windows-fetch-20261118.json).
+  [hosted-windows-fetch-20261118.json](../../../../specs/spec-cicd/evidence/16/hosted-windows-fetch-20261118.json).
 - 2026-11-18 follow-up: the genuine scheduled-nightly poll was aborted at
   04:41 UTC, before its 12:00 UTC deadline. No `nightly.yml` `schedule` run
   created at or after 02:17 UTC existed; the latest schedule remains failed
@@ -308,7 +320,7 @@ Conversations' released-input qualification remains mandatory.
   delivery run `44224648934` succeeded. Builds main is still unreleased
   `07336980` on top of published `v6.3.0`. No dispatch or forced release was
   issued. See
-  [nightly-poll-aborted-20261118.json](../specs/spec-cicd/evidence/16/nightly-poll-aborted-20261118.json).
+  [nightly-poll-aborted-20261118.json](../../../../specs/spec-cicd/evidence/16/nightly-poll-aborted-20261118.json).
 - 2026-11-29 follow-up: fixed the hosted Windows `prepare-managed-build`
   failure in `Hexalith/Hexalith.Builds` (`62cd9d90`, `f7e99f15`; Builds CI
   `46246737808` 9/9 green; immutable `v6.11.2` released via nightly
@@ -337,7 +349,7 @@ Conversations' released-input qualification remains mandatory.
   failed solely on that scan row. Legacy NuGet policy `18928` retirement
   (browser UI), the `tools/scan.py` `PinnedSources` fix, and human review of
   the 3 scan coverage gaps remain open. See
-  [task8-windows-nightly-20261129.json](../specs/spec-cicd/evidence/16/task8-windows-nightly-20261129.json).
+  [task8-windows-nightly-20261129.json](../../../../specs/spec-cicd/evidence/16/task8-windows-nightly-20261129.json).
 - 2026-11-29 scan & nightly acceptance follow-up: fixed the speculative Rule 1
   / preamble `pin_errors` leak in `tools/scan_discovery.py` (with regression
   tests in `tools/tests/test_scan.py`, full suite 235/235 passed) and recorded
@@ -351,7 +363,7 @@ Conversations' released-input qualification remains mandatory.
   `python3 -I tools/nightly_acceptance.py --run 46282613876 --module Hexalith.Conversations`
   exited `0` with `verdict: "pass"`, `reviewedGaps: {accepted: 3, unused: 0}`,
   and `scanObservations: 7`. See
-  [nightly-acceptance-46282613876.json](../specs/spec-cicd/evidence/16/nightly-acceptance-46282613876.json).
+  [nightly-acceptance-46282613876.json](../../../../specs/spec-cicd/evidence/16/nightly-acceptance-46282613876.json).
   Only legacy NuGet Trusted Publishing policy `18928` (`environment: production`,
   `Push + Unlist`) browser deletion remains open before Task 8 can close.
 - 2026-11-30 closure: maintainer confirmed in an authenticated `nuget.org`
@@ -381,7 +393,7 @@ Conversations' released-input qualification remains mandatory.
   scheduled nightly had not appeared by the aborted 04:41 UTC poll. Legacy
   NuGet retirement and scheduled-night acceptance remain required.
 
-- 2026-11-18 — Human approved the [on-demand nightly sprint change](../planning-artifacts/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines, including frozen ones; no other constraint changed.
+- 2026-11-18 — Human approved the [on-demand nightly sprint change](../../../sprint-change-proposal-2026-11-18-on-demand-nightly/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines, including frozen ones; no other constraint changed.
 - 2026-11-29 follow-up: closed the Builds Windows `expected_state.py` bug (`v6.11.2`), restored and verified green hosted Linux + Windows CI (`46256509917`, `46260625226`), cleaned up root npm files, deleted legacy GitHub variable `NUGET_TRUSTED_PUBLISHING_USER`, and verified CAP-13 nightly Release + CodeQL + immutable `v2.2.2` publication (`46271664135` / `46271836358`). Kept Task 8 and story `in-progress` because legacy NuGet policy `18928` browser retirement, the `tools/scan.py` `PinnedSources` `references/Hexalith.Builds` bug, and human review of the 3 `scripts/validate-consumer-package-references.py:229` coverage gaps remain open.
 - 2026-11-29 — Human approved fixing the speculative Rule 1 / preamble `pin_errors` leak in `tools/scan_discovery.py` (which caused non-executing `ROOT / "references/Hexalith.Builds"` probes in `tests/tooling/test_minimal_module_compatibility_overlay.py` to blank `errorSources`) and recording the 3 intentional consumer-isolation coverage gaps for `Hexalith.Conversations` (`scripts/validate-consumer-package-references.py:229`, callers at lines 265, 284, and 291; `line_sha256` `1aad7a1296e4ab7942db27cb71fe5063c72d17feed90981e355305062e8c5eee`) in `tools/scan-coverage-gaps.json` (decision story `16`, date `2026-11-29`). Legacy NuGet Trusted Publishing policy `18928` (`environment: production`, `Push + Unlist`) has not yet been deleted in the nuget.org browser UI and remains open before Task 8 can close.
 
@@ -397,7 +409,7 @@ Conversations' released-input qualification remains mandatory.
 | BH-6 | blind-hunter | `evidence/16/nightly-acceptance-46282613876.json`, `task8-windows-nightly-20261129.json` | `medium` | `patch` | Verified: `docs/duplicate-scan.md:790-792` requires deciding scan attempt (`1`), artifact metadata, and full 40-char dispatch SHA alongside the compact receipt, and `task8-windows-nightly-20261129.json` used 8-char SHAs (`753e6dc1`, `9300e382`, `de385777`). |
 | BH-7 | blind-hunter | `evidence/16/task8-windows-nightly-20261129.json` | `medium` | `patch` | Verified: no structured closure receipt in `evidence/16/` records the 2026-11-30 NuGet policy `18928` retirement and supersedes `task8-windows-nightly-20261129.json`'s `in-progress` state. |
 | BH-8 | blind-hunter | `evidence/16/task8-windows-nightly-20261129.json:182,215` | `low` | `patch` | Verified: `task8-windows-nightly-20261129.json` attributed `errorSources: [null, ...]` to `PinnedSources.__call__` rather than speculative probing in `tools/scan_discovery.py`; record the corrected attribution in the closure receipt (spec-only edits rejected per review rules). |
-| BH-9 | blind-hunter | `spec-16-migrate-conversations.md` | `false` | `reject` | Rejected per Step 4 rule (findings whose fix is to edit this build's spec are rejected); uncommitted spec state is expected during Step 4 prior to final commit. |
+| BH-9 | blind-hunter | `story-migrate-conversations-plan.md` | `false` | `reject` | Rejected per Step 4 rule (findings whose fix is to edit this build's spec are rejected); uncommitted spec state is expected during Step 4 prior to final commit. |
 | VG-1 | verification-gap | `tools/scan_discovery.py:3340-3349` | `medium` | `patch` | Pre-verified: speculative literal `cwd="..."` probe (`3345`) lacks a regression test in `tools/tests/test_scan.py` asserting `errorSources` stays populated. |
 | VG-2 | verification-gap | `tools/scan_discovery.py:6040-6049` | `medium` | `patch` | Pre-verified: `direct_python_call` `cwd` probe (`6043`) for `git`/`dotnet` data directories lacks `record_pin_error=not (git_argv or dotnet)` and a test asserting `errorSources` stays populated. |
 | ECH-1 | edge-case-hunter | `tools/scan_discovery.py:829-847` | `medium` | `patch` | Verified: same root cause as BH-2 — repeated speculative probes re-run `PinnedSources.__call__` without negative caching. |
@@ -451,7 +463,7 @@ Still pending, and **not** claimed as performed acceptance:
   workspace has four existing user Dapr containers and correctly refused setup.
 
 2026-11-29 live adoption and nightly verification (see
-[task8-windows-nightly-20261129.json](../specs/spec-cicd/evidence/16/task8-windows-nightly-20261129.json)):
+[task8-windows-nightly-20261129.json](../../../../specs/spec-cicd/evidence/16/task8-windows-nightly-20261129.json)):
 
 - Verified green Builds hosted CI `46246737808` (9/9 jobs) and immutable
   `v6.11.2` release (`46248592702`), delivered to Conversations (`46250609756`),
@@ -477,7 +489,7 @@ Still pending, and **not** claimed as performed acceptance:
   for the 3 `scripts/validate-consumer-package-references.py:229` coverage gaps
   in `tools/scan-coverage-gaps.json` and observe `nightly_acceptance.py` exit 0.
 - 2026-11-29 acceptance resolution (items 2 and 3 closed; see
-  [nightly-acceptance-46282613876.json](../specs/spec-cicd/evidence/16/nightly-acceptance-46282613876.json)):
+  [nightly-acceptance-46282613876.json](../../../../specs/spec-cicd/evidence/16/nightly-acceptance-46282613876.json)):
   - Full `tools/tests/test_scan.py` passed 235/235 and `tools/tests/test_nightly_acceptance.py`
     passed 64/64 on `46d59b5965a53eca51ef55773f2039182bb1cc3c`.
   - Paired `nightly.yml` (`46282613876`, `qualify-bump=false`, Conversations
@@ -494,7 +506,7 @@ Still pending, and **not** claimed as performed acceptance:
   `18928` (`environment: production`, glob `*`, Push + Unlist) is removed and
   scoped policy `27245` (`environment: hexalith-release`, glob
   `Hexalith.Conversations*`, push-only, proven live by `v2.2.2`) remains active.
-  See [task8-closure-20261130.json](../specs/spec-cicd/evidence/16/task8-closure-20261130.json).
+  See [task8-closure-20261130.json](../../../../specs/spec-cicd/evidence/16/task8-closure-20261130.json).
   Post-review verification passed: `test_scan.py` 236/236,
   `test_nightly_acceptance.py` 64/64, `test_check_evidence.py` 8/8,
   `test_nightly_workflow.py` 34/34, and `render.py --check`.

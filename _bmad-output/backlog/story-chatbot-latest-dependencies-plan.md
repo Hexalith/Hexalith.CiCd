@@ -1,13 +1,16 @@
 ---
 title: '19 follow-up: Move ChatBot to latest dependencies'
-type: 'chore'
+type: "chore"
 created: '2026-11-27'
-status: 'in-progress'
+status: "in-progress"
 route: 'dispatch'
 review_loop_iteration: 0
 context: []
 baseline_commit: 'b00126c0a8d6159e7cb527282f9811eda9b852f4'
+ticket: "story-chatbot-latest-dependencies"
+baseline_revision: "b00126c0a8d6159e7cb527282f9811eda9b852f4"
 ---
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -21,7 +24,7 @@ baseline_commit: 'b00126c0a8d6159e7cb527282f9811eda9b852f4'
 
 **Always:** Work from fresh ChatBot `main` (`0fd555f3ac5eabc3df7f5a4e1d35dcabbe2272e6`) in a dedicated local worktree; keep SDK `11.0.100`, `net11.0`, Aspire `17.0.0`, and every existing test and assertion. Keep story 19's topology exception (gitlink-pinned AppHost composition sources, libraries in package mode). Use Builds `v6.8.5` catalog versions; override a Hexalith version only if a dependency minimum or EventStore loader byte-identity rule requires it. Build and test in standalone copies under `run-with-temp`; keep raw logs under `$TMPDIR` and record only revisions, results, and SHA-256 digests in git.
 
-**Never:** Edit ChatBot's other CiCd-owned files (`.github/workflows/*`, `.claude/settings.json`, `.github/copilot-instructions.md`, `AGENTS.md`, `CLAUDE.md`, `.gitmodules`, Dependabot). Never copy framework DLLs, weaken loader/auth/admission guards, skip or filter tests, edit sibling repos, initialize nested submodules, push or run remote ops, delete `StoryEvidenceGate` (belongs to `spec-19-migrate-chatbot.md`), or register/adopt ChatBot.
+**Never:** Edit ChatBot's other CiCd-owned files (`.github/workflows/*`, `.claude/settings.json`, `.github/copilot-instructions.md`, `AGENTS.md`, `CLAUDE.md`, `.gitmodules`, Dependabot). Never copy framework DLLs, weaken loader/auth/admission guards, skip or filter tests, edit sibling repos, initialize nested submodules, push or run remote ops, delete `StoryEvidenceGate` (belongs to `../initiative-cicd/tickets/epic-cicd/tickets/story-migrate-chatbot-plan.md`), or register/adopt ChatBot.
 
 **Human decisions, 2026-11-27 (supersedes 2026-11-18/19 pins):**
 

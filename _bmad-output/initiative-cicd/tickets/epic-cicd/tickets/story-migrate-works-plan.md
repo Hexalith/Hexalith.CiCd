@@ -1,15 +1,27 @@
 ---
 title: '13 — Migrate Works (Discovery Follow-Up & Closeout)'
-type: 'feature'
+type: "feature"
 created: '2026-11-28'
-status: 'done'
+status: "done"
 route: 'dispatch'
 baseline_commit: '9ada4b8a87e128e1b811944e13d1e79017941446'
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/specs/spec-cicd/stories/13-migrate-works.md'
   - '{project-root}/_bmad-output/specs/spec-cicd/enforcement.md'
+ticket: 13
+v6_key: "13"
+baseline_revision: "9ada4b8a87e128e1b811944e13d1e79017941446"
 ---
+
+## Migrated acceptance contract
+
+Move Works onto the shared pipelines and classify its unclassified gates with the rule in gate-classification.md (R10, R16). Its replaced setup steps are listed in module-inventory.md.
+
+Original v6 acceptance and handoff (story 13)
+
+Check the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Works with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push.
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -47,7 +59,7 @@ context:
 - `tools/tests/test_scan.py` & `docs/duplicate-scan.md` -- Works boundary tests (`L3745–3949`), rule tests, and discovery contract (`L149–260`).
 - `references/Hexalith.Works/scripts/verify-source-debug.py` -- L67 `execute`, L78 `taskkill`, L137 `git config --file .gitmodules`; live `main` `5d5b56e1` (Platform `7eaa9eb8`, Builds `v6.9.2`).
 - `references/Hexalith.Platform/eng/` (`7eaa9eb8`) -- 9 cleared (`bound_builds.py:31,41,46`, `builds_tool_lock.py:104`, `builds_tuple.py:72,86`, `current_catalog_view.py:126`, `prepare_builds_artifacts.py:22`, `works_host_snapshot.py:65`); 8 handed off (`bound_builds.py:71`, `builds_tuple.py:93`, `retained_works_host.py:30`, `verify_works_host.py:1044`, `prepare_builds_artifacts.py:122`, `works_toolchain.py:77`, `isolated_daprd.py:50`, `works_verifier_command.py:87`).
-- `_bmad-output/specs/spec-cicd/stories/13-migrate-works.md` & `evidence/13/` -- Story 13 record and compact receipts.
+- `_bmad-output/initiative-cicd/archive-v6/spec-cicd/stories/13-migrate-works.md` & `evidence/13/` -- Story 13 record and compact receipts.
 
 ## Tasks & Acceptance
 
@@ -85,7 +97,7 @@ context:
 - `[high]` `[patch]` (BH-7) `tools/scan_discovery.py:5068-5089,5175-5181`: `is_option_flag` accepts arbitrary `f"-{dynamic}"` strings, and `is_property_expr` omits `Global`/`Nonlocal` checks. Verified in code; real bypass.
 - `[medium]` `[patch]` (BH-8) `tools/scan_discovery.py:3020-3024,3185,6155`: `python_context[path]` is stored before `sys.path`-proven roots are appended at L3185, omitting them during `forwarded_env_proofs`. Verified in code.
 - `[medium]` `[patch]` (BH-9) `tools/scan_discovery.py:5937-5938,6273-6278`: `TASKKILL_EXECUTABLES` check is not deferred to the end of `discover()` for pinned submodules acquired later. Verified in code.
-- `[medium]` `[patch]` (BH-10) `tools/scan_discovery.py:3700-3721,4437-4479,4521-4524`: `resolve_local_module` clamps out-of-root `..` relative imports to `.`; `copied_environment` skips single-binding check on `scope.name`; `forwarded_environment` passes caller `cwd`/`roots` instead of `target_path`'s context and misses `import mod; mod.fn`. Verified in code.
+- `[medium]` `[patch]` (BH-10) `tools/scan_discovery.py:3700-3721,4437-4479,4521-4524`: `resolve_local_module` clamps out-of-root `../../../..` relative imports to `../../../../implementation-artifacts`; `copied_environment` skips single-binding check on `scope.name`; `forwarded_environment` passes caller `cwd`/`roots` instead of `target_path`'s context and misses `import mod; mod.fn`. Verified in code.
 - `[medium]` `[patch]` (BH-11) `tools/scan_discovery.py:1318-1324`, `tools/tests/test_scan.py:4190-4232`: `works_platform_export_context` omits `cwd == "."`, and its test lacks `__pycache__` and wrong-action negative cases. Verified in code.
 - `[low]` `[patch]` (BH-12) `discovery-followup-20261128.md:1861,1897-1898`: Evidence should explicitly state that listed scanner/test/doc blobs are uncommitted working-tree edits on top of `c31df42a` and record broader non-timeout tool verification. Verified in diff.
 - `[low]` `[patch]` (BH-13) `docs/duplicate-scan.md:172,223`: Doc states `{argv!r}` and literal `set`, while code accepts any `FormattedValue` without `format_spec` and `set`/`frozenset`/`tuple`/`list`. Verified in code.
@@ -131,3 +143,8 @@ context:
 - `run-with-temp uv run --locked --script tools/tests/test_scan.py` (focused + Works boundary tests) -- exit 0
 - Local `scan.scan()` before/after on `5d5b56e1` and local Works candidate under `run-with-temp` -- 19 -> 9 on `main`, 8 Platform + 0 Works on candidate, 0 run errors, 0 duplicates
 - `run-with-temp python3 references/Hexalith.Builds/check.py` in disposable Works candidate checkout -- exit 0
+
+## Prior builds
+
+- [spec-13-migrate-works.md](../../../archive-v6/implementation-artifacts/spec-13-migrate-works.md) (original status `in-progress`). The unchanged record preserves prior criteria, implementation and review history.
+- [13-migrate-works.md](../../../archive-v6/spec-cicd/stories/13-migrate-works.md) (original status `done`). The unchanged record preserves prior criteria, implementation and review history.

@@ -1,15 +1,26 @@
 ---
 title: '31-1 Shared native build reuse in Builds.Module.Cli'
-type: 'feature'
+type: "feature"
 created: '2026-12-04'
-status: 'done'
+status: "done"
 route: 'dispatch'
 baseline_commit: '1c510f636700c21db4633e43f4afb780fc51050d'
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/implementation-artifacts/prerequisite-21-native-build-reuse.md'
   - '{project-root}/_bmad-output/specs/spec-cicd/evidence/21/pin-recovery-qualification-2026-12-04.md'
+ticket: 311
+v6_key: "31-1"
 ---
+
+## Migrated acceptance contract
+
+Add an explicit, validated way for Hexalith.Builds.Module.Cli to reuse original audited Release test and composition artifacts in module hooks without restoring or compiling them, while keeping default behavior for existing consumers (R5, R10; AD-2, AD-10, AD-14). Ship and qualify the capability through an authorized Builds release before enabling package-mode native hooks in story 21.
+
+Original v6 acceptance and handoff (story 31-1)
+
+Implement the required shared capability in _bmad-output/implementation-artifacts/prerequisite-21-native-build-reuse.md (inspected interfaces in _bmad-output/specs/spec-cicd/evidence/21/runner-build-reuse.json). Work in references/Hexalith.Builds with CiCd-agent (module-agnostic per AD-2). Bind reused artifacts to source, package cohort, target framework, configuration and composition model; reject missing, stale, foreign or changed bytes; preserve private credential issuance, descriptor ownership, authenticated endpoints, persisted-state observation, cancellation, expiry, cleanup and native TRX validation. Prove reuse across profiles without compiler invocations and mismatch rejection through the same production boundary, then ship through an authorized Builds release. Separate from frozen-created support (done) and grants no Parties adoption or publication authority.
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -120,3 +131,7 @@ Worktree from `/home/administrator/projects/hexalith/builds` @ `1c510f636700c21d
 - `run-with-temp python3 Tools/ci/run_python_tests.py` -- expected: all Python suites pass.
 - `uv run --locked --script Tools/ci/check_public_api.py` -- expected: exit 0 vs latest stable tag.
 - `actionlint` / `zizmor` if workflow/action files change; clean commitlint; no pushes, releases, or Parties/CiCd edits.
+
+## Prior builds
+
+- [spec-31-1-shared-native-build-reuse.md](../../../archive-v6/implementation-artifacts/spec-31-1-shared-native-build-reuse.md) (original status `in-progress`). The unchanged record preserves prior criteria, implementation and review history.

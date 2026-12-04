@@ -1,9 +1,9 @@
 ---
 title: "Builds' own quality checks"
-type: feature
+type: "feature"
 created: '2026-11-09'
-status: done
-baseline_revision: '279c1f1d55c213d71a421189c132df69d7e746fb'
+status: "done"
+baseline_revision: "279c1f1d55c213d71a421189c132df69d7e746fb"
 implementation_baseline_revision: '25de7a74d14d099faf7baea5da0cbb0b40264592'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -11,7 +11,18 @@ context: []
 warnings: [oversized]
 deferred: []
 implementation_repository: references/Hexalith.Builds
+ticket: 3
+v6_key: "2-2"
 ---
+
+## Migrated acceptance contract
+
+Make builds-ci.yml run actionlint and zizmor with their committed configs and the ignores in the spine's Action references convention, the Python tests on 3.12 and on the runner's python3, and the public-API check against the last release tag (R15; AD-10, AD-11). No Builds test asserts workflow text.
+
+Original v6 acceptance and handoff (story 2-2)
+
+Work in references/Hexalith.Builds; commit and push there. Frozen files stay unchanged except tests (AD-20), including the composites modules call directly: initialize-dotnet, initialize-build, create-release, and verify.
+
 
 <intent-contract>
 

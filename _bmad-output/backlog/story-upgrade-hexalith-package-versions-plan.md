@@ -1,13 +1,16 @@
 ---
 title: 'Upgrade package versions across Hexalith'
-type: 'chore'
+type: "chore"
 created: '2026-12-04'
-status: 'in-progress'
+status: "in-progress"
 route: 'dispatch'
 review_loop_iteration: 0
 context: []
 baseline_commit: 'a43085ae85939e4e3cf92f6d1838e5fe77a03507'
+ticket: "story-upgrade-hexalith-package-versions"
+baseline_revision: "a43085ae85939e4e3cf92f6d1838e5fe77a03507"
 ---
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 

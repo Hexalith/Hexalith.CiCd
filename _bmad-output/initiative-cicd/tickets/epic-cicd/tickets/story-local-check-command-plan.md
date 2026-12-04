@@ -1,9 +1,9 @@
 ---
 title: Local check command
-type: feature
+type: "feature"
 created: '2026-11-14'
-status: done
-baseline_revision: 5fab90e7dd140493842dfc43b84d0e846d06d5b2
+status: "done"
+baseline_revision: "5fab90e7dd140493842dfc43b84d0e846d06d5b2"
 implementation_repository: references/Hexalith.Builds
 implementation_revision: 14f87f2dc5dfce9832154b9fd3aa8159fe3ab73c
 implementation_baseline_revision: 0b6400457ca646d63a0c21bdad471f9c861e0c5b
@@ -12,7 +12,18 @@ followup_review_recommended: false
 context: []
 warnings: [oversized]
 deferred: []
+ticket: 6
+v6_key: "6"
 ---
+
+## Migrated acceptance contract
+
+Provide check.py in Builds: it first compares the HEAD gitlink with the checked-out Builds submodule, then checks through the AD-4 loader that both equal buildsTag, then runs the same guard, build flags, and classified unit tests as CI stages 1–3 (R3; AD-15). No pre-push hook.
+
+Original v6 acceptance and handoff (story 6)
+
+Work in references/Hexalith.Builds; commit and push there.
+
 
 <intent-contract>
 

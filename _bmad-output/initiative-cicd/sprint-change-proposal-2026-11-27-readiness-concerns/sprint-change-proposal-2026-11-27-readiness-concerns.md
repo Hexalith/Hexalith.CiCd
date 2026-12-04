@@ -1,11 +1,16 @@
+---
+type: "sprint-change-proposal"
+created: "2026-11-27"
+title: "Sprint Change Proposal: Readiness Concerns (Shared-Runtime Prerequisites, CAP-13/CAP-16 Verification Alignment, Nightly Barrier Sync)"
+---
 # Sprint Change Proposal: Readiness Concerns (Shared-Runtime Prerequisites, CAP-13/CAP-16 Verification Alignment, Nightly Barrier Sync)
 
 - **Date:** 2026-11-27
-- **Trigger:** Sprint planning readiness paused at **CONCERNS** after re-checking the 27 November readiness-blocker fixes (`sprint-change-proposal-2026-11-27-readiness-blockers.md`), identifying three remaining alignment gaps before tracker generation: two excluded shared-runtime prerequisites missing from `stories.yaml` (before Parties `21` and Memories `22`), four non-frozen `## Verification` bullets still requiring scheduled-only nightly outcomes (`spec-19`, `spec-21`, `spec-22`, `spec-26`), and a stale 30-minute dispatch barrier duration in `pipeline-stages.md:70`.
+- **Trigger:** Sprint planning readiness paused at **CONCERNS** after re-checking the 27 November readiness-blocker fixes (`../sprint-change-proposal-2026-11-27-readiness-blockers/sprint-change-proposal-2026-11-27-readiness-blockers.md`), identifying three remaining alignment gaps before tracker generation: two excluded shared-runtime prerequisites missing from `stories.yaml` (before Parties `21` and Memories `22`), four non-frozen `## Verification` bullets still requiring scheduled-only nightly outcomes (`spec-19`, `spec-21`, `spec-22`, `spec-26`), and a stale 30-minute dispatch barrier duration in `pipeline-stages.md:70`.
 - **Mode:** Batch
 - **Scope classification:** Moderate — schedules two prefix-free prerequisite stories (`31-1` before `21`, `31-2` before `22`) in `stories.yaml`, syncs one spec-companion sentence (`pipeline-stages.md:70`) to AD-18, and aligns four non-frozen `## Verification` bullets plus non-frozen cross-references and Spec Change Log entries. Zero `<frozen-after-approval>` blocks are modified.
 - **Status:** Approved by the maintainer on 2026-11-27; §4.1–§4.3 edits applied in the working tree and verified.
-- **Planning structure:** `specs/spec-cicd/SPEC.md` serves as the PRD and `specs/spec-cicd/stories.yaml` is the backlog and execution order of record (no `sprint-status.yaml`).
+- **Planning structure:** `initiative-cicd/tickets/epic-cicd/epic-cicd.md` serves as the PRD and `initiative-cicd/archive-v6/spec-cicd/stories.yaml` is the backlog and execution order of record (no `sprint-status.yaml`).
 
 ## 1. Issue Summary
 
@@ -21,14 +26,14 @@ Sprint planning readiness re-evaluation found zero FAIL blockers after the earli
 
 - Repository `HEAD`: `553d22bc2421585b3c4f2c8a86348e7235249dd0` (tree `62514427d217b495a8fa7263835fa144486238d3`), clean working tree, `builds-version` = `v6.8.5`.
 - Inspected blob IDs:
-  - `_bmad-output/specs/spec-cicd/stories.yaml`: `e59bea69e1361dda19fef4fd932789004d54f588`
-  - `_bmad-output/specs/spec-cicd/pipeline-stages.md`: `8f4944aa415837a2741e8487c95a551af97e358d`
+  - `_bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml`: `e59bea69e1361dda19fef4fd932789004d54f588`
+  - `_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md`: `8f4944aa415837a2741e8487c95a551af97e358d`
   - `_bmad-output/implementation-artifacts/prerequisite-21-native-build-reuse.md`: `4f482388a4d3224141b8206a90ef2ed04307fd1f`
-  - `_bmad-output/implementation-artifacts/spec-19-migrate-chatbot.md`: `6d3472a5c4fd1051a52e459b0517b05d97ae01d4`
+  - `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-chatbot-plan.md`: `6d3472a5c4fd1051a52e459b0517b05d97ae01d4`
   - `_bmad-output/implementation-artifacts/spec-21-migrate-parties.md`: `54afac938c18ee8465611fb46f2e3d28929c7439`
-  - `_bmad-output/implementation-artifacts/spec-22-migrate-memories.md`: `cc17bca350890bd3e628bf3189e7d3357cf28ea9`
-  - `_bmad-output/implementation-artifacts/spec-26-migrate-platform.md`: `906a723e827a98ba9da286c6d4113dc7b511390c`
-  - `_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md`: `b0d09ea975dbc887af2ea39c8c8c256a5741ef18`
+  - `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-memories-plan.md`: `cc17bca350890bd3e628bf3189e7d3357cf28ea9`
+  - `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md`: `906a723e827a98ba9da286c6d4113dc7b511390c`
+  - `_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md`: `b0d09ea975dbc887af2ea39c8c8c256a5741ef18`
 
 ## 2. Impact Analysis
 
@@ -46,7 +51,7 @@ Sprint planning readiness re-evaluation found zero FAIL blockers after the earli
 | **Requirements (`SPEC.md`)** | **No change required.** CAP-5, CAP-10, CAP-13, and CAP-16 already govern shared runtime capabilities, product-only hooks, and on-demand/scheduled nightly acceptance. MVP scope is unchanged. |
 | **Architecture (`ARCHITECTURE-SPINE.md`)** | **No change required now.** AD-18 (line 458) is already the authoritative source for the two-hour / two-consecutive-complete-scans dispatch barrier, and AD-21 step 4 (lines 620–625) already defines CAP-13/CAP-16 nightly acceptance. Any additive schema/contract knobs introduced during `31-1` or `31-2` will be reviewed at their `spec_checkpoint: true` gates under AD-2, AD-10, AD-12, and AD-14. |
 | **Spec Companion (`pipeline-stages.md`)** | **Targeted update (line 70):** Sync the Nightly run `Dispatch` barrier sentence to match AD-18 (`up to two hours, for two consecutive complete scans with no active deliver.yml run on main`). |
-| **Backlog (`stories.yaml` + `.memlog.md`)** | **Insert `31-1` before `21` and `31-2` before `22`; update `21` and `22` `invoke_dev_with`.** Append the decision entry to `_bmad-output/specs/spec-cicd/.memlog.md` per `stories-schema.md`. |
+| **Backlog (`stories.yaml` + `.memlog.md`)** | **Insert `31-1` before `21` and `31-2` before `22`; update `21` and `22` `invoke_dev_with`.** Append the decision entry to `_bmad-output/initiative-cicd/tickets/epic-cicd/.memlog.md` per `stories-schema.md`. |
 | **Implementation Specs** | Update non-frozen lines only: `spec-19-migrate-chatbot.md:101` (+ Spec Change Log), `spec-21-migrate-parties.md:45,106` (+ Spec Change Log), `prerequisite-21-native-build-reuse.md` (status pointer to `31-1`), `spec-22-migrate-memories.md:54,96` (+ Spec Change Log), and `spec-26-migrate-platform.md:169` (+ Spec Change Log). Historical evidence (`evidence/22/prerequisite-handoff.md`) is preserved unchanged. |
 | **UI/UX Specifications** | **N/A** — no product UI/UX specifications exist in this repository. |
 | **Secondary / Code Artifacts (deferred to `31-1` and `31-2` execution)** | `references/Hexalith.Builds` (`Hexalith.Builds.Module.Cli`, `Github/lib/{ci_environment,ci_pipeline}.py`, `schemas/`) and CiCd `templates/` / `tools/render.py` if additive contract fields are approved at `spec_checkpoint`. No code edits occur in this planning correction. |
@@ -72,7 +77,7 @@ Sprint planning readiness re-evaluation found zero FAIL blockers after the earli
 
 #### Proposal 1A — `stories.yaml`: Insert `31-1` before `21` and update `21` `invoke_dev_with`
 
-- **File:** `_bmad-output/specs/spec-cicd/stories.yaml` (insert between Story `20` at line 787 and Story `21` at line 788; update Story `21` lines 794–795)
+- **File:** `_bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml` (insert between Story `20` at line 787 and Story `21` at line 788; update Story `21` lines 794–795)
 - **OLD (between `id: "20"` and `id: "21"`):** *(no entry)*
 - **NEW (insert before `id: "21"`):**
   ```yaml
@@ -118,7 +123,7 @@ Sprint planning readiness re-evaluation found zero FAIL blockers after the earli
 
 #### Proposal 1B — `stories.yaml`: Insert `31-2` before `22` and update `22` `invoke_dev_with`
 
-- **File:** `_bmad-output/specs/spec-cicd/stories.yaml` (insert between Story `21` at line 806 and Story `22` at line 807; update Story `22` lines 813–814)
+- **File:** `_bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml` (insert between Story `21` at line 806 and Story `22` at line 807; update Story `22` lines 813–814)
 - **OLD (between `id: "21"` and `id: "22"`):** *(no entry)*
 - **NEW (insert before `id: "22"`):**
   ```yaml
@@ -184,7 +189,7 @@ Sprint planning readiness re-evaluation found zero FAIL blockers after the earli
     ```markdown
     - Current preparation and exact-input verification: [implementation handoff](../specs/spec-cicd/evidence/21/implementation-handoff.md), [accepted local verification](../specs/spec-cicd/evidence/21/accepted-local-verification.json), and [dispositions](../specs/spec-cicd/evidence/21/preparation-dispositions.md). Consult these before the earlier planning investigation. Story `31-1` ([native build reuse prerequisite](prerequisite-21-native-build-reuse.md)) and the owner-emission boundary evidence record the remaining shared interfaces.
     ```
-- **File:** `_bmad-output/implementation-artifacts/spec-22-migrate-memories.md` (Execution task 2, line 54 — non-frozen)
+- **File:** `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-memories-plan.md` (Execution task 2, line 54 — non-frozen)
   - **OLD:**
     ```markdown
     - [ ] `evidence/22/code-investigation.md`, shared Builds `Github/lib/{ci_environment,ci_pipeline}.py` and contracts — require separately shipped support for rollout tools/prepared OCI inputs and the approved source/composition design before registration. Qualify browser/SQL/runtime dependencies without hook-side setup. This story does not implement an independent shared-runtime deliverable.
@@ -201,7 +206,7 @@ Sprint planning readiness re-evaluation found zero FAIL blockers after the earli
 
 #### Proposal 2A — `spec-19-migrate-chatbot.md` (line 101 + Spec Change Log)
 
-- **File:** `_bmad-output/implementation-artifacts/spec-19-migrate-chatbot.md` (Verification, line 101 — non-frozen)
+- **File:** `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-chatbot-plan.md` (Verification, line 101 — non-frozen)
 - **OLD:**
   ```markdown
   - Authenticate hosted CI, actual recovery execution and the next scheduled release outcome.
@@ -233,7 +238,7 @@ Sprint planning readiness re-evaluation found zero FAIL blockers after the earli
 
 #### Proposal 2C — `spec-22-migrate-memories.md` (line 96 + Spec Change Log)
 
-- **File:** `_bmad-output/implementation-artifacts/spec-22-migrate-memories.md` (Verification, line 96 — non-frozen)
+- **File:** `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-memories-plan.md` (Verification, line 96 — non-frozen)
 - **OLD:**
   ```markdown
   - Authenticate hosted execution of retained checks, cleanup and the next scheduled release outcome.
@@ -249,7 +254,7 @@ Sprint planning readiness re-evaluation found zero FAIL blockers after the earli
 
 #### Proposal 2D — `spec-26-migrate-platform.md` (line 169 + Spec Change Log)
 
-- **File:** `_bmad-output/implementation-artifacts/spec-26-migrate-platform.md` (Verification, lines 168–169 — non-frozen)
+- **File:** `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md` (Verification, lines 168–169 — non-frozen)
 - **OLD:**
   ```markdown
   - Inspect authenticated delivery report, accepted/pushed full revisions,
@@ -275,7 +280,7 @@ Sprint planning readiness re-evaluation found zero FAIL blockers after the earli
 
 #### Proposal 3A — `pipeline-stages.md` (line 70)
 
-- **File:** `_bmad-output/specs/spec-cicd/pipeline-stages.md` (Nightly run, item 1 `Dispatch`, line 70)
+- **File:** `_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md` (Nightly run, item 1 `Dispatch`, line 70)
 - **OLD:**
   ```markdown
   1. **Dispatch.** It first waits, for at most 30 minutes, until no delivery run on `main` is in progress. A module is adopted when its `delivered/<Repo>` branch exists and its live `main` has `.github/hexalith-ci.json`. Each adopted module whose live `ci.yml` and `release.yml` equal those on its branch gets its `release.yml` dispatched, along with the branch's commit. A drifted module is not dispatched, and fails the night. So do a branch without the file (a failed adoption push) and an adopted module with immutable releases off. Builds' `builds-release.yml` is dispatched too. Anything beyond the Free plan's 20 concurrent jobs waits in GitHub's queue.
@@ -288,7 +293,7 @@ Sprint planning readiness re-evaluation found zero FAIL blockers after the earli
 
 #### Proposal 3B — `.memlog.md` (append update record)
 
-- **File:** `_bmad-output/specs/spec-cicd/.memlog.md` (append after line 274)
+- **File:** `_bmad-output/initiative-cicd/tickets/epic-cicd/.memlog.md` (append after line 274)
 - **NEW:** Record approval and application of `sprint-change-proposal-2026-11-27-readiness-concerns.md` (61 unique, prefix-free story IDs with `31-1` before `21` and `31-2` before `22`, `pipeline-stages.md:70` synced to AD-18, and four non-frozen `## Verification` bullets aligned with CAP-13/CAP-16).
 
 ## 5. Implementation Handoff

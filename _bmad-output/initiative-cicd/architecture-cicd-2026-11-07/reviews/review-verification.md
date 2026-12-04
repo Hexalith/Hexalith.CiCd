@@ -1,6 +1,6 @@
 # Review: verification of the Hexalith.CiCd architecture spine
 
-- **Spine:** `../ARCHITECTURE-SPINE.md` (draft, 2026-11-07)
+- **Spine:** `../architecture-cicd-2026-11-07.md` (draft, 2026-11-07)
 - **Decision log:** `../.memlog.md`
 - **Lens:** was each committed decision checked against the web or the existing project, or only asserted from memory? This covers current versions, whether each named technology still exists and fits, and the platform behaviour each AD depends on.
 - **Date:** 2026-11-07

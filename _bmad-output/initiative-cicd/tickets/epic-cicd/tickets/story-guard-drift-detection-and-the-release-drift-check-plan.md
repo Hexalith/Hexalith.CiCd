@@ -1,11 +1,11 @@
 ---
 title: 'Guard drift detection and the release drift check'
-type: feature
+type: "feature"
 created: '2026-11-13'
-status: done
+status: "done"
 review_loop_iteration: 0
 followup_review_recommended: false
-baseline_revision: 171e764656d8b57d5f06c8f99c2b7c3b9c64650b
+baseline_revision: "171e764656d8b57d5f06c8f99c2b7c3b9c64650b"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: 3d110e06b286acbc6f5aae33fa7eb571e9268b0c
 implementation_original_baseline_revision: f01c3ab70f7e7401b3b73217983955f7771a1465
@@ -18,8 +18,8 @@ implementation_review_revision: 7db81f4f19bef5e5337d241abc4bbff98ef62c4c
 implementation_followup_integration_revision: cae351e20093634483afad16aca3bfd90845eda8
 implementation_final_integration_revision: 9bbe8380c13094ddf41cfd780e3a69289e94b9d4
 context:
-  - _bmad-output/specs/spec-cicd/SPEC.md
-  - _bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md
+  - _bmad-output/initiative-cicd/tickets/epic-cicd/epic-cicd.md
+  - _bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md
 warnings: [oversized]
 deferred:
   - summary: >-
@@ -85,7 +85,18 @@ deferred:
     location: >-
       references/Hexalith.Builds/Tools/validate-central-package-versions.ps1:218; Tools/test-consumer-package-authority-validator.ps1
     severity: medium
+ticket: 51
+v6_key: "5-1"
 ---
+
+## Migrated acceptance contract
+
+Build the guard as stage 1 of the shared CI: it reads its module's delivered/<Repo> by anonymous sparse clone, compares the AD-4 perimeter and the enabled actions before parsing anything, and fails with the ownership message, including when the ref or perimeter is missing; in Builds it runs only in builds-ci.yml's Samples/Hexalith.Sample/ call, through expected-source (R8; AD-4, AD-8, AD-19). Add the same comparison to the release's resolve job as the drift check against delivered-sha (AD-17).
+
+Original v6 acceptance and handoff (story 5-1)
+
+Work in references/Hexalith.Builds; commit and push there. Use 4-1's perimeter library and loader; Builds' self-test uses the fixture tree in Samples/Hexalith.Sample/ (AD-19).
+
 
 <intent-contract>
 
@@ -312,7 +323,7 @@ All ten runtime matrix rows and the implementation-verification row are satisfie
 | Release invalid source | `test_expected_state.ExpectedStateTests.test_sibling_and_future_commits_are_rejected_using_only_delivered_branch_history`; `test_release_state.ReleaseStateTests.test_missing_or_unrelated_delivered_sha_never_falls_back_to_tip` |
 | Release drift / kill switch | `test_release_state.ReleaseStateTests.test_create_drift_fails_before_switch_or_ci_with_dispatch_security_settings`; `test_release_outcome.OutcomeAdapterTests.test_real_drifted_resolve_retains_reporter_ownership_and_reports_failed` |
 | Release complete | `test_release_state.ReleaseStateTests.test_complete_mode_never_acquires_expected_state_even_with_changed_accepted_branch`; `test_release_adapters.ResolveAdapterTests.test_module_complete_uses_current_security_settings_without_delivered_lookup` |
-| Implementation verification | [Exact-source verification evidence](../../../../references/Hexalith.Builds/docs/cicd-5-1-guard-drift-check-verification.json): all seven hosted jobs and both complete local lanes passed at `185e3a4e695f392e114eacffbdecd2a23da32c9b`; historical exception signatures retained, unused |
+| Implementation verification | [Exact-source verification evidence](../../../../../references/Hexalith.Builds/docs/cicd-5-1-guard-drift-check-verification.json): all seven hosted jobs and both complete local lanes passed at `185e3a4e695f392e114eacffbdecd2a23da32c9b`; historical exception signatures retained, unused |
 
 ## Historical implementation verification handoff
 
@@ -320,7 +331,7 @@ The implementation remains the already-pushed Builds commit `0f97426edb6f88ee6e5
 
 Re-fetched baseline/current logs establish exact equality of the full 14 catalog assertions and all 44 Evidence.Tests identities, including parameterized cases, and preserve exits 1 and 2. The committed JSON record retains both arrays, normalization rules, log fingerprints and completed job/step results. The overall hosted conclusion remains `failure`; the approved exception applies only to story verification and does not alter release green-CI requirements. The authored source diff changes neither failing validator, its catalog nor Evidence.Tests. No runtime, assertion, dependency pin or frozen file was changed in this resumed handoff.
 
-Both original complete local Python transcripts, the 58-test perimeter result, authenticated lint, committed-object 2,581-entry API result and exact-message pinned commitlint evidence remain retained and fingerprinted. The [updated Builds results](../../../../references/Hexalith.Builds/docs/cicd-5-1-guard-drift-check-results.md) record this historical pre-review handoff; the final reviewed result follows below.
+Both original complete local Python transcripts, the 58-test perimeter result, authenticated lint, committed-object 2,581-entry API result and exact-message pinned commitlint evidence remain retained and fingerprinted. The [updated Builds results](../../../../../references/Hexalith.Builds/docs/cicd-5-1-guard-drift-check-results.md) record this historical pre-review handoff; the final reviewed result follows below.
 
 ## Follow-up implementation verification handoff
 

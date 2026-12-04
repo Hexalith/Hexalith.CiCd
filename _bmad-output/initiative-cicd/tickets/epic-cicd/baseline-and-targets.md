@@ -51,6 +51,6 @@ Repositories with no row:
 ## Where CI fails today
 
 Most failures come from checks on the CI itself, not from compile errors:
-1. **Bespoke policy, evidence, and governance gates.** These are the most common, and each is local to one repository (`gate-classification.md`).
+1. **Bespoke policy, evidence, and governance gates.** These are the most common, and each is local to one repository (`../../../specs/spec-cicd/gate-classification.md`).
 2. **Setup and import preparation** (`module-inventory.md`).
 3. **Real test failures, reported late** by an aggregate step at the end of the run.

@@ -1,10 +1,21 @@
 ---
 title: Reconcile organization-wide CiCd App access
-type: chore
-baseline_revision: 5883ebcb4dde154ec67d044c778fcccc355c7c33
+type: "chore"
+baseline_revision: "5883ebcb4dde154ec67d044c778fcccc355c7c33"
 created: '2026-11-22'
-status: done
+status: "done"
+ticket: 303
+v6_key: "30-3"
 ---
+
+## Migrated acceptance contract
+
+Align the CiCd credential contract and onboarding guidance with the active Hexalith installation's All repositories setting. Verify the installation, grants, environment binding and scoped workflow token policy independently.
+
+Original v6 acceptance and handoff (story 30-3)
+
+Apply the approved 2026-11-22 sprint change proposal. Record the read-only organization installation and environment receipts, reconcile DW-38 and verify source policy and managed perimeter identities against the baseline.
+
 
 # Story 30-3. Reconcile organization-wide CiCd App access
 
@@ -13,7 +24,7 @@ The maintainer approved **All repositories** for the active Hexalith CiCd App on
 repositories. AD-7 defines the installation and job token boundaries. AD-21
 verifies the installation mode at the organization level and retains AD-3's
 repository-scoped access check during delivery. CAP-4 and CAP-16 continue to
-define managed adoption. [Approved proposal](../../../planning-artifacts/sprint-change-proposal-2026-11-22.md)
+define managed adoption. [Approved proposal](../../../sprint-change-proposal-2026-11-22/sprint-change-proposal-2026-11-22.md)
 
 - [x] Reconcile the architecture, specification, enforcement, module inventory
   and operator readback procedure with the approved policy.
@@ -21,7 +32,7 @@ define managed adoption. [Approved proposal](../../../planning-artifacts/sprint-
 - [x] Verify the workflow inventory and mutation tests and compare workflow,
   policy, selector and managed perimeter identities against the baseline.
 - [x] Close DW-38 against the approved mode. The original HTTP 403 and story 11's
-  earlier Docs exception remain in their respective records. [Deferred-work ledger](../../../implementation-artifacts/deferred-work.md#dw-38-complete-current-app-selected-repository-membership-remains-unverified)
+  earlier Docs exception remain in their respective records. [Deferred-work ledger](../../../deferred-work.md#dw-38-complete-current-app-selected-repository-membership-remains-unverified)
 
 ## Hosted verification
 

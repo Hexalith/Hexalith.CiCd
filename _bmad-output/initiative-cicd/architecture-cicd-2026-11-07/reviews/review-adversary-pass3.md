@@ -401,7 +401,7 @@ There are three High holes:
   - **Units:** Story 3 (writes it) against story 8 (reads it).
   - **Clash:** Builds code writes the outcome at two versions on the same night:
     - modules write it at their `buildsTag`;
-    - `builds-release.yml` writes it at Builds `main` (local `./`, AD-9).
+    - `builds-release.yml` writes it at Builds `main` (local `../../../planning-artifacts/architecture/architecture-cicd-2026-11-07/reviews/`, AD-9).
 
     Any Builds commit can change the format, and nightly would then misread one side.
   - **Rule (AD-17 and AD-10):** "`hexalith-release-outcome` holds one `outcome.json` with `schema: "hexalith.release-outcome.v1"`, `outcome` and `version`, validated by `schemas/hexalith.release-outcome.v1.json` (public API)."

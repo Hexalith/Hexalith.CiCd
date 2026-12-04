@@ -1,18 +1,29 @@
 ---
 title: 'Migrate Agents'
-type: 'chore'
+type: "chore"
 created: '2026-11-25'
-status: done
-baseline_revision: d04c9ab7a8fa43dc6dac1f15d34135aba8e79551
+status: "done"
+baseline_revision: "d04c9ab7a8fa43dc6dac1f15d34135aba8e79551"
+ticket: 14
+v6_key: "14"
 ---
+
+## Migrated acceptance contract
+
+Move Agents onto the shared pipelines, deleting the pinned-source gate and classifying "Enforce package test floors" (R10, R16).
+
+Original v6 acceptance and handoff (story 14)
+
+Check the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Agents with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push.
+
 
 # Story 14. Migrate Agents
 
 Story 14 was built and accepted through bmad-build before the story backlog
-tracked it in this folder. The [Agents migration spec](../../../implementation-artifacts/spec-14-migrate-agents.md)
+tracked it in this folder. The [Agents migration spec](../../../archive-v6/implementation-artifacts/spec-14-migrate-agents.md)
 is the record of intent, tasks, acceptance criteria, review triage and
 verification. This file records that completion so the story is not dispatched
-again from [stories.yaml](../stories.yaml).
+again from [stories.yaml](../../../archive-v6/spec-cicd/stories.yaml).
 
 - Spec blob `d2aebdee8ee1b7b226a1b1566ee61155426612fb`, status `done`, last
   changed by `1cd147cc509adbdd3187f4e1d89fb3b128627b79` (tree
@@ -28,4 +39,8 @@ again from [stories.yaml](../stories.yaml).
 - Nightly acceptance: `tools/nightly_acceptance.py` judged Agents `pass` on
   on-demand Nightly [44890586692](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/44890586692).
   Release run 44890634855 published immutable `v2.0.3`.
-- [Adoption evidence](../evidence/14/adoption-20261121/README.md)
+- [Adoption evidence](../../../../specs/spec-cicd/evidence/14/adoption-20261121/README.md)
+
+## Prior builds
+
+- [spec-14-migrate-agents.md](../../../archive-v6/implementation-artifacts/spec-14-migrate-agents.md) (original status `done`). The unchanged record preserves prior criteria, implementation and review history.

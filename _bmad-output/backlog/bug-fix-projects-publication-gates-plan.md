@@ -1,13 +1,16 @@
 ---
 title: 'Fix Projects package-fixture and G-6 publication checks'
-type: 'bugfix'
+type: "bugfix"
 created: '2026-11-16'
-status: 'in-progress'
+status: "in-progress"
 route: 'oneshot'
 review_loop_iteration: 0
 baseline_commit: 'ec481fd50b280e2d41f9baecbd03945c833e4538'
 context: []
+ticket: "bug-fix-projects-publication-gates"
+baseline_revision: "ec481fd50b280e2d41f9baecbd03945c833e4538"
 ---
+
 
 <frozen-after-approval reason="user requested fixing the two reported publication failures">
 

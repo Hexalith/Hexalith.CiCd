@@ -1,6 +1,6 @@
 # Hexalith.CiCd spine validation — 2026-11-08
 
-- **Spine:** `_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md` (21 ADs, status final, feature altitude)
+- **Spine:** `_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md` (21 ADs, status final, feature altitude)
 - **Against:** SPEC-cicd at `4666c3d`, `references/Hexalith.Builds` and the 17 modules, live `gh` (read-only), and the web
 - **Gate:** the deterministic lint (0 findings), the configured rubric walker, verification and adversary reviewers, and two ad-hoc lenses: spec reconcile and security/supply chain
 - **Mode:** Validate. The spine has not been changed.
@@ -266,8 +266,8 @@ A row that points to I-n or D-n belongs to that issue or decision. "Same as" mar
 
 ## Full reviews
 
-- Rubric walker: `_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/reviews/review-rubric-validate.md`
-- Verification: `_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/reviews/review-verification-validate.md`
-- Adversary: `_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/reviews/review-adversary-validate.md`
-- Spec reconcile: `_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/reviews/review-reconcile-validate.md`
-- Security and supply chain: `_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/reviews/review-security-validate.md`
+- Rubric walker: `_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/reviews/review-rubric-validate.md`
+- Verification: `_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/reviews/review-verification-validate.md`
+- Adversary: `_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/reviews/review-adversary-validate.md`
+- Spec reconcile: `_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/reviews/review-reconcile-validate.md`
+- Security and supply chain: `_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/reviews/review-security-validate.md`

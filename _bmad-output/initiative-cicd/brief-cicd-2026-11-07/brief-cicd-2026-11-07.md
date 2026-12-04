@@ -3,6 +3,7 @@ title: "Product Brief: Hexalith.CiCd"
 status: final
 created: 2026-11-07
 updated: 2026-11-08
+type: "product-brief"
 ---
 
 # Product Brief: Hexalith.CiCd

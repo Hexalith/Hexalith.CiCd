@@ -1,11 +1,11 @@
 ---
 title: 'Spike: OCI containers and NuGet/login in the publish composite'
-type: feature
+type: "feature"
 created: '2026-11-10'
-status: done
+status: "done"
 review_loop_iteration: 0
 followup_review_recommended: false
-baseline_revision: ea119a17931d42c34dcfc0ce2957f523a78c9d7a
+baseline_revision: "ea119a17931d42c34dcfc0ce2957f523a78c9d7a"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: f81486cb532e2e166f5c363fa8e9f75c1313c2a1
 context: []
@@ -21,7 +21,18 @@ deferred:
     location: >-
       nuget.org Trusted Publishing policy `Hexalith.Builds CiCd`; Hexalith/Hexalith.Builds environment `hexalith-release`; Zot principal `cicd-publish-spike-3-1`
     severity: medium
+ticket: 31
+v6_key: "3-1"
 ---
+
+## Migrated acceptance contract
+
+Prove that containers built once as OCI archives can be pushed from a remote publish composite and that NuGet/login works inside it, or apply the spine's Deferred fallback (NuGet/login in the caller's publish job, its key passed as a composite input), and decide whether publish adds build provenance (AD-17, spine Deferred). Record the answers so the spine and the spec are updated before 3-2 builds on them.
+
+Original v6 acceptance and handoff (story 3-1)
+
+Work in references/Hexalith.Builds; commit and push there.
+
 
 <intent-contract>
 
@@ -83,7 +94,7 @@ Builds-relative unless prefixed with CiCd. The implementation retains the isolat
 - [x] `Github/lib/publish_spike.py`, temporary `Github/publish-spike/action.yml` and `.github/workflows/publish-spike.yml` — build in a read-only job, transfer its artifact, and publish through a full-SHA remote action reference in a separate job without checkout. Use Skopeo copy --all --preserve-digests as the candidate; verify remote graph and replay the original artifact. Resolve support scripts through GITHUB_ACTION_PATH; reserve Github/publish for the production story.
 - [x] `Github/publish-spike/action.yml` and `.github/workflows/publish-spike.yml` — prove nested login and the same-context caller control; implement and exercise key-input fallback only on discriminating failure. Evaluate signed package/container provenance with truthful builder/source identity, no extra build or source execution; adopt only when both subject classes verify and added permissions remain confined to publish. Record inclusion or exclusion with rationale.
 - [x] `Github/lib/tests/test_publish_spike.py` — exercise artifact, graph, retry-conflict and login-failure cases above through real helper/command effects; no workflow-text assertions. Local controls supplement hosted proof.
-- [x] `docs/cicd-3-1-publish-composite-spike-results.md`; CiCd `_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md` and `_bmad-output/specs/spec-cicd/{SPEC.md,pipeline-stages.md,enforcement.md,.memlog.md}` — settle tool/distribution pins, archive format/naming, login placement/input, provenance and permissions consistently before 3-2. Update only affected clauses; append the evidence event. Remove `.github/workflows/publish-spike.yml` and `Github/publish-spike/action.yml` after retaining exact-source evidence; retain the reproducible fixture/helpers/tests. No Builds release while the experimental action exists.
+- [x] `docs/cicd-3-1-publish-composite-spike-results.md`; CiCd `_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md` and `_bmad-output/specs/spec-cicd/{SPEC.md,pipeline-stages.md,enforcement.md,.memlog.md}` — settle tool/distribution pins, archive format/naming, login placement/input, provenance and permissions consistently before 3-2. Update only affected clauses; append the evidence event. Remove `.github/workflows/publish-spike.yml` and `Github/publish-spike/action.yml` after retaining exact-source evidence; retain the reproducible fixture/helpers/tests. No Builds release while the experimental action exists.
 - [x] `docs/cicd-3-1-publish-composite-spike-plan.md`, CiCd gitlink `references/Hexalith.Builds` and this id-keyed story file — validate, commit/push implementation when resumed; review the Builds delta from implementation_baseline_revision plus CiCd delta from baseline_revision. Stage the updated Builds gitlink with this story. For this invocation, commit/push only the Builds plan, record planning checks, set ready-for-dev and halt.
 
 **Acceptance Criteria:**

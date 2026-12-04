@@ -1,11 +1,11 @@
 ---
 title: 'The publish composite'
-type: 'feature'
+type: "feature"
 created: '2026-11-11'
-status: done
+status: "done"
 review_loop_iteration: 0
 followup_review_recommended: false
-baseline_revision: 1803c3418cd200fe8544164b25b8f5b522ba56f8
+baseline_revision: "1803c3418cd200fe8544164b25b8f5b522ba56f8"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: 967d3d058df27397da39011c95da0a7e45ebc24e
 implementation_revision: fb027a87afcdf7661c8f80ade89231b7730b60d1
@@ -92,7 +92,18 @@ deferred:
     location: >-
       references/Hexalith.Builds/src/libraries/Hexalith.Builds.Tooling/Runtime/NativeTestExecutor.cs:400
     severity: medium (unverified)
+ticket: 34
+v6_key: "3-4"
 ---
+
+## Migrated acceptance contract
+
+Write the publish composite: it checks the artifact, logs in with NuGet/login, pushes the packages with --skip-duplicate and the containers by version tag, then publishes the draft with the tag created last, or ends ready when GITHUB_TOKEN can't publish it, and writes the outcome (R12, R13; AD-17). It follows 3-1's answers on containers, login and provenance.
+
+Original v6 acceptance and handoff (story 3-4)
+
+Work in references/Hexalith.Builds; commit and push there. publish refuses a v<version> tag that points elsewhere (AD-17).
+
 
 <intent-contract>
 
@@ -256,7 +267,7 @@ Implementation verification, from Builds root:
 - `uv run --no-cache --locked --script --python 3.12 Tools/ci/check_public_api.py` -- run against committed implementation; additions pass, no unintended removals.
 - Hosted probe -- confirm the dedicated Trusted Publishing policy before dispatching a fresh producer; inspect actual remote composite/job results, original downloaded artifact bytes, NuGet/OCI destinations, persisted draft/release and peeled tag, plus single downloaded outcome. Retain successful hosted NuGet publication and duplicate-safe retry from that same original handoff without another build or a changed source/version. Never substitute YAML text, helper-only assertions, local simulations or container-only success for these package surfaces.
 
-Resumed execution completed the dedicated-policy hosted gate: producer `43010609603` built original artifact `13850760915` with digest `sha256:18db4ed7b07ffa3c5fd4496afce65dd50888705687d42695260e7573a7456d30`, source `75e1d4a3809b30684e67c7e9b2c8043720b49c53` and version `4.47.1`. Publisher `43010882516` successfully exchanged OIDC and published the isolated package/complete OCI graph, ending `ready`; publisher `43011306951` consumed the same handoff, skipped the duplicate package and ended `published`, with independently verified release/tag targeting that original source. Both downloaded outcomes validate independently against the schema. Python 3.12 and runner 3.14 full suites pass 20/20 groups each; focused publisher/OCI controls, authenticated workflow lint, committed-source API and frozen-byte checks pass. Full sources, observable effects, identities, commands and log hashes are retained in Builds `evidence/cicd-3-4/trusted-publishing/` and [results](../../../../references/Hexalith.Builds/docs/cicd-3-4-publish-composite-results.md).
+Resumed execution completed the dedicated-policy hosted gate: producer `43010609603` built original artifact `13850760915` with digest `sha256:18db4ed7b07ffa3c5fd4496afce65dd50888705687d42695260e7573a7456d30`, source `75e1d4a3809b30684e67c7e9b2c8043720b49c53` and version `4.47.1`. Publisher `43010882516` successfully exchanged OIDC and published the isolated package/complete OCI graph, ending `ready`; publisher `43011306951` consumed the same handoff, skipped the duplicate package and ended `published`, with independently verified release/tag targeting that original source. Both downloaded outcomes validate independently against the schema. Python 3.12 and runner 3.14 full suites pass 20/20 groups each; focused publisher/OCI controls, authenticated workflow lint, committed-source API and frozen-byte checks pass. Full sources, observable effects, identities, commands and log hashes are retained in Builds `evidence/cicd-3-4/trusted-publishing/` and [results](../../../../../references/Hexalith.Builds/docs/cicd-3-4-publish-composite-results.md).
 
 Temporary controls are removed. No protection policy changed in resumed execution. Protected disposable release `441591623` (returned to draft after qualification) and `v4.47.1` remain together, as do the isolated NuGet/registry version; the reachable probe tag can affect future version-base selection until authorized maintainer cleanup. Public NuGet page, version index and package retrieval now return HTTP 200. Independent public nupkg inspection confirms all six original ZIP entries are unchanged and only nuget.org's repository signature was added; `dotnet nuget verify --all` passes. Exact original/public/signature hashes and observations are retained in Builds `evidence/cicd-3-4/trusted-publishing/nuget-public-package.json`.
 
@@ -269,10 +280,10 @@ Status: done
 Follow-up review pass (`followup_pass: true`) on the delivered original-artifact publish composite. Reviewed the superproject since `1803c3418cd200fe8544164b25b8f5b522ba56f8` and Builds `967d3d058df27397da39011c95da0a7e45ebc24e..5050f01a74cd6ba22954030c852a097cffb2b5b8`, using four layers: blind, edge-case, verification-gap and intent-alignment. No high finding, no bad_spec and no intent_gap. Five small patch entries were applied to the Builds publisher, its tests and its docs. Five new upstream follow-ups were deferred. The intent contract and existing deferred entries are unchanged.
 
 Files changed (Builds, paths relative to `references/Hexalith.Builds`):
-- [Publisher](../../../../references/Hexalith.Builds/Github/lib/release_publish.py): the state-loss diagnostic now names the exception class (still credential-free).
-- [Publisher tests](../../../../references/Hexalith.Builds/Github/lib/tests/test_release_publish.py): every actual-composite scenario asserts the composite fails exactly when its outcome is `failed`. Missing/truncated/invalid state cases assert their diagnostic cause.
-- [Publisher interface](../../../../references/Hexalith.Builds/Github/publish/README.md): documents the `failed` dispatch-SHA, no-version fallback when private state is missing or invalid.
-- [Results](../../../../references/Hexalith.Builds/docs/cicd-3-4-publish-composite-results.md):
+- [Publisher](../../../../../references/Hexalith.Builds/Github/lib/release_publish.py): the state-loss diagnostic now names the exception class (still credential-free).
+- [Publisher tests](../../../../../references/Hexalith.Builds/Github/lib/tests/test_release_publish.py): every actual-composite scenario asserts the composite fails exactly when its outcome is `failed`. Missing/truncated/invalid state cases assert their diagnostic cause.
+- [Publisher interface](../../../../../references/Hexalith.Builds/Github/publish/README.md): documents the `failed` dispatch-SHA, no-version fallback when private state is missing or invalid.
+- [Results](../../../../../references/Hexalith.Builds/docs/cicd-3-4-publish-composite-results.md):
   - Frontmatter separates hosted-qualified `e9741b56…` from the local-only verified finalizer repair `3699c6d6…`.
   - The cleanup section records the retained draft's replay path until artifact expiry and the still-active dedicated Trusted Publishing policy, with the maintainer cleanup each needs.
 - Canonical story: triage log, five deferred entries, this result, and the `implementation_revision` update.

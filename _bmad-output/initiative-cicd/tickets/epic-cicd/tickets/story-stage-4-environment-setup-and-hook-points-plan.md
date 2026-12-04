@@ -1,9 +1,9 @@
 ---
 title: 'Stage 4: environment setup and hook points'
-type: feature
+type: "feature"
 created: '2026-11-09'
-status: done
-baseline_revision: f67efd52ca037d5319bdad60d65397cfc30a6148
+status: "done"
+baseline_revision: "f67efd52ca037d5319bdad60d65397cfc30a6148"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: 9b9e03f69b77e4a8e64e4185a1df1cb4bc315ba4
 implementation_upstream_revision: 32d2a0685663b5b47115b2c0972e4819c9a36b70
@@ -15,7 +15,18 @@ context:
   - /home/administrator/projects/hexalith/cicd/references/Hexalith.AI.Tools/hexalith-git-instructions.md
 warnings: [oversized]
 deferred: []
+ticket: 8
+v6_key: "2-5"
 ---
+
+## Migrated acceptance contract
+
+Add the one environment-setup composite (Dapr at the Builds Props/ pins, bumped to 1.19.1; browsers; the registry pull login; each as enabled), then the after-unit-tests hook, integration tests project by project, and the after-integration-tests hook, so an enabled hook reuses the job's build and environment (R2, R5; AD-12, AD-14). Linux prepare (2-6) reuses this composite.
+
+Original v6 acceptance and handoff (story 2-5)
+
+Work in references/Hexalith.Builds; commit and push there. Frozen files stay unchanged except tests (AD-20), including the composites modules call directly: initialize-dotnet, initialize-build, create-release, and verify.
+
 
 <intent-contract>
 

@@ -1,11 +1,16 @@
+---
+type: "sprint-change-proposal"
+created: "2026-11-27"
+title: "Sprint Change Proposal: Remaining Readiness Blockers (ChatBot Prerequisite, EventStore Cleanup, Tenants Nightly Acceptance)"
+---
 # Sprint Change Proposal: Remaining Readiness Blockers (ChatBot Prerequisite, EventStore Cleanup, Tenants Nightly Acceptance)
 
 - **Date:** 2026-11-27
-- **Trigger:** Sprint planning readiness check returned **FAIL** after validating the earlier 27 November planning corrections (`sprint-change-proposal-2026-11-27.md`), identifying three remaining plan blockers across ChatBot (19), EventStore (20), and Tenants (23).
+- **Trigger:** Sprint planning readiness check returned **FAIL** after validating the earlier 27 November planning corrections (`../sprint-change-proposal-2026-11-27/sprint-change-proposal-2026-11-27.md`), identifying three remaining plan blockers across ChatBot (19), EventStore (20), and Tenants (23).
 - **Mode:** Batch
 - **Scope classification:** Moderate — adds one prerequisite story (`29-3`) before Story 19, updates companion wait-horizon wording (`ARCHITECTURE-SPINE.md`, `pipeline-stages.md`), aligns Story 20's non-frozen task list, and renegotiates one `<frozen-after-approval>` row plus two non-frozen clauses in Story 23.
 - **Status:** Approved by the maintainer on 2026-11-27 (including explicit human renegotiation of Story 23's frozen matrix row at `spec-23-migrate-tenants.md:48`); §4.1–§4.3 edits applied in the working tree and verified.
-- **Planning structure:** `specs/spec-cicd/SPEC.md` serves as the PRD and `specs/spec-cicd/stories.yaml` is the backlog and execution order of record (no `sprint-status.yaml`).
+- **Planning structure:** `initiative-cicd/tickets/epic-cicd/epic-cicd.md` serves as the PRD and `initiative-cicd/archive-v6/spec-cicd/stories.yaml` is the backlog and execution order of record (no `sprint-status.yaml`).
 
 ## 1. Issue Summary
 
@@ -21,14 +26,14 @@ Although the earlier 27 November corrections resolved the `20 → 24 → 23` cut
 
 - Repository `HEAD`: `6803c761d5979b0c7639b3b762f3a0d53fdbff9e` (tree `5db92e398b50280cd9bca60cc8055a96a362b100`), with uncommitted 27 November planning updates in the working tree.
 - Working-tree blob IDs:
-  - `_bmad-output/specs/spec-cicd/SPEC.md`: `e683bde3039d89d0968e1147d01fcaa1ebda0b93`
-  - `_bmad-output/specs/spec-cicd/stories.yaml`: `0a5c82eefb0159ea06abc789e1935eae24822829`
-  - `_bmad-output/specs/spec-cicd/pipeline-stages.md`: `be6e7d85c485afdfdd9e40491f73d2dae123fc1a`
-  - `_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md`: `9d21fa67d63ecf4aa1c307493c9a225d7c1f4fb9`
+  - `_bmad-output/initiative-cicd/tickets/epic-cicd/epic-cicd.md`: `e683bde3039d89d0968e1147d01fcaa1ebda0b93`
+  - `_bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml`: `0a5c82eefb0159ea06abc789e1935eae24822829`
+  - `_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md`: `be6e7d85c485afdfdd9e40491f73d2dae123fc1a`
+  - `_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md`: `9d21fa67d63ecf4aa1c307493c9a225d7c1f4fb9`
   - `_bmad-output/implementation-artifacts/prerequisite-19-long-running-nightly-hooks.md`: `32bee4394b33843e3b87f746d2c124a6086857a7`
-  - `_bmad-output/implementation-artifacts/spec-19-migrate-chatbot.md`: `47bbe5b2103f04d9c6cc7e504be45d9029e907d6`
-  - `_bmad-output/implementation-artifacts/spec-20-migrate-eventstore.md`: `7b8963e58ce76210c76327fb1e73ac0809d9f66`
-  - `_bmad-output/implementation-artifacts/spec-23-migrate-tenants.md`: `c8a7d0b5470f43c62a941897a9eb4c4f043185bd`
+  - `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-chatbot-plan.md`: `47bbe5b2103f04d9c6cc7e504be45d9029e907d6`
+  - `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-eventstore-plan.md`: `7b8963e58ce76210c76327fb1e73ac0809d9f66`
+  - `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-tenants-plan.md`: `c8a7d0b5470f43c62a941897a9eb4c4f043185bd`
   - `tools/nightly.py`: `c3f911f18a22db044407b65e465aa20d540668b2`
   - `.github/workflows/nightly.yml`: `e10245d9db72f7a201184215df40aba61dcbdd2d`
 
@@ -48,7 +53,7 @@ Although the earlier 27 November corrections resolved the `20 → 24 → 23` cut
 | **Requirements (`SPEC.md`)** | **No change required.** CAP-5 already supports bounded 6-hour hooks; CAP-13 and CAP-16 already allow both scheduled and authorized `workflow_dispatch` (`qualify-bump: false`) nightly runs. MVP scope is unchanged. |
 | **Architecture (`ARCHITECTURE-SPINE.md`)** | **Targeted update to AD-18 (lines 462, 465):** Document bounded continuation across wait jobs when a dispatched module configures `nightlyTimeoutMinutes` beyond the 5-hour single-job default, keeping every job under GitHub's 6-hour limit and re-minting fresh scoped tokens under 50 minutes. **AD-7 note:** Adding a new `cicd-app` continuation job in `nightly.yml` during `29-3` implementation will require updating `docs/cicd-app-inventory.md` and `tools/app-workflow-policy.json`. |
 | **Spec Companion (`pipeline-stages.md`)** | **Targeted update (lines 80–81):** Align the Nightly run `Wait` and `Publish-ready` descriptions with AD-18's bounded wait-continuation behavior. |
-| **Backlog (`stories.yaml` + `.memlog.md`)** | **Insert `29-3` before `19`; update `19`'s `invoke_dev_with`.** Record the change in `_bmad-output/specs/spec-cicd/.memlog.md` per `stories-schema.md` update semantics. |
+| **Backlog (`stories.yaml` + `.memlog.md`)** | **Insert `29-3` before `19`; update `19`'s `invoke_dev_with`.** Record the change in `_bmad-output/initiative-cicd/tickets/epic-cicd/.memlog.md` per `stories-schema.md` update semantics. |
 | **Implementation Specs** | Update `prerequisite-19-long-running-nightly-hooks.md` (link to `29-3` and refresh stale line numbers), `spec-19-migrate-chatbot.md:57` (non-frozen task reference to `29-3`), `spec-20-migrate-eventstore.md:93-97,104-106` (non-frozen cleanup timing + Spec Change Log), and `spec-23-migrate-tenants.md:48,79,211` (1 frozen row + 2 non-frozen clauses + Spec Change Log). |
 | **UI/UX Specifications** | **N/A** — no product UI/UX specifications exist in this repository. |
 | **Secondary / Code Artifacts (deferred to `29-3` execution)** | `tools/nightly.py`, `tools/nightly_runtime.py`, `.github/workflows/nightly.yml`, `docs/nightly.md`, `setup/README.md`, `docs/cicd-app-inventory.md`, `tools/app-workflow-policy.json`, and nightly controller tests. No code edits occur in this planning correction. |
@@ -74,7 +79,7 @@ Although the earlier 27 November corrections resolved the `20 → 24 → 23` cut
 
 #### Proposal 1A — `stories.yaml`: Add story `29-3` immediately before story `19`
 
-- **File:** `_bmad-output/specs/spec-cicd/stories.yaml` (insert between Story `18` at line 710 and Story `19` at line 711)
+- **File:** `_bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml` (insert between Story `18` at line 710 and Story `19` at line 711)
 - **OLD:** *(no entry between `id: "18"` and `id: "19"`)*
 - **NEW:**
   ```yaml
@@ -107,7 +112,7 @@ Although the earlier 27 November corrections resolved the `20 → 24 → 23` cut
 
 #### Proposal 1B — `stories.yaml`: Reference `29-3` in Story `19` `invoke_dev_with`
 
-- **File:** `_bmad-output/specs/spec-cicd/stories.yaml` (Story `19`, `invoke_dev_with`, lines 717–719)
+- **File:** `_bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml` (Story `19`, `invoke_dev_with`, lines 717–719)
 - **OLD:**
   ```yaml
     invoke_dev_with: >-
@@ -125,7 +130,7 @@ Although the earlier 27 November corrections resolved the `20 → 24 → 23` cut
 
 #### Proposal 1C — `ARCHITECTURE-SPINE.md`: Update AD-18 wait horizon for bounded continuation
 
-- **File:** `_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md` (AD-18, lines 462 and 465)
+- **File:** `_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md` (AD-18, lines 462 and 465)
 - **OLD (line 462):**
   ```markdown
       2. **`wait`** (App). Polls every 60 seconds until all runs complete, for at most 5 hours, and outputs each run's conclusion and outcome. It fails only when it can't list the runs.
@@ -146,7 +151,7 @@ Although the earlier 27 November corrections resolved the `20 → 24 → 23` cut
 
 #### Proposal 1D — `pipeline-stages.md`: Align Nightly run Wait & Publish-ready wording
 
-- **File:** `_bmad-output/specs/spec-cicd/pipeline-stages.md` (Nightly run, lines 80–81)
+- **File:** `_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md` (Nightly run, lines 80–81)
 - **OLD:**
   ```markdown
   3. **Wait.** It waits for every run, for at most 5 hours.
@@ -161,7 +166,7 @@ Although the earlier 27 November corrections resolved the `20 → 24 → 23` cut
 
 #### Proposal 1E — ChatBot prerequisite & story spec cross-references (non-frozen)
 
-- **File:** `_bmad-output/implementation-artifacts/spec-19-migrate-chatbot.md` (Execution task 1, line 57 — non-frozen)
+- **File:** `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-chatbot-plan.md` (Execution task 1, line 57 — non-frozen)
   - **OLD:**
     ```markdown
     - [ ] `prerequisite-19-long-running-nightly-hooks.md` — require its verified shared release before registering ChatBot. The prerequisite is a separate deliverable; story 19 does not implement shared timing support.
@@ -180,7 +185,7 @@ Although the earlier 27 November corrections resolved the `20 → 24 → 23` cut
 
 #### Proposal 2A — `spec-20-migrate-eventstore.md`: Move tool-only npm & Husky cleanup to post-adoption task
 
-- **File:** `_bmad-output/implementation-artifacts/spec-20-migrate-eventstore.md` (Tasks & Acceptance, lines 93–97 and 104–106 — non-frozen; `<frozen-after-approval>` remains byte-for-byte unchanged)
+- **File:** `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-eventstore-plan.md` (Tasks & Acceptance, lines 93–97 and 104–106 — non-frozen; `<frozen-after-approval>` remains byte-for-byte unchanged)
 - **OLD (product preparation task, lines 93–97):**
   ```markdown
   - [ ] EventStore `.github/actions/`, `Hexalith.EventStore.slnx`, `scripts/`,
@@ -225,7 +230,7 @@ Although the earlier 27 November corrections resolved the `20 → 24 → 23` cut
 
 #### Proposal 3A — `spec-23-migrate-tenants.md`: Reconcile frozen matrix row, acceptance criterion, and verification bullet
 
-- **File:** `_bmad-output/implementation-artifacts/spec-23-migrate-tenants.md`
+- **File:** `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-tenants-plan.md`
 - **Section 1 — I/O & Edge-Case Matrix (line 48) `[F]`:**
   - **OLD:**
     ```markdown

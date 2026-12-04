@@ -1,9 +1,9 @@
 ---
 title: CI config contract
-type: feature
+type: "feature"
 created: '2026-11-09'
-status: done
-baseline_revision: '91ac82ca14439206ae1da1e1d5c24f5179fcc6e2'
+status: "done"
+baseline_revision: "91ac82ca14439206ae1da1e1d5c24f5179fcc6e2"
 implementation_baseline_revision: '459c1f2fe347ebcdf125c514dd3e08439d3324a5'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -11,7 +11,18 @@ context: []
 warnings: [oversized]
 deferred: []
 implementation_repository: references/Hexalith.Builds
+ticket: 4
+v6_key: "2-3"
 ---
+
+## Migrated acceptance contract
+
+Add schemas/hexalith.ci.v1.json with every knob and its default, its stdlib loader in Github/lib/, and Builds' own hand-written hexalith-ci.json without buildsTag, with builds-ci.yml running the loader and the schema over the same valid and invalid fixtures (R1; AD-1, AD-3, AD-4, AD-19).
+
+Original v6 acceptance and handoff (story 2-3)
+
+Work in references/Hexalith.Builds; commit and push there. Frozen files stay unchanged except tests (AD-20), including the composites modules call directly: initialize-dotnet, initialize-build, create-release, and verify. Define submodules as the list of additional direct gitlink paths required by the package-mode build or its tests (story 1, AD-12).
+
 
 <intent-contract>
 

@@ -1,17 +1,28 @@
 ---
 title: 'Module-agent token'
-type: 'chore'
+type: "chore"
 created: '2026-11-15'
-status: done
+status: "done"
 review_loop_iteration: 0
 followup_review_recommended: false
 context: []
 warnings: [oversized]
 deferred: []
-baseline_revision: bfeaca0561ce041efa7b6e7828ca70a8fc20f211
+baseline_revision: "bfeaca0561ce041efa7b6e7828ca70a8fc20f211"
 prior_attempt_status: blocked
 closeout_spec: ../../../implementation-artifacts/spec-10-1-module-agent-token.md
+ticket: 101
+v6_key: "10-1"
 ---
+
+## Migrated acceptance contract
+
+Qualify the supplied AD-7 module-agent token with three pre-adoption checks: workflow-changing push refusal and workflow-dispatch refusal (R7), and product-only branch push from current main. Meaningful PR Update branch is deferred to story 11 by the human's 2026-11-15 decision after GitHub refused its historical-head fixture. Use existing real history on a declared module; prior delivery is not required. Record the verified findings separately from actual delivery proof. Story 11 subsequently qualified both post-delivery fresh-main pushes and both meaningful Update branch operations: GitHub allowed the latter to import owned workflows. 10-2's qualified instruction forbids importing owned CI/CD changes through that operation and directs product-only reapplication from current main. The pilot probe PRs/refs are cleaned up without merging.
+
+Original v6 acceptance and handoff (story 10-1)
+
+Use the dedicated token from the protected credential file /home/administrator/.config/gh-module-agent/token, not a gh profile; preserve the default CiCd-agent authentication. Commons is a candidate declared module. Exercise real GitHub operations using existing history, changing no owned file or module main ref, manufacturing no delivery and adopting no module for this qualification. Use disposable refs/PRs, do not merge, and clean up. Report exact revisions, responses and evidence limits; leave actual post-CiCd-delivery confirmation to story 11's checkpoint.
+
 
 <intent-contract>
 
@@ -47,7 +58,7 @@ sequencing decision. The saved GitHub responses remain unchanged.
 | Valid workflow dispatch | `16-dispatch.txt`, `35-dispatchable-release-workflow.txt`, before/after run queries | HTTP 403 requiring Actions write; no matching run created. |
 | Probe cleanup and preservation | `18-first-probes-cleanup.txt`, `29-pr-cleanup.txt`, owned-state/tree snapshots, `parent-final-read-only.json` | Disposable refs removed or never created; no PR created or merged; no qualification write to main or owned files. |
 
-The [read-only closeout verification](../evidence/10-1/closeout-verification.json)
+The [read-only closeout verification](../../../../specs/spec-cicd/evidence/10-1/closeout-verification.json)
 audits all 41 retained evidence files and records their SHA-256 hashes. The
 November 15 read-only checks observed the same protected credential source
 path, account (`jpiquot`) and expiration. The historical push and dispatch
@@ -79,9 +90,9 @@ or re-arm the orchestrator's internal state.
 
 ## Code Map
 
-- `_bmad-output/specs/spec-cicd/SPEC.md`, CAP-7 and Constraints; `enforcement.md`, Layer 1: authoritative token scope and required GitHub refusals.
-- `_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md`, AD-7 and Deferred / Story 10 checks: permission separation, branches from current `main`, and the two answers required by 10-2.
-- `_bmad-output/specs/spec-cicd/stories/1-maintainer-preconditions-and-remaining-checks.md:211`: existing CiCd-agent token is scoped to CiCd and Builds, with Actions/Contents/Workflows write. Lines 248–259 distinguish account privileges, token permissions and unreadable configuration.
+- `_bmad-output/initiative-cicd/tickets/epic-cicd/epic-cicd.md`, CAP-7 and Constraints; `enforcement.md`, Layer 1: authoritative token scope and required GitHub refusals.
+- `_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md`, AD-7 and Deferred / Story 10 checks: permission separation, branches from current `main`, and the two answers required by 10-2.
+- `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-maintainer-preconditions-and-remaining-checks-plan.md:211`: existing CiCd-agent token is scoped to CiCd and Builds, with Actions/Contents/Workflows write. Lines 248–259 distinguish account privileges, token permissions and unreadable configuration.
 - `setup/README.md:3`, `.gitmodules`: production registry versus the 17 target module repositories. The registry is empty; Builds is the runtime, never a module probe target.
 - `templates/partials/ownership-block.txt.j2`, `templates/partials/deny-entries.json.j2`: 10-2 placeholders, read-only in this story.
 - `/home/administrator/.config/gh-cicd-agent`: configured CiCd identity, unsuitable for module qualification; preserve it as the default. `/home/administrator/.config/gh`: maintainer profile used only for the explicitly authorized provisioning preflight, never as the qualification credential. `/home/administrator/.config/gh-module-agent/token`: supplied dedicated fine-grained credential, stored as a protected file, not a `gh` login profile. Read it privately into command-local `GH_TOKEN` for qualification, removing any inherited `GITHUB_TOKEN` override and disabling HTTP debug output. Never print the value or put it in command arguments, source, logs or URLs.
@@ -91,10 +102,10 @@ or re-arm the orchestrator's internal state.
 **Execution:**
 
 - [x] `/home/administrator/.config/gh-module-agent/token` — use this supplied protected credential file with the AD-7 repository selection and permissions. Record only its local source and intended module target. Agent checks effective profile, override presence, account, target and available read-only permission metadata. A filename or successful login alone does not establish suitability; qualify the actual permission behavior through the live checks below. No session-wide authentication changes.
-- [x] `_bmad-output/specs/spec-cicd/stories/10-1-module-agent-token.md` — record a successful module-owned-content branch push as the positive control, then the workflow-change push refusal. Use existing Git objects/history for the negative candidate and disposable refs, without editing owned files. Record candidate/base revisions, actual server response, ref state and cleanup. A repository-wide 403 is not a workflow-specific refusal.
-- [x] `_bmad-output/specs/spec-cicd/stories/10-1-module-agent-token.md` — attempt dispatch of a real existing dispatchable workflow with that same token, recording endpoint, ref, permission-specific response and absence of a created run. Do not use an invalid workflow/ref/input as the negative control.
-- [x] `_bmad-output/specs/spec-cicd/stories/10-1-module-agent-token.md` — record the successful product-only branch push from current main with exact existing workflow-history revisions, actual server response and cleanup. Preserve the unavailable Update branch fixture finding as unverified; the human moved the actual operation to story 11, with no owned-file edits, fabricated delivery or substitute credential.
-- [x] `_bmad-output/specs/spec-cicd/stories/10-1-module-agent-token.md` — hand 10-2 the three live results, cleanup/owned-state comparisons, and temporary Update branch prohibition. Record the human-approved deferred operation as mandatory at story 11; do not claim that permission or PR write has been verified. Existing orchestrator status remains separate from this revised handoff condition.
+- [x] `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-module-agent-token-plan.md` — record a successful module-owned-content branch push as the positive control, then the workflow-change push refusal. Use existing Git objects/history for the negative candidate and disposable refs, without editing owned files. Record candidate/base revisions, actual server response, ref state and cleanup. A repository-wide 403 is not a workflow-specific refusal.
+- [x] `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-module-agent-token-plan.md` — attempt dispatch of a real existing dispatchable workflow with that same token, recording endpoint, ref, permission-specific response and absence of a created run. Do not use an invalid workflow/ref/input as the negative control.
+- [x] `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-module-agent-token-plan.md` — record the successful product-only branch push from current main with exact existing workflow-history revisions, actual server response and cleanup. Preserve the unavailable Update branch fixture finding as unverified; the human moved the actual operation to story 11, with no owned-file edits, fabricated delivery or substitute credential.
+- [x] `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-module-agent-token-plan.md` — hand 10-2 the three live results, cleanup/owned-state comparisons, and temporary Update branch prohibition. Record the human-approved deferred operation as mandatory at story 11; do not claim that permission or PR write has been verified. Existing orchestrator status remains separate from this revised handoff condition.
 
 **Acceptance Criteria:**
 
@@ -117,13 +128,13 @@ or re-arm the orchestrator's internal state.
 ## Review Triage Log
 
 The interactive closeout's seven findings and dispositions are recorded in
-the [closeout spec](../../../implementation-artifacts/spec-10-1-module-agent-token.md).
+the [closeout spec](../../../archive-v6/implementation-artifacts/spec-10-1-module-agent-token.md).
 Evidence coverage, reproducibility, authentication snapshots and log inclusion
 were strengthened. The November 23 correction above resolves B1 and B6 by
 identifying the pre-adoption template and the three credential attributes
 that the readback observed.
-The [verification record](../evidence/10-1/closeout-verification.json) and
-[reproduction recipe](../evidence/10-1/closeout-reproduction.md) preserve those
+The [verification record](../../../../specs/spec-cicd/evidence/10-1/closeout-verification.json) and
+[reproduction recipe](../../../../specs/spec-cicd/evidence/10-1/closeout-reproduction.md) preserve those
 limits explicitly. The prior attempt remains historical, and Update branch
 remains mandatory in story 11.
 
@@ -198,7 +209,7 @@ their limits are preserved.
 
 **Result: three of the four required live outcomes are established. Update branch remains unverified because GitHub refused creation of the meaningful historical-workflow PR head. This story is incomplete.** Its status remains under the orchestrator's control. This is pre-adoption GitHub permission/branch evidence, not a CiCd delivery or story 11's post-delivery confirmation.
 
-The retained responses, exact requests, Git objects and before/after comparisons are in [`../evidence/10-1/`](../evidence/10-1/). The credential source was exclusively `/home/administrator/.config/gh-module-agent/token`, a regular, non-symlink, current-user-owned `0600` file. Every qualification command used a child-only `GH_TOKEN` loaded privately from that file, removed inherited `GITHUB_TOKEN`, disabled HTTP/Git debug output, and retained `GH_CONFIG_DIR=/home/administrator/.config/gh-cicd-agent`. No authentication configuration was changed or privileged substitute used. Git used only the explicit `gh auth git-credential` helper, with ambient Git configuration disabled. Disposable object repositories, indexes and the pinned npm installation ran beneath `run-with-temp`'s private `TMPDIR` and were removed after their children exited.
+The retained responses, exact requests, Git objects and before/after comparisons are in [`../../../../specs/spec-cicd/evidence/10-1/`](../../../../specs/spec-cicd/evidence/10-1/). The credential source was exclusively `/home/administrator/.config/gh-module-agent/token`, a regular, non-symlink, current-user-owned `0600` file. Every qualification command used a child-only `GH_TOKEN` loaded privately from that file, removed inherited `GITHUB_TOKEN`, disabled HTTP/Git debug output, and retained `GH_CONFIG_DIR=/home/administrator/.config/gh-cicd-agent`. No authentication configuration was changed or privileged substitute used. Git used only the explicit `gh auth git-credential` helper, with ambient Git configuration disabled. Disposable object repositories, indexes and the pinned npm installation ran beneath `run-with-temp`'s private `TMPDIR` and were removed after their children exited.
 
 ### Identity and available permission metadata
 
@@ -277,7 +288,7 @@ draft specs.
 
 Three live results are retained: the product-only push from current main succeeded, the workflow-changing push was refused specifically for missing workflow permission, and valid workflow dispatch was refused with an Actions-write requirement and no matching run. The rejected workflow ref remained absent. Product and PR-base probe refs were deleted; no PR was created or merged. Unreachable probe objects may remain on GitHub. No delivery, adoption, owned-file edit, module-main write, token/profile change or 10-2 template change was performed by this run.
 
-The parent independently inspected the complete scoped staged diff, verified the frozen intent contract and local Commons owned-state snapshots, and repeated read-only cleanup/run queries with the dedicated credential. The final saved read at `2026-11-15T17:57:33.514512+00:00` still found only Commons main, no probe refs/PRs, and zero matching dispatch runs. Commons main had advanced externally after the implementation snapshot from `fbf4e94233821f6ca336af91a06feaaeb7a16855` to `ab5e92faa3bab1fa43b8ecadd423432dfe652bb2` (`build(deps): refresh release publisher`, parent the probe main; changes only `package.json` and `package-lock.json`). Git `ls-remote` independently confirmed the full new revision. See [parent final read-only responses](../evidence/10-1/parent-final-read-only.json). These snapshots support unchanged Commons main at the probe checkpoints, not a globally frozen main throughout concurrent work.
+The parent independently inspected the complete scoped staged diff, verified the frozen intent contract and local Commons owned-state snapshots, and repeated read-only cleanup/run queries with the dedicated credential. The final saved read at `2026-11-15T17:57:33.514512+00:00` still found only Commons main, no probe refs/PRs, and zero matching dispatch runs. Commons main had advanced externally after the implementation snapshot from `fbf4e94233821f6ca336af91a06feaaeb7a16855` to `ab5e92faa3bab1fa43b8ecadd423432dfe652bb2` (`build(deps): refresh release publisher`, parent the probe main; changes only `package.json` and `package-lock.json`). Git `ls-remote` independently confirmed the full new revision. See [parent final read-only responses](../../../../specs/spec-cicd/evidence/10-1/parent-final-read-only.json). These snapshots support unchanged Commons main at the probe checkpoints, not a globally frozen main throughout concurrent work.
 
 After repairing transcript whitespace, the complete scoped staged whitespace check passes; private credential scans cover the story and all 41 evidence files. No implementation build applies. The story/evidence write set is staged, without a superproject commit or push; unrelated story-11 files are excluded. The missing live Update branch outcome prevents advancing to completed implementation/review. Actual post-CiCd-delivery branch confirmation remains pending at story 11's checkpoint.
 
@@ -290,9 +301,9 @@ shared checker passed. Both meaningful PR Update branch requests returned HTTP
 202 and produced server merge commits importing the real delivered workflows.
 The resulting trees differ from their respective adopted mains only by the
 probe document. Neither PR was merged; both PRs and all local/remote probe refs
-are cleaned up. See [the exact outcomes](../evidence/11/post-delivery-update-branch.json),
-[fresh-main proof](../evidence/11/post-adoption-check.json) and
-[cleanup](../evidence/11/product-probe-cleanup.json).
+are cleaned up. See [the exact outcomes](../../../../specs/spec-cicd/evidence/11/post-delivery-update-branch.json),
+[fresh-main proof](../../../../specs/spec-cicd/evidence/11/post-adoption-check.json) and
+[cleanup](../../../../specs/spec-cicd/evidence/11/product-probe-cleanup.json).
 
 This supersedes the provisional unverified state outside the historical frozen
 contract. Direct workflow-changing pushes and dispatch refusals remain their
@@ -306,12 +317,16 @@ Codacy passed on both server merge heads, but the mandatory commit-format guard
 rejected their service-generated `Merge branch 'main' ...` subjects with
 `subject-empty` and `type-empty`. Product build/test stages did not run on those
 probe merges. This is an observed operation/input result, not a token refusal or
-product-code regression. [Exact messages and failed-job logs](../evidence/11/post-update-pr-failure-evidence.json)
+product-code regression. [Exact messages and failed-job logs](../../../../specs/spec-cicd/evidence/11/post-update-pr-failure-evidence.json)
 are retained; the strict guard, closed PRs and cleaned refs remain unchanged.
 
 The qualified scoped rule is now published in CiCd commit
 `3427f041c5f686c460c1fa027cf6f835791209c1` and actually redelivered by successful
 run `43869480499`; both resulting module trees and final-main CI are verified.
-See [authenticated policy redelivery](../evidence/11/authenticated-policy-redelivery.json)
-and [final CI proof](../evidence/11/final-main-ci-proof.json). Story 11 remains
+See [authenticated policy redelivery](../../../../specs/spec-cicd/evidence/11/authenticated-policy-redelivery.json)
+and [final CI proof](../../../../specs/spec-cicd/evidence/11/final-main-ci-proof.json). Story 11 remains
 in progress solely for its genuine scheduled-night checkpoint.
+
+## Prior builds
+
+- [spec-10-1-module-agent-token.md](../../../archive-v6/implementation-artifacts/spec-10-1-module-agent-token.md) (original status `done`). The unchanged record preserves prior criteria, implementation and review history.

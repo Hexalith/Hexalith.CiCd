@@ -1,6 +1,6 @@
 # Rubric review — ARCHITECTURE-SPINE.md (Hexalith.CiCd)
 
-- Reviewed: `../ARCHITECTURE-SPINE.md` (418 lines, 18 ADs), with `../.memlog.md`, `specs/spec-cicd/` (SPEC + 5 companions + `stories.yaml`), and the brownfield code in `references/` (Builds `.github/workflows`, `Github/`, `Props/`, `Hexalith.Build.props`, `global.json`, `package.json`, `Samples/`, `commitlint.config.mjs`. Also spot checks of the module `release.yml`, `.releaserc*`, `dependabot.yml`, `global.json` and `Directory.Build.props` files).
+- Reviewed: `../architecture-cicd-2026-11-07.md` (418 lines, 18 ADs), with `../.memlog.md`, `specs/spec-cicd/` (SPEC + 5 companions + `stories.yaml`), and the brownfield code in `references/` (Builds `.github/workflows`, `Github/`, `Props/`, `Hexalith.Build.props`, `global.json`, `package.json`, `Samples/`, `commitlint.config.mjs`. Also spot checks of the module `release.yml`, `.releaserc*`, `dependabot.yml`, `global.json` and `Directory.Build.props` files).
 - Date: 2026-11-07
 - Method: I checked the spine against the 7-point rubric and grounded each point in a file. I parsed the Mermaid blocks with mermaid@11.4.1 under jsdom.
 

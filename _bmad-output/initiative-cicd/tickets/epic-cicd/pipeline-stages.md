@@ -19,7 +19,7 @@ Edge cases become knobs in the setup file or custom actions:
 
 | # | Stage | Typical cost |
 |---|---|---|
-| 1 | Guard (`enforcement.md`) plus the commit-format check (commitlint) | seconds |
+| 1 | Guard (`../../../specs/spec-cicd/enforcement.md`) plus the commit-format check (commitlint) | seconds |
 | 2 | Restore, then a Release build in package mode with `-warnaserror`, analyzers included, and NuGet audit off | minutes |
 | 3 | Unit tests, project by project. Stops at the first failing project; all tests inside that project still run. | — |
 | 4 | Environment setup, run once (locked npm workspaces, exact .NET tools, Dapr, browsers, registry pull login, as enabled). Then the `after-unit-tests` hook, integration tests project by project, and the `after-integration-tests` hook. | — |
@@ -82,7 +82,7 @@ database. These additions require a published compatible pin before adoption.
 5. **Bump.** It bumps Builds (below), whatever the earlier results, then waits up to 90 minutes for the bump's delivery and for each delivered module's CI on that commit.
 6. **Keepalive.** It calls GitHub's enable API for `nightly.yml`, `deliver.yml` and `scan.yml`, and commits `build(cicd): keepalive` after 50 idle days.
 
-The night fails if any release, the publishing of a ready draft, the bump, its delivery, or the module CI it triggers fails. The duplicate scan runs in `scan.yml` and reports in its own run (`enforcement.md`).
+The night fails if any release, the publishing of a ready draft, the bump, its delivery, or the module CI it triggers fails. The duplicate scan runs in `scan.yml` and reports in its own run (`../../../specs/spec-cicd/enforcement.md`).
 
 - **Reruns:** a rerun completes a marked draft from the `release` artifact of the run that created it, without rebuilding. If that artifact is gone, the draft is deleted when none of its packages or images was published. Otherwise the run fails: "draft vX.Y.Z cannot be completed: its build artifact is gone". The release never commits to `main`.
 - **What runs twice:** one compile per released module per night, plus one more for a module with a `nightly` hook.
@@ -141,7 +141,7 @@ rebuilds. New API consumers remain distinct package product checks.
 
 ## Approved EventStore migration routing (2026-11-16)
 
-The refreshed product inventory and identities are in `evidence/20/`. The live
+The refreshed product inventory and identities are in `../../../specs/spec-cicd/evidence/20/`. The live
 legacy caller uses `domain-ci.yml`; its historical v2/13-test description is
 obsolete. All ordinary projects compile once in the shared Release/package build.
 Payload vectors and the Azure live project's offline authority-schema class run

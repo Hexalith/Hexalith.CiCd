@@ -1,9 +1,9 @@
 ---
 title: 'Evidence policy and growth stop'
-type: 'feature'
+type: "feature"
 created: '2026-11-23'
-status: 'done'
-baseline_revision: 'c1da22205bb9004f85908dddf6a953024126e44f'
+status: "done"
+baseline_revision: "c1da22205bb9004f85908dddf6a953024126e44f"
 review_loop_iteration: 0
 followup_review_recommended: true
 context: ["{project-root}/AGENTS.md"]
@@ -23,7 +23,18 @@ deferred:
     location: >-
       tools/nightly_delivery_wait.py:331 and tools/nightly.py:205
     severity: medium
+ticket: 286
+v6_key: "28-6"
 ---
+
+## Migrated acceptance contract
+
+Add a non-verdict evidence job to deliver.yml that rejects new raw, executable or over-256-KiB files under _bmad-output/, and make docs/pre-adoption-publication.md ask for one receipt instead of a new evidence directory (SPEC Constraints; AGENTS.md).
+
+Original v6 acceptance and handoff (story 28-6)
+
+Work in this repo. The job holds no secret and is not a need of deliver. The AGENTS.md Evidence section already landed with the spec update. Acceptance criteria: story 28-6 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md). Measure added evidence separately from the existing tree as specified in _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md (28-6).
+
 
 <intent-contract>
 

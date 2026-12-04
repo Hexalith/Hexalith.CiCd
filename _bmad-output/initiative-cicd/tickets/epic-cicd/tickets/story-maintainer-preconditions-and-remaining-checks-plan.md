@@ -1,14 +1,26 @@
 ---
 title: 'Story 1: Maintainer preconditions and remaining checks'
-type: 'chore'
+type: "chore"
 created: '2026-11-08'
-status: 'done'
+status: "done"
 route: 'dispatch'
 baseline_commit: 'd4e4faa5d0c2e1470e8edb266a4231aa6fd46920'
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+ticket: 1
+v6_key: "1"
+baseline_revision: "d4e4faa5d0c2e1470e8edb266a4231aa6fd46920"
 ---
+
+## Migrated acceptance contract
+
+Meet the one-time org settings and the CiCd and Builds preconditions (AD-7, AD-19, AD-21): the App and this repo's cicd-app environment, rulesets on main, v* tags and delivered/**, the agent-App installation scope, the CiCd-agent token that stories 2 to 9 run under, the HEXALITH_* org secrets and variables with a pull-only Zot account, restricted legacy org secrets, 90-day retention, push protection, and Builds' nuget.org policy for builds-release.yml with environment production, scoped to Hexalith.Builds*. Check whether a package-mode build reads any submodule besides Builds, and whether a ruleset can restrict v* tag creation to GitHub Actions and the App, and record both answers in the spec.
+
+Original v6 acceptance and handoff (story 1)
+
+Draft the checklist and verify through the API what the App's permissions allow; the maintainer creates the App and changes org and repository settings. CiCd and Builds keep exactly the org owners as collaborators, no deploy keys, and no write installation except the App. Keep Builds' NuGet publishing working across the rename in story 2-1. From story 2-1 on, agent sessions use the CiCd-agent token, never the maintainer's personal gh login.
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -42,10 +54,10 @@ context:
 ## Code Map
 
 - spine AD-7 (l.209), AD-19 (l.487), AD-21 (l.541), Deferred (l.709): the rules this checklist implements. Read-only.
-- `_bmad-output/specs/spec-cicd/pipeline-stages.md:29` and `SPEC.md:162`: the submodules lines. Replace with the answer.
+- `_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md:29` and `SPEC.md:162`: the submodules lines. Replace with the answer.
 - `_bmad-output/specs/spec-cicd/enforcement.md:117`: the `v*` residual. Replace with the answer.
-- `_bmad-output/specs/spec-cicd/module-inventory.md:49,76-85`: the Builds rulesets row and the org evidence. Update to the post-story state, dated.
-- `_bmad-output/specs/spec-cicd/.memlog.md`: append one `(event)` entry with both answers.
+- `_bmad-output/initiative-cicd/tickets/epic-cicd/module-inventory.md:49,76-85`: the Builds rulesets row and the org evidence. Update to the post-story state, dated.
+- `_bmad-output/initiative-cicd/tickets/epic-cicd/.memlog.md`: append one `(event)` entry with both answers.
 - Live state, 2026-11-08:
   - No CiCd App. `claude`, `cursor`, `chatgpt-codex-connector` and `semgrep-app` (workflows or single_file write) are installed on all repos. `codacy`, `codecov` and `sonarqubecloud` are read-only, so keep them.
   - Org: default workflow permission `read` (OK); fork approval `first_time_contributors`; retention 30 days. The legacy secrets (`NUGET_API_KEY`, `HEXALITH_ZOT_*`, `AZURE_*` ×4, `SONAR_TOKEN`) are visible to all repos. No `HEXALITH_*` credentials and no Dependabot org secrets exist yet.
@@ -324,7 +336,7 @@ Probe rulesets, once steps 3 and 6 are done:
 
 ## Review Triage Log
 
-Review 2026-11-09, loop 0 (blind, edge-case, verification-gap). No intent_gap or bad_spec, so there was no loopback. Patches P1–P7 went to the implementation subagent; D1–D6 are in `_bmad-output/implementation-artifacts/deferred-work.md`.
+Review 2026-11-09, loop 0 (blind, edge-case, verification-gap). No intent_gap or bad_spec, so there was no loopback. Patches P1–P7 went to the implementation subagent; D1–D6 are in `_bmad-output/initiative-cicd/deferred-work.md`.
 
 | # | Finding | Verdict | Route | Evidence |
 | --- | --- | --- | --- | --- |

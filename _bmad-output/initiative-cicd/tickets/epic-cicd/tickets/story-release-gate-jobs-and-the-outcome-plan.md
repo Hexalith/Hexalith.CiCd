@@ -1,11 +1,11 @@
 ---
 title: Release gate jobs and the outcome
-type: feature
+type: "feature"
 created: '2026-11-10'
-status: done
+status: "done"
 review_loop_iteration: 0
 followup_review_recommended: false
-baseline_revision: 112538e7be21d574b37a21e5d55daf90dbd0f2d2
+baseline_revision: "112538e7be21d574b37a21e5d55daf90dbd0f2d2"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: 11f8534fc89a2c4a18a984307e927abb6d6c7ff3
 context:
@@ -27,7 +27,18 @@ deferred:
     location: >-
       references/Hexalith.Builds/Github/lib/release_security.py:64
     severity: medium (unverified)
+ticket: 32
+v6_key: "3-2"
 ---
+
+## Migrated acceptance contract
+
+Write the reusable release.yml's resolve job (release SHA and mode, kill switch, green CI), the codeql matrix and nightly-hook jobs at github.sha, the release-outcome schema and the final outcome job, so a red main fails with "main is red, nothing released", a false kill switch ends "publishing disabled", and an open high or critical alert blocks the release (R12, R14; AD-16, AD-17, AD-18). The drift check joins resolve in 5-1.
+
+Original v6 acceptance and handoff (story 3-2)
+
+Work in references/Hexalith.Builds; commit and push there. resolve runs stdlib only with contents: write and actions: read (AD-16, AD-17). nightly-hook uses 2-6's prepare.
+
 
 # Release gate jobs and the outcome
 

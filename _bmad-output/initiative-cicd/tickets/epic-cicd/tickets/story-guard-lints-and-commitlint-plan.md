@@ -1,11 +1,11 @@
 ---
 title: 'Guard lints and commitlint'
-type: feature
+type: "feature"
 created: '2026-11-13'
-status: done
+status: "done"
 review_loop_iteration: 0
 followup_review_recommended: false
-baseline_revision: abb9e11576bff5f1407696acc481224ea0424aae
+baseline_revision: "abb9e11576bff5f1407696acc481224ea0424aae"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: ceb3257147917002a2433be0ce9aac7db99e7698
 implementation_revision: 2dc16bba3053c1efc871a221a4e782a8c3da72ab
@@ -15,7 +15,18 @@ context:
   - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
 warnings: [oversized]
 deferred: []
+ticket: 52
+v6_key: "5-2"
 ---
+
+## Migrated acceptance contract
+
+Add the guard's custom-action lint (composite only, uses: limited to .github/actions/ or full-SHA third-party actions, the deny list), the audit lint, and commitlint with today's Builds limits plus the skip-marker rule, run inside the guard composite (R9, R14; AD-8, enforcement.md). The same change deletes commitlint-caller.yml (AD-20).
+
+Original v6 acceptance and handoff (story 5-2)
+
+Work in references/Hexalith.Builds; commit and push there. Delete commitlint-caller.yml only after story 1's ruleset cut.
+
 
 <intent-contract>
 

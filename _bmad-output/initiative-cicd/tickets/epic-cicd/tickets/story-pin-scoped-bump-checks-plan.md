@@ -1,15 +1,26 @@
 ---
 title: 'Pin-scoped bump checks'
-type: feature
+type: "feature"
 created: '2026-11-23'
-status: done
-baseline_revision: aaa9388bc5a6f13522f285771aa264f5c697590c
+status: "done"
+baseline_revision: "aaa9388bc5a6f13522f285771aa264f5c697590c"
 review_loop_iteration: 0
 followup_review_recommended: false
 context: []
 warnings: []
 deferred: []
+ticket: 285
+v6_key: "28-5"
 ---
+
+## Migrated acceptance contract
+
+The nightly bump runs the global checks and suites that read the Builds pin; validation of the bump commit stays full (R6; AD-3, AD-18).
+
+Original v6 acceptance and handoff (story 28-5)
+
+Work in this repo: check_global.py suite selection, bump.py. Acceptance criteria: story 28-5 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md). Exercise a rejected pin and a pin-independent failure separately as specified in _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md (28-5).
+
 
 <intent-contract>
 
@@ -21,7 +32,7 @@ deferred: []
 
 ## Boundaries & Constraints
 
-- The approved contracts are [November 18 §4.1](../../../planning-artifacts/sprint-change-proposal-2026-11-18.md#41-stories) and the [November 19 acceptance](../../../planning-artifacts/sprint-change-proposal-2026-11-19.md#acceptance-additions), story 28-5.
+- The approved contracts are [November 18 §4.1](../../../sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md#41-stories) and the [November 19 acceptance](../../../sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md#acceptance-additions), story 28-5.
 - Preserve all global checks, locked suite invocations, delivery scope behavior, and the bump writer's substitution and newest-tag checks.
 - Record the next eligible hosted bump's duration and suite coverage from its actual job. The proposal estimates at most six minutes. Treat hosted acceptance as pending until the implementation runs with a newer eligible tag.
 
@@ -98,7 +109,7 @@ deferred: []
 
 - Run the affected locked suites under `run-with-temp` and separately verify the bad-pin and independent-suite controls. Record exact relevant commit, tree and blob IDs and log digests.
 - Inspect the local diff and compare writer trust-boundary blobs with the baseline. Record any live checks that could not be exercised.
-- Acceptance sources are [November 18 §4.1](../../../planning-artifacts/sprint-change-proposal-2026-11-18.md#41-storiesyaml-insert-after-story-11-through-a-bmad-spec-update) and [November 19 backlog edits and acceptance](../../../planning-artifacts/sprint-change-proposal-2026-11-19.md#backlog-edits-and-acceptance).
+- Acceptance sources are [November 18 §4.1](../../../sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md#41-storiesyaml-insert-after-story-11-through-a-bmad-spec-update) and [November 19 backlog edits and acceptance](../../../sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md#backlog-edits-and-acceptance).
 
 ### Local source identities
 

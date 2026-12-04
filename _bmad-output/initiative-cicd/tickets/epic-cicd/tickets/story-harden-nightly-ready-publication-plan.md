@@ -1,10 +1,21 @@
 ---
 title: 'Harden nightly ready publication'
-type: 'fix'
+type: "bugfix"
 created: '2026-11-24'
-status: draft
+status: "draft"
 context: []
+ticket: 292
+v6_key: "29-2"
 ---
+
+## Migrated acceptance contract
+
+Bind central ready publication to the original archive and inventory verified by the exact target attempt. Check immediately before publishing and verify the immutable result and attempt afterward (R13; AD-18).
+
+Original v6 acceptance and handoff (story 29-2)
+
+Follow stories/29-2-harden-nightly-ready-publication.md and the Story 12 maintainer decision. Keep the existing central finalizer and scoped App access. Qualify the resulting handoff with a hosted package-bearing ready release and exact-attempt and mismatched-archive regressions.
+
 
 <intent-contract>
 
@@ -13,7 +24,7 @@ context: []
 Central Nightly completes a `ready` draft using the original build archive and
 inventory verified by the exact successful target attempt. The maintainer
 approved pre-write checks and immutable readback for the remaining work from
-[Story 12](12-migrate-ai-tools.md#maintainer-acceptance--2026-11-24).
+[Story 12](story-migrate-ai-tools-plan.md#maintainer-acceptance--2026-11-24).
 
 ## Boundaries & Constraints
 
@@ -63,5 +74,5 @@ approved pre-write checks and immutable readback for the remaining work from
 - [ ] Qualify one hosted package-bearing `ready` handoff through the central
   writer. Record the immutable Builds pin, exact run and attempt, original
   archive and publication asset identities and digests, and verified release
-  and peeled tag. See the [Story 12 review](12-migrate-ai-tools.md#2026-11-24--hosted-acceptance-and-finalizer-re-review)
+  and peeled tag. See the [Story 12 review](story-migrate-ai-tools-plan.md#2026-11-24--hosted-acceptance-and-finalizer-re-review)
   for the reproduced race and archive verification gaps.

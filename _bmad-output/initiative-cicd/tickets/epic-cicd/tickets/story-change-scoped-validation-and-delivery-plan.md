@@ -1,19 +1,30 @@
 ---
 title: 'Change-scoped validation and delivery'
-type: feature
+type: "feature"
 created: '2026-11-22'
-status: done
-baseline_revision: 9e6109595c795b7ac6f86066af4b787a09e310dc
+status: "done"
+baseline_revision: "9e6109595c795b7ac6f86066af4b787a09e310dc"
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
   - AGENTS.md
   - _bmad-output/specs/spec-cicd/enforcement.md
-  - _bmad-output/planning-artifacts/sprint-change-proposal-2026-11-18.md
-  - _bmad-output/planning-artifacts/sprint-change-proposal-2026-11-19.md
+  - _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md
+  - _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md
 warnings: [oversized]
 deferred: []
+ticket: 284
+v6_key: "28-4"
 ---
+
+## Migrated acceptance contract
+
+Classify each candidate against the PR base or the accepted delivered commits as none, module or full; run only the checks a class can affect; start no delivery for a prose/receipt push (R4; AD-3, AD-6).
+
+Original v6 acceptance and handoff (story 28-4)
+
+Work in this repo: tools/change_scope.py (stdlib), validate.py, check_global.py, deliver.yml, test_validate.py. A missing or unknown scope is full. Record hosted run links in the story file, not in a new bundle. Classes and baseline: enforcement.md "What a change runs". Acceptance criteria: story 28-4 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md). Qualify the hosted scope matrix and measure delivery and barrier time as specified in _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md (28-4).
+
 
 <intent-contract>
 
@@ -25,7 +36,7 @@ deferred: []
 
 ## Boundaries & Constraints
 
-**Always:** Use [enforcement](../enforcement.md#what-a-change-runs), [approved criteria](../../../planning-artifacts/sprint-change-proposal-2026-11-18.md#41-storiesyaml-insert-after-story-11-through-a-bmad-spec-update), and [added qualification](../../../planning-artifacts/sprint-change-proposal-2026-11-19.md#backlog-edits-and-acceptance). Classifier is standard-library Python and reads CiCd only, without authentication. PR comparison uses the exact PR base; push/schedule discovers every distinct accepted `delivered/*` commit by anonymous `ls-remote` and blobless depth-1 CiCd fetch, then takes the narrowest classification. Missing, malformed, unknown or unreadable inputs mean full. Compare committed bytes and modes with rename-safe path handling. Existing direct gitlink value changes alone are prose only when `.gitmodules` is unchanged. New/deleted gitlinks, unknown paths and `.gitmodules` changes are shared. Every module-scoped or scheduled validation still performs all global checks except suites, and all per-module checks. Scope is separate from the exact `{global,modules}` verdict. Default existing direct callers to full. Preserve 26-hour freshness, release identity/acceptability and online audit checks.
+**Always:** Use [enforcement](../../../../specs/spec-cicd/enforcement.md#what-a-change-runs), [approved criteria](../../../sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md#41-storiesyaml-insert-after-story-11-through-a-bmad-spec-update), and [added qualification](../../../sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md#backlog-edits-and-acceptance). Classifier is standard-library Python and reads CiCd only, without authentication. PR comparison uses the exact PR base; push/schedule discovers every distinct accepted `delivered/*` commit by anonymous `ls-remote` and blobless depth-1 CiCd fetch, then takes the narrowest classification. Missing, malformed, unknown or unreadable inputs mean full. Compare committed bytes and modes with rename-safe path handling. Existing direct gitlink value changes alone are prose only when `.gitmodules` is unchanged. New/deleted gitlinks, unknown paths and `.gitmodules` changes are shared. Every module-scoped or scheduled validation still performs all global checks except suites, and all per-module checks. Scope is separate from the exact `{global,modules}` verdict. Default existing direct callers to full. Preserve 26-hour freshness, release identity/acceptability and online audit checks.
 
 **Never:** Use push `before` as acceptance; hide a cancelled/red tools change behind a later prose push; narrow delivery or module checks to just affected modules; alter the immutable bootstrap, nightly barrier, token permissions or repository selections; read module checkouts to classify; weaken audits, skip tests or switch credentials. No raw output or new evidence bundle under the spec; record hosted links and identities in this story. Work stays in this superproject.
 
@@ -357,7 +368,7 @@ Full push `45158026662` completed at 11:13:04 UTC. Pending pushes `45159293505` 
 
 Actions reported `success` for step 7 because it uses `continue-on-error`. The dispatch state bound to this attempt recorded `barrier failed: delivery barrier did not clear within 30 minutes`, eight failed target rows, and zero target run IDs. The archive SHA-256 was `05cbea4ac978ccda5e51ead27241164c61c8210be4ea03a4aade67ac02b9f576`. The `dispatch.json` SHA-256 was `f692cd2709fc4084e754c929d5e7b65d77131f7399499285f6478b60351742a5` and dispatch log SHA-256 was `e13303960bd6e378de093cc14aeeaa7c904997a7f7ed72fc73852c60c7c2e812`. [Dispatch artifact 14812663416](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/45159188381/artifacts/14812663416)
 
-The hosted source used two consecutive idle scans one poll apart, introduced by `145ccf2c89d026748712c310871f8c9d1abfdeaa`. The workflow blob was `03e4599a0409d86ea10733cbd2bb17ea02a68391`, the nightly controller blob was `4472e31330d9f996ab091a2c8033f5af5fd6428e` and the runtime blob was `d511ef58ca843e290e33a5eb91c07fe9f7f0a1b9`. This observation meets the approved proposal's condition for revisiting B3. [November 18 proposal](../../../planning-artifacts/sprint-change-proposal-2026-11-18.md)
+The hosted source used two consecutive idle scans one poll apart, introduced by `145ccf2c89d026748712c310871f8c9d1abfdeaa`. The workflow blob was `03e4599a0409d86ea10733cbd2bb17ea02a68391`, the nightly controller blob was `4472e31330d9f996ab091a2c8033f5af5fd6428e` and the runtime blob was `d511ef58ca843e290e33a5eb91c07fe9f7f0a1b9`. This observation meets the approved proposal's condition for revisiting B3. [November 18 proposal](../../../sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md)
 
 ### Local verification on the follow-up baseline
 

@@ -1,9 +1,9 @@
 ---
 title: 'Independent duplicate scan'
-type: feature
+type: "feature"
 created: '2026-11-23'
-status: done
-baseline_revision: 97538b46caec91945d25b496ff1135bab475f2b0
+status: "done"
+baseline_revision: "97538b46caec91945d25b496ff1135bab475f2b0"
 review_loop_iteration: 0
 followup_review_recommended: true
 context: []
@@ -16,7 +16,18 @@ deferred:
     location: >-
       .github/workflows/scan.yml
     severity: low
+ticket: 287
+v6_key: "28-7"
 ---
+
+## Migrated acceptance contract
+
+Move the nightly scan job into scan.yml on its own daily schedule and manual dispatch; the bump needs only publish-ready (R9; AD-18).
+
+Original v6 acceptance and handoff (story 28-7)
+
+Work in this repo. Same tool, config and report schema; keepalive enables scan.yml. Acceptance criteria: story 28-7 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md). Qualify the existing exact-head scan reader with the independent producer as specified in _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md (28-7).
+
 
 <intent-contract>
 
@@ -28,7 +39,7 @@ deferred:
 
 ## Boundaries & Constraints
 
-Build to [November 18 §4.1](../../../planning-artifacts/sprint-change-proposal-2026-11-18.md#41-stories) and [November 19 story 28-7](../../../planning-artifacts/sprint-change-proposal-2026-11-19.md#backlog-edits-and-acceptance), CAP-9, CAP-13 and AD-18. Keep the tool, detector, policy, report schema, artifact name and members. Retain the nightly release, bump verification and post-bump delivery behavior. The scan reads registered public modules' live main and uses a Contents-read job with no App credentials. Store run links, Git identities, log digests and results in this story.
+Build to [November 18 §4.1](../../../sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md#41-stories) and [November 19 story 28-7](../../../sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md#backlog-edits-and-acceptance), CAP-9, CAP-13 and AD-18. Keep the tool, detector, policy, report schema, artifact name and members. Retain the nightly release, bump verification and post-bump delivery behavior. The scan reads registered public modules' live main and uses a Contents-read job with no App credentials. Store run links, Git identities, log digests and results in this story.
 
 </intent-contract>
 

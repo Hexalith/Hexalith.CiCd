@@ -1,14 +1,26 @@
 ---
 title: '26: Migrate Platform'
-type: 'chore'
+type: "chore"
 created: '2026-11-16'
-status: 'in-progress'
+status: "in-progress"
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: 'f95d46357e5378f2ed8a3da186fb4a543dc7b7ff'
 context:
   - '{project-root}/_bmad-output/specs/spec-cicd/evidence/26/investigation.md'
+ticket: 26
+v6_key: "26"
+baseline_revision: "f95d46357e5378f2ed8a3da186fb4a543dc7b7ff"
 ---
+
+## Migrated acceptance contract
+
+Move Platform onto the shared pipelines, replacing its tuple CI preflight (R16). Its local checkout is stale, so read its current workflows from GitHub first.
+
+Original v6 acceptance and handoff (story 26)
+
+Update the submodule pointer first; the local checkout is stale. Check the AD-21 maintainer preconditions, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Platform with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push.
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -31,7 +43,7 @@ adopt through App delivery, then verify green CI and the next central nightly.
   tools, assertions, inputs, evidence and unresolved failures. No successor
   dispatch, recurring release gate or production eligibility is approved.
 - Ship missing shared capabilities separately under
-  `prerequisite-26-platform-build-preparation.md`. Reuse story 16 and existing
+  `../../../../implementation-artifacts/prerequisite-26-platform-build-preparation.md`. Reuse story 16 and existing
   build/publication interfaces; add only demonstrated gaps. Adoption waits for
   a qualified acceptable shared release.
 
@@ -61,7 +73,7 @@ security upgrades. After adoption require the standard checker before pushes.
 
 ## Code Map
 
-- `prerequisite-26-platform-build-preparation.md` beside this spec: separate
+- `../../../../implementation-artifacts/prerequisite-26-platform-build-preparation.md` beside this spec: separate
   scope, reuse rules and release acceptance required before adoption.
 - `evidence/26/{investigation.md,source-inventory.json,preflight.json,package-inventory.json}`
   under `_bmad-output/specs/spec-cicd/`: full identities, gate inventory,
@@ -82,7 +94,7 @@ security upgrades. After adoption require the standard checker before pushes.
 - [ ] `evidence/26/` — verify/provision AD-21 prerequisites in order; retain
   sanitized before/after settings and exact access failures. Verify NuGet policy,
   module-only Zot ACL and App selection; inventory legacy cleanup targets.
-- [ ] `prerequisite-26-platform-build-preparation.md` — require verified released
+- [ ] `../../../../implementation-artifacts/prerequisite-26-platform-build-preparation.md` — require verified released
   support before dependent preparation/adoption. Record its exact tag/source;
   story 26 consumes that release and does not implement the shared prerequisite.
 - [ ] Platform inventory-listed test files, `eng/source-release/`, root npm
@@ -127,7 +139,7 @@ module work. Establish prerequisite availability from local release evidence;
 do not implement the separately scoped shared prerequisite in this story.
 
 Local prerequisite assessment, 2026-11-16:
-[`evidence/26/local-readiness.md`](../specs/spec-cicd/evidence/26/local-readiness.md)
+[`evidence/26/local-readiness.md`](../../../../specs/spec-cicd/evidence/26/local-readiness.md)
 records the exact selected `v6.0.6` contract, which lacks the required shared
 preparation; newer local Builds source is untagged. The renderer check passed,
 the Platform normal checker exited 2 because its nested executable is absent,
@@ -137,17 +149,17 @@ all execution tasks and migration acceptance remain outstanding pending the
 separate qualified shared release.
 
 The separately approved prerequisite source has now been implemented and
-reviewed under [its own spec](spec-26-platform-shared-build-preparation.md).
+reviewed under [its own spec](../../../../implementation-artifacts/spec-26-platform-shared-build-preparation.md).
 Shared support and its failure paths passed local qualification; the
-[final packet](../specs/spec-cicd/evidence/26/final-verification/results.json)
+[final packet](../../../../specs/spec-cicd/evidence/26/final-verification/results.json)
 records the results. Story 26 still awaits the acceptable shared release and
 genuine Platform qualification. Its seven migration tasks remain open; no
 Platform product change, registration, adoption or CAP-16 claim was made here.
 
 ## Spec Change Log
 
-- 2026-11-18 — Human approved the [on-demand nightly sprint change](../planning-artifacts/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines; no other constraint changed.
-- 2026-11-27 — Aligned the non-frozen `## Verification` bullet (lines 168–169) with CAP-13, CAP-16 and AD-21 step 4 (scheduled `nightly.yml` or authorized `workflow_dispatch` with `qualify-bump` false), per [readiness-concerns sprint change proposal](../planning-artifacts/sprint-change-proposal-2026-11-27-readiness-concerns.md). Frozen intent unchanged.
+- 2026-11-18 — Human approved the [on-demand nightly sprint change](../../../sprint-change-proposal-2026-11-18-on-demand-nightly/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines; no other constraint changed.
+- 2026-11-27 — Aligned the non-frozen `## Verification` bullet (lines 168–169) with CAP-13, CAP-16 and AD-21 step 4 (scheduled `nightly.yml` or authorized `workflow_dispatch` with `qualify-bump` false), per [readiness-concerns sprint change proposal](../../../sprint-change-proposal-2026-11-27-readiness-concerns/sprint-change-proposal-2026-11-27-readiness-concerns.md). Frozen intent unchanged.
 
 ## Review Triage Log
 

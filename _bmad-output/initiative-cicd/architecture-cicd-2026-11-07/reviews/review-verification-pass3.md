@@ -1,6 +1,6 @@
 # Review (pass 3): verification of the 2026-11-08 spine update
 
-- **Spine:** `../ARCHITECTURE-SPINE.md` (updated 2026-11-08; `git diff` = Precedence table removed, AD-19 interim `builds-release.yml`, AD-20 end state and deletion timing, schema convention U4, `builds_tag` → `buildsTag`)
+- **Spine:** `../architecture-cicd-2026-11-07.md` (updated 2026-11-08; `git diff` = Precedence table removed, AD-19 interim `builds-release.yml`, AD-20 end state and deletion timing, schema convention U4, `builds_tag` → `buildsTag`)
 - **Decision log:** `../.memlog.md` lines 84–95 (2026-11-08 reality checks and U1–U4)
 - **Prior passes:** `review-verification.md`, `review-verification-pass2.md`. Items they confirmed are not re-checked unless they may have changed.
 - **Lens:** is each claim the update relies on confirmed against the web, the existing project or upstream source, or only asserted?

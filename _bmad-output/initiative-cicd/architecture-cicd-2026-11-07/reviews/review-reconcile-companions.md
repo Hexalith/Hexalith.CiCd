@@ -1,8 +1,8 @@
 # Review: reconcile the spine with the spec companions
 
-- **Spine:** `../ARCHITECTURE-SPINE.md` (418 lines)
+- **Spine:** `../architecture-cicd-2026-11-07.md` (418 lines)
 - **Decision log:** `../.memlog.md`
-- **Companions checked:** `specs/spec-cicd/pipeline-stages.md`, `enforcement.md`, `gate-classification.md`, `module-inventory.md`
+- **Companions checked:** `initiative-cicd/tickets/epic-cicd/pipeline-stages.md`, `enforcement.md`, `gate-classification.md`, `module-inventory.md`
 - **Date:** 2026-11-07
 - **Method:** I read every companion rule against the spine, then against the memlog to tell deliberate amendments from unlogged drift. Where a gap rests on a fact about a module, I checked it in `references/` (evidence is cited in the finding). A missing restatement is not a finding when the detail belongs to a story and nothing in the spine conflicts with it.
 

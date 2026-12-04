@@ -1,6 +1,6 @@
 # Review (pass 2): verification of the revised Hexalith.CiCd spine
 
-- **Spine:** `../ARCHITECTURE-SPINE.md` (revised, AD-1..AD-21, 2026-11-07)
+- **Spine:** `../architecture-cicd-2026-11-07.md` (revised, AD-1..AD-21, 2026-11-07)
 - **Decision log:** `../.memlog.md` (through line 75)
 - **Pass 1:** `review-verification.md` (2C/5H/9M/9L). Items it CONFIRMED are not re-checked here.
 - **Lens:** were the decisions that are new or changed in the revision checked against the web or the existing repos, or only asserted? This covers versions, whether each named technology exists and fits, and the platform behaviour each AD relies on.

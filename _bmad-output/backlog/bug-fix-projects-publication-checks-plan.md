@@ -1,8 +1,8 @@
 ---
 title: 'Repair Projects publication qualification'
-type: 'bugfix'
+type: "bugfix"
 created: '2026-11-16'
-status: 'in-progress'
+status: "in-progress"
 route: 'dispatch'
 baseline_commit: 'ec481fd50b280e2d41f9baecbd03945c833e4538'
 review_loop_iteration: 0
@@ -10,7 +10,10 @@ context:
   - '/home/administrator/projects/hexalith/cicd/AGENTS.md'
   - '/home/administrator/projects/hexalith/cicd/docs/pre-adoption-publication.md'
   - '/home/administrator/projects/hexalith/cicd/docs/nightly.md'
+ticket: "bug-fix-projects-publication-checks"
+baseline_revision: "ec481fd50b280e2d41f9baecbd03945c833e4538"
 ---
+
 
 <frozen-after-approval reason="user requested fixes for the two reported publication failures">
 
@@ -36,7 +39,7 @@ Extend this repair to EventStore release readiness, retaining normal nightly pub
 
 - `tests/Hexalith.Projects.PackageFixtures.AppHost/PackageOwnerLoadContext.cs`: isolated artifact resolution; retain hash/MVID guards.
 - `tests/Hexalith.Projects.Integration.Tests/PackageOwner*Tests.cs`: functional loading and real factories.
-- `evidence/fix-projects-publication-20261116/`: immutable archive audit, source snapshots, SDK evidence and failed full proof.
+- `../implementation-artifacts/evidence/fix-projects-publication-20261116/`: immutable archive audit, source snapshots, SDK evidence and failed full proof.
 
 ## Tasks & Acceptance
 

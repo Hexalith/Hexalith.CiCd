@@ -1,9 +1,9 @@
 ---
 title: 'Nightly releases'
-type: 'feature'
+type: "feature"
 created: '2026-11-14'
-status: 'done'
-baseline_revision: 'a23d2a818806fcbc377f4dfe6ce357d24bd15dcf'
+status: "done"
+baseline_revision: "a23d2a818806fcbc377f4dfe6ce357d24bd15dcf"
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
@@ -32,7 +32,18 @@ deferred:
     location: >-
       tools/delivery_runtime.py:365 (Transport.builds), reused by tools/nightly_runtime.py Transport
     severity: medium (unverified)
+ticket: 81
+v6_key: "8-1"
 ---
+
+## Migrated acceptance contract
+
+Add nightly.yml at 02:17 UTC with the dispatch job (after any running delivery; only adopted modules whose callers match delivered/<Repo>, plus builds-release.yml), the wait job (at most 5 hours), and publish-ready, which publishes ready drafts with the App and writes the verdicts and summary (R13, R15; AD-18).
+
+Original v6 acceptance and handoff (story 8-1)
+
+Work in this repo. App jobs run in cicd-app, mint their own tokens, and re-mint before 50 minutes; every job stays under 6 hours. Story 9 puts the scan between publish-ready and the bump.
+
 
 <intent-contract>
 

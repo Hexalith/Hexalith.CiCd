@@ -1,13 +1,25 @@
 ---
 title: '29-3: Long-running nightly wait continuation'
-type: 'feature'
+type: "feature"
 created: '2026-12-03'
-status: 'done'
+status: "done"
 route: 'dispatch'
 review_loop_iteration: 0
 context: []
 baseline_commit: '4a649b50a90247e18f9f2360fdaa7ce2dc0c99a1'
+ticket: 293
+v6_key: "29-3"
+baseline_revision: "4a649b50a90247e18f9f2360fdaa7ce2dc0c99a1"
 ---
+
+## Migrated acceptance contract
+
+Extend the central nightly wait controller, workflow and docs to cover a module's configured nightlyTimeoutMinutes (up to 360 minutes) plus subsequent version, build and publication stages without exceeding GitHub's 6-hour job limit or reusing stale tokens, while preserving the 45-minute default and existing behavior for all other modules (R5, R13; AD-7, AD-18).
+
+Original v6 acceptance and handoff (story 29-3)
+
+Implement the remaining CiCd items 4-5 of _bmad-output/implementation-artifacts/prerequisite-19-long-running-nightly-hooks.md (items 1-3 already shipped in Builds v6.1.0 and CiCd render). Per _bmad-output/specs/spec-cicd/evidence/19/blockers-20261118.json, begin implementation only after the maintainer decides ChatBot's product scope (EventStore 5 net11.0 retarget and atomic participation). Work in tools/nightly.py, tools/nightly_runtime.py, .github/workflows/nightly.yml, docs/nightly.md, setup/README.md, their tests, and if a new cicd-app continuation job is added, docs/cicd-app-inventory.md and tools/app-workflow-policy.json (AD-7). Preserve fresh scoped App mints under 50 minutes, exact run/attempt correlation, cancellation, truthful timeouts and final verdicts; test boundaries with simulated clocks without multi-hour sleeps.
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 

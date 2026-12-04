@@ -1,9 +1,9 @@
 ---
 title: 'Complete mode: reruns finish from the original artifact'
-type: feature
+type: "feature"
 created: '2026-11-11'
-status: done
-baseline_revision: 46b86796840dfcd9165fe6c4c3d60408b2aec7f2
+status: "done"
+baseline_revision: "46b86796840dfcd9165fe6c4c3d60408b2aec7f2"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: a9f443f0bd482359731dcd54711e44fbd23d58fe
 implementation_integration_base_revision: 163f3d0deac6b0db5ec4bdfcc0934b12e6adb46a
@@ -24,7 +24,18 @@ deferred:
     location: >-
       references/Hexalith.Builds/Github/lib/release_complete.py:192
     severity: medium (unverified)
+ticket: 35
+v6_key: "3-5"
 ---
+
+## Migrated acceptance contract
+
+Make a rerun complete a marked draft from the release artifact of the run that created it, without rebuilding or re-checking, and delete a stale draft whose artifact is gone only when none of its packages or images was published (R12; AD-16, AD-17). A version is never republished from different content.
+
+Original v6 acceptance and handoff (story 3-5)
+
+Work in references/Hexalith.Builds; commit and push there.
+
 
 # Complete mode: reruns finish from the original artifact
 
@@ -92,7 +103,7 @@ All runtime paths below are Builds-relative. Three read-only investigation subag
 - `Github/lib/tests/test_release_{state,draft,publish,adapters,outcome}.py`, `test_oci_publish.py`, `actions_expressions.py:218` — real disposable histories, HTTP/artifact fixtures, actual-composite runner and actual-workflow expression/reporter execution. Add `test_release_complete.py`; extend graph tests (outcome `:354,472`) and original-source/current-config controls (state `:336`, adapters `:165`). Assert operations, outputs and persisted outcomes, not YAML text.
 - `Tools/ci/{run_python_tests,lint_workflows,check_public_api}.py`, `Tools/ci/README.md`, `package.json`, `package-lock.json`, `commitlint.config.mjs` — retained dual-Python/real lint/committed-object API checks; pinned commitlint 21.2.4. Existing README recovery-not-installed wording must change with implementation. Author Markdown as UTF-8/LF with final newline; no Markdown-specific EditorConfig override exists.
 - `docs/cicd-3-4-publish-composite-results.md:262` and live read-only checks on 2026-11-11 — retained bot draft `441591623` (`v4.47.1`) names run `43010609603`, artifact `13850760915`, digest `sha256:18db4ed7b07ffa3c5fd4496afce65dd50888705687d42695260e7573a7456d30`. Producer path is `.github/workflows/release-publish-probe.yml`, dispatch/main; artifact is named `release`, not expired, with expiry `2027-02-09T11:16:45Z`. Metadata availability is not a downloaded-byte or completed-recovery claim. This global draft prevents introducing a second marked probe draft. Reuse its exact caller path for read-only hosted handoff verification; never mutate/delete it or publish its contents during this story's probe.
-- CiCd `SPEC.md`, all six companions, AD-16/17 and earlier story Design Notes/change logs/results define preservation requirements. The two full baselines above came directly from their respective Git repositories. Later review includes both deltas, since a superproject diff shows only the gitlink. [Builds planning companion](../../../../references/Hexalith.Builds/docs/cicd-3-5-release-complete-mode-plan.md) is this invocation's only Builds delivery.
+- CiCd `SPEC.md`, all six companions, AD-16/17 and earlier story Design Notes/change logs/results define preservation requirements. The two full baselines above came directly from their respective Git repositories. Later review includes both deltas, since a superproject diff shows only the gitlink. [Builds planning companion](../../../../../references/Hexalith.Builds/docs/cicd-3-5-release-complete-mode-plan.md) is this invocation's only Builds delivery.
 
 ## Tasks & Acceptance
 
@@ -254,10 +265,10 @@ Unavailable original bytes now retain any draft with an authenticated listed NuG
 
 Files changed:
 
-- [Recovery](../../../../references/Hexalith.Builds/Github/lib/release_complete.py) — immediate package-bearing refusal and removal of obsolete NuGet lookup code.
-- [Recovery controls](../../../../references/Hexalith.Builds/Github/lib/tests/test_release_complete.py) — package/mixed refusals, date-only expiry, exact registry pull credentials/statuses, offline adapter/reporter execution and independent proxy isolation.
-- [Publisher interface](../../../../references/Hexalith.Builds/Github/publish/README.md) and [CI interface](../../../../references/Hexalith.Builds/Tools/ci/README.md) — package retention, container-only absence rules and manual disposition boundary.
-- [Results](../../../../references/Hexalith.Builds/docs/cicd-3-5-release-complete-mode-results.md) and [verification records](../../../../references/Hexalith.Builds/evidence/cicd-3-5/package-retention-verification.json) — phase-specific source bindings, durable output, baseline reproduction, integrated scope and final passing gates.
+- [Recovery](../../../../../references/Hexalith.Builds/Github/lib/release_complete.py) — immediate package-bearing refusal and removal of obsolete NuGet lookup code.
+- [Recovery controls](../../../../../references/Hexalith.Builds/Github/lib/tests/test_release_complete.py) — package/mixed refusals, date-only expiry, exact registry pull credentials/statuses, offline adapter/reporter execution and independent proxy isolation.
+- [Publisher interface](../../../../../references/Hexalith.Builds/Github/publish/README.md) and [CI interface](../../../../../references/Hexalith.Builds/Tools/ci/README.md) — package retention, container-only absence rules and manual disposition boundary.
+- [Results](../../../../../references/Hexalith.Builds/docs/cicd-3-5-release-complete-mode-results.md) and [verification records](../../../../../references/Hexalith.Builds/evidence/cicd-3-5/package-retention-verification.json) — phase-specific source bindings, durable output, baseline reproduction, integrated scope and final passing gates.
 
 All four review layers completed. Fifteen observations: high 0, medium 0, low 11, false 3, maybe-false 1. Nine new low findings were corrected in eight groups; one carried delivery observation is handled by finalization. No new deferred item was added; the existing race was carried once without duplication. Rejections: the additional fully composed container fixture adds substantial machinery to already-covered execution seams; planning-only wording is historical; the preserved full orchestration need not be rewritten for this incremental fix; the existing hosted execution blocker is explicitly recorded rather than claimed as a pass. Every row and its evidence remain in the Review Triage Log.
 

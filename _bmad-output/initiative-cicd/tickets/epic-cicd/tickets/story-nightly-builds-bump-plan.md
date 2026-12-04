@@ -1,9 +1,9 @@
 ---
 title: 'Nightly Builds bump'
-type: 'feature'
+type: "feature"
 created: '2026-11-14'
-status: 'done'
-baseline_revision: '125bf2db35885fd0aaf4cad6a81109604446b099'
+status: "done"
+baseline_revision: "125bf2db35885fd0aaf4cad6a81109604446b099"
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
@@ -11,7 +11,18 @@ context:
   - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
 warnings: [oversized]
 deferred: []
+ticket: 82
+v6_key: "8-2"
 ---
+
+## Migrated acceptance contract
+
+Add the bump job (newest acceptable tag in the current major not in builds-skip, re-rendered on the tip of CiCd main with no secrets), bump-push with GITHUB_TOKEN and the tag-substitution check, delivery-wait over delivery.json and module CI, and keepalive, with a test that a rollback (an older builds-version plus builds-skip) is not undone by the next bump (R6; AD-10, AD-18). Check that a GITHUB_TOKEN push of nested rendered workflows is accepted, and otherwise move bump-push to an App token (the spine's story-8 check).
+
+Original v6 acceptance and handoff (story 8-2)
+
+Work in this repo. App jobs run in cicd-app, mint their own tokens, and re-mint before 50 minutes; every job stays under 6 hours. Story 9 puts the scan between publish-ready and the bump.
+
 
 <intent-contract>
 
@@ -164,8 +175,8 @@ Status: done
 
 Implemented the secretless producer, bounded Git-object envelope, independent stdlib verifier/writer, delivery/report/module-CI observer, schedule keepalive, workflow wiring, skip policy, locked regression suites and operating documentation. The intent contract is unchanged. No Builds/module repository or production registration changed.
 
-The parent verification passed all six initial requested suites (102 tests), every edge-case matrix row, and the unchanged global gate (13 suites/272 tests plus actionlint 1.7.12 and online zizmor 1.32.0). Hosted qualification then exposed and resolved artifact paths containing `..` and the dispatch API's current HTTP 200 response. The corrected workflow passed 21 tests; the dispatch fix passed 114 tests across runtime, writer, release controllers, observer and keepalive. Final parent verification after both hosted fixes passed the unchanged global gate: 13 suites/275 tests, all global checks, actionlint 1.7.12 and online zizmor 1.32.0. Every matrix-covering test is registered, enabled and passing. Mandatory independent review follows.
+The parent verification passed all six initial requested suites (102 tests), every edge-case matrix row, and the unchanged global gate (13 suites/272 tests plus actionlint 1.7.12 and online zizmor 1.32.0). Hosted qualification then exposed and resolved artifact paths containing `../../../../specs/spec-cicd` and the dispatch API's current HTTP 200 response. The corrected workflow passed 21 tests; the dispatch fix passed 114 tests across runtime, writer, release controllers, observer and keepalive. Final parent verification after both hosted fixes passed the unchanged global gate: 13 suites/275 tests, all global checks, actionlint 1.7.12 and online zizmor 1.32.0. Every matrix-covering test is registered, enabled and passing. Mandatory independent review follows.
 
-The [hosted qualification record](../../../../docs/nightly-bump-qualification.md) binds successful nested-path probe 43643834124 and delivery-dispatch proof 43643836917 to source revision `6a7b287b7f2b40614970f10e3479c109f114d863`. The probe artifact was authenticated and its ref cleanup independently confirmed. The separate job-token proof returned actual delivery run 43643848734. That transport uses GITHUB_TOKEN and explicit delivery dispatch; the App fallback was not selected. Temporary workflow cleanup is complete at revision `f5b6389b9363bdf062ada1fed9dc48b028dea462`: its Actions definition is disabled, its file is absent from remote main, and all probe refs are absent. The earlier hosted empty-registry delivery completed successfully, and the authenticated corrected-dispatch delivery has started.
+The [hosted qualification record](../../../../../docs/nightly-bump-qualification.md) binds successful nested-path probe 43643834124 and delivery-dispatch proof 43643836917 to source revision `6a7b287b7f2b40614970f10e3479c109f114d863`. The probe artifact was authenticated and its ref cleanup independently confirmed. The separate job-token proof returned actual delivery run 43643848734. That transport uses GITHUB_TOKEN and explicit delivery dispatch; the App fallback was not selected. Temporary workflow cleanup is complete at revision `f5b6389b9363bdf062ada1fed9dc48b028dea462`: its Actions definition is disabled, its file is absent from remote main, and all probe refs are absent. The earlier hosted empty-registry delivery completed successfully, and the authenticated corrected-dispatch delivery has started.
 
 Review 1 (three layers, 43 findings) produced ten patches, two deferrals and no loopback. The serious fix was that the producer now fetches every Builds tag before the shared gate, whose suites read `v5.1.0` from that reference. Without it, every bump after the first would have failed. The other patches authenticate the producer and writer Builds reads with the job token, accept a parent pin with no trailing newline, decode legacy commit bodies leniently, and correct the `builds-skip` docs. They also add regression tests for the shared-gate exit code and redaction, the selection rules, report target omission and the new jobs' timeout budgets. Each defect test failed on the unpatched code, and mutation checks confirmed that the gap tests catch their regressions. The six requested suites passed, and the unchanged global gate passed: 13 suites/283 tests, all eight global checks, actionlint 1.7.12 and online zizmor 1.32.0. The production producer path still has no hosted run, so the first eligible scheduled night is its first live execution.

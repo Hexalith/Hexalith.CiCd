@@ -1,15 +1,26 @@
 ---
 title: 'Remove raw evidence from the tree'
-type: 'chore'
+type: "chore"
 created: '2026-11-23'
-status: done
-baseline_revision: 0c05f8bf368828515f0b9d2cfb4a97ff6d24c3ae
+status: "done"
+baseline_revision: "0c05f8bf368828515f0b9d2cfb4a97ff6d24c3ae"
 review_loop_iteration: 0
 followup_review_recommended: false
 context: []
 warnings: []
 deferred: []
+ticket: 288
+v6_key: "28-8"
 ---
+
+## Migrated acceptance contract
+
+After 28-3 and 28-6, delete from HEAD the raw evidence kinds that no tracked file outside evidence references; no history rewrite.
+
+Original v6 acceptance and handoff (story 28-8)
+
+Requires its own maintainer approval before starting. Acceptance criteria: story 28-8 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md).
+
 
 <intent-contract>
 
@@ -29,8 +40,8 @@ For story 28-8, the unchanged EventStore `derivedFrom` diagnostic may satisfy th
 
 ## Code Map
 
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-11-18.md:145` and `:284` define D3b R1 and the story’s three acceptance criteria. D3 names `fix-publication-20261116/cicd-merged-candidate.patch`, a generated output in a sibling implementation packet. Group such packets with `_bmad-output/implementation-artifacts/evidence/` under the implementation-artifacts root. The other root is `_bmad-output/specs/spec-cicd/evidence/`. Story records at either location are protected.
-- `_bmad-output/specs/spec-cicd/stories/28-3-executable-fixtures-out-of-evidence.md` and `28-6-evidence-policy-and-growth-stop.md` record completed prerequisites. `tools/tests/test_repository_inputs.py` covers active input boundaries. `tools/repository_inputs.py:evidence_dependencies` omits planning output and selected prose, so the deletion audit must also cover those tracked sources.
+- `_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md:145` and `:284` define D3b R1 and the story’s three acceptance criteria. D3 names `fix-publication-20261116/cicd-merged-candidate.patch`, a generated output in a sibling implementation packet. Group such packets with `_bmad-output/implementation-artifacts/evidence/` under the implementation-artifacts root. The other root is `_bmad-output/specs/spec-cicd/evidence/`. Story records at either location are protected.
+- `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-executable-fixtures-out-of-evidence-plan.md` and `story-evidence-policy-and-growth-stop-plan.md` record completed prerequisites. `tools/tests/test_repository_inputs.py` covers active input boundaries. `tools/repository_inputs.py:evidence_dependencies` omits planning output and selected prose, so the deletion audit must also cover those tracked sources.
 - `.github/workflows/evidence.yml` calls `tools/check_evidence.py`. Its `changed_entries` checks additions, modifications, and type changes. Use its policy to check the story receipt and as a source of candidate suffixes.
 - `_bmad-output/specs/spec-cicd/gate-classification.md:36` links `evidence/17/gate-classification.json`. `docs/pre-adoption-publication.md:77` links `evidence/18/folder-owner-prerequisite.md`. Use both as preservation checks for relative path resolution.
 
@@ -160,7 +171,7 @@ SHA-256 and verified the three restored records against the original tree.
   `RepositoryInputsTests.test_tracked_active_repository_inputs_have_no_evidence_dependency`.
   The sole diagnostic was
   `tools/qualification/pre-adoption/eventstore/qualify-eventstore-snapshot-candidate.py:173: active input references evidence`.
-  The [flagged script](../../../../tools/qualification/pre-adoption/eventstore/qualify-eventstore-snapshot-candidate.py#L173)
+  The [flagged script](../../../../../tools/qualification/pre-adoption/eventstore/qualify-eventstore-snapshot-candidate.py#L173)
   records a historical source path in `qualificationSource.derivedFrom`.
   That source path was absent from the baseline and remains absent from the
   cleanup tree. The flagged script is blob

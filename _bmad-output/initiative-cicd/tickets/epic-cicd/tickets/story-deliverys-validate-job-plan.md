@@ -1,12 +1,12 @@
 ---
 title: "4-3 Delivery's validate job"
-type: feature
+type: "feature"
 created: '2026-11-13'
-status: done
+status: "done"
 story_id: '4-3'
 review_loop_iteration: 0
 followup_review_recommended: false
-baseline_revision: 76096c764335ade1e93e949e1aa18151770ff36d
+baseline_revision: "76096c764335ade1e93e949e1aa18151770ff36d"
 builds_contract_tag: v5.1.0
 builds_contract_revision: 9ebc31f606bc02f8a0ec2f1ec344127e2468c6b4
 context:
@@ -14,7 +14,18 @@ context:
   - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
 warnings: [oversized]
 deferred: []
+ticket: 43
+v6_key: "4-3"
 ---
+
+## Migrated acceptance contract
+
+Add deliver.yml with its validate job only: the global checks as one script the nightly bump reuses, the anonymous per-module checks, and one JSON verdict output, on push to main, pull_request, hourly at minute 47 and by hand (R4; AD-3, AD-6). It holds no secret.
+
+Original v6 acceptance and handoff (story 4-3)
+
+Work in this repo. The validate job checks perimeters only once builds-version names 4-1's tag.
+
 
 <intent-contract>
 

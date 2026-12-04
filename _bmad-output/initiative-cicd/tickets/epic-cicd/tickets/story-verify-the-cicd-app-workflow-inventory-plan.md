@@ -1,9 +1,9 @@
 ---
 title: 'Verify the CiCd App workflow inventory'
-type: 'feature'
+type: "feature"
 created: '2026-11-22'
-status: 'done'
-baseline_revision: 307405aba85e587982b69d6ce5847ab2c06000a3
+status: "done"
+baseline_revision: "307405aba85e587982b69d6ce5847ab2c06000a3"
 review_loop_iteration: 0
 followup_review_recommended: false
 context: []
@@ -30,7 +30,18 @@ deferred:
     location: >-
       tools/check_app_inventory.py:184
     severity: medium (unverified)
+ticket: 301
+v6_key: "30-1"
 ---
+
+## Migrated acceptance contract
+
+Check every CiCd workflow that can reach the App key against AD-7 and reconcile the declared jobs and token scopes with hosted environment restrictions and installation grants.
+
+Original v6 acceptance and handoff (story 30-1)
+
+Work in CiCd with the maintainer and the EventStore and Projects owners. Test workflow discovery and job-level repository and permission bounds. Record read-only hosted evidence and owner disposition for each migration route. Acceptance criteria are in the 2026-11-19 sprint change proposal under 30-1. Retirement requires the corresponding owner's confirmation.
+
 
 <intent-contract>
 
@@ -64,7 +75,7 @@ deferred:
 - `tools/check_global.py:481` — global validation entry point; `run_tool_tests` discovers locked parent tool suites. `tools/render.py:75` supplies strict duplicate-rejecting YAML parsing.
 - `tools/delivery_bootstrap.py`, `tools/nightly.py`, `tools/nightly_runtime.py` — trusted dynamic selectors, accepted registrations and bounded token use; preserve existing qualification.
 - `docs/contracts-prerequisites/owner-routes.md`, `docs/projects-ci-gates-repair.md`, `docs/contracts-prerequisites/approver.json` — closed owner authorizations; no retirement authority.
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-11-19.md` — authoritative 30-1 acceptance and per-route retirement conditions.
+- `_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md` — authoritative 30-1 acceptance and per-route retirement conditions.
 - Architecture spine AD-7 includes all seven consumers; `SPEC.md` and `enforcement.md` retain stale two-workflow wording and need reconciliation.
 - Story 11 records an accepted open `Hexalith.Docs` installation exception. Story 1's historical environment observations are not current proof. All 31 existing story specs were consulted for continuity; preserve their completed outcomes.
 

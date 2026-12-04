@@ -1,9 +1,9 @@
 ---
 title: 'Rewrite builds-release.yml onto the shared release'
-type: refactor
+type: "refactor"
 created: '2026-11-11'
-status: done
-baseline_revision: 142690a268cec17275cccadc1132bb1f77eff7cd
+status: "done"
+baseline_revision: "142690a268cec17275cccadc1132bb1f77eff7cd"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: aca0183fdeb4a7fcd02546ff8f082acbf73a0585
 implementation_integration_revision: 6ad5854aa14a9950e1fbfc32d7e27953a1c4b82b
@@ -16,7 +16,18 @@ followup_review_recommended: false
 context: []
 warnings: [oversized]
 deferred: []
+ticket: 36
+v6_key: "3-6"
 ---
+
+## Migrated acceptance contract
+
+Rewrite builds-release.yml to call the reusable release with ci-workflow builds-ci.yml and release-rules builds, its publish job in hexalith-release via $/Github/publish (R15; AD-19). The same change removes the G-4/G-6 jobs and tests, the build-and-test aggregator and the codeql.yml call from builds-ci.yml, and classifies the Props/ catalog validators (AD-11, AD-20, gate-classification.md).
+
+Original v6 acceptance and handoff (story 3-6)
+
+Work in references/Hexalith.Builds; commit and push there. The maintainer switches Builds' nuget.org policy from environment production to hexalith-release in the same window (AD-19).
+
 
 # Rewrite builds-release.yml onto the shared release
 
@@ -75,7 +86,7 @@ All implementation paths below are Builds-relative. Three investigation subagent
 - `Tools/` catalog files in the classification below — each checks shipped Props/package graphs or validator behavior, rather than workflow text/story evidence. `global.json` currently selects SDK 11; Builds/sample offline fixtures also use SDK 10.0.404. Keep those pins. The shared release restores online through signed nuget.org and does not execute offline test fixtures; no source evidence establishes a release SDK blocker.
 - `.github/zizmor.yml:15,16` — obsolete `builds-release.yml` hash-pinning exceptions disappear with its replacement; preserve frozen workflow exemptions and `Tools/ci/frozen-composite-findings.json`. `Tools/ci/{lint_workflows,check_public_api,run_python_tests}.py`, `package*.json`, `commitlint.config.mjs` — retained real lint, committed-Git API checking, dual-Python and commitlint 21.2.4.
 - `Github/lib/tests/actions_expressions.py`, `test_release_outcome.py`, `test_release_{state,version,adapters,publish,complete}.py` — executed graph, reporter, Git/API and composite controls. Current references to caller filenames in these controls are behavioral data, not workflow text assertions. No remaining actual Builds-caller source assertion was found; audit and remove any discovered while implementing, even in frozen test directories, without deleting executed shell/adapters merely for mentioning workflows.
-- `Tools/ci/README.md` — update legacy-jobs/aggregate/G-4 documentation and current caller contract. `Github/publish/README.md` remains the publishing interface reference. New `docs/cicd-3-6-builds-shared-release-results.md` records later implementation evidence; [Builds planning companion](../../../../references/Hexalith.Builds/docs/cicd-3-6-builds-shared-release-plan.md) is this invocation's Builds delivery.
+- `Tools/ci/README.md` — update legacy-jobs/aggregate/G-4 documentation and current caller contract. `Github/publish/README.md` remains the publishing interface reference. New `docs/cicd-3-6-builds-shared-release-results.md` records later implementation evidence; [Builds planning companion](../../../../../references/Hexalith.Builds/docs/cicd-3-6-builds-shared-release-plan.md) is this invocation's Builds delivery.
 
 ## Tasks & Acceptance
 
@@ -181,7 +192,7 @@ Resumed story 3-6 at its `in-review` status and completed all three independent 
 
 The implementation was already committed/pushed at `d8b2be323528e624316d4049b7c86d03ba0f74e0`, with integration/evidence through reviewed source `14bb22d9fb2124405ce23c22bd0d38ad55be7836`. Read-only Actions checks independently confirmed exact-source push run `43188274154` succeeded on attempt 1, all seven retained jobs green. That includes all fifteen catalog invocations, both Python lanes, shared Builds tests, and Linux/Windows sample tests. Earlier successful run `43174705780` remains attributable to the initial implementation and its one failed-job retry, not to the final integration. No test was suppressed to obtain green CI.
 
-Fresh review checks at the reviewed source passed workflow lint with authenticated online audits, committed-object public API validation (2,565 entries, no removals), 35 release-outcome/caller tests and four Python runner process tests. Saved full locked Python logs matched their recorded hashes and both report 14/14 groups passed. All 118 protected files matched their saved source-bound preservation comparison. Retained evidence: [review completion](../../../../references/Hexalith.Builds/evidence/cicd-3-6/review-completion.json), [sanitized original cleanup failure](../../../../references/Hexalith.Builds/evidence/cicd-3-6/cleanup-first-attempt.log), and [full results](../../../../references/Hexalith.Builds/docs/cicd-3-6-builds-shared-release-results.md).
+Fresh review checks at the reviewed source passed workflow lint with authenticated online audits, committed-object public API validation (2,565 entries, no removals), 35 release-outcome/caller tests and four Python runner process tests. Saved full locked Python logs matched their recorded hashes and both report 14/14 groups passed. All 118 protected files matched their saved source-bound preservation comparison. Retained evidence: [review completion](../../../../../references/Hexalith.Builds/evidence/cicd-3-6/review-completion.json), [sanitized original cleanup failure](../../../../../references/Hexalith.Builds/evidence/cicd-3-6/cleanup-first-attempt.log), and [full results](../../../../../references/Hexalith.Builds/docs/cicd-3-6-builds-shared-release-results.md).
 
 Preserved independent subsequent upstream work through `9f5d751f7ab0b7a621dcd18b589bf061fabac6ec`, whose exact-source push run `43196500590` also has all seven retained jobs green. The final documentation/evidence-only commit is `adfbf21896ef982ae9d1c3ee1db247e87bda22c0`; its exact message passed pinned commitlint 21.2.4 with zero problems/warnings (`/tmp/cicd-3-6-review-commitlint.log`). Final actionlint/authenticated zizmor and committed-object API checks also passed at that commit. The API checker correctly recognizes removals from upstream's separate .NET 11 migration as authorized by its `feat!` commit `bdbf842c7eff18b14928f036e7432450f7cc7a4d`; this review did not change that surface. `git ls-remote origin refs/heads/main` returned the full final revision, and Builds is clean and synchronized. CiCd's canonical story, deferred ledger and pushed gitlink are staged without a CiCd commit/push, following the recorded user delivery instruction.
 

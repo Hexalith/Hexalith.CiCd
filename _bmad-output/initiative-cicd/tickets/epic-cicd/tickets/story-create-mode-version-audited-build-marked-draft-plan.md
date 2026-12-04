@@ -1,11 +1,11 @@
 ---
 title: 'Create mode: version, audited build, marked draft'
-type: feature
+type: "feature"
 created: '2026-11-10'
-status: done
+status: "done"
 review_loop_iteration: 0
 followup_review_recommended: false
-baseline_revision: 98d1f96a2b9c7dc1badf6e0e9b6e37f493216591
+baseline_revision: "98d1f96a2b9c7dc1badf6e0e9b6e37f493216591"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: 4dbf9b80ea6875c8f66a9f6cb5861f4fbba2d0a1
 context:
@@ -27,7 +27,18 @@ deferred:
     location: >-
       references/Hexalith.Builds/Github/release-build/release.targets:5-8
     severity: high
+ticket: 33
+v6_key: "3-3"
 ---
+
+## Migrated acceptance contract
+
+Add the version job (commit-analyzer and release-notes-generator under the module and Builds release rules), the build that packs once with the audit gate and uploads the release artifact, and the draft job that creates the marked draft only after the artifact, or refuses when main's workflows changed during the run (R12, R14; AD-16, AD-17). No releasable commit ends "nothing to release", and a vulnerable package or an audit that can't run blocks the release.
+
+Original v6 acceptance and handoff (story 3-3)
+
+Work in references/Hexalith.Builds; commit and push there. The draft carries the five hexalith-release trailers and accepts only a one-step version increment (AD-17).
+
 
 # Create mode: version, audited build, marked draft
 

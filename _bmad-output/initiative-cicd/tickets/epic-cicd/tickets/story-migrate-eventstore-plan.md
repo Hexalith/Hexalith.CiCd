@@ -1,14 +1,26 @@
 ---
 title: '20 — Migrate EventStore'
-type: 'chore'
+type: "chore"
 created: '2026-11-16'
-status: 'in-progress'
+status: "in-progress"
 baseline_commit: '3a8a088942347709ffe626b340879cd3fb21e89e'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/specs/spec-cicd/evidence/20/planning.md'
+ticket: 20
+v6_key: "20"
+baseline_revision: "3a8a088942347709ffe626b340879cd3fb21e89e"
 ---
+
+## Migrated acceptance contract
+
+Move EventStore off frozen domain-ci.yml, preserving package, consumer, folded-snapshot, browser, payload and Dapr/broker product coverage through managed actions and retiring workflow, agent and story-evidence gates using the refreshed evidence/20 inventory (R10, R16). Qualify applicable on-premises Kubernetes/kind routes, retain offline Azure schema, payload, invariant and security checks without Azure secrets, and preserve the compatible manual Azure qualification contract (R5).
+
+Original v6 acceptance and handoff (story 20)
+
+Follow the approved spec-20-migrate-eventstore.md and AD-21 ordering. Verify applicable on-premises Kubernetes/kind qualification and offline Azure checks for MVP. Defer the dedicated Azure runner, approval environment, authority and secret custody provisioning, and live Azure qualification until post-MVP. Preserve fixture runtimes. Use the EventStore-only pre-adoption verifier in tools/qualification/pre-adoption/eventstore/ before preparation pushes, with exact source/Builds identities, unchanged owned portions and immediate freshness checks. This exception expires at accepted adoption; normal check.py then becomes mandatory. Keep the conditional registration in evidence/20/planned-registration.yml until the maintainer preflight, hosted historical .NET 10 toolchain, and complete product-source scanner qualification pass. A local SDK probe or a schema-valid render cannot substitute for those conditions. Product writes use module-agent, shared changes use CiCd-agent, and approved administration uses command-local maintainer access. Preserve legacy publishing until delivery adopts the module; retire tool-only npm and Husky assets after adoption. Release a compatible Builds API before registration; require live-main actions, one committed setup/pin/render candidate and successful locked validation. Immediately after adoption, enable immutable releases and retire legacy grants/policies. Record the normal checker, green adoption CI, applicable MVP qualification and EventStore's own passing R13/R16 nightly evidence. The central nightly.yml run must start after adoption on main, by schedule or by an authorized workflow dispatch with qualify-bump false.
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -166,9 +178,9 @@ exception expires at App adoption; normal `check.py` is then mandatory.
 
 ## Spec Change Log
 
-- 2026-11-18 — Human approved the [on-demand nightly sprint change](../planning-artifacts/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines; no other constraint changed.
-- 2026-11-27 — Recorded the 17 November MVP clarification and 18 November nightly decision in Tasks & Acceptance. The [migration-readiness correction](../planning-artifacts/sprint-change-proposal-2026-11-27.md) aligns the backlog and AD-21 with those decisions.
-- 2026-11-27 — Moved tool-only npm and Husky cleanup from pre-adoption product preparation into the post-adoption task to match `stories.yaml` and AD-21, per [readiness-blockers sprint change proposal](../planning-artifacts/sprint-change-proposal-2026-11-27-readiness-blockers.md).
+- 2026-11-18 — Human approved the [on-demand nightly sprint change](../../../sprint-change-proposal-2026-11-18-on-demand-nightly/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines; no other constraint changed.
+- 2026-11-27 — Recorded the 17 November MVP clarification and 18 November nightly decision in Tasks & Acceptance. The [migration-readiness correction](../../../sprint-change-proposal-2026-11-27/sprint-change-proposal-2026-11-27.md) aligns the backlog and AD-21 with those decisions.
+- 2026-11-27 — Moved tool-only npm and Husky cleanup from pre-adoption product preparation into the post-adoption task to match `stories.yaml` and AD-21, per [readiness-blockers sprint change proposal](../../../sprint-change-proposal-2026-11-27-readiness-blockers/sprint-change-proposal-2026-11-27-readiness-blockers.md).
 - 2026-11-27 — Human resumed Story 20 under Option A (`status: in-progress`, `baseline_commit` reset to `3a8a088942347709ffe626b340879cd3fb21e89e`) and Admin Option 1 (read-only AD-21 preflight + exact maintainer handoff checklist; no remote mutations in Step 3). Frozen block unchanged.
 
 ## Review Triage Log
@@ -208,7 +220,7 @@ exception expires at App adoption; normal `check.py` is then mandatory.
 | P12 | medium | patch | Dapr qualification rejected the migrated fixture against old source bindings. Preserve both historical lock hashes by restoring exact historical fixture bytes in the trusted archive, and refresh only the Platform descriptor's current fixture/helper/archive bindings. All159 affected controls and both drift refusals pass; validators, tests and runtime/image/binary/chart/authority identities remain unchanged. Three exact product paths bring the preparation allowlist to67. |
 | P13 | medium | patch | The keyed-semaphore test released its lease before setting the flag a resumed waiter asserted, so valid acquisition raced the marker. Replace the delay/flag protocol with a real pending acquisition assertion while the first lease is held, then prove ownership and final cleanup after release. All4 cases pass without skips; production code is unchanged. Only this exact test path is added (68 allowed paths). |
 | R2-BH1 | high | patch | Verified in `ad21-preflight-and-handoff-2026-11-27.md`: Phase 1 Step 2 sets `HEXALITH_RELEASE_PUBLISH_ENABLED=false` and Phase 3 Step 14 requires `published`/`nothing` (failing on `disabled`) without an explicit re-enable authorization step in between. |
-| R2-BH2 | medium | defer | Verified in pre-existing `templates/.github/workflows/qualification.yml.j2:3-11`: unconditionally emits `on.schedule` and `default: nightly` even when only manual jobs exist in `jobs`, causing silent daily no-op runs. Deferred to `deferred-work.md`. |
+| R2-BH2 | medium | defer | Verified in pre-existing `templates/.github/workflows/qualification.yml.j2:3-11`: unconditionally emits `on.schedule` and `default: nightly` even when only manual jobs exist in `jobs`, causing silent daily no-op runs. Deferred to `../../../deferred-work.md`. |
 | R2-BH3 | high | patch | Verified in `tools/qualification/pre-adoption/eventstore/pre-adoption-verify.py:29-98,105-112`: `PREPARATION_PATHS` excludes `scripts/run-with-temp.sh` and new python tests, and `fixtures/planned-configuration.json` still pins `additionalSdkVersion: 10.0.404` without `aspire: true`; handoff must require refreshing the verifier before further pre-adoption pushes. |
 | R2-BH4 | high | patch | Verified in Builds `v6.9.1` `schemas/hexalith.ci.v1.json:577,580`, EventStore `release.yml:85` (`timeout-minutes: 60`), `dapr-broker-qualification.yml:18` (40m per profile), and `scripts/ci-product-checks.py:140` (two profiles sequentially): omitting `releaseTimeoutMinutes` and `nightlyTimeoutMinutes` falls back to 45m defaults. |
 | R2-BH5 | medium | patch | Verified in EventStore `0a224fb7`: `.github/codeql/codeql-config.yml` ignores `_bmad-output/**` with 120m legacy timeout vs 45m shared `release.yml` timeout and no custom config, and `Admin.UI/wwwroot/js/{download,interop}.js` JS coverage disposition was unrecorded. |
@@ -220,11 +232,11 @@ exception expires at App adoption; normal `check.py` is then mandatory.
 | R2-BH11 | medium | patch | Verified in EventStore `0a224fb7`: `commitlint_fixture_environment()` depends on `guard_tools` post-adoption, `SharedInstructionEntryPointTests.cs` checks agent-tooling sync (retire per AGENTS.md), `Sharding.Tests/README.md` confirms intentional isolated manual synthetic Debug lane, and legacy semantic-release assets (`verify-release-candidate.mjs`, `semantic-release-github-success.mjs`), `docs/ci.md`, and `README.md D-LENGTH` were omitted from cleanup notes. |
 | R2-BH12 | medium | patch | Verified in `tools/deliver.py:41,47-68` and live `rulesets?includes_parents=true` (0 org-level inherited rulesets): preflight omitted `includes_parents=true`, conflated AD-21 `bypass_actors: []` policy with `deliver.py:app_checks`, and under-labeled `chatgpt-codex-connector` (`all`, `workflows:write`) as passive `VERIFY`. |
 | R2-BH13 | low | patch | Verified in `setup/Hexalith.EventStore.yml:14-17`: two `tests.exclude` keys used multi-line `? ...` YAML syntax inconsistent with all other `setup/*.yml` files; normalize to single-line `key: value`. |
-| R2-EC1 | medium | defer | Same root cause as `R2-BH2`: pre-existing `templates/.github/workflows/qualification.yml.j2:3-11` emits daily `schedule` and `default: nightly` with only manual jobs. Deferred to `deferred-work.md`. |
-| R2-EC2 | medium | defer | Verified in pre-existing `templates/.github/workflows/qualification.yml.j2` / `tools/render.py`: `qualification-ci` does not guard against empty `inputs.authority-sha256` before running up to 180m CI. Deferred to `deferred-work.md`. |
+| R2-EC1 | medium | defer | Same root cause as `R2-BH2`: pre-existing `templates/.github/workflows/qualification.yml.j2:3-11` emits daily `schedule` and `default: nightly` with only manual jobs. Deferred to `../../../deferred-work.md`. |
+| R2-EC2 | medium | defer | Verified in pre-existing `templates/.github/workflows/qualification.yml.j2` / `tools/render.py`: `qualification-ci` does not guard against empty `inputs.authority-sha256` before running up to 180m CI. Deferred to `../../../deferred-work.md`. |
 | R2-EC3 | high | patch | Same root cause as `R2-BH4`: missing `nightlyTimeoutMinutes` budget for sequential broker qualification profiles under 45m default. |
 | R2-EC4 | high | patch | Same root cause as `R2-BH7`: live `rendered/Hexalith.EventStore/.github/workflows/ci.yml` staged while `.NET 10.0.402` hosted-runner compatibility gap remains unresolved. |
-| R2-EC5 | medium | reject | Same as `R2-BH8` part 2: Task 2 `[x]` in `spec-20-migrate-eventstore.md` was premature; rejected from routing per step-04 spec-edit rule and unchecked back to `[ ]`. |
+| R2-EC5 | medium | reject | Same as `R2-BH8` part 2: Task 2 `[x]` in `story-migrate-eventstore-plan.md` was premature; rejected from routing per step-04 spec-edit rule and unchecked back to `[ ]`. |
 | R2-VG1 | low | patch | Verified in Builds `v6.9.1` `Github/lib/ci_config.py:302-329`: list-form `secrets` is still accepted with `preparation: build-only`; correct `continuation-audit-2026-11-27.md:22` rationale and retain list-form `secrets` in `planned-registration.yml`. |
 | R2-VG2 | high | patch | Same root cause as `R2-BH3`: `ad21-preflight-and-handoff-2026-11-27.md:50-51` invokes unmodified `pre-adoption-verify.py` on paths excluded from `PREPARATION_PATHS` and stale `fixtures/planned-configuration.json`. |
 
@@ -248,7 +260,7 @@ validated by disposable rendering under `run-with-temp`; live `setup/` and
 remote writes, or GitHub admin mutations were performed.
 
 **2026-12-03 continuation local handoff:** The
-[refreshed read-only preflight and candidate evidence](../specs/spec-cicd/evidence/20/local-continuation-2026-12-03.md)
+[refreshed read-only preflight and candidate evidence](../../../../specs/spec-cicd/evidence/20/local-continuation-2026-12-03.md)
 records the current Builds v6.13.0 contract and fresh EventStore main, a
 local-only EventStore preparation commit, and the staged registration
 verified outside the live registry. The refreshed pre-adoption verifier
@@ -292,7 +304,7 @@ all verified local defects were patched (live `setup/` and `rendered/` remain
 clean; the refreshed Builds `v6.9.1`-validated candidate is held in
 `evidence/20/planned-registration.yml` with `releaseTimeoutMinutes: 60` and
 `nightlyTimeoutMinutes: 120`), 2 pre-existing `qualification.yml.j2` template
-issues were deferred to `deferred-work.md`, and locked verification passed on
+issues were deferred to `../../../deferred-work.md`, and locked verification passed on
 Python 3.12 and 3.14. Keep `status: 'in-progress'` (not `done`): Phase 1
 blockers (AD-21 maintainer provisioning, `.NET 10.0.402`/`net10.0` compatibility,
 EventStore `tools/scan.py` errors, `pre-adoption-verify.py` refresh), delivery

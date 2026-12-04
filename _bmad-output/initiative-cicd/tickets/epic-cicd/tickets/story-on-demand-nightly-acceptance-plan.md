@@ -1,13 +1,25 @@
 ---
 title: 'On-demand nightly acceptance'
-type: 'feature'
+type: "feature"
 created: '2026-11-18'
-status: 'done'
+status: "done"
 baseline_commit: '0b873999bc34f527a055a915328bde4b5d7d1428'
 route: 'dispatch'
 review_loop_iteration: 0
 context: []
+ticket: 291
+v6_key: "29-1"
+baseline_revision: "0b873999bc34f527a055a915328bde4b5d7d1428"
 ---
+
+## Migrated acceptance contract
+
+A read-only tool judges one nightly.yml run on main, scheduled or dispatched, and reports each module's own verdict, so stories accept a nightly outcome without waiting for 02:17 UTC (R13, R16; AD-18).
+
+Original v6 acceptance and handoff (story 29-1)
+
+Work in this repo: tools/nightly_acceptance.py (stdlib plus the caller's gh), its tests, test_nightly_workflow.py and docs/nightly.md. Generalize the checks of evidence/11/authenticate-scheduled-20261118.py without importing it. Read-only: no dispatch, rerun, mint or credential switch. Acceptance criteria: story 29-1 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18-on-demand-nightly/sprint-change-proposal-2026-11-18-on-demand-nightly.md).
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -133,7 +145,7 @@ Pass 1 (2026-11-18), layers: Blind Hunter (BH), Edge Case Hunter (EC), Verificat
 | BH9 | AC 8 coverage floor `> 500` is far below the 15,796 evaluated | low | A shrinking harvest stays green; asserting that every job is evaluated is a direct correction | patch |
 | BH10 | Rejection branches have no tests (ZIP members, unreadable ZIP, duplicate artifact name, registry/targets order) | medium | grep of `test_nightly_acceptance.py` finds none of these cases; a mutation removing them survives | patch |
 | BH11 | Mirrored constants and schema strings have no drift check | medium | same root cause as VG2 | patch (VG2) |
-| BH12 | `ENDPOINT` accepts `..` segments | false | every interpolated value is an int, a 40-hex SHA, a quoted path or a `Hexalith.`-prefixed name, so no caller can form a `..` segment; reads are GET only | reject |
+| BH12 | `ENDPOINT` accepts `../../../../specs/spec-cicd` segments | false | every interpolated value is an int, a 40-hex SHA, a quoted path or a `Hexalith.`-prefixed name, so no caller can form a `../../../../specs/spec-cicd` segment; reads are GET only | reject |
 | BH13 | Only the latest attempt can be judged; partial reruns give a misleading rejection | low | true, but it is fail-closed (exit 2); on-demand testing dispatches, never reruns (D1), and an `--attempt` option adds surface | reject |
 | BH14 | API version not pinned | false | an unpinned version can only drop or rename fields, which the exact checks turn into rejection or module failure, never a wrong pass; today's responses carry every field (AC 10 reproduces) | reject |
 | BH15 | Doc section omits `--receipt`, exit codes and `-I` | low | §4.4 says "Record the receipt" without the flag; one following sentence keeps §4.4 verbatim (AC 9) | patch |

@@ -350,7 +350,7 @@ Line references are to `ARCHITECTURE-SPINE.md` unless another file is named.
   - Hooks are a literal `uses: ./.github/actions/<name>`, and `uses:` can't be an expression (SPEC Constraints).
   - AD-10: `workflow_call` inputs are public API.
 - **Clash:**
-  - **Hook location.** `./` resolves against the workspace root. The sample's hook at `Samples/x/.github/actions/after-unit-tests` is where the guard looks, but the step can't find it there.
+  - **Hook location.** `../../../planning-artifacts/architecture/architecture-cicd-2026-11-07/reviews/` resolves against the workspace root. The sample's hook at `Samples/x/.github/actions/after-unit-tests` is where the guard looks, but the step can't find it there.
     - If story 2 moves the actions to Builds' root, the guard reports them missing.
     - Either way, CAP-15 never exercises a hook or `tests.exclude` routing.
   - **Input shape.** Story 2 shapes `expected-source` before the perimeter schema and the guard exist, and story 3's hand-dispatched tag publishes it.

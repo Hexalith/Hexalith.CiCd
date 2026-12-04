@@ -46,8 +46,8 @@ retain their original schema, defaults, reader and rendered caller bytes.
   qualification, promotion or eligibility. Private archives and historical profiles
   must retain their selected identities.
 
-See [the setup contract](../../../setup/README.md) for the actual supported fields
-and action parameter protocol, and [ordered adoption](../../../docs/ordered-module-adoption.md)
+See [the setup contract](../../../../setup/README.md) for the actual supported fields
+and action parameter protocol, and [ordered adoption](../../../../docs/ordered-module-adoption.md)
 for remaining product preparation and delivery blockers. Before each cutover,
 verify applicable live runner and environment protections, resource bounds,
 secret custody, elapsed workloads and fresh hosted success for the enabled

@@ -1,6 +1,6 @@
 # Rubric review, pass 2: ARCHITECTURE-SPINE.md (Hexalith.CiCd)
 
-- **Reviewed:** `../ARCHITECTURE-SPINE.md` (543 lines, AD-1..AD-21), against:
+- **Reviewed:** `../architecture-cicd-2026-11-07.md` (543 lines, AD-1..AD-21), against:
   - `../.memlog.md` and the pass-1 `review-rubric.md`;
   - `specs/spec-cicd/` (SPEC, its 5 companions, `stories.yaml`);
   - the brownfield code in `references/`. In Builds: `.github/workflows/*`, `Github/*`, `Props/`, `Hexalith.Build.props`, `package.json`, `commitlint.config.mjs`, `.github/dependabot.yml`, `Hexalith.Builds.slnx`, `Samples/`. In the modules: `.gitmodules`, instruction and release-config files, and their `uses: Hexalith/Hexalith.Builds/...` references;

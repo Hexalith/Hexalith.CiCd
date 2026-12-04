@@ -1,11 +1,13 @@
 ---
 title: 'Repair the existing Projects gates blocking catalog qualification'
-type: 'bugfix'
+type: "bugfix"
 created: '2026-11-16'
-status: 'in-progress'
+status: "in-progress"
 route: 'oneshot'
 review_loop_iteration: 0
+ticket: "bug-projects-g6-hosted-gate-repair"
 ---
+
 
 <frozen-after-approval reason="user requested fix of the retained exact hosted failures">
 

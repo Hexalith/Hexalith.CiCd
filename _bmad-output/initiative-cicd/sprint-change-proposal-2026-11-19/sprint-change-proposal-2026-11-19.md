@@ -1,28 +1,33 @@
+---
+type: "sprint-change-proposal"
+created: "2026-11-19"
+title: "Sprint change proposal for the CiCd technical audit"
+---
 # Sprint change proposal for the CiCd technical audit
 
 **19 November 2026 · Moderate scope · Product owner and CiCd developer handoff**
 
 The maintainer approved this proposal for implementation on 19 November 2026. Story 28-8 still requires a separate decision before historical evidence is deleted. [Approved revision](https://github.com/Hexalith/Hexalith.CiCd/commit/6b413de903926c52a355472f018d3ebcdbc8e144)
 
-Start with story 28-2. One failed Builds release lookup can interrupt repair for several modules that share the same tag. Next, verify the App key inventory and move the executable qualification inputs before narrowing validation. The existing migration sequence and fleet targets still apply. [Technical audit](https://chatgpt.com/space/page_b524c7bda89c8191b5cda7a8636012f9) · [Previous sprint decision](sprint-change-proposal-2026-11-18.md)
+Start with story 28-2. One failed Builds release lookup can interrupt repair for several modules that share the same tag. Next, verify the App key inventory and move the executable qualification inputs before narrowing validation. The existing migration sequence and fleet targets still apply. [Technical audit](https://chatgpt.com/space/page_b524c7bda89c8191b5cda7a8636012f9) · [Previous sprint decision](../sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md)
 
 ## Evidence at the refreshed baseline
 
-The audit examined CiCd `dda394a`. This review used main at `bb61c03795ba0f4a2b58a42c4c1b141871d16fcc`, which selects Builds `v6.4.2` at `8ad2c2285e2d0cec0a173882b3a3a926d555fe48`. All 18 direct checkouts were refreshed from their respective mains. The refresh advances the parent’s Builds reference to `70ce9cb3` and Tenants to `1806474a`. The renderer selects its runtime independently through `builds-version`. Five modules have registrations. The audit's 15 matching caller and configuration comparisons covered those five at the revisions sampled. The refreshed parent passed the locked render check. [Parent baseline](https://github.com/Hexalith/Hexalith.CiCd/commit/bb61c03795ba0f4a2b58a42c4c1b141871d16fcc) · [Registrations](../../setup)
+The audit examined CiCd `dda394a`. This review used main at `bb61c03795ba0f4a2b58a42c4c1b141871d16fcc`, which selects Builds `v6.4.2` at `8ad2c2285e2d0cec0a173882b3a3a926d555fe48`. All 18 direct checkouts were refreshed from their respective mains. The refresh advances the parent’s Builds reference to `70ce9cb3` and Tenants to `1806474a`. The renderer selects its runtime independently through `builds-version`. Five modules have registrations. The audit's 15 matching caller and configuration comparisons covered those five at the revisions sampled. The refreshed parent passed the locked render check. [Parent baseline](https://github.com/Hexalith/Hexalith.CiCd/commit/bb61c03795ba0f4a2b58a42c4c1b141871d16fcc) · [Registrations](../../../setup)
 
 | Audit finding | What the baseline establishes | Decision |
 |---|---|---|
 | 1. Builds verification | Six hosted deliveries recorded HTTP 403. In one, validation passed and four module deliveries failed. The cause of the refusal is unknown. | Strengthen 28-2 and measure requests per distinct tag. [Delivery run](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/44087897241) |
-| 2. Full validation on unrelated changes | In the 13–18 November sample, 57 of 109 completed pushes changed only prose, receipts or gitlinks. They used 938 runner-minutes, with a median of 17.9 minutes. A nightly reached its 30-minute delivery barrier without dispatching. | Gate 28-4 on the consumer migration in 28-3. Repeat the same measurements after rollout. [Timing method and sample](sprint-change-proposal-2026-11-18.md#1-issue-summary) |
+| 2. Full validation on unrelated changes | In the 13–18 November sample, 57 of 109 completed pushes changed only prose, receipts or gitlinks. They used 938 runner-minutes, with a median of 17.9 minutes. A nightly reached its 30-minute delivery barrier without dispatching. | Gate 28-4 on the consumer migration in 28-3. Repeat the same measurements after rollout. [Timing method and sample](../sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md#1-issue-summary) |
 | 3. App key review coverage | Seven parent workflow files select the environment. AD-7 previously named two. Hosted restrictions and effective grants require separate evidence. | Correct AD-7 and add 30-1 for source enforcement and hosted reconciliation. |
-| 4. Scan and bump coupling | Story 28-1 already fixed the maintenance fixture. The bump still runs unrelated suites and waits for scan. Story 29-1 already implemented a reader for both scan sources. | Keep 28-5 and 28-7. Qualify the producer against the existing reader and distinguish release, scan and module acceptance. [Scan reader](../../tools/nightly_acceptance.py) · [Hosted 28-1 result](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/44282863616) |
-| 5. Dispatch followed by GET 404 | Main contains the bounded GET retry. All three regression cases passed here, including exhausted retries and insufficient time. Each fixture records a single dispatch POST per target. | Close the checkout finding. Story 11 still needs its hosted acceptance on a qualifying run. Its two pre-fix receipts passed the shared checkpoint and Commons, and failed PolymorphicSerializations. [Fix](https://github.com/Hexalith/Hexalith.CiCd/commit/2696124842e84b00df871195f9bf7cfa3e3e992c) · [Pilot receipt](../specs/spec-cicd/evidence/11/pilot-checkpoint-receipt-44517757466.json) |
-| 6. Executables and raw evidence | Summing blob entries with `git ls-tree -r -l` at the refreshed parent gives 495,905,573 bytes under `_bmad-output/` out of 540,781,214 bytes overall. There are 236 entries above 256 KiB under that directory. A current test imports an evidence runner. | Migrate live consumers in 28-3, limit new growth in 28-6 and retain the separate maintainer decision for 28-8. [Live consumer](../../tools/tests/test_g6_host_ports.py) |
-| 7. Fresh-checkout validation | The root README describes worktrees. The scan guide calls the registry empty and names a four-language test. The current suite has a six-language detector case. | Add 30-2 with a clean Linux checkout as the acceptance environment. [Scan guide](../../docs/duplicate-scan.md) · [Detector suite](../../tools/tests/test_scan.py) |
+| 4. Scan and bump coupling | Story 28-1 already fixed the maintenance fixture. The bump still runs unrelated suites and waits for scan. Story 29-1 already implemented a reader for both scan sources. | Keep 28-5 and 28-7. Qualify the producer against the existing reader and distinguish release, scan and module acceptance. [Scan reader](../../../tools/nightly_acceptance.py) · [Hosted 28-1 result](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/44282863616) |
+| 5. Dispatch followed by GET 404 | Main contains the bounded GET retry. All three regression cases passed here, including exhausted retries and insufficient time. Each fixture records a single dispatch POST per target. | Close the checkout finding. Story 11 still needs its hosted acceptance on a qualifying run. Its two pre-fix receipts passed the shared checkpoint and Commons, and failed PolymorphicSerializations. [Fix](https://github.com/Hexalith/Hexalith.CiCd/commit/2696124842e84b00df871195f9bf7cfa3e3e992c) · [Pilot receipt](../../specs/spec-cicd/evidence/11/pilot-checkpoint-receipt-44517757466.json) |
+| 6. Executables and raw evidence | Summing blob entries with `git ls-tree -r -l` at the refreshed parent gives 495,905,573 bytes under `_bmad-output/` out of 540,781,214 bytes overall. There are 236 entries above 256 KiB under that directory. A current test imports an evidence runner. | Migrate live consumers in 28-3, limit new growth in 28-6 and retain the separate maintainer decision for 28-8. [Live consumer](../../../tools/tests/test_g6_host_ports.py) |
+| 7. Fresh-checkout validation | The root README describes worktrees. The scan guide calls the registry empty and names a four-language test. The current suite has a six-language detector case. | Add 30-2 with a clean Linux checkout as the acceptance environment. [Scan guide](../../../docs/duplicate-scan.md) · [Detector suite](../../../tools/tests/test_scan.py) |
 
 ## App key inventory
 
-The CiCd maintainer owns the standing delivery and nightly jobs in AD-7. The `projects-g6-catalog` option inside the existing delivery job also requests Projects Contents and Workflows write. Its separate review covers the fixed catalog profile until the Projects owner confirms its consumer has retired. The table identifies the five additional manual workflows and the roles responsible for confirming their continued use. Permissions are requested token scopes observed in source. [Owner routes](../../docs/contracts-prerequisites/owner-routes.md) · [Projects repair](../../docs/projects-ci-gates-repair.md)
+The CiCd maintainer owns the standing delivery and nightly jobs in AD-7. The `projects-g6-catalog` option inside the existing delivery job also requests Projects Contents and Workflows write. Its separate review covers the fixed catalog profile until the Projects owner confirms its consumer has retired. The table identifies the five additional manual workflows and the roles responsible for confirming their continued use. Permissions are requested token scopes observed in source. [Owner routes](../../../docs/contracts-prerequisites/owner-routes.md) · [Projects repair](../../../docs/projects-ci-gates-repair.md)
 
 | Workflow and job | Owner role and target | Requested App permissions | When to review retirement with the owner |
 |---|---|---|---|
@@ -36,7 +41,7 @@ These are review conditions. Owners must confirm retirement before a route is re
 
 ## Backlog edits and acceptance
 
-The original 28-series criteria still apply. These edits add the evidence needed to accept each change. [Story order](../specs/spec-cicd/stories.yaml) · [Validation classes](../specs/spec-cicd/enforcement.md#what-a-change-runs)
+The original 28-series criteria still apply. These edits add the evidence needed to accept each change. [Story order](../archive-v6/spec-cicd/stories.yaml) · [Validation classes](../../specs/spec-cicd/enforcement.md#what-a-change-runs)
 
 | Story | Previous coverage | Added acceptance |
 |---|---|---|
@@ -49,7 +54,7 @@ The original 28-series criteria still apply. These edits add the evidence needed
 | 30-1 | AD-7 covered the two standing workflows. | Enumerate every parent workflow referencing the environment **or** the key. Check the job, token step, repository selection and requested permissions, including each manual profile. Test an unknown workflow, a widened target and a widened permission. Reconcile the allowlist with read-only hosted evidence for deployment-branch policy, allowed branches and the App's selected repositories and effective grants. Record owner confirmations, discrepancies or access refusals. |
 | 30-2 | Local validation instructions were spread across runbooks. | Add a root quickstart with a reproducible `run-with-temp` setup, Python and pinned uv version, Builds tag acquisition, locked render check, one offline controller suite and prerequisites for online validation. Point the scan guide at `setup/` and `ScanTests.test_all_six_languages_use_actual_pinned_detector`. A fresh Linux checkout must reproduce the render and pass the offline suite using only that guide. Identify the npm registry, signature verification and PowerShell prerequisites for detector integration. |
 
-CAP-13 now says how a module is judged once scanning moves. The reader uses the nightly attempt's own artifact for historical runs with a scan job. After separation it selects the first eligible completed scan on main covering the dispatch commit. A missing or stale row leaves module acceptance unproven. AD-18 and the architecture diagram identify the independent producer. [Capability contract](../specs/spec-cicd/SPEC.md) · [Architecture decisions](architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md)
+CAP-13 now says how a module is judged once scanning moves. The reader uses the nightly attempt's own artifact for historical runs with a scan job. After separation it selects the first eligible completed scan on main covering the dispatch commit. A missing or stale row leaves module acceptance unproven. AD-18 and the architecture diagram identify the independent producer. [Capability contract](../tickets/epic-cicd/epic-cicd.md) · [Architecture decisions](../architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md)
 
 ## Implementation handoff
 
@@ -58,13 +63,13 @@ The product owner can fit these changes into the existing sprint. Reverting the 
 1. **CiCd developer and maintainer.** Begin 28-2 with the refusal and object-identity cases. Capture the current proof count before changing the controller. Start 30-1 and 30-2 independently while collecting hosted observations. Allow roughly 1–2 engineer-days for the proof work, one for the inventory and half a day for the quickstart.
 2. **CiCd developer.** Complete 28-3 before 28-4. Run 28-6 independently once the live inputs are identified. The audit estimates 1–3 engineer-days for relocation and 3–4 for scoped validation and evidence checks. The principal risk is a wrongly skipped input. Keep the immutable bootstrap's verdict shape and exercise the full fallback.
 3. **Release maintainer and CiCd developer.** Qualify 28-5 and 28-7 over the next eligible bump and daily scan. Allow 3–6 engineer-days for the split and qualification work, plus hosted observation. The existing pilot checkpoint and module adoption prerequisites retain their own receipts and owners.
-4. **Maintainer.** Record proof requests per tag, runner-minutes by change class, nightly barrier waits and weekly evidence growth. For adopted modules, use the last-200-run method, reporting the window, sample size, main CI success and standard-module p90 against 95% and 10 minutes. Story 27-2 owns the eventual fleet-wide measurement. [Baseline and targets](../specs/spec-cicd/baseline-and-targets.md)
+4. **Maintainer.** Record proof requests per tag, runner-minutes by change class, nightly barrier waits and weekly evidence growth. For adopted modules, use the last-200-run method, reporting the window, sample size, main CI success and standard-module p90 against 95% and 10 minutes. Story 27-2 owns the eventual fleet-wide measurement. [Baseline and targets](../tickets/epic-cicd/baseline-and-targets.md)
 
 The planning handoff covers all seven findings. Runtime implementation, the hosted App settings readback, a post-fix pilot receipt, online supply-chain checks and the fleet measurements are follow-up evidence. Story 28-8 retains its own decision point.
 
 ## 30-2 clean-checkout qualification — 22 November 2026
 
-**Result:** the [root quickstart](../../README.md#linux-maintainer-quickstart)
+**Result:** the [root quickstart](../../../README.md#linux-maintainer-quickstart)
 passed on Linux x86_64: uv 0.13.7 installed managed Python 3.12.16, the locked
 render comparison passed, and all 39 dependency-free controller tests passed
 with `uv --offline`. Both executable README blocks ran unchanged with initial
@@ -119,7 +124,7 @@ Builds tag objects are lightweight tags, so the tag object and commit IDs match:
 | `v5.1.0` (global-suite fixture) | `9ebc31f606bc02f8a0ec2f1ec344127e2468c6b4` | `397a855c1acb779f1631835444c3b750ffd72f72` |
 
 **Observed online detector result:** the exact focused command in the
-[scan guide](../../docs/duplicate-scan.md) passed (one test, six formats) using
+[scan guide](../../../docs/duplicate-scan.md) passed (one test, six formats) using
 uv 0.13.7, Python 3.12.16, Node 24.22.1, npm 11.19.1 and PowerShell 7.6.2.
 Its normal isolated install, mandatory `npm audit signatures` and pinned jscpd
 5.4.3/TypeScript 6.0.3 checks succeeded. Substantial copied examples were
@@ -138,7 +143,7 @@ and release/archive connectivity, and the existing read-only `GITHUB_TOKEN` or
 `GH_TOKEN` for release/bootstrap proofs and online auditing as applicable.
 The local offline pass and the focused detector pass do not waive any failed,
 refused or unexecuted online gate. The earlier dated audit observations above
-remain historical; current scope is the live [`setup/` tree](../../setup/).
+remain historical; current scope is the live [`setup/` tree](../../../setup/).
 
 Independent repetition of the documented commands also passed: clean bootstrap
 (39 offline tests), log SHA-256

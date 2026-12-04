@@ -6,7 +6,7 @@ severity: low
 reason: The replaced inline dotnet job ran the project explicitly. AD-13 now classifies it as integration (hosted run 42622137434 lists it under "integration"), and this story's intent forbids stage 4 execution. Its only ungated test, ToolAssembliesHaveIndependentEntryPoints, is unrun meanwhile; live tests skip without LiveGate. Story 2-5 implements integration execution and should confirm this project runs there.
 status: done 2026-11-23
 archived: 2026-11-23
-resolution: Builds main push `5ec1779040606be89306129a7d2b245258c9acd2` ran `builds-ci.yml` and its local reusable `ci.yml`. Stage 4 ran Hexalith.Builds.Tooling.IntegrationTests after the unit tests and environment setup in the same job. Its ungated `ToolAssembliesHaveIndependentEntryPoints` passed and 12 opt-in live cases skipped. The run completed successfully. [Story 2-5](../specs/spec-cicd/stories/2-5-stage-4-environment-setup-and-hook-points.md) · [CI 42661065183, job 129312688454](https://github.com/Hexalith/Hexalith.Builds/actions/runs/42661065183/job/129312688454)
+resolution: Builds main push `5ec1779040606be89306129a7d2b245258c9acd2` ran `builds-ci.yml` and its local reusable `ci.yml`. Stage 4 ran Hexalith.Builds.Tooling.IntegrationTests after the unit tests and environment setup in the same job. Its ungated `ToolAssembliesHaveIndependentEntryPoints` passed and 12 opt-in live cases skipped. The run completed successfully. [Story 2-5](tickets/epic-cicd/tickets/story-stage-4-environment-setup-and-hook-points-plan.md) · [CI 42661065183, job 129312688454](https://github.com/Hexalith/Hexalith.Builds/actions/runs/42661065183/job/129312688454)
 
 ### DW-5: Builds releases also stop exercising Hexalith.Builds.Tooling.IntegrationTests until stage 4 runs integration projects.
 origin: spec-deferred 6b2e087c4a3b
@@ -46,7 +46,7 @@ severity: medium
 reason: Read-only maintainer GET user/installations/179966090/repositories returned HTTP 403 with request identity and response digest retained in evidence/30-1/hosted-readback-20261122.json. Installation grants and the environment client-ID binding were readable; neither proves the full selected-repository set. A reader authorized for installation repository enumeration is needed. Preserve story 11's accepted open Hexalith.Docs exception.
 status: done 2026-11-22
 archived: 2026-11-23
-resolution: Story 30-3 verified `repository_selection: all` on the active installation and records the approved AD-7 change. The historical selected-list refusal and story 11's earlier Hexalith.Docs exception remain in their receipts. [Story 30-3](../specs/spec-cicd/stories/30-3-reconcile-organization-wide-cicd-app-access.md)
+resolution: Story 30-3 verified `repository_selection: all` on the active installation and records the approved AD-7 change. The historical selected-list refusal and story 11's earlier Hexalith.Docs exception remain in their receipts. [Story 30-3](tickets/epic-cicd/tickets/story-reconcile-organization-wide-cicd-app-access-plan.md)
 
 ### DW-41: The relocated EventStore verifier suite is not discovered by the CiCd tool-suite gate.
 origin: spec-deferred 20f3d4904c68

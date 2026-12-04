@@ -1,10 +1,10 @@
 ---
 title: 'Delivery: the single write path into modules'
-type: feature
+type: "feature"
 created: '2026-11-14'
-status: done
+status: "done"
 baseline_commit: 58341fa67826946b5e09538c74c61547aca7583d
-baseline_revision: 6d229cab21a30887722e1e1ed58088bb134daad7
+baseline_revision: "6d229cab21a30887722e1e1ed58088bb134daad7"
 review_loop_iteration: 1
 followup_review_recommended: false
 context:
@@ -12,7 +12,18 @@ context:
   - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
 warnings: [oversized]
 deferred: []
+ticket: 7
+v6_key: "7"
 ---
+
+## Migrated acceptance contract
+
+Add the deliver job to deliver.yml, in environment cicd-app: after validation it runs the App per-module checks, advances each passing module's delivered/<Repo> ref only forward, then re-applies the render at every existing ref with Builds' library, even when the global checks fail, and pushes one build(cicd) commit with an App token when there is a diff, on push, hourly at minute 47, and by hand (R4, R6, R8; AD-6, AD-7). Runs on main are never cancelled, each run uploads delivery.json, a skipped module keeps its previous ref and is reported, and the 26-hour nightly freshness check applies only once nightly.yml has run.
+
+Original v6 acceptance and handoff (story 7)
+
+Work in this repo. The App key stays in cicd-app and never enters a module, Builds, or an agent session; the deliver job runs only stdlib Python, git, and SHA-pinned actions (AD-7). Delivery starts only once builds-version ships the perimeter schema and library.
+
 
 <intent-contract>
 
@@ -80,7 +91,7 @@ deferred: []
 
 **Review-1 fixes (in place on the committed implementation; bootstrap pin `03d130f82366dec8ed70a21a14177ae55ea09ca1` unchanged — no fix touches `tools/delivery_bootstrap.py`):**
 
-- [x] `tools/delivery_runtime.py` (G1) — `API.get` rejects `.`/`..` *segments* of the pre-query path instead of any `..` substring, so the Builds `compare/<sha>...<sha>` request is accepted and `/repos/Hexalith/x/../y` still refused.
+- [x] `tools/delivery_runtime.py` (G1) — `API.get` rejects `../../../../specs/spec-cicd/stories`/`../../../../specs/spec-cicd` *segments* of the pre-query path instead of any `../../../../specs/spec-cicd` substring, so the Builds `compare/<sha>...<sha>` request is accepted and `/repos/Hexalith/x/../y` still refused.
 - [x] `tools/tests/delivery_support.py` (G1, G11) — replace the fixture `API` class that overrides `get`/`pages` with a fake urllib opener behind the real `rt.API`: serve the same fixture JSON by path and query (paginated `total_count` wrappers, Dependabot absence as HTTP 404, `fail_app` as HTTP 403, `config["api"]` overrides as status/body), and record each request with its `Authorization` header. Every controller and workflow test then crosses the real path guard, JSON limits and pagination.
 - [x] `tools/tests/delivery_support.py` (G12) — set `uploadpack.allowFilter=true` and `uploadpack.allowAnySHA1InWant=true` on every fixture bare remote so `--filter=blob:none` is honored; assert in one controller test that a module acquisition is really partial before apply.
 - [x] `tools/deliver.py`, `tools/tests/test_delivery_runtime.py`, `setup/README.md:234-235` (G2) — remove the repository-run fallback in `nightly`: a missing workflow is `not-activated`. Update the nightly unit test and README wording.
@@ -231,7 +242,7 @@ edge-case matrix remains covered by executed bootstrap/runtime/controller/workfl
 scenarios, including real remote refs/trees and uploaded report bytes.
 
 Exact commands, output and G1–G12 coverage are saved in the local
-[verification log](../evidence/7/review-1-local-verification.log).
+[verification log](../../../../specs/spec-cicd/evidence/7/review-1-local-verification.log).
 Online release/bootstrap-content/zizmor checks and hosted requalification were
 not run because implementation step 3 prohibits remote operations. Existing
 hosted qualification is preserved. Render/validate were not repeated on Python
@@ -281,8 +292,8 @@ The isolated `python3 -I -S -B` controller import, local actionlint and whitespa
 checks passed. Every child process finished and run-with-temp removed its private
 scratch directory. No remote operation occurred.
 
-The final [verification output](../evidence/7/final-local-verification.log) and
-[targeted patch checks](../evidence/7/review-1-followup-local-verification.log)
+The final [verification output](../../../../specs/spec-cicd/evidence/7/final-local-verification.log) and
+[targeted patch checks](../../../../specs/spec-cicd/evidence/7/review-1-followup-local-verification.log)
 are saved locally. Live online gates and hosted requalification remain unrun;
 the earlier hosted evidence is unchanged. The earlier Python 3.12 regression
 wheel limitation remains applicable only to render/validate, whose final runner

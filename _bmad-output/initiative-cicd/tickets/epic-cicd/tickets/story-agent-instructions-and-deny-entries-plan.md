@@ -1,15 +1,27 @@
 ---
 title: 'Agent instructions and deny entries'
-type: 'chore'
+type: "chore"
 created: '2026-11-15'
-status: 'done'
+status: "done"
 baseline_commit: '46532c7d9647f2bc2e852c935ab0857c83931ed0'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/specs/spec-cicd/enforcement.md'
   - '{project-root}/_bmad-output/specs/spec-cicd/gate-classification.md'
+ticket: 102
+v6_key: "10-2"
+baseline_revision: "46532c7d9647f2bc2e852c935ab0857c83931ed0"
 ---
+
+## Migrated acceptance contract
+
+Write the CI/CD-ownership block text and the .claude/settings.json deny-entry list in this repo's templates (run check.py before pushing, no YAML-asserting tests, no skip markers, fresh-main product branches and a the qualified prohibition of using Update branch to import owned CI/CD changes, with product-only reapplication from current main), make AI.Tools' shared guide link to the block and drop the release-on-merge line, and add the gate rule to this repo's AGENTS.md (R11; enforcement.md, gate-classification.md).
+
+Original v6 acceptance and handoff (story 10-2)
+
+AI.Tools' guide: module-agent token. Templates and AGENTS.md: this repo.
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -122,7 +134,7 @@ and classified separately before grouping:
 | B3 | low | The guide includes package publishing in its push/PR CI bullet, while `tools/render.py` emits publishing in the release caller and separately documents nightly release orchestration. This is a wording defect, not changed workflow behavior. Defer the instruction-file correction. |
 | B4 | low | The canonical block does not enumerate the perimeter's forbidden release/commitlint config, package entries, hook lines, response files and `bmad-testarch-ci` paths. The unchanged guard rejects/reconciles them, but a fuller instruction list would avoid rediscovery. Defer the generated agent-context documentation follow-up. |
 | B5 | low | Other policy clauses are present and were checked against the approved intent; only the matrix's Update branch state has a separate semantic assertion. Additional clause-by-clause text assertions would guard hypothetical future edits rather than a current wrong output. Reject this unlikely everyday regression proposal because it adds duplicated text checks rather than a direct correction. |
-| B6 | false | Tagged Builds already qualifies missing positive partial files and the same `/permissions/deny` pointer. The parent additionally exercised missing file, missing `permissions` and missing `deny` with four required values: all were created correctly and foreign values survived. See `../evidence/10-2/review-dependency-probe.json`. The enabled-policy fixture separately verifies multi-value insertion and deduplication. |
+| B6 | false | Tagged Builds already qualifies missing positive partial files and the same `/permissions/deny` pointer. The parent additionally exercised missing file, missing `permissions` and missing `deny` with four required values: all were created correctly and foreign values survived. See `../../../../specs/spec-cicd/evidence/10-2/review-dependency-probe.json`. The enabled-policy fixture separately verifies multi-value insertion and deduplication. |
 | B7 | high | Reproduced on unchanged Builds `v5.2.2`: `_marker()` replaces the entire file for unbalanced or duplicate markers, removing foreign prefix/suffix. Tagged tests explicitly assert that behavior. Defer this pre-existing dependency issue; it needs resolution before relying on preservation for malformed pilot input. No production module was adopted here. |
 | B8 | low | The guide and template currently agree on ownership, required checks, credential refusals and nightly release behavior; static verification records the guide blob/link and review checked their content. A cross-repository semantic drift test is a future safeguard with no current mismatch. Reject the unlikely everyday regression proposal because it adds a separate text-comparison mechanism. |
 
@@ -140,7 +152,7 @@ Claude's current file rules match `Edit(path)` for writes; `Write(path)` is acce
 - Wrapped `tools/render.py --check` and existing validation suite — no production registry or rendered drift.
 - Check guide link target, preserved CRLF and root instructions; validate the exact AI.Tools commit message with its pinned commitlint before any push.
 
-Implementation evidence is saved in `../evidence/10-2/`:
+Implementation evidence is saved in `../../../../specs/spec-cicd/evidence/10-2/`:
 
 - `render-python312.log`: all 32 renderer tests passed on Python 3.12 in 27.738s.
 - `render-python314.log`: all 32 renderer tests passed on Python 3.14 in 28.868s.
@@ -217,8 +229,8 @@ this story's historical frozen contract. GitHub accepted both meaningful Update
 branch operations with the same restricted credential and imported the real
 delivered owned trees. Fresh-main product pushes also succeeded after normal
 shared checks; both probe PRs closed without merging and all probe refs were
-removed. [Story 11's exact proof](../evidence/11/post-delivery-update-branch.json)
-and [cleanup](../evidence/11/product-probe-cleanup.json) retain revisions and
+removed. [Story 11's exact proof](../../../../specs/spec-cicd/evidence/11/post-delivery-update-branch.json)
+and [cleanup](../../../../specs/spec-cicd/evidence/11/product-probe-cleanup.json) retain revisions and
 server responses.
 
 The factual canonical policy now prohibits using Update branch to import owned
@@ -234,12 +246,12 @@ Codacy passed on both server merge heads, but the mandatory commit-format guard
 rejected their service-generated `Merge branch 'main' ...` subjects with
 `subject-empty` and `type-empty`. Product build/test stages did not run on those
 probe merges. This is an observed operation/input result, not a token refusal or
-product-code regression. [Exact messages and failed-job logs](../evidence/11/post-update-pr-failure-evidence.json)
+product-code regression. [Exact messages and failed-job logs](../../../../specs/spec-cicd/evidence/11/post-update-pr-failure-evidence.json)
 are retained; the strict guard, closed PRs and cleaned refs remain unchanged.
 
 The qualified scoped rule is now published in CiCd commit
 `3427f041c5f686c460c1fa027cf6f835791209c1` and actually redelivered by successful
 run `43869480499`; both resulting module trees and final-main CI are verified.
-See [authenticated policy redelivery](../evidence/11/authenticated-policy-redelivery.json)
-and [final CI proof](../evidence/11/final-main-ci-proof.json). Story 11 remains
+See [authenticated policy redelivery](../../../../specs/spec-cicd/evidence/11/authenticated-policy-redelivery.json)
+and [final CI proof](../../../../specs/spec-cicd/evidence/11/final-main-ci-proof.json). Story 11 remains
 in progress solely for its genuine scheduled-night checkpoint.

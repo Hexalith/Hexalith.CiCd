@@ -1,9 +1,9 @@
 ---
 title: "Rename Builds' own workflows"
-type: chore
+type: "chore"
 created: '2026-11-09'
-status: done
-baseline_revision: '8897a7ceae20498fa40d6c1ea50642cef93afb9c'
+status: "done"
+baseline_revision: "8897a7ceae20498fa40d6c1ea50642cef93afb9c"
 implementation_baseline_revision: '25de7a74d14d099faf7baea5da0cbb0b40264592'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -13,7 +13,18 @@ deferred: []
 implementation_repository: references/Hexalith.Builds
 existing_delivery_commit: '25de7a74d14d099faf7baea5da0cbb0b40264592'
 existing_delivery_parent: 'c32bd2a14b97c617b220505b498d2effe627a03d'
+ticket: 2
+v6_key: "2-1"
 ---
+
+## Migrated acceptance contract
+
+Rename Builds' own ci.yml and build-release.yml to builds-ci.yml and builds-release.yml (AD-19, AD-20): repoint their hard-coded identities, including the green-CI check, delete the tests that assert their text and repoint the rest, drop the dependency-review call, delete eventstore-maintenance-publisher.yml, and exclude the frozen paths from Builds' dependabot.yml. Builds' CI stays green and its NuGet publishing keeps working through story 1's policy on builds-release.yml (R15).
+
+Original v6 acceptance and handoff (story 2-1)
+
+Work in references/Hexalith.Builds; commit and push there. Frozen files stay unchanged except tests (AD-20), including the composites modules call directly: initialize-dotnet, initialize-build, create-release, and verify.
+
 
 <intent-contract>
 
@@ -40,7 +51,7 @@ Paths below are relative to Builds unless prefixed by the spec folder.
 - `.github/dependabot.yml`: root-only Actions scan; six frozen workflow exclusions; no `/Github/*` scanning. Keep npm/NuGet schedules.
 - `Github/{commitlint,prepare-module-build,publish-containers}/tests` and affected `Tools/test-*` suites: own-workflow text assertions removed; behavioral tests and domain-workflow fixtures retained.
 - `Hexalith.Builds.slnx`, `README.md`, three current dispatch references in `docs/`: already repointed. Historical packets and module/Projects identities remain unchanged.
-- `_bmad-output/implementation-artifacts/spec-2-1-rename-builds-own-workflows.md` in CiCd: historical implementation, review and local-test evidence; not the write-back target. Story 1 in this spec folder records satisfied preconditions and the new nuget.org policy.
+- `_bmad-output/initiative-cicd/archive-v6/implementation-artifacts/spec-2-1-rename-builds-own-workflows.md` in CiCd: historical implementation, review and local-test evidence; not the write-back target. Story 1 in this spec folder records satisfied preconditions and the new nuget.org policy.
 - Hosted push CI `42586447275` and release `42589089105`: both successful at the existing delivery commit, with renamed workflow paths confirmed through the run API. Local HEAD equals fetched `origin/main`.
 
 ## Tasks & Acceptance
@@ -111,3 +122,7 @@ Status: done.
 - Review: no patches, no deferred work; two diagnostic limitations rejected for the reasons in the triage log. The four automated review layers saw an empty current-run diff, so they provide no fresh code review of the historical delivery. The two investigation agents and parent inspected that delivery separately.
 - Patched entry counts: high 0, medium 0, low 0. Follow-up review recommended: false.
 - Residual observations: passing container tests emit Python 3.14 mocked-HTTP cleanup warnings. Immutable releases remain a later-story precondition; this run did not dispatch publication.
+
+## Prior builds
+
+- [spec-2-1-rename-builds-own-workflows.md](../../../archive-v6/implementation-artifacts/spec-2-1-rename-builds-own-workflows.md) (original status `done`). The unchanged record preserves prior criteria, implementation and review history.

@@ -1,12 +1,12 @@
 ---
 title: 'Perimeter contract and library in Builds'
-type: 'feature'
+type: "feature"
 created: '2026-11-12'
-status: 'done'
+status: "done"
 story_id: '4-1'
 review_loop_iteration: 0
 followup_review_recommended: false
-baseline_revision: 811b04fa570bf575d1cb42f8b661ea6c05c25f61
+baseline_revision: "811b04fa570bf575d1cb42f8b661ea6c05c25f61"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: 3238aa2742dd69ec75144a6f523fd1f86c3f3174
 implementation_integration_revision: 3c2f5944aaa28dc7854a00a8a9df171aa810b0c7
@@ -20,7 +20,18 @@ context:
   - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
 warnings: [oversized]
 deferred: ["RB9: verify older Git attribute-source capability (medium, unverified)"]
+ticket: 41
+v6_key: "4-1"
 ---
+
+## Migrated acceptance contract
+
+Add schemas/hexalith.perimeter.v1.json, its stdlib loader, and the one perimeter library that the guard, restore and delivery share, covering every AD-4 entry kind, with fixtures in builds-ci.yml (R4, R8; AD-4). Ship them in a hand-dispatched Builds release and move this repo's builds-version to that tag.
+
+Original v6 acceptance and handoff (story 4-1)
+
+Work in references/Hexalith.Builds; commit and push there. The library reads paths from git and writes only to the index (AD-4). The release is dispatched from an interactive CiCd session (R15).
+
 
 <intent-contract>
 
@@ -76,7 +87,7 @@ All implementation paths below are relative to `references/Hexalith.Builds` unle
 - [x] `.github/workflows/builds-ci.yml`, `Tools/ci/README.md`, `Samples/Hexalith.Sample/README.md` -- clarify the existing Python step name to cover both document contracts, document the API/fixtures and correct sample schema ownership -- run through existing discovery with no new job; leave story 5-1 enforcement inactive.
 - [x] `docs/cicd-4-1-perimeter-contract-and-library-results.md` -- record validation, full source/integration revisions and hosted exact-source CI evidence; validate the actual releasable implementation commit with pinned commitlint, commit and push in Builds -- ship the additive contract as a `feat` minor, retaining existing API/frozen files.
 - [x] `.github/workflows/builds-release.yml`, `docs/cicd-4-1-perimeter-contract-and-library-results.md` -- from a later interactive CiCd session, freshly verify release prerequisites, dispatch on main, correlate exact source/run/outcome/original artifact and verify acceptable publication -- complete the release operationally without changing the workflow or dispatching unattended. A non-bootstrap `ready` outcome waits for nightly publish-ready.
-- [x] `CiCd:builds-version`, `CiCd:_bmad-output/specs/spec-cicd/stories/4-1-perimeter-contract-and-library-in-builds.md` -- after published immutable bot release/tag/source/ancestry verification, write the actual tag plus LF and record release evidence; stage with the pushed Builds gitlink -- unlock later render/delivery work without bumping any module now. Re-render and commit rendered changes together if such outputs exist by implementation time (AD-5).
+- [x] `CiCd:builds-version`, `CiCd:_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-perimeter-contract-and-library-in-builds-plan.md` -- after published immutable bot release/tag/source/ancestry verification, write the actual tag plus LF and record release evidence; stage with the pushed Builds gitlink -- unlock later render/delivery work without bumping any module now. Re-render and commit rendered changes together if such outputs exist by implementation time (AD-5).
 
 
 **Acceptance Criteria:**
@@ -165,11 +176,11 @@ Follow-up `[medium]` `[patch]` RB11: a 519-pattern/591-path differential check f
 
 Final resumed matching validation reports zero mismatches for all 519 patterns across 591 paths. Both final locked focused environments pass 58 tests, including all 129 schema/loader cases. Authenticated lint retains exactly 10 frozen findings and no new finding; committed-object public API validation passes against v5.0.1 with 2,579 entries and no removal. Exact message `fix(cicd): preserve Git perimeter matching semantics` passed pinned commitlint 21.2.4 with zero problems/warnings. Builds commit `9ebc31f606bc02f8a0ec2f1ec344127e2468c6b4` is pushed to origin/main, with no ruleset bypass warning. Local full suites and exact-source hosted CI run 43322385361 remain in progress at this record; no release dispatch or builds-version change has occurred.
 
-Local retained-suite terminal evidence: the initial two full processes passed 13/14 groups, having imported the bracket matcher before its final correction. Targeted reruns of the sole affected library group on committed `9ebc31f606bc02f8a0ec2f1ec344127e2468c6b4` passed all 354 tests on both interpreters. The other 13 groups passed unchanged; combined coverage includes every retained group. This does not describe either initial full command as successful. Exact-source hosted CI executes the complete suites independently. Details: [retained Python groups](../evidence/4-1/verification-9ebc31f606bc/retained-python-groups.json).
+Local retained-suite terminal evidence: the initial two full processes passed 13/14 groups, having imported the bracket matcher before its final correction. Targeted reruns of the sole affected library group on committed `9ebc31f606bc02f8a0ec2f1ec344127e2468c6b4` passed all 354 tests on both interpreters. The other 13 groups passed unchanged; combined coverage includes every retained group. This does not describe either initial full command as successful. Exact-source hosted CI executes the complete suites independently. Details: [retained Python groups](../../../../specs/spec-cicd/evidence/4-1/verification-9ebc31f606bc/retained-python-groups.json).
 
 Concurrent CiCd advance observed during verification: another workspace operation created merge `49834a984056db7f1439230bb653a50e5e6381b5` and submodule synchronization `9c3ff38a0580c68b325271c02c8aaab9b7382936`. The difference from original baseline `811b04fa570bf575d1cb42f8b661ea6c05c25f61` changes only seven root gitlinks, including the already-pushed Builds source. This invocation preserves those commits, records current head separately, and has not committed or pushed CiCd. The accepted `builds-version` remains v5.0.1.
 
-Hosted final-source CI [43322385361](https://github.com/Hexalith/Hexalith.Builds/actions/runs/43322385361) passed all seven jobs at `9ebc31f606bc02f8a0ec2f1ec344127e2468c6b4`. Both hosted Python logs independently confirm every new perimeter control and 14/14 retained groups. [Fresh preflight](../evidence/4-1/preflight-20261112T230254Z/preflight.md) passed all 39 checks at 23:04 UTC. Exactly one interactive dispatch produced [release run 43325614833](https://github.com/Hexalith/Hexalith.Builds/actions/runs/43325614833), attempt 1, at that same full source. Original dispatch/request correlation is retained in the adjacent release evidence directory. The run is in progress; no publication or new version acceptance is claimed yet.
+Hosted final-source CI [43322385361](https://github.com/Hexalith/Hexalith.Builds/actions/runs/43322385361) passed all seven jobs at `9ebc31f606bc02f8a0ec2f1ec344127e2468c6b4`. Both hosted Python logs independently confirm every new perimeter control and 14/14 retained groups. [Fresh preflight](../../../../specs/spec-cicd/evidence/4-1/preflight-20261112T230254Z/preflight.md) passed all 39 checks at 23:04 UTC. Exactly one interactive dispatch produced [release run 43325614833](https://github.com/Hexalith/Hexalith.Builds/actions/runs/43325614833), attempt 1, at that same full source. Original dispatch/request correlation is retained in the adjacent release evidence directory. The run is in progress; no publication or new version acceptance is claimed yet.
 
 ## Design Notes
 
@@ -256,9 +267,9 @@ verification/preflight/release evidence are staged in CiCd. This invocation
 created no CiCd commit or push; the independently observed concurrent
 submodule synchronization remains preserved.
 
-Evidence: [verification](../evidence/4-1/verification-9ebc31f606bc/ci-verification.json),
-[fresh preflight](../evidence/4-1/preflight-20261112T230254Z/preflight.md),
-[publication and adoption](../evidence/4-1/release-20261112T230411Z/publication.md).
+Evidence: [verification](../../../../specs/spec-cicd/evidence/4-1/verification-9ebc31f606bc/ci-verification.json),
+[fresh preflight](../../../../specs/spec-cicd/evidence/4-1/preflight-20261112T230254Z/preflight.md),
+[publication and adoption](../../../../specs/spec-cicd/evidence/4-1/release-20261112T230411Z/publication.md).
 
 ### Historical planning result
 

@@ -1,9 +1,9 @@
 ---
 title: 'Fail-fast CI: build and unit tests'
-type: feature
+type: "feature"
 created: '2026-11-09'
-status: done
-baseline_revision: 4e052874ad70b4edceb1b789439dd45c08d87907
+status: "done"
+baseline_revision: "4e052874ad70b4edceb1b789439dd45c08d87907"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: b5eb25c630b58322fa13f1c5e384b9909b66099b
 review_loop_iteration: 0
@@ -58,7 +58,18 @@ deferred:
     location: >-
       .github/workflows/ci.yml:54
     severity: medium (unverified)
+ticket: 5
+v6_key: "2-4"
 ---
+
+## Migrated acceptance contract
+
+Write the reusable ci.yml through stage 3: a Release package-mode build without audit, then the shared test classifier and unit tests project by project, stopping at the first failing project, run by builds-ci.yml against Builds itself (R1, R2; AD-9, AD-12, AD-13). The classifier and build flags are scripts that check.py (story 6) reuses.
+
+Original v6 acceptance and handoff (story 2-4)
+
+Work in references/Hexalith.Builds; commit and push there. Frozen files stay unchanged except tests (AD-20), including the composites modules call directly: initialize-dotnet, initialize-build, create-release, and verify. Verify $/ first and apply the AD-9 fallback if it fails (spine Deferred). For a module with a solution, have ci.yml initialize Builds and the listed direct submodules at their recorded commits and output the validated list. Stage 1, the guard, arrives in 5-1; keep its slot first in the job.
+
 
 <intent-contract>
 

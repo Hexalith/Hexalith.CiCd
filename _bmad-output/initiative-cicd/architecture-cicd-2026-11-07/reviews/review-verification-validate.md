@@ -1,6 +1,6 @@
 # Review (validate gate): verification of the final Hexalith.CiCd spine
 
-- **Spine:** `../ARCHITECTURE-SPINE.md` (status final, updated 2026-11-08, AD-1..AD-21)
+- **Spine:** `../architecture-cicd-2026-11-07.md` (status final, updated 2026-11-08, AD-1..AD-21)
 - **Memlog:** `../.memlog.md` (through line 109)
 - **Earlier passes:** `review-verification.md`, `review-verification-pass2.md`, `review-verification-pass3.md`. Items they raised that still hold in the current text are marked **previously raised, still open**.
 - **Lens:** was every committed decision checked against the web, the existing project or the live platform, rather than asserted from training data? This covers versions, whether each named technology still exists and fits, and the platform behaviour the ADs depend on.
@@ -201,7 +201,7 @@ Every Stack pin is current, exists and fits as of 2026-11-08, and the core platf
   - **Evidence:**
     - All 16 .NET repos pin 10.0.403 with `latestPatch`, and Memories uses `latestFeature`.
     - setup-dotnet v6.1.0 "take[s] the highest SDK the policy allows" (README:358). So CI moves to 10.0.404 on Patch Tuesday, 2026-11-10, with no commit.
-    - `specs/spec-cicd/module-inventory.md:93` still says the pins are "split between 10.0.401, .402, and .403".
+    - `initiative-cicd/tickets/epic-cicd/module-inventory.md:93` still says the pins are "split between 10.0.401, .402, and .403".
   - **Fix:** in the Stack, change to "`global.json` resolves the SDK (`rollForward` `latestPatch`: highest 10.0.4xx patch)". Raise the inventory line upstream.
 
 ---

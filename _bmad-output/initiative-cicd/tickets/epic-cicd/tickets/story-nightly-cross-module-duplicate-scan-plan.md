@@ -1,9 +1,9 @@
 ---
 title: 'Nightly cross-module duplicate scan'
-type: 'feature'
+type: "feature"
 created: '2026-11-15'
-status: 'done'
-baseline_revision: '23e1c39cf387151467cac4636267c780098a388d'
+status: "done"
+baseline_revision: "23e1c39cf387151467cac4636267c780098a388d"
 baseline_commit: 'cd20395ca6e2886c5d936c7ecc608f359277caa0'
 review_loop_iteration: 3
 followup_review_recommended: false
@@ -21,7 +21,14 @@ deferred:
     location: >-
       tools/scan.py:findings
     severity: high (unverified)
+ticket: 9
+v6_key: "9"
 ---
+
+## Migrated acceptance contract
+
+Add the scan to nightly.yml after publish-ready: it reads each module's live main with this repo's committed jscpd config and fails, naming the code, when a fragment appears in the custom actions or called scripts of two or more modules, without blocking the bump (R9, enforcement.md). Tune the threshold, including the early noise from Memories' and Tenants' Python tooling.
+
 
 <intent-contract>
 
@@ -97,7 +104,7 @@ deferred:
 
 - Design Notes now carry the **Discovery coverage model**. Recognized calls refine resolution only; literal references to tracked scripts are included from every candidate base, whatever consumes them; unmodeled indirection fails.
 - The Tasks checklist is unchecked, and its discovery, test and docs lines reference the model.
-- Code was reverted in the working tree to `93e3d33b6436d9e8f215a7556b0beb0368107b56` for re-derivation. Three paths were not reverted: this spec, the orchestrator-owned `_bmad-output/implementation-artifacts/deferred-work.md` and the evidence artifact `story-9-detector-investigation.md`.
+- Code was reverted in the working tree to `93e3d33b6436d9e8f215a7556b0beb0368107b56` for re-derivation. Three paths were not reverted: this spec, the orchestrator-owned `_bmad-output/initiative-cicd/deferred-work.md` and the evidence artifact `story-9-detector-investigation.md`.
 
 **Known-bad state avoided:** a module produces `result: pass` while its copied action or called-script code sits outside the scanned scope. The copied code is reached through any of:
 
@@ -165,7 +172,7 @@ Every A1 reproduction in the probe log becomes a two-module real-detector regres
    Add the coverage model around this layer rather than replacing it.
 5. **Keep existing tests.** Every existing test stays unless the amended model reverses one of its assertions. One known case: a data argument that names a tracked script is now included.
 6. **`docs/duplicate-scan.md`:** keep its scope, threshold, reporting and retuning sections, and rewrite its discovery section for the model.
-7. **Do not modify:** `_bmad-output/implementation-artifacts/deferred-work.md`, the investigation artifact, `<intent-contract>`, or the frontmatter `deferred` item.
+7. **Do not modify:** `_bmad-output/initiative-cicd/deferred-work.md`, the investigation artifact, `<intent-contract>`, or the frontmatter `deferred` item.
 
 ### 2026-11-15 — Resumed review 4 loopback (review_loop_iteration 2)
 

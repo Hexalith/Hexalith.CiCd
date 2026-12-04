@@ -1,9 +1,9 @@
 ---
 title: 'Executable fixtures out of evidence'
-type: 'refactor'
+type: "refactor"
 created: '2026-11-22'
-status: 'done'
-baseline_revision: '539299f4800073aeaee52e98a0e596144ef34fe1'
+status: "done"
+baseline_revision: "539299f4800073aeaee52e98a0e596144ef34fe1"
 review_loop_iteration: 0
 followup_review_recommended: false
 context: []
@@ -32,7 +32,7 @@ deferred:
       this story relocated. Resolution needs AGENTS.md wording or relocating story
       23 tooling, both outside this story.
     location: >-
-      _bmad-output/implementation-artifacts/spec-23-migrate-tenants.md:64
+      _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-tenants-plan.md:64
     severity: medium
   - summary: >-
       The Parties publication runner's exact-input checks are bare asserts that python3 -O removes.
@@ -46,7 +46,18 @@ deferred:
     location: >-
       tools/qualification/pre-adoption/parties/qualify-push.py:32
     severity: medium
+ticket: 283
+v6_key: "28-3"
 ---
+
+## Migrated acceptance contract
+
+Move every executable with a live consumer out of evidence directories into tools/qualification/, and add a test that no tracked file outside the prose/receipt set references _bmad-output/ (R4; AGENTS.md).
+
+Original v6 acceptance and handoff (story 28-3)
+
+Work in this repo. Keep runner logic unchanged apart from paths; update docs/pre-adoption-publication.md, story 20's invoke note and the AGENTS.md Evidence section's transitional sentence. Acceptance criteria: story 28-3 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md). Record runner identities and exercise relocated consumers in a clean checkout as specified in _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md (28-3).
+
 
 <intent-contract>
 
@@ -79,7 +90,7 @@ deferred:
 - `evidence/18/local-package-build.py`: Projects runner, root via `__file__.parents[5]`; invokes G-6 with Projects runtime root.
 - `evidence/20/pre-adoption-verify.py`, `test_pre_adoption_verify.py`: EventStore runner/root and sibling planned configuration fixture. Required report path already explicit; preserve that contract.
 - `evidence/21/publication/qualify-push.py`: Parties runner; state, accepted receipt, patch, normalization and dynamic unit receipt are active inputs; messages/report currently written beside code.
-- `_bmad-output/implementation-artifacts/spec-fix-package-owner-loading.md` (draft) has a live reuse note; `_bmad-output/implementation-artifacts/spec-fix-projects-publication-gates.md` (in-progress) has a frozen historical runner reference. Update the former and append a relocation note outside frozen intent in the latter.
+- `_bmad-output/implementation-artifacts/spec-fix-package-owner-loading.md` (draft) has a live reuse note; `_bmad-output/backlog/bug-fix-projects-publication-gates-plan.md` (in-progress) has a frozen historical runner reference. Update the former and append a relocation note outside frozen intent in the latter.
 - `docs/pre-adoption-publication.md`, `stories.yaml` entry 20, `ARCHITECTURE-SPINE.md` approved substitute reference, `AGENTS.md`: live procedure consumers.
 - `tools/check_global.py:401`: auto-discovers `tools/tests/test_*.py`; new stdlib suite needs no registration.
 - Seven shared provenance inputs (`docs/contracts-prerequisites/{approval,eventstore-tests,mcp,projects-source,projects-tests}.json`, policy patch, Works resync JSON) contain historical path strings, not CiCd path reads. Keep exact bytes and bind narrowly recorded exceptions to their identities; do not classify their directories as prose.
@@ -493,7 +504,7 @@ Files changed in this pass:
   - a note that the fixture-result qualifier is separate;
   - the full test path.
 - `docs/pre-adoption-publication.md` — the Parties receipt link points at the byte-identical fixture the runner reads.
-- `_bmad-output/implementation-artifacts/spec-fix-projects-publication-gates.md` — the relocation note states the selector source change.
+- `_bmad-output/backlog/bug-fix-projects-publication-gates-plan.md` — the relocation note states the selector source change.
 - This story — follow-up triage, deferred items, verification identities and results.
 
 Review findings: 49 (high 0, medium 24, low 18, false 7, maybe-false 0).

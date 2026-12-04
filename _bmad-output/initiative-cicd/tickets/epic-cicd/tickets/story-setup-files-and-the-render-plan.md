@@ -1,11 +1,11 @@
 ---
 title: '4-2 Setup files and the render'
-type: feature
+type: "feature"
 created: '2026-11-13'
-status: done
+status: "done"
 review_loop_iteration: 0
 followup_review_recommended: false
-baseline_revision: 8cd22fb6452295ad14d71f1caa872ff2cf780951
+baseline_revision: "8cd22fb6452295ad14d71f1caa872ff2cf780951"
 builds_contract_tag: v5.1.0
 builds_contract_revision: 9ebc31f606bc02f8a0ec2f1ec344127e2468c6b4
 context:
@@ -13,7 +13,18 @@ context:
   - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
 warnings: [oversized]
 deferred: []
+ticket: 42
+v6_key: "4-2"
 ---
+
+## Migrated acceptance contract
+
+Write the setup-file handling, templates and render.py in this repo, rendering every owned file and each rendered/<Repo>.perimeter.json from setup/, templates/ and Builds at builds-version: callers with the hexalith-release publish job and Windows jobs fed by the ci job's outputs, a complete hexalith-ci.json validated as rendered, and dependabot.yml (R4; AD-3, AD-5, AD-10). Decide the Dependabot ecosystems, schedule, and who merges module Dependabot PRs.
+
+Original v6 acceptance and handoff (story 4-2)
+
+Work in this repo: setup/, templates/, rendered/, tools/. render.py declares PEP 723 dependencies locked with uv lock --script (AD-11). Test with fixture setup files; real ones arrive at onboarding. The instruction-block and deny-entry texts arrive in 10-2; render placeholders until then.
+
 
 <intent-contract>
 
@@ -62,7 +73,7 @@ All Builds paths below are **read-only at the pinned tag**, accessed with `git s
 - `references/Hexalith.Builds/.github/workflows/release.yml:5`, `.github/workflows/builds-release.yml`, `Github/publish/action.yml:3` — concrete dispatch caller, permission union, isolated publisher and authenticated eight-field handoff. Publish already contains NuGet/login.
 - `references/Hexalith.Builds/Tools/ci/check_public_api.py:29` — reuse the strict duplicate-key/GitHub-compatible YAML loading pattern; do not import the API-check orchestration. `Tools/ci/run_python_tests.py:1` demonstrates locked scripts and same-interpreter unittest subprocesses.
 - `references/Hexalith.Builds/Tools/ci/lint_workflows.py:30`, `Tools/ci/tools.json`, `.github/actionlint.yaml`, `.github/zizmor.yml` — integrity-checked installer and pinned linter versions/configuration conventions. Its `run_linters` hard-codes Builds directories; it cannot directly lint arbitrary rendered paths. Reuse installation/pins, not that enumeration or legacy finding exceptions.
-- `../module-inventory.md:133`, `../pipeline-stages.md`, `../enforcement.md` — central Builds package catalog, test/submodule contracts and precise forbidden ownership. All 15 earlier story specs are `done`, with complete execution checklists. Stories 2-3/2-6 settle defaults and Windows outputs; 3-1 through 3-6 settle publisher isolation and artifact recovery; 4-1 released/adopted the schema/library in v5.1.0. Earlier bootstrap blockers are closed.
+- `../module-inventory.md:133`, `../pipeline-stages.md`, `../../../../specs/spec-cicd/enforcement.md` — central Builds package catalog, test/submodule contracts and precise forbidden ownership. All 15 earlier story specs are `done`, with complete execution checklists. Stories 2-3/2-6 settle defaults and Windows outputs; 3-1 through 3-6 settle publisher isolation and artifact recovery; 4-1 released/adopted the schema/library in v5.1.0. Earlier bootstrap blockers are closed.
 - `../../../implementation-artifacts/deferred-work.md:220` — older-Git attribute-source qualification is an existing perimeter-library follow-up. Other prior runtime/adoption follow-ups (cross-repository `$/`, runner/CodeQL and timing qualification) remain with those stories; do not change their implementations here.
 
 ## Tasks & Acceptance
@@ -174,7 +185,7 @@ Ten grouped patch entries were applied: medium 1, low 9, high 0. The cache, asse
 
 Generated Windows workflow job IDs use `windows-<action-name>` for every configured job. This keeps numeric-leading action names valid, prevents ID collisions, and leaves module action paths and test-exclusion targets unchanged.
 
-Use Jinja variable delimiters such as `[[` / `]]` so literal GitHub `${{ ... }}` expressions survive; require `tojson` for every substitution, including dynamic keys and complete constructed `uses` values. Parse emitted JSON and YAML bytes strictly before publishing them, keeping the GitHub `on` key a string. Treat YAML booleans consistently with JSON/GitHub, reject duplicate/non-string keys and unsupported YAML values, and preserve explicit null for validation failure. Registry stems must be nonempty safe GitHub repository components (letters, digits, dots, underscores and hyphens, excluding `.`/`..`); reject symlinks and output-name collisions, with no fixed module allowlist. A missing setup field gets a schema default; an explicit value never gets replaced. Supply `schema` from the discovered constant, `buildsTag` from the pin, and the documented solution-sensitive CodeQL default. Do not make the schema require module-side action existence; anonymous per-module checks belong to delivery. Validate all modules before replacing output so one malformed input leaves the prior render intact. Diagnostics identify repo/path without interpreting control characters as log commands.
+Use Jinja variable delimiters such as `[[` / `]]` so literal GitHub `${{ ... }}` expressions survive; require `tojson` for every substitution, including dynamic keys and complete constructed `uses` values. Parse emitted JSON and YAML bytes strictly before publishing them, keeping the GitHub `on` key a string. Treat YAML booleans consistently with JSON/GitHub, reject duplicate/non-string keys and unsupported YAML values, and preserve explicit null for validation failure. Registry stems must be nonempty safe GitHub repository components (letters, digits, dots, underscores and hyphens, excluding `../../../../specs/spec-cicd/stories`/`../../../../specs/spec-cicd`); reject symlinks and output-name collisions, with no fixed module allowlist. A missing setup field gets a schema default; an explicit value never gets replaced. Supply `schema` from the discovered constant, `buildsTag` from the pin, and the documented solution-sensitive CodeQL default. Do not make the schema require module-side action existence; anonymous per-module checks belong to delivery. Validate all modules before replacing output so one malformed input leaves the prior render intact. Diagnostics identify repo/path without interpreting control characters as log commands.
 
 Output templates mirror module paths. The perimeter is the sibling `rendered/<Repo>.perimeter.json`, not an extra file delivered into the module. Normalized rendered ownership is:
 

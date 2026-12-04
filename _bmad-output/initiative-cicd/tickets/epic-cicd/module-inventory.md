@@ -37,7 +37,7 @@ The 18 repositories in `references/`, all prefixed `Hexalith.`, are public, with
 | `domain-ci.md`, `domain-ci-v2.md`, `domain-release.md` | Docs in `.github/workflows/` | Final deletion |
 | `ci-cd-standards.md` | Lives in `.github/workflows/` | Kept, and rewritten to match this spec once the legacy files are gone (story 27-2) |
 | `Github/` | 17 entries: `commitlint`, `create-release`, `dapr-init`, `governed-provenance`, `initialize-build`, `initialize-dotnet`, `package-release`, `prepare-domain-release`, `prepare-module-build`, `publish-azure-container-app`, `publish-container-to-registry`, `publish-containers`, `run-module-integration`, `scripts`, `split-publication`, `unit-tests`, `verify`. Modules call some directly: `initialize-build` 30 times (21 at `@main`), `initialize-dotnet` 21 (18 at `@main`), `prepare-domain-release` 7, `dapr-init` 6, `create-release` and `prepare-module-build` once each, `verify@main` once (*checked*). | Frozen until all 17 modules are adopted, including direct uses. Then final deletion of everything the new pipeline doesn't use. New code goes in new composites. |
-| `Tools/` | About 50 legacy G4/G6 and package-audit scripts, plus about 13 PowerShell `Props/` catalog validators (about 4,000 lines) that Builds' `ci.yml` runs (*checked*) | Legacy scripts: final deletion. Catalog validators: classified with the gate rule at the `builds-release.yml` rewrite (`gate-classification.md`). |
+| `Tools/` | About 50 legacy G4/G6 and package-audit scripts, plus about 13 PowerShell `Props/` catalog validators (about 4,000 lines) that Builds' `ci.yml` runs (*checked*) | Legacy scripts: final deletion. Catalog validators: classified with the gate rule at the `builds-release.yml` rewrite (`../../../specs/spec-cicd/gate-classification.md`). |
 | Root `package.json` | Carries the legacy release configuration | Final deletion removes that configuration |
 | `schemas/` | 16 files named `hexalith.<name>.v<N>.json`; several ship in product CLIs (`hexalith-module`, Evidence.Cli) (*checked*) | Kept. New schemas follow the convention (spine, Consistency Conventions). |
 | Release cadence | semantic-release, exact tags only. Latest v4.44.11. 44 tags in the last month, no floating major tag. No consumer references a tag; they use `@main` or raw SHAs. | Exact-tag references; the only unattended release is the nightly one |
@@ -46,7 +46,7 @@ The 18 repositories in `references/`, all prefixed `Hexalith.`, are public, with
 | `dependabot.yml` | Covers Builds' own paths | Excludes frozen paths until final deletion. If a Dependabot PR touches one, the CiCd agent reports the PR and affected paths to a Builds maintainer, who closes it without merging (AD-20). |
 | Dapr pins | `HexalithDaprRuntimeVersion` 1.18.7 and `HexalithDaprCliVersion` 1.18.2 in `Props/Directory.Packages.props` (*checked*) | The one pin each, bumped to 1.19.1 in story 2-5 |
 | Package catalog | `Props/Directory.Packages.props` has Works- and Folders-specific conditions (*checked*) | Product build data, outside the module-agnostic rule (AD-2) |
-| Rulesets | Since story 1 (2026-11-09): `Protect main` blocks only deletion and force-push, with no bypass. `v tags` blocks update and deletion of `v*`. The 15 `v*` tags without a release are deleted (*checked*). Before that, `main` required a pull request and status checks, and there was no `v*` ruleset. | Done: exactly the AD-21 rulesets, `main` and `v*` tags. `v*` creation stays open (`enforcement.md`, Accepted residuals). |
+| Rulesets | Since story 1 (2026-11-09): `Protect main` blocks only deletion and force-push, with no bypass. `v tags` blocks update and deletion of `v*`. The 15 `v*` tags without a release are deleted (*checked*). Before that, `main` required a pull request and status checks, and there was no `v*` ruleset. | Done: exactly the AD-21 rulesets, `main` and `v*` tags. `v*` creation stays open (`../../../specs/spec-cicd/enforcement.md`, Accepted residuals). |
 | Immutable releases | Off (*checked*) | On before the first rewritten release |
 
 ## Versioning drift
@@ -74,7 +74,7 @@ The 18 repositories in `references/`, all prefixed `Hexalith.`, are public, with
 ## Settings that block onboarding (*checked*)
 
 - **Rulesets:** EventStore and Platform require a pull request and status checks on `main`. Builds did too, until story 1 cut it back (2026-11-09). Platform also has tag rulesets, including tag-creation authorization. Delivery and the release can't push until these are cut back (AD-21).
-- **CiCd App:** the initial 2026-11-09 installation covered Builds and CiCd. Story 11 records the later selected-mode baseline. On 2026-11-22, GitHub verified **All repositories** for active installation `179966090`, covering current and future Hexalith repositories. The managed fleet is defined by the setup registry and the adoption contract. [Hosted inventory](../../../docs/cicd-app-inventory.md#hosted-observations-on-22-november-2026)
+- **CiCd App:** the initial 2026-11-09 installation covered Builds and CiCd. Story 11 records the later selected-mode baseline. On 2026-11-22, GitHub verified **All repositories** for active installation `179966090`, covering current and future Hexalith repositories. The managed fleet is defined by the setup registry and the adoption contract. [Hosted inventory](../../../../docs/cicd-app-inventory.md#hosted-observations-on-22-november-2026)
 - **Agent App baseline:** before story 1, `claude`, `chatgpt-codex-connector`, `cursor`, and `semgrep-app` were installed on all repositories, with Contents, Workflows, and Actions write. Story 1's 2026-11-09 readback recorded `claude`, `cursor` and `semgrep-app` uninstalled and `chatgpt-codex-connector` installed on EventStore. Branch evidence (2026-11-08):
   - `codex/*`: 42 PRs on 9 repos, the last on EventStore on 2026-10-09.
   - `claude/*`: last on 2026-01-10. Builds has 4 Claude-on-the-web PRs, the last on 2026-01-04. CiCd has none from any App.
@@ -93,7 +93,7 @@ The 18 repositories in `references/`, all prefixed `Hexalith.`, are public, with
   - A module `NoWarn` for NU1903, `NuGetAuditLevel=critical`, or `NuGetAuditSuppress` each defeat the release audit gate. So do `MSBuildWarningsAsMessages`, `TreatAsLocalProperty` on `NuGetAudit`, a `NoWarn` attribute on a `PackageReference`, `-nowarn` in a `Directory.Build.rsp`, `auditSources` in a `nuget.config`, an obfuscated `NoWarn`, and `NuGetAuditSuppress` in an imported `build.xml`.
   - The release's `-noAutoResponse` and Builds' nuget.org-only restore config remove the `rsp` and `nuget.config` paths.
   - The release's `-p:NuGetAuditLevel=low` overrides a module's audit level.
-  - The guard's audit lint rejects the rest, except the obfuscated `NoWarn`, which is accepted (`enforcement.md`).
+  - The guard's audit lint rejects the rest, except the obfuscated `NoWarn`, which is accepted (`../../../specs/spec-cicd/enforcement.md`).
 - **Files the perimeter adds to the must-be-absent list:** no module tracks a `Directory.Build.rsp` or a `.commitlintrc*` today.
 
 ## Callers outside the managed modules (*checked*)

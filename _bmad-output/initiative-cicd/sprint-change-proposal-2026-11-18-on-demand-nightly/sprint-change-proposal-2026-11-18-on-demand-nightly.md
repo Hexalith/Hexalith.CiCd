@@ -1,15 +1,20 @@
+---
+type: "sprint-change-proposal"
+created: "2026-11-18"
+title: "Sprint Change Proposal: on-demand nightly runs and module-scoped nightly acceptance"
+---
 # Sprint Change Proposal: on-demand nightly runs and module-scoped nightly acceptance
 
 - **Date:** 2026-11-18
 - **Trigger:** "we should be able to test nightly CI/CD without waiting the night" (maintainer, during story 11's last task).
-- **Baseline:** `81e10620` (`main`). The approved [scoped feedback proposal](sprint-change-proposal-2026-11-18.md) is being applied in the working tree (stories 28-1 to 28-8, SPEC, spine and `AGENTS.md` edits, uncommitted). This proposal builds on it and edits none of its decisions.
+- **Baseline:** `81e10620` (`main`). The approved [scoped feedback proposal](../sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md) is being applied in the working tree (stories 28-1 to 28-8, SPEC, spine and `AGENTS.md` edits, uncommitted). This proposal builds on it and edits none of its decisions.
 - **Mode:** batch. **Scope chosen by the maintainer:** "dispatch counts" — no new pipeline mode. A module subset input and a no-publish rehearsal were considered and deferred (§3).
 - **Scope classification:** moderate — one new story and wording changes to the nightly criterion of 15 stories, through a `bmad-spec` update and the developer agent.
 - **Status:** approved by the maintainer on 2026-11-18 ("yes"), with D2's default kept: Builds' own release row is recorded and does not decide story 11's pilot checkpoint. Handoff progress: steps 2 and 3 of §5 are applied in the working tree, not committed.
   - The CAP-14 intent also now reads "once per nightly run" (maintainer, "apply recommended").
   - The `docs/nightly.md` section in §4.4 is left to story 29-1 (its AC 9), so the doc never names a tool that does not exist yet.
   - Steps 4 and 5 are pending.
-- **Planning structure:** `specs/spec-cicd/SPEC.md` plays the PRD's role and `stories.yaml` is the order of record; there is no `epics.md`.
+- **Planning structure:** `initiative-cicd/tickets/epic-cicd/epic-cicd.md` plays the PRD's role and `stories.yaml` is the order of record; there is no `epics.md`.
 
 ## 1. Issue summary
 

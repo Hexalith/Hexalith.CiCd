@@ -1,15 +1,26 @@
 ---
 title: 'Document and reproduce validation from a fresh checkout'
-type: chore
+type: "chore"
 created: '2026-11-22'
-status: done
-baseline_revision: 242e868f1060681f134a13692f38c52619e959f1
+status: "done"
+baseline_revision: "242e868f1060681f134a13692f38c52619e959f1"
 review_loop_iteration: 0
 followup_review_recommended: false
 context: []
 warnings: [oversized]
 deferred: []
+ticket: 302
+v6_key: "30-2"
 ---
+
+## Migrated acceptance contract
+
+Give a new CiCd maintainer a tested Linux path from cloning the parent to reproducing its render, running an offline suite and starting the online checks with the documented prerequisites.
+
+Original v6 acceptance and handoff (story 30-2)
+
+Work in README.md and docs/duplicate-scan.md. Use the live registration directory and the six-language detector test. Record the clean-checkout result and online prerequisites against 30-2 in the 2026-11-19 sprint change proposal.
+
 
 <intent-contract>
 
@@ -31,7 +42,7 @@ deferred: []
 
 - `README.md` — minimal existing project/worktree guidance; add the Linux quickstart and online entry points.
 - `docs/duplicate-scan.md` — sources/scope and local prerequisites; obsolete empty registry claim and four-language test name near calibration. Preserve dated historical observations.
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-11-19.md` — 30-2 acceptance row; append compact qualification evidence and prerequisite/result boundaries.
+- `_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md` — 30-2 acceptance row; append compact qualification evidence and prerequisite/result boundaries.
 - `setup/*.yml` — seven current registrations; link the directory rather than hard-code a permanent list.
 - `.github/workflows/deliver.yml:45` — uv 0.13.7 pin. `builds-version` selects v6.6.1.
 - `tools/render.py:pinned_contract` — offline local tagged-object reader; `--check` compares committed output without writing.
@@ -45,7 +56,7 @@ deferred: []
 **Execution:**
 - [x] `README.md` — document reproducible scratch-wrapper setup, pinned uv/Python bootstrap, fresh parent checkout, Builds/tag acquisition, locked render comparison and offline controller suite; link registry and scan guide, and document online validation commands and prerequisites.
 - [x] `docs/duplicate-scan.md` — replace stale registry/test claims, reflect six configured formats and give the exact focused integration command with npm/signature/PowerShell requirements.
-- [x] `_bmad-output/planning-artifacts/sprint-change-proposal-2026-11-19.md` — record the guide's clean-checkout execution, full source commit/tree/relevant blob identifiers, result/log digest, and online prerequisites plus any attempted online outcome.
+- [x] `_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md` — record the guide's clean-checkout execution, full source commit/tree/relevant blob identifiers, result/log digest, and online prerequisites plus any attempted online outcome.
 
 **Acceptance Criteria:**
 - [x] Given a Linux machine with Bash, Git and curl, when the maintainer follows the quickstart in a fresh disposable checkout, then pinned uv prepares Python 3.12, the locked render check passes, the offline controller suite passes, and tracked checkout files remain unchanged without initializing product modules.
@@ -96,7 +107,7 @@ deferred: []
   Only the three requested documents and this story record changed.
 - Full source commit/tree/blob identities, the public-clone versus local-baseline
   distinction and online prerequisites are retained in the
-  [30-2 sprint evidence](../../../planning-artifacts/sprint-change-proposal-2026-11-19.md#30-2-clean-checkout-qualification--22-november-2026).
+  [30-2 sprint evidence](../../../sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md#30-2-clean-checkout-qualification--22-november-2026).
   Full global validation, live-module validation, production scanning and hosted
   outcomes were not executed and remain unproven. Raw logs and ad hoc harnesses
   stayed under disposable scratch; no runtime, policy, locks or renders changed.
@@ -115,7 +126,7 @@ Files changed:
   render/offline verification, archived-commit replay and online entry points.
 - `docs/duplicate-scan.md` — live registry link, six configured formats and the
   actual detector case, npm/signature/PowerShell prerequisites and scratch usage.
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-11-19.md` — 30-2
+- `_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md` — 30-2
   exact-source receipt, verified outcomes, log digests and online boundaries.
 - This story — plan, acceptance state, review triage and terminal result.
 

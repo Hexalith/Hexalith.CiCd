@@ -1,6 +1,6 @@
 # Rubric review, pass 3: ARCHITECTURE-SPINE.md (Hexalith.CiCd), 2026-11-08 update
 
-- **Reviewed:** `../ARCHITECTURE-SPINE.md` (562 lines) with its uncommitted diff against the finalized 2026-11-07 version, and the memlog entries after "spine finalized" (U1–U4 and the 2026-11-08 reality checks).
+- **Reviewed:** `../architecture-cicd-2026-11-07.md` (562 lines) with its uncommitted diff against the finalized 2026-11-07 version, and the memlog entries after "spine finalized" (U1–U4 and the 2026-11-08 reality checks).
 - **Checked against:**
   - `specs/spec-cicd/` after its refresh: `SPEC.md`, `pipeline-stages.md`, `enforcement.md`, `module-inventory.md`, `stories.yaml`;
   - brownfield `references/Hexalith.Builds` at `3c80961`: `schemas/` (all 16 files parsed), `.github/workflows/` (all 15 files), `Github/` (17 directories), `Tools/` (68 entries), and the legacy tests that read workflow files;

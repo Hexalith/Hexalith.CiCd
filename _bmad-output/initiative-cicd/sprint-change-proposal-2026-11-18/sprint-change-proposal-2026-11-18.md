@@ -1,10 +1,15 @@
+---
+type: "sprint-change-proposal"
+created: "2026-11-18"
+title: "Sprint Change Proposal: scoped feedback, decoupled delivery, evidence policy"
+---
 # Sprint Change Proposal: scoped feedback, decoupled delivery, evidence policy
 
 - **Date:** 2026-11-18
 - **Baseline:** review of `81e10620` (current `main` and `origin/main`; nothing has landed since)
 - **Mode:** batch (one proposal); **scope:** moderate (new stories plus SPEC and spine amendments, implemented by the developer agent)
-- **Status:** approved by the maintainer on 2026-11-18 and applied the same day through a `bmad-spec` update. The small differences from §4.1, §4.4 and §4.5 are listed in `specs/spec-cicd/.memlog.md`. Nothing is implemented or published. Story 28-8 still needs its own approval.
-- **Planning structure:** `specs/spec-cicd/SPEC.md` plays the PRD's role and `stories.yaml` is the story order of record. There is no `epics.md` (decided 2026-11-08). This file is the only new artifact.
+- **Status:** approved by the maintainer on 2026-11-18 and applied the same day through a `bmad-spec` update. The small differences from §4.1, §4.4 and §4.5 are listed in `initiative-cicd/tickets/epic-cicd/.memlog.md`. Nothing is implemented or published. Story 28-8 still needs its own approval.
+- **Planning structure:** `initiative-cicd/tickets/epic-cicd/epic-cicd.md` plays the PRD's role and `stories.yaml` is the story order of record. There is no `epics.md` (decided 2026-11-08). This file is the only new artifact.
 
 Durations come from the Actions API for 2026-11-13 to 2026-11-18. Byte counts come from `git ls-tree -r -l`. Every "after" figure is an **estimate** until a hosted run verifies it.
 

@@ -1,13 +1,16 @@
 ---
 title: 'Qualify Projects in McpCli live CI'
-type: 'bugfix'
+type: "bugfix"
 created: '2026-11-26'
-status: 'in-progress'
+status: "in-progress"
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: 'c3622b8de2456726d2843f2258a669ad4707a1ad'
 context: []
+ticket: "story-gh-9-qualify-mcpcli-projects-live-ci"
+baseline_revision: "c3622b8de2456726d2843f2258a669ad4707a1ad"
 ---
+
 
 <frozen-after-approval reason="human-owned intent">
 
