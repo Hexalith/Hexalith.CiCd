@@ -1,5 +1,5 @@
 <!-- bmad:context -->
-<!-- Verified 2026-11-29 against a5438e98. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
+<!-- Verified 2026-12-04 against fe3dea0f. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
 
 ## Hexalith.CiCd
 
@@ -7,6 +7,7 @@ Central policy, workflow renderer, delivery controller, and nightly release orch
 
 ## Policy
 
+- Keep implementations simple, pragmatic, and infrastructure-agnostic (avoid cloud- or vendor-specific coupling beyond Git/GitHub CI); do not reimplement features already owned by other Hexalith modules (e.g., EventStore, Memories, FrontComposer) — integrate with or delegate to those modules instead.
 - Author owned module CI/CD policy here — workflows, CI/Dependabot config, `references/Hexalith.Builds` gitlink and `.gitmodules` section, delivered instruction blocks (`templates/partials/ownership-block.txt.j2`), and required Claude deny entries (`templates/partials/deny-entries.json.j2`); never edit owned portions directly in module checkouts. Preserve foreign instructions, allow/deny entries, unrelated settings, and other submodule sections when changing policy.
 - Keep module product gates (compilation, tests, security/dependency scans, commit format, package publishing) and express module-specific product checks as custom actions enabled through `setup/`; delete module gates that check CI itself, agent tooling, story evidence, or workflow YAML text (including repository tests asserting workflow YAML). Classify unresolved gates against `_bmad-output/specs/spec-cicd/gate-classification.md`; CiCd's renderer and perimeter qualification verify produced policy.
 - Require passing `python3 references/Hexalith.Builds/check.py` before pushing to an adopted module checkout (`check.py` targets adopted modules, not `Hexalith.CiCd`). Before adoption, consult the module's approved migration spec and use only its explicitly approved preparation verification substitute with all required exact-input checks — missing adoption config neither grants publication nor invalidates an existing scoped approval (`docs/pre-adoption-publication.md`); stop before pushing without one.
@@ -42,7 +43,7 @@ Central policy, workflow renderer, delivery controller, and nightly release orch
 ## Conventions that differ from defaults
 
 - Keep coupled files in lockstep before committing:
-  - `templates/`, `setup/*.yml`, `builds-version`, or `builds-skip` -> re-run `tools/render.py` and commit `rendered/` together; removing a `setup/<Repo>.yml` also requires removing its entries from `tools/scan-coverage-gaps.json`.
+  - `templates/`, `setup/*.yml`, or `builds-version` -> re-run `tools/render.py` and commit `rendered/` together (`builds-skip` is read only by `tools/bump_runtime.py`, not `tools/render.py`); removing a `setup/<Repo>.yml` also requires removing its entries from `tools/scan-coverage-gaps.json`.
   - Any App-consuming workflow or selector script listed in `tools/app-workflow-policy.json` -> review and update `tools/app-workflow-policy.json` manually (the checker has no auto-regenerate mode).
   - `tools/delivery_bootstrap.py` or `tools/delivery_runtime.py` for delivery -> push the commit first, then update `.github/workflows/deliver.yml` (`ref:`), `tools/tests/fixtures/delivery-bootstrap*`, and `tools/app-workflow-policy.json` together.
   - `policies/maintenance/templates/` -> update the pinned SHA-256 hashes in `policies/maintenance/story-2-8.json`.
@@ -52,7 +53,7 @@ Central policy, workflow renderer, delivery controller, and nightly release orch
 
 ## Known pitfalls
 
-- Initializing submodules recursively breaks worktrees and pulls unwanted nested trees — always pass `git -c submodule.recurse=false` (and run `bmad-loop plugins enable direct-submodules` when using worktree isolation). Fetch Builds fixture tags (`v5.1.0`, `v6.0.6`, `v6.1.0`, `v6.7.0`, plus `builds-version`) into `references/Hexalith.Builds` so renderer and `PIN_SUITES` tests find local Git blobs.
+- Initializing submodules recursively breaks worktrees and pulls unwanted nested trees — always pass `git -c submodule.recurse=false` (and run `bmad-loop plugins enable direct-submodules` when using worktree isolation). Fetch Builds fixture tags (`v4.44.13`, `v5.1.0`, `v6.0.6`, `v6.1.0`, `v6.7.0`, `v6.10.0`, `v6.13.0`, plus `builds-version` and the frozen maintenance base commits in `policies/maintenance/story-2-8.json`) into `references/Hexalith.Builds` so renderer and `check_global.py` suites find local Git blobs.
 - Advancing `builds-version` can introduce new `Hexalith.Builds` schema keywords or defaults that break `tools/render.py` and `tools/bump_runtime.py` — run `check_global.py --suites pin` whenever bumping `builds-version`.
 
 <!-- /bmad:context -->
