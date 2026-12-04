@@ -23,5 +23,19 @@
     "result": "66 passed on the unchanged product source in an isolated archive; no native, package-mode, or browser runtime qualification claimed",
     "log_sha256": "9f76333323ba57b9670ca15beb4b55646052476e8f2c84428451891e7d668d01"
   },
+  "focused_package_build": {
+    "candidate_tree": "6d89f24f7e6f4e4a44fbdfeba8c5f01e50db3986",
+    "project": "src/Hexalith.Parties/Hexalith.Parties.csproj",
+    "profile": "Release package mode, EventStore 4.0.4, Tenants 5.11.2, Memories 3.0.11, SDK 11.0.100",
+    "result": "Passed with zero warnings and zero errors. All 11 direct submodules also checked out at the exact candidate pins in a separate standalone clone.",
+    "log_sha256": "7ab0708f1c4e77d944243c2731ca6a039d788a09cafa1b8db79f9a0f0a8650fb"
+  },
+  "solution_build_probes": {
+    "candidate_tree": "6d89f24f7e6f4e4a44fbdfeba8c5f01e50db3986",
+    "eventstore_4_2_0": "The full solution includes FrontComposer source projects that require EventStore 5.8.0. This does not invalidate the focused 4.2.0 compatibility lane, which builds Parties projects individually.",
+    "eventstore_4_2_0_log_sha256": "b0fbdb78a1d11b86012ae5602dcb141b1305b785d753e283e0777d3cbf19dbd9",
+    "eventstore_5_8_0": "The full Release solution passed the FrontComposer version check and began compiling; the 150-second verification timeout expired before a final result (exit 124). No solution or native pass claimed.",
+    "eventstore_5_8_0_log_sha256": "97acff9a429ac6e7a730ae4886ec26572dd4410dc7c21cbf4e1d7b943e6735a0"
+  },
   "delivery_boundary": "The owner approved restoring the preceding pair of pins. Apply the Builds delta through the CiCd owner path, outside the Parties product push. The current Story 21 product-push approval requires unchanged owned inputs and cannot itself deliver the Builds change. Require fresh exact-input qualification on the final candidate and use the module-agent for the Parties product push. Do not register or adopt Parties as part of this proposal."
 }
