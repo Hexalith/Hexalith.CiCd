@@ -1,0 +1,149 @@
+name: Memories release handoff rehearsal
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Unused stable version for a new rehearsal. Leave empty when replaying.
+        type: string
+      failed-handoff:
+        description: JSON from the original rehearsal summary. Leave empty to prepare new bytes.
+        type: string
+permissions: {}
+concurrency:
+  group: memories-release-handoff-rehearsal
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: inputs.failed-handoff == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.prepare.outputs.artifact-id }}
+      artifact-digest: ${{ steps.prepare.outputs.artifact-digest }}
+      artifact-attempt: ${{ steps.prepare.outputs.artifact-attempt }}
+      companion-id: ${{ steps.prepare.outputs.companion-id }}
+      companion-digest: ${{ steps.prepare.outputs.companion-digest }}
+    steps:
+      - name: Prepare original package, OCI and deployment bytes
+        id: prepare
+        uses: Hexalith/Hexalith.Builds/Github/release-build@__BUILDS_RELEASE_SHA__
+        with:
+          memories-release: 'true'
+          sha: ${{ github.sha }}
+          version: ${{ inputs.version }}
+
+  verify:
+    if: ${{ !cancelled() && (needs.prepare.result == 'success' || (inputs.failed-handoff != '' && needs.prepare.result == 'skipped')) }}
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Select the original pair and receipt identity
+        id: handoff
+        shell: bash
+        env:
+          FAILED_HANDOFF: ${{ inputs.failed-handoff }}
+          PREPARED: ${{ toJSON(needs.prepare.outputs) }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, re
+
+          def unique_object(pairs):
+              result = {}
+              for key, value in pairs:
+                  if key in result:
+                      raise ValueError('The rehearsal handoff has a duplicate identity field')
+                  result[key] = value
+              return result
+
+          env = os.environ
+          replay = env['FAILED_HANDOFF'] != ''
+          expected = {'artifact-run': r'[1-9][0-9]{0,18}', 'artifact-attempt': r'[1-9][0-9]{0,18}',
+                      'artifact-id': r'[1-9][0-9]{0,18}', 'artifact-digest': r'sha256:[0-9a-f]{64}',
+                      'companion-id': r'[1-9][0-9]{0,18}', 'companion-digest': r'sha256:[0-9a-f]{64}',
+                      'sha': r'[0-9a-f]{40}', 'version': r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}'}
+          if replay:
+              if env['RELEASE_VERSION']:
+                  raise SystemExit('Set the version only when preparing new bytes')
+              expected.update({'receipt-id': r'[1-9][0-9]{0,18}', 'receipt-digest': r'sha256:[0-9a-f]{64}'})
+              value = json.loads(env['FAILED_HANDOFF'], object_pairs_hook=unique_object)
+          else:
+              value = json.loads(env['PREPARED'])
+              value.update(sha=env['GITHUB_SHA'], version=env['RELEASE_VERSION'],
+                           **{'artifact-run': env['GITHUB_RUN_ID']})
+          if (not isinstance(value, dict) or set(value) != set(expected)
+                  or any(not isinstance(value[k], str) or re.fullmatch(pattern, value[k]) is None
+                         for k, pattern in expected.items())):
+              raise SystemExit('The rehearsal handoff does not have the expected identity fields')
+          with open(env['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              print('value=' + json.dumps(value, separators=(',', ':')), file=output)
+          PY
+
+      - name: Authenticate original bytes without release writes or publishing OIDC
+        id: verify
+        uses: Hexalith/Hexalith.Builds/Github/publish@__BUILDS_RELEASE_SHA__
+        with:
+          memories-rehearsal: 'true'
+          publish: 'false'
+          sha: ${{ fromJSON(steps.handoff.outputs.value).sha }}
+          version: ${{ fromJSON(steps.handoff.outputs.value).version }}
+          last-tag: ''
+          draft-id: ''
+          artifact-run: ${{ fromJSON(steps.handoff.outputs.value).artifact-run }}
+          artifact-attempt: ${{ fromJSON(steps.handoff.outputs.value).artifact-attempt }}
+          artifact-id: ${{ fromJSON(steps.handoff.outputs.value).artifact-id }}
+          artifact-digest: ${{ fromJSON(steps.handoff.outputs.value).artifact-digest }}
+          companion-id: ${{ fromJSON(steps.handoff.outputs.value).companion-id }}
+          companion-digest: ${{ fromJSON(steps.handoff.outputs.value).companion-digest }}
+          receipt-id: ${{ fromJSON(steps.handoff.outputs.value).receipt-id }}
+          receipt-digest: ${{ fromJSON(steps.handoff.outputs.value).receipt-digest }}
+          rehearsal-negative: ${{ inputs.failed-handoff == '' && 'both' || '' }}
+          retain-rehearsal-receipt: ${{ inputs.failed-handoff == '' && 'true' || 'false' }}
+          registry-read-username: ${{ inputs.failed-handoff == '' && secrets.HEXALITH_REGISTRY_PULL_USERNAME || '' }}
+          registry-read-password: ${{ inputs.failed-handoff == '' && secrets.HEXALITH_REGISTRY_PULL_PASSWORD || '' }}
+          nuget-user: ''
+          registry-username: ''
+          registry-password: ''
+
+      - name: Record verified pair and deliberately fail only the original rehearsal
+        shell: bash
+        env:
+          ORIGINAL: ${{ steps.handoff.outputs.value }}
+          VERIFIED: ${{ steps.verify.outputs.verified-pair }}
+          PACKAGES: ${{ steps.verify.outputs.package-count }}
+          CONTAINERS: ${{ steps.verify.outputs.container-count }}
+          REFUSAL: ${{ steps.verify.outputs.refusal }}
+          REPLAYED: ${{ steps.verify.outputs.replayed }}
+          RECEIPT_ID: ${{ steps.verify.outputs.receipt-id }}
+          RECEIPT_DIGEST: ${{ steps.verify.outputs.receipt-digest }}
+          EXPECT_REPLAY: ${{ inputs.failed-handoff != '' && 'true' || 'false' }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, re
+
+          env = os.environ
+          if (env['VERIFIED'], env['PACKAGES'], env['CONTAINERS'], env['REPLAYED']) != ('true', '10', '5', env['EXPECT_REPLAY']):
+              raise SystemExit('The required original-byte verification did not complete')
+          with open(env['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              if env['REPLAYED'] == 'true':
+                  print('Recovered the original verified package, OCI and deployment bytes. No publication ran.', file=summary)
+              else:
+                  if (env['REFUSAL'] != 'both' or re.fullmatch(r'[1-9][0-9]{0,18}', env['RECEIPT_ID']) is None
+                          or re.fullmatch(r'sha256:[0-9a-f]{64}', env['RECEIPT_DIGEST']) is None):
+                      raise SystemExit('The required refusal controls or independent failure receipt are absent')
+                  value = json.loads(env['ORIGINAL'])
+                  value.update({'receipt-id': env['RECEIPT_ID'], 'receipt-digest': env['RECEIPT_DIGEST']})
+                  print('Both refusal controls passed. Use this original handoff for a separate replay.', file=summary)
+                  print('\n```json\n' + json.dumps(value, separators=(',', ':')) + '\n```', file=summary)
+          if env['REPLAYED'] == 'false':
+              raise SystemExit('Intentional failure after verifying the pair and retaining the receipt. No publication ran.')
+          PY
