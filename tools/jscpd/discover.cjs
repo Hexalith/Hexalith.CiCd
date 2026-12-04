@@ -134,7 +134,7 @@ function visit(node) {
       if (!ts.isObjectLiteralExpression(server)) { error(node, 'unresolved JavaScript webServer configuration'); continue; }
       const entries = new Map(server.properties.map(property => [property.name?.text, property.initializer]));
       if (server.properties.some(property => !ts.isPropertyAssignment(property) || ts.isComputedPropertyName(property.name))
-          || entries.size !== server.properties.length) {
+          || entries.has('__proto__') || entries.size !== server.properties.length) {
         error(node, 'unresolved JavaScript webServer configuration');
         continue;
       }

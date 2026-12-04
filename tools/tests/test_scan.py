@@ -2753,6 +2753,12 @@ class ScanTests(acceptance_tests.Harness):
         self.assertTrue(any("unsupported JavaScript interpreter options" in error for error in errors), errors)
         self.assertTrue(any("unresolved computed JavaScript webServer command" in error for error in errors), errors)
 
+        report = self.coverage_case(
+            [("bash", "node --experimental-strip-types --test 'config-tests/*.test.mjs'", "")],
+            files, modules=("Hexalith.Alpha",))
+        errors = report["modules"][0]["errors"]
+        self.assertTrue(any("unsupported JavaScript interpreter options" in error for error in errors), errors)
+
     def test_javascript_computed_import_process_and_config_fail_closed(self):
         for source, diagnostic in (
             ("import(process.env.TARGET);", "computed JavaScript import"),

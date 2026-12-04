@@ -953,10 +953,13 @@ workspace follows its named recipe and applicable lifecycle recipes. Each
 distinct operand set on the main recipe is discovered separately, up to 32 sets
 per directory and recipe name; lifecycle `pre`/`post` recipes stay one-shot.
 The selected workspace must have regular committed `package.json` and
-`package-lock.json` inputs. All tracked JavaScript/TypeScript in that workspace is selected, including
-Playwright configuration, global setup and reporters. Fixed installed Playwright
-CLI invocations use this same scope; discovery never calls npx or evaluates a
-module's configuration to determine files.
+`package-lock.json` inputs. A tracked `.npmrc` may only contain the exact
+`engine-strict=true` setting. All tracked JavaScript/TypeScript in that workspace
+is selected, including Playwright configuration, global setup and reporters.
+Fixed installed Playwright CLI invocations use this same scope. The scanner
+follows every literal server command in a static conditional configuration and
+supports `node --experimental-strip-types --test` with explicit tracked files.
+It never calls npx or evaluates a module's configuration to determine files.
 
 The controller's integrity-locked TypeScript 6.0.3 parser reads source through
 stdin and emits syntax facts. Relative imports, literal tsconfig baseUrl/path
