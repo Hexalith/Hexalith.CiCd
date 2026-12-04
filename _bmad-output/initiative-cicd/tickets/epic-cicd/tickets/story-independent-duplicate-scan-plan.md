@@ -41,7 +41,7 @@ Work in this repo. Same tool, config and report schema; keepalive enables scan.y
 
 ## Boundaries & Constraints
 
-Build to [November 18 §4.1](../../../sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md#41-stories) and [November 19 story 28-7](../../../sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md#backlog-edits-and-acceptance), CAP-9, CAP-13 and AD-18. Keep the tool, detector, policy, report schema, artifact name and members. Retain the nightly release, bump verification and post-bump delivery behavior. The scan reads registered public modules' live main and uses a Contents-read job with no App credentials. Store run links, Git identities, log digests and results in this story.
+Build to [November 18 §4.1](../../../sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md#41-storiesyaml-insert-after-story-11-through-a-bmad-spec-update) and [November 19 story 28-7](../../../sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md#backlog-edits-and-acceptance), CAP-9, CAP-13 and AD-18. Keep the tool, detector, policy, report schema, artifact name and members. Retain the nightly release, bump verification and post-bump delivery behavior. The scan reads registered public modules' live main and uses a Contents-read job with no App credentials. Store run links, Git identities, log digests and results in this story.
 
 </intent-contract>
 

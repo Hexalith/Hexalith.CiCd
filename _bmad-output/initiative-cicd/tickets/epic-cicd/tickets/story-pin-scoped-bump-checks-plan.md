@@ -34,7 +34,7 @@ Work in this repo: check_global.py suite selection, bump.py. Acceptance criteria
 
 ## Boundaries & Constraints
 
-- The approved contracts are [November 18 §4.1](../../../sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md#41-stories) and the [November 19 acceptance](../../../sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md#acceptance-additions), story 28-5.
+- The approved contracts are [November 18 §4.1](../../../sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md#41-storiesyaml-insert-after-story-11-through-a-bmad-spec-update) and the [November 19 acceptance](../../../sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md#backlog-edits-and-acceptance), story 28-5.
 - Preserve all global checks, locked suite invocations, delivery scope behavior, and the bump writer's substitution and newest-tag checks.
 - Record the next eligible hosted bump's duration and suite coverage from its actual job. The proposal estimates at most six minutes. Treat hosted acceptance as pending until the implementation runs with a newer eligible tag.
 

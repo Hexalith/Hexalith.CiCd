@@ -1,7 +1,7 @@
 ---
 type: migration
 title: BMad Method v6 to v7 for Hexalith.CiCd
-status: draft
+status: done
 created: 2026-12-04
 ---
 
@@ -209,4 +209,36 @@ Only assert a baseline when the record provides a trustworthy commit or equivale
 7. Verify active initiative and unchanged output folder through the effective configuration, same-repository ownership, Git history for tracked moves, backup fidelity, unchanged build and publication policy and evidence-gate success against the exact input commit.
 8. Record every checklist result, missing baselines and any remaining external path follow-up in this plan. Recheck Method v7-preview detection. Confirm all decisions and exceptions made at approval before declaring this complete.
 
-Execution approved. See the verification record below for the result.
+## Verification record
+
+Verified 2026-12-04 after the approved carry-forward. Input revision `ce9224c4d5347a7580fd1989f77245782bb79632`. Migration changes were verified through `417f5a09a0b2aef431dd29f4d08a975aca3b65e5` plus the final report/link corrections. No push, module edit, product build, release, migration of another module or audit exception was part of this work.
+
+| Check | Result |
+| --- | --- |
+| Source coverage and backup | All 5716 backup output files reconcile to the current path or a mapped move. 5598 retained paths are byte-identical, including both evidence trees and the three published pre-adoption approvals. 13 archived source files are byte-identical. The two retained governance files were checked as live documents. The backup also retains the original BMad configuration. |
+| Document layout and versions | Both dated run folders kept all files and now have matching main filenames. All seven change proposals remain. Initiative, flat backlog and archive are present. |
+| Ticket store and status | Installed BMad `status`, `find` and `trace` passed. Epic 1 has 61 entries in the original order, with 48 done, eight in-progress, one draft plan and four entries without plans. The separate backlog has six in-progress builds. All 67 lookups resolve as designed. |
+| Plan coverage and history | All 63 plans have a v7 build type and join one entry or backlog leaf. The two superseded active records for Works and native build reuse remain unchanged in the archive and do not reopen newer completed tickets. Nine explicit dependency edges across eight entries resolve with no order conflicts. External product-scope decisions and Builds release prerequisites remain in the original handoffs. |
+| Requirement trace | All 16 inherited requirements resolve, with no dangling or uncovered requirements. V6 entries 30-2, 28-6 and 28-8 retain their exact verification scope without assigning unsupported capability coverage. Trace is clean. |
+| Live paths and historical exceptions | Verified 584 local Markdown link/anchor and frontmatter references. Historical fenced examples and the archived files were not reinterpreted as live source. Previously dead historical links are listed below. The external references above were reported, not edited. |
+| Configuration and layout detection | The effective active initiative is `initiative-cicd` in the ignored personal override, output remains `_bmad-output`, and the store resolves as `repo`. No moved module configuration key, 6.13 pre-release spec or remaining v7-preview flat breakdown was found. Other installer settings and modules were left unchanged. |
+| Git, exact history and evidence policy | All 116 tracked moves were byte-exact in their move commits and verified with `git log --follow`. The backup is ignored and not tracked. No product/workflow files changed. The evidence checker was run against the exact migration input commit. |
+
+### Historical references already unavailable
+
+- `initiative-cicd/tickets/epic-cicd/tickets/story-bootstrap-the-first-builds-release-plan.md` retains `../../../../.bmad-loop/runs/20261111-102637-40e4/resolve/3-7/registry-prerequisite.json` from the original build record. That run artifact or local worktree was already unavailable; no substitute was asserted.
+- `initiative-cicd/tickets/epic-cicd/tickets/story-migrate-memories-plan.md` retains `/home/administrator/projects/hexalith/cicd-story-22/AGENTS.md` from the original build record. That run artifact or local worktree was already unavailable; no substitute was asserted.
+- `initiative-cicd/tickets/epic-cicd/tickets/story-spike-oci-containers-and-nuget-login-in-the-publish-composite-plan.md` retains `../../../../.bmad-loop/runs/20261110-023240-d0a1/resolve/3-1/prerequisite-evidence.json` from the original build record. That run artifact or local worktree was already unavailable; no substitute was asserted.
+
+### Baseline availability
+
+60 plans retain a locally resolvable source baseline. No baseline was inferred from the migration HEAD.
+
+- No trustworthy baseline was recorded in the source for `backlog/bug-projects-g6-hosted-gate-repair-plan.md`.
+- No trustworthy baseline was recorded in the source for `initiative-cicd/tickets/epic-cicd/tickets/story-harden-nightly-ready-publication-plan.md`.
+- `initiative-cicd/tickets/epic-cicd/tickets/story-shared-native-build-reuse-in-builds-module-cli-plan.md` records `1c510f636700c21db4633e43f4afb780fc51050d`, which was not present in the local repository object stores checked. The original source field was preserved without claiming it was verified.
+
+### Follow-up
+
+- External links from the README and App inventory guide into moved proposals and stories remain for owner follow-up. The compatibility pointer at the old CiCd SPEC path, retained governance documents and pre-adoption approval citations still resolve. Historical patch and approval receipts are unchanged.
+- Sofia, the Product Owner, now manages the initiative and ticket tree. Use BMad Build for the next eligible entry, Code Review for a historical plan, or Retrospective for the epic. Standalone intent remains valid input. The verified backup remains local for the owner to retain or remove.
