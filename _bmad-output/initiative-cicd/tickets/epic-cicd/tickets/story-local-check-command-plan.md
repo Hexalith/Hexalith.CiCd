@@ -18,6 +18,8 @@ v6_key: "6"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R3. This is the v7 mapping of the original scope, not new verification evidence.
+
 Provide check.py in Builds: it first compares the HEAD gitlink with the checked-out Builds submodule, then checks through the AD-4 loader that both equal buildsTag, then runs the same guard, build flags, and classified unit tests as CI stages 1–3 (R3; AD-15). No pre-push hook.
 
 Original v6 acceptance and handoff (story 6)

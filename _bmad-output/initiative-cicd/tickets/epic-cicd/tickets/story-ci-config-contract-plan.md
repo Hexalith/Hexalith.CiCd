@@ -17,6 +17,8 @@ v6_key: "2-3"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R1, R4. This is the v7 mapping of the original scope, not new verification evidence.
+
 Add schemas/hexalith.ci.v1.json with every knob and its default, its stdlib loader in Github/lib/, and Builds' own hand-written hexalith-ci.json without buildsTag, with builds-ci.yml running the loader and the schema over the same valid and invalid fixtures (R1; AD-1, AD-3, AD-4, AD-19).
 
 Original v6 acceptance and handoff (story 2-3)

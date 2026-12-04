@@ -10,6 +10,8 @@ v6_key: "30-3"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R4, R7. This is the v7 mapping of the original scope, not new verification evidence.
+
 Align the CiCd credential contract and onboarding guidance with the active Hexalith installation's All repositories setting. Verify the installation, grants, environment binding and scoped workflow token policy independently.
 
 Original v6 acceptance and handoff (story 30-3)

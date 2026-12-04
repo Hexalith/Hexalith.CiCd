@@ -27,6 +27,8 @@ v6_key: "3-1"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R12. This is the v7 mapping of the original scope, not new verification evidence.
+
 Prove that containers built once as OCI archives can be pushed from a remote publish composite and that NuGet/login works inside it, or apply the spine's Deferred fallback (NuGet/login in the caller's publish job, its key passed as a composite input), and decide whether publish adds build provenance (AD-17, spine Deferred). Record the answers so the spine and the spec are updated before 3-2 builds on them.
 
 Original v6 acceptance and handoff (story 3-1)

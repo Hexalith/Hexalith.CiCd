@@ -15,6 +15,8 @@ v6_key: "31-1"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R5, R10. This is the v7 mapping of the original scope, not new verification evidence.
+
 Add an explicit, validated way for Hexalith.Builds.Module.Cli to reuse original audited Release test and composition artifacts in module hooks without restoring or compiling them, while keeping default behavior for existing consumers (R5, R10; AD-2, AD-10, AD-14). Ship and qualify the capability through an authorized Builds release before enabling package-mode native hooks in story 21.
 
 Original v6 acceptance and handoff (story 31-1)

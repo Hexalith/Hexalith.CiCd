@@ -10,8 +10,8 @@ baseline_revision: "76096c764335ade1e93e949e1aa18151770ff36d"
 builds_contract_tag: v5.1.0
 builds_contract_revision: 9ebc31f606bc02f8a0ec2f1ec344127e2468c6b4
 context:
-  - '{project-root}/_bmad-output/specs/spec-cicd/SPEC.md'
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+  - '{project-root}/_bmad-output/initiative-cicd/tickets/epic-cicd/epic-cicd.md'
+  - '{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md'
 warnings: [oversized]
 deferred: []
 ticket: 43
@@ -19,6 +19,8 @@ v6_key: "4-3"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R4. This is the v7 mapping of the original scope, not new verification evidence.
 
 Add deliver.yml with its validate job only: the global checks as one script the nightly bump reuses, the anonymous per-module checks, and one JSON verdict output, on push to main, pull_request, hourly at minute 47 and by hand (R4; AD-3, AD-6). It holds no secret.
 

@@ -9,7 +9,7 @@ baseline_revision: "112538e7be21d574b37a21e5d55daf90dbd0f2d2"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: 11f8534fc89a2c4a18a984307e927abb6d6c7ff3
 context:
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+  - '{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md'
   - '{project-root}/references/Hexalith.Builds/docs/cicd-3-2-release-gates-plan.md'
 warnings: [oversized]
 deferred:
@@ -32,6 +32,8 @@ v6_key: "3-2"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R12, R14. This is the v7 mapping of the original scope, not new verification evidence.
 
 Write the reusable release.yml's resolve job (release SHA and mode, kill switch, green CI), the codeql matrix and nightly-hook jobs at github.sha, the release-outcome schema and the final outcome job, so a red main fails with "main is red, nothing released", a false kill switch ends "publishing disabled", and an open high or critical alert blocks the release (R12, R14; AD-16, AD-17, AD-18). The drift check joins resolve in 5-1.
 

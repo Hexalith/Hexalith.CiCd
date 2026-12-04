@@ -20,6 +20,8 @@ baseline_revision: "771cfd0f01416d9adb2bdb3ff8cf8d1437d385e1"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R10, R16. This is the v7 mapping of the original scope, not new verification evidence.
+
 Move Tenants onto the shared pipelines, deleting story-guards and its 12 YAML-asserting tests (R10, R16). Its Python tooling under tests/ is classified with the gate rule.
 
 Original v6 acceptance and handoff (story 23)

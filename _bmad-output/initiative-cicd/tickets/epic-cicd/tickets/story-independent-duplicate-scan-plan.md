@@ -22,6 +22,8 @@ v6_key: "28-7"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R9. This is the v7 mapping of the original scope, not new verification evidence.
+
 Move the nightly scan job into scan.yml on its own daily schedule and manual dispatch; the bump needs only publish-ready (R9; AD-18).
 
 Original v6 acceptance and handoff (story 28-7)

@@ -19,6 +19,8 @@ v6_key: "2-1"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R15. This is the v7 mapping of the original scope, not new verification evidence.
+
 Rename Builds' own ci.yml and build-release.yml to builds-ci.yml and builds-release.yml (AD-19, AD-20): repoint their hard-coded identities, including the green-CI check, delete the tests that assert their text and repoint the rest, drop the dependency-review call, delete eventstore-maintenance-publisher.yml, and exclude the frozen paths from Builds' dependabot.yml. Builds' CI stays green and its NuGet publishing keeps working through story 1's policy on builds-release.yml (R15).
 
 Original v6 acceptance and handoff (story 2-1)

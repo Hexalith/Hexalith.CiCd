@@ -17,6 +17,8 @@ v6_key: "2-2"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R15. This is the v7 mapping of the original scope, not new verification evidence.
+
 Make builds-ci.yml run actionlint and zizmor with their committed configs and the ignores in the spine's Action references convention, the Python tests on 3.12 and on the runner's python3, and the public-API check against the last release tag (R15; AD-10, AD-11). No Builds test asserts workflow text.
 
 Original v6 acceptance and handoff (story 2-2)

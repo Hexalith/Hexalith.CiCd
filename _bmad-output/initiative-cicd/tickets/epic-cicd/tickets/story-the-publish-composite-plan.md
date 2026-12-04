@@ -10,8 +10,8 @@ implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: 967d3d058df27397da39011c95da0a7e45ebc24e
 implementation_revision: fb027a87afcdf7661c8f80ade89231b7730b60d1
 context:
-  - '{project-root}/_bmad-output/specs/spec-cicd/SPEC.md'
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+  - '{project-root}/_bmad-output/initiative-cicd/tickets/epic-cicd/epic-cicd.md'
+  - '{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md'
   - '{project-root}/references/Hexalith.Builds/Tools/ci/README.md'
 warnings: [oversized]
 deferred:
@@ -97,6 +97,8 @@ v6_key: "3-4"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R12, R13. This is the v7 mapping of the original scope, not new verification evidence.
 
 Write the publish composite: it checks the artifact, logs in with NuGet/login, pushes the packages with --skip-duplicate and the containers by version tag, then publishes the draft with the tag created last, or ends ready when GITHUB_TOKEN can't publish it, and writes the outcome (R12, R13; AD-17). It follows 3-1's answers on containers, login and provenance.
 

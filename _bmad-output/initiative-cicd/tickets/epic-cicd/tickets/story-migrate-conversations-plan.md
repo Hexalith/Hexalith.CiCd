@@ -18,6 +18,8 @@ baseline_revision: "d04c9ab7a8fa43dc6dac1f15d34135aba8e79551"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R16. This is the v7 mapping of the original scope, not new verification evidence.
+
 Move Conversations onto the shared pipelines (R16). It is the first repo whose custom action needs a rendered job on another OS (Windows), fed by the ci job's outputs and with no environment setup.
 
 Original v6 acceptance and handoff (story 16)

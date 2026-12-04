@@ -16,6 +16,8 @@ baseline_revision: "d3f3ef864c08cd89e390246d1a5d1dedffc4a92b"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R10, R16. This is the v7 mapping of the original scope, not new verification evidence.
+
 Move McpCli onto the shared pipelines, replacing its bespoke release, deleting agent-instructions-sync, and adding the missing baseline (R10, R16). It is the first repo with Aspire AppHost tests in shared stage 4; confirm whether they need anything beyond the runner's Docker.
 
 Original v6 acceptance and handoff (story 15)

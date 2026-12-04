@@ -9,7 +9,7 @@ review_loop_iteration: 3
 followup_review_recommended: false
 context:
   - /home/administrator/projects/hexalith/cicd/_bmad-output/specs/spec-cicd/enforcement.md
-  - /home/administrator/projects/hexalith/cicd/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md
+  - "{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md"
 warnings: [oversized]
 deferred:
   - summary: >-
@@ -26,6 +26,8 @@ v6_key: "9"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R9. This is the v7 mapping of the original scope, not new verification evidence.
 
 Add the scan to nightly.yml after publish-ready: it reads each module's live main with this repo's committed jscpd config and fails, naming the code, when a fragment appears in the custom actions or called scripts of two or more modules, without blocking the bump (R9, enforcement.md). Tune the threshold, including the early noise from Memories' and Tenants' Python tooling.
 

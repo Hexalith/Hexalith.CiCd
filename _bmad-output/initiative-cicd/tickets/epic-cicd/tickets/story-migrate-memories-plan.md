@@ -15,6 +15,8 @@ baseline_revision: "c74b5c8f5787fb33bfd85c1c4430b6de39674198"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R10, R16. This is the v7 mapping of the original scope, not new verification evidence.
+
 Move Memories onto the shared pipelines, deleting its story-named jobs and its 11 YAML-asserting tests (R10, R16). Its Python tooling under tests/ is classified with the gate rule.
 
 Original v6 acceptance and handoff (story 22)

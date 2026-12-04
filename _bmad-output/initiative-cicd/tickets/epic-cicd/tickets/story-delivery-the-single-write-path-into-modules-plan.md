@@ -8,8 +8,8 @@ baseline_revision: "6d229cab21a30887722e1e1ed58088bb134daad7"
 review_loop_iteration: 1
 followup_review_recommended: false
 context:
-  - '{project-root}/_bmad-output/specs/spec-cicd/SPEC.md'
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+  - '{project-root}/_bmad-output/initiative-cicd/tickets/epic-cicd/epic-cicd.md'
+  - '{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md'
 warnings: [oversized]
 deferred: []
 ticket: 7
@@ -17,6 +17,8 @@ v6_key: "7"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R4, R6, R8. This is the v7 mapping of the original scope, not new verification evidence.
 
 Add the deliver job to deliver.yml, in environment cicd-app: after validation it runs the App per-module checks, advances each passing module's delivered/<Repo> ref only forward, then re-applies the render at every existing ref with Builds' library, even when the global checks fail, and pushes one build(cicd) commit with an App token when there is a diff, on push, hourly at minute 47, and by hand (R4, R6, R8; AD-6, AD-7). Runs on main are never cancelled, each run uploads delivery.json, a skipped module keeps its previous ref and is reported, and the 26-hour nightly freshness check applies only once nightly.yml has run.
 

@@ -15,6 +15,8 @@ baseline_revision: "3a8a088942347709ffe626b340879cd3fb21e89e"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R5, R10, R13, R16. This is the v7 mapping of the original scope, not new verification evidence.
+
 Move EventStore off frozen domain-ci.yml, preserving package, consumer, folded-snapshot, browser, payload and Dapr/broker product coverage through managed actions and retiring workflow, agent and story-evidence gates using the refreshed evidence/20 inventory (R10, R16). Qualify applicable on-premises Kubernetes/kind routes, retain offline Azure schema, payload, invariant and security checks without Azure secrets, and preserve the compatible manual Azure qualification contract (R5).
 
 Original v6 acceptance and handoff (story 20)

@@ -17,6 +17,8 @@ Derived from the unchanged, published [v6 approval record](../../../../implement
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R10, R16. This is the v7 mapping of the original scope, not new verification evidence.
+
 Move Folders onto the shared pipelines. Its kept product checks become the first custom actions (end-to-end and accessibility as hooks with the browsers knob, contract-spine, and nightly-drift as the nightly hook), its drift and policy lanes are classified with the gate rule, and its 27 YAML-asserting tests are deleted (R10, R16).
 
 Original v6 acceptance and handoff (story 17)

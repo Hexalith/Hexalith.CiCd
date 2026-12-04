@@ -10,8 +10,8 @@ observed_remote_builds_revision: 3c2f5944aaa28dc7854a00a8a9df171aa810b0c7
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
-  - '{project-root}/_bmad-output/specs/spec-cicd/SPEC.md'
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+  - '{project-root}/_bmad-output/initiative-cicd/tickets/epic-cicd/epic-cicd.md'
+  - '{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md'
 warnings: [oversized]
 deferred: []
 ticket: 37
@@ -19,6 +19,8 @@ v6_key: "3-7"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R15. This is the v7 mapping of the original scope, not new verification evidence.
 
 Re-check AD-19's release preconditions right before the dispatch (no orphan v* tag, exact kill switch, immutable releases, 90-day retention, policy on hexalith-release), dispatch the first release of the new pipeline by hand, and seed this repo's builds-version with its tag (R15; AD-19).
 

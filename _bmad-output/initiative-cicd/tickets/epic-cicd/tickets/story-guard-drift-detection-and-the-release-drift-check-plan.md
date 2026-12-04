@@ -91,6 +91,8 @@ v6_key: "5-1"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R8. This is the v7 mapping of the original scope, not new verification evidence.
+
 Build the guard as stage 1 of the shared CI: it reads its module's delivered/<Repo> by anonymous sparse clone, compares the AD-4 perimeter and the enabled actions before parsing anything, and fails with the ownership message, including when the ref or perimeter is missing; in Builds it runs only in builds-ci.yml's Samples/Hexalith.Sample/ call, through expected-source (R8; AD-4, AD-8, AD-19). Add the same comparison to the release's resolve job as the drift check against delivered-sha (AD-17).
 
 Original v6 acceptance and handoff (story 5-1)

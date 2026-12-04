@@ -9,7 +9,7 @@ baseline_revision: "98d1f96a2b9c7dc1badf6e0e9b6e37f493216591"
 implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: 4dbf9b80ea6875c8f66a9f6cb5861f4fbba2d0a1
 context:
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+  - '{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md'
   - '{project-root}/references/Hexalith.Builds/docs/cicd-3-3-release-create-mode-plan.md'
 warnings: [oversized]
 deferred:
@@ -32,6 +32,8 @@ v6_key: "3-3"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R12, R14. This is the v7 mapping of the original scope, not new verification evidence.
 
 Add the version job (commit-analyzer and release-notes-generator under the module and Builds release rules), the build that packs once with the audit gate and uploads the release artifact, and the draft job that creates the marked draft only after the artifact, or refuses when main's workflows changed during the run (R12, R14; AD-16, AD-17). No releasable commit ends "nothing to release", and a vulnerable package or an audit that can't run blocks the release.
 

@@ -15,6 +15,8 @@ v6_key: "28-2"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R4. This is the v7 mapping of the original scope, not new verification evidence.
+
 The deliver controller verifies each distinct Builds tag once per run with an App token it already holds, and reuses the result for preflight and application of every module (R4; AD-6, AD-10).
 
 Original v6 acceptance and handoff (story 28-2)

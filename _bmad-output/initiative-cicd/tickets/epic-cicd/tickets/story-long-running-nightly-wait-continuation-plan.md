@@ -14,6 +14,8 @@ baseline_revision: "4a649b50a90247e18f9f2360fdaa7ce2dc0c99a1"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R5, R13. This is the v7 mapping of the original scope, not new verification evidence.
+
 Extend the central nightly wait controller, workflow and docs to cover a module's configured nightlyTimeoutMinutes (up to 360 minutes) plus subsequent version, build and publication stages without exceeding GitHub's 6-hour job limit or reusing stale tokens, while preserving the 45-minute default and existing behavior for all other modules (R5, R13; AD-7, AD-18).
 
 Original v6 acceptance and handoff (story 29-3)

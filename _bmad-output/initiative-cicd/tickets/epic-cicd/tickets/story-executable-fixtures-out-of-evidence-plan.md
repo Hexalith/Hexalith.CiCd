@@ -52,6 +52,8 @@ v6_key: "28-3"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R4. This is the v7 mapping of the original scope, not new verification evidence.
+
 Move every executable with a live consumer out of evidence directories into tools/qualification/, and add a test that no tracked file outside the prose/receipt set references _bmad-output/ (R4; AGENTS.md).
 
 Original v6 acceptance and handoff (story 28-3)

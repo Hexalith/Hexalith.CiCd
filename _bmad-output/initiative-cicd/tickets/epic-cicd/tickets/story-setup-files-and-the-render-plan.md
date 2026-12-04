@@ -9,8 +9,8 @@ baseline_revision: "8cd22fb6452295ad14d71f1caa872ff2cf780951"
 builds_contract_tag: v5.1.0
 builds_contract_revision: 9ebc31f606bc02f8a0ec2f1ec344127e2468c6b4
 context:
-  - '{project-root}/_bmad-output/specs/spec-cicd/SPEC.md'
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+  - '{project-root}/_bmad-output/initiative-cicd/tickets/epic-cicd/epic-cicd.md'
+  - '{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md'
 warnings: [oversized]
 deferred: []
 ticket: 42
@@ -18,6 +18,8 @@ v6_key: "4-2"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R4. This is the v7 mapping of the original scope, not new verification evidence.
 
 Write the setup-file handling, templates and render.py in this repo, rendering every owned file and each rendered/<Repo>.perimeter.json from setup/, templates/ and Builds at builds-version: callers with the hexalith-release publish job and Windows jobs fed by the ci job's outputs, a complete hexalith-ci.json validated as rendered, and dependabot.yml (R4; AD-3, AD-5, AD-10). Decide the Dependabot ecosystems, schedule, and who merges module Dependabot PRs.
 

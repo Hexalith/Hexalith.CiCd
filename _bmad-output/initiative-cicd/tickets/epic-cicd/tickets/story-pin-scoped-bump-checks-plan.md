@@ -15,6 +15,8 @@ v6_key: "28-5"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R4, R6. This is the v7 mapping of the original scope, not new verification evidence.
+
 The nightly bump runs the global checks and suites that read the Builds pin; validation of the bump commit stays full (R6; AD-3, AD-18).
 
 Original v6 acceptance and handoff (story 28-5)

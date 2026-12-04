@@ -7,8 +7,8 @@ baseline_revision: "125bf2db35885fd0aaf4cad6a81109604446b099"
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
-  - '{project-root}/_bmad-output/specs/spec-cicd/SPEC.md'
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+  - '{project-root}/_bmad-output/initiative-cicd/tickets/epic-cicd/epic-cicd.md'
+  - '{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md'
 warnings: [oversized]
 deferred: []
 ticket: 82
@@ -16,6 +16,8 @@ v6_key: "8-2"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R6, R13. This is the v7 mapping of the original scope, not new verification evidence.
 
 Add the bump job (newest acceptable tag in the current major not in builds-skip, re-rendered on the tip of CiCd main with no secrets), bump-push with GITHUB_TOKEN and the tag-substitution check, delivery-wait over delivery.json and module CI, and keepalive, with a test that a rollback (an older builds-version plus builds-skip) is not undone by the next bump (R6; AD-10, AD-18). Check that a GITHUB_TOKEN push of nested rendered workflows is accepted, and otherwise move bump-push to an App token (the spine's story-8 check).
 

@@ -14,6 +14,8 @@ baseline_revision: "66e3a5a3a0e9bb01dd161c19349953594e01a22f"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R10, R16. This is the v7 mapping of the original scope, not new verification evidence.
+
 Move ChatBot onto the shared pipelines: stop the release on every push, delete its evidence gates and story-named jobs, and add the missing baseline (R10, R16).
 
 Original v6 acceptance and handoff (story 19)

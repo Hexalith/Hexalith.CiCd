@@ -17,6 +17,8 @@ v6_key: "10-1"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R7. This is the v7 mapping of the original scope, not new verification evidence.
+
 Qualify the supplied AD-7 module-agent token with three pre-adoption checks: workflow-changing push refusal and workflow-dispatch refusal (R7), and product-only branch push from current main. Meaningful PR Update branch is deferred to story 11 by the human's 2026-11-15 decision after GitHub refused its historical-head fixture. Use existing real history on a declared module; prior delivery is not required. Record the verified findings separately from actual delivery proof. Story 11 subsequently qualified both post-delivery fresh-main pushes and both meaningful Update branch operations: GitHub allowed the latter to import owned workflows. 10-2's qualified instruction forbids importing owned CI/CD changes through that operation and directs product-only reapplication from current main. The pilot probe PRs/refs are cleaned up without merging.
 
 Original v6 acceptance and handoff (story 10-1)

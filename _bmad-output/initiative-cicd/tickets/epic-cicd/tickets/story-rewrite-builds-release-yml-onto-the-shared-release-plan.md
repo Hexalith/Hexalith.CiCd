@@ -22,6 +22,8 @@ v6_key: "3-6"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R12, R15. This is the v7 mapping of the original scope, not new verification evidence.
+
 Rewrite builds-release.yml to call the reusable release with ci-workflow builds-ci.yml and release-rules builds, its publish job in hexalith-release via $/Github/publish (R15; AD-19). The same change removes the G-4/G-6 jobs and tests, the build-and-test aggregator and the codeql.yml call from builds-ci.yml, and classifies the Props/ catalog validators (AD-11, AD-20, gate-classification.md).
 
 Original v6 acceptance and handoff (story 3-6)

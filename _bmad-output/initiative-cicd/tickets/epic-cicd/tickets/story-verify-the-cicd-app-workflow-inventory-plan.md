@@ -36,6 +36,8 @@ v6_key: "30-1"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R4. This is the v7 mapping of the original scope, not new verification evidence.
+
 Check every CiCd workflow that can reach the App key against AD-7 and reconcile the declared jobs and token scopes with hosted environment restrictions and installation grants.
 
 Original v6 acceptance and handoff (story 30-1)

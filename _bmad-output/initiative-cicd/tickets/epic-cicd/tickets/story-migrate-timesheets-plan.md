@@ -14,6 +14,8 @@ baseline_revision: "eba7514e02904c741f6a0a80930d85eb358d385c"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R16. This is the v7 mapping of the original scope, not new verification evidence.
+
 Move Timesheets onto the shared pipelines (R16). Its local checkout is stale, so read its current workflows from GitHub first.
 
 Original v6 acceptance and handoff (story 25)

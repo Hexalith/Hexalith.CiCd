@@ -18,6 +18,8 @@ v6_key: "11"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R10, R13, R16. This is the v7 mapping of the original scope, not new verification evidence.
+
 Adopt both repos through the AD-21 sequence and apply the gate rule (R10, R16). The pause after this story is for watching one real nightly run, scheduled or dispatched (R13): the pilots' CodeQL and releases, the Builds bump, and delivery. At this existing pilot checkpoint, confirm 10-1's branch findings and test its deferred Update branch operation after real CiCd delivery. Create a product-only probe head/PR before delivery, then update it afterward. Confirm or correct 10-2's instruction restrictions before accepting the checkpoint.
 
 Original v6 acceptance and handoff (story 11)

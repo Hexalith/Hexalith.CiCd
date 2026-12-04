@@ -27,6 +27,8 @@ v6_key: "2-6"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R5, R15. This is the v7 mapping of the original scope, not new verification evidence.
+
 Add Samples/Hexalith.Sample/, importing Builds through the module MSBuild files, with its hook and job actions in Builds' root .github/actions/; a second builds-ci.yml call of the reusable ci.yml with the test-only module-root input; the ci.yml outputs that Windows prepare uses; the prepare composite; and one Windows job shaped like a rendered one (R5, R15; AD-12, AD-19). A Builds change that breaks the sample's CI fails Builds' CI.
 
 Original v6 acceptance and handoff (story 2-6)

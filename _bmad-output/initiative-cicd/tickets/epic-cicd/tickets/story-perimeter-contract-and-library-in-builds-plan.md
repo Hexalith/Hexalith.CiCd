@@ -16,8 +16,8 @@ published_builds_tag: v5.1.0
 release_run_id: 43325614833
 planning_only: false
 context:
-  - '{project-root}/_bmad-output/specs/spec-cicd/SPEC.md'
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+  - '{project-root}/_bmad-output/initiative-cicd/tickets/epic-cicd/epic-cicd.md'
+  - '{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md'
 warnings: [oversized]
 deferred: ["RB9: verify older Git attribute-source capability (medium, unverified)"]
 ticket: 41
@@ -25,6 +25,8 @@ v6_key: "4-1"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R4, R8, R15. This is the v7 mapping of the original scope, not new verification evidence.
 
 Add schemas/hexalith.perimeter.v1.json, its stdlib loader, and the one perimeter library that the guard, restore and delivery share, covering every AD-4 entry kind, with fixtures in builds-ci.yml (R4, R8; AD-4). Ship them in a hand-dispatched Builds release and move this repo's builds-version to that tag.
 

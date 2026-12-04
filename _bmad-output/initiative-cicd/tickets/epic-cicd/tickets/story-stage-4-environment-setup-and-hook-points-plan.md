@@ -21,6 +21,8 @@ v6_key: "2-5"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R2, R5. This is the v7 mapping of the original scope, not new verification evidence.
+
 Add the one environment-setup composite (Dapr at the Builds Props/ pins, bumped to 1.19.1; browsers; the registry pull login; each as enabled), then the after-unit-tests hook, integration tests project by project, and the after-integration-tests hook, so an enabled hook reuses the job's build and environment (R2, R5; AD-12, AD-14). Linux prepare (2-6) reuses this composite.
 
 Original v6 acceptance and handoff (story 2-5)

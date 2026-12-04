@@ -1,7 +1,7 @@
 ### DW-2: Builds' own CI no longer runs Hexalith.Builds.Tooling.IntegrationTests until stage 4 executes integration projects.
 origin: spec-deferred b8b8df1d842a
 location: .github/workflows/builds-ci.yml dotnet job; test/Hexalith.Builds.Tooling.IntegrationTests
-source_spec: `2-4-fail-fast-ci-build-and-unit-tests.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: low
 reason: The replaced inline dotnet job ran the project explicitly. AD-13 now classifies it as integration (hosted run 42622137434 lists it under "integration"), and this story's intent forbids stage 4 execution. Its only ungated test, ToolAssembliesHaveIndependentEntryPoints, is unrun meanwhile; live tests skip without LiveGate. Story 2-5 implements integration execution and should confirm this project runs there.
 status: done 2026-11-23
@@ -11,7 +11,7 @@ resolution: Builds main push `5ec1779040606be89306129a7d2b245258c9acd2` ran `bui
 ### DW-5: Builds releases also stop exercising Hexalith.Builds.Tooling.IntegrationTests until stage 4 runs integration projects.
 origin: spec-deferred 6b2e087c4a3b
 location: .github/workflows/builds-release.yml; Tools/G4PackageQualification.functions.ps1
-source_spec: `2-4-fail-fast-ci-build-and-unit-tests.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: low
 reason: builds-release.yml passes HEXALITH_G4_SOURCE_CI_RUN_ID. Get-VerifiedSourceCiRun (Tools/G4PackageQualification.functions.ps1) accepts the exact-SHA push run of builds-ci.yml as the source-test evidence. Since this story, that run classifies Tooling.IntegrationTests as integration and does not execute it. This is the same root cause as the deferred Builds CI coverage item. Story 2-5 should confirm the project runs in stage 4 for both CI and release evidence.
 status: done 2026-11-23
@@ -21,7 +21,7 @@ resolution: At Builds `5ec1779040606be89306129a7d2b245258c9acd2`, the hosted Rel
 ### DW-6: Cross-repository resolution of $/ in the reusable ci.yml has not been exercised by any hosted run.
 origin: spec-deferred 04af84c349a0
 location: .github/workflows/ci.yml:54
-source_spec: `2-4-fail-fast-ci-build-and-unit-tests.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: medium
 reason: The hosted probe (run 42615634829) and Builds' own calls are same-repository, so the caller and workflow commits coincide. Whether a module's cross-repository workflow_call resolves $/Github/ci-* to Hexalith.Builds at job.workflow_sha is documented but unverified. If it does not, every consumer's CI fails at preparation. Settle with the first module's hosted call of Hexalith/Hexalith.Builds/.github/workflows/ci.yml; if it fails, apply AD-9's pinned own-code checkout. (declared severity: medium (unverified))
 status: done 2026-11-23
@@ -31,7 +31,7 @@ resolution: The Commons main push at `5169f6b6165482d4b1499ccc5958eb897101be4f` 
 ### DW-34: The delivery barrier's sequential per-status scans can miss a `deliver.yml` run that moves into `waiting` between two status queries.
 origin: spec-deferred fda010c8a0b1
 location: tools/nightly.py:214
-source_spec: `8-1-nightly-releases.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-nightly-releases-plan.md`
 severity: medium
 reason: `delivery_barrier` queries `requested`, `waiting`, `pending`, `queued` and `in_progress` one after another. A run that moves queued→waiting or in_progress→waiting after the `waiting` query and before the later query appears in no inventory, so the barrier can clear while delivery is still active (medium if true). Only deployment protection on the run's environment produces `waiting`. To settle it, check whether `cicd-app` protection rules can hold a main deliver run in `waiting`, or require two consecutive clear scans. (declared severity: medium (unverified))
 status: done 2026-11-23
@@ -41,7 +41,7 @@ resolution: Dispatch requires two complete idle scans separated by the existing 
 ### DW-38: Complete current App selected-repository membership remains unverified.
 origin: spec-deferred 4ec62ad298c1
 location: docs/cicd-app-inventory.md
-source_spec: `30-1-verify-the-cicd-app-workflow-inventory.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-verify-the-cicd-app-workflow-inventory-plan.md`
 severity: medium
 reason: Read-only maintainer GET user/installations/179966090/repositories returned HTTP 403 with request identity and response digest retained in evidence/30-1/hosted-readback-20261122.json. Installation grants and the environment client-ID binding were readable; neither proves the full selected-repository set. A reader authorized for installation repository enumeration is needed. Preserve story 11's accepted open Hexalith.Docs exception.
 status: done 2026-11-22
@@ -51,7 +51,7 @@ resolution: Story 30-3 verified `repository_selection: all` on the active instal
 ### DW-41: The relocated EventStore verifier suite is not discovered by the CiCd tool-suite gate.
 origin: spec-deferred 20f3d4904c68
 location: tools/check_global.py:401
-source_spec: `28-3-executable-fixtures-out-of-evidence.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-executable-fixtures-out-of-evidence-plan.md`
 severity: medium
 reason: check_global.run_tool_tests globs only tools/tests/test_*.py, so tools/qualification/pre-adoption/eventstore/test_pre_adoption_verify.py (17 tests) runs only when invoked by hand. Pre-existing: the suite was equally undiscovered under evidence/20. It needs jsonschema and Builds release fdda17c0a4538b0f7c99f813c20ca24b49006530 objects at references/Hexalith.Builds, so gate wiring needs a prerequisite decision.
 status: done 2026-11-23
@@ -61,7 +61,7 @@ resolution: Full validation runs the relocated suite once with the gate’s lock
 ### DW-43: The Parties publication runner's exact-input checks are bare asserts that python3 -O removes.
 origin: spec-deferred ef40bb6bea8b
 location: tools/qualification/pre-adoption/parties/qualify-push.py:32
-source_spec: `28-3-executable-fixtures-out-of-evidence.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-executable-fixtures-out-of-evidence-plan.md`
 severity: medium
 reason: tools/qualification/pre-adoption/parties/qualify-push.py checks HEAD and origin, patch identity, dependency pins, untracked source bytes and modes and the expected tree with assert; under -O they vanish and the record reports result pass. Pre-existing and unchanged by the path-only relocation, which forbids logic changes; other repository procedures use run-with-temp python3 -O -B, so the pattern can be copied.
 status: done 2026-11-23

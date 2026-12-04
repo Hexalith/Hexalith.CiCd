@@ -18,6 +18,8 @@ Derived from the unchanged, published [v6 approval record](../../../../implement
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R10, R16. This is the v7 mapping of the original scope, not new verification evidence.
+
 Move Projects onto the shared pipelines, deleting its workflow-policy gate and story-named jobs and adding Dependabot (R10, R16).
 
 Original v6 acceptance and handoff (story 18)

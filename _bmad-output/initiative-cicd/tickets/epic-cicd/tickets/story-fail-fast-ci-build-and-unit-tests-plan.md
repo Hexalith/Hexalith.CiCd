@@ -12,8 +12,8 @@ context:
   - /home/administrator/projects/hexalith/cicd/references/Hexalith.Builds/AGENTS.md
   - /home/administrator/projects/hexalith/cicd/references/Hexalith.AI.Tools/hexalith-llm-instructions.md
   - /home/administrator/projects/hexalith/cicd/references/Hexalith.AI.Tools/hexalith-git-instructions.md
-  - /home/administrator/projects/hexalith/cicd/_bmad-output/specs/spec-cicd/pipeline-stages.md
-  - /home/administrator/projects/hexalith/cicd/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md
+  - "{project-root}/_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md"
+  - "{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md"
 warnings: [oversized]
 deferred:
   - summary: >-
@@ -63,6 +63,8 @@ v6_key: "2-4"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R1, R2. This is the v7 mapping of the original scope, not new verification evidence.
 
 Write the reusable ci.yml through stage 3: a Release package-mode build without audit, then the shared test classifier and unit tests project by project, stopping at the first failing project, run by builds-ci.yml against Builds itself (R1, R2; AD-9, AD-12, AD-13). The classifier and build flags are scripts that check.py (story 6) reuses.
 

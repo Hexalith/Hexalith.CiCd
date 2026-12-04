@@ -7,13 +7,15 @@ route: 'dispatch'
 baseline_commit: 'd4e4faa5d0c2e1470e8edb266a4231aa6fd46920'
 review_loop_iteration: 0
 context:
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+  - '{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md'
 ticket: 1
 v6_key: "1"
 baseline_revision: "d4e4faa5d0c2e1470e8edb266a4231aa6fd46920"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R4, R7, R16. This is the v7 mapping of the original scope, not new verification evidence.
 
 Meet the one-time org settings and the CiCd and Builds preconditions (AD-7, AD-19, AD-21): the App and this repo's cicd-app environment, rulesets on main, v* tags and delivered/**, the agent-App installation scope, the CiCd-agent token that stories 2 to 9 run under, the HEXALITH_* org secrets and variables with a pull-only Zot account, restricted legacy org secrets, 90-day retention, push protection, and Builds' nuget.org policy for builds-release.yml with environment production, scoped to Hexalith.Builds*. Check whether a package-mode build reads any submodule besides Builds, and whether a ruleset can restrict v* tag creation to GitHub Actions and the App, and record both answers in the spec.
 

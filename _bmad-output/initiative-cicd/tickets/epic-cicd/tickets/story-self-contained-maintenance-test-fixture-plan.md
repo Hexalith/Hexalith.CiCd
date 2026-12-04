@@ -14,6 +14,8 @@ baseline_revision: "300cb754036739457693c980ddeb355cf679d0c4"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R4, R6. This is the v7 mapping of the original scope, not new verification evidence.
+
 test_maintenance.py builds its owner repository and target clone in its own temporary directory, so it passes from actions/checkout and from the bump's remote-less scratch checkout (R6; AD-18).
 
 Original v6 acceptance and handoff (story 28-1)

@@ -11,7 +11,7 @@ implementation_repository: references/Hexalith.Builds
 implementation_baseline_revision: 2f4f1cf9ae4889f8d96b4af3ceb01442163d1215
 planning_repository_revision: 2f4f1cf9ae4889f8d96b4af3ceb01442163d1215
 context:
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+  - '{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md'
   - '{project-root}/_bmad-output/specs/spec-cicd/enforcement.md'
 warnings: [oversized]
 deferred:
@@ -34,6 +34,8 @@ v6_key: "5-3"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R8. This is the v7 mapping of the original scope, not new verification evidence.
 
 Add the restore job: on a push to main with drift it recomputes the expected state from delivered/<Repo>, writes it in one commit under the AD-8 conditions (never workflows, the lockstep set only at the running tag, hexalith-ci.json only once the workflows match), stops on a non-fast-forward, and dispatches CI on main (R8; AD-8). It never runs with module-root.
 

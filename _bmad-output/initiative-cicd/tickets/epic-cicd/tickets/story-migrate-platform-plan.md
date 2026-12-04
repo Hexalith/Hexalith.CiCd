@@ -15,6 +15,8 @@ baseline_revision: "f95d46357e5378f2ed8a3da186fb4a543dc7b7ff"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R16. This is the v7 mapping of the original scope, not new verification evidence.
+
 Move Platform onto the shared pipelines, replacing its tuple CI preflight (R16). Its local checkout is stale, so read its current workflows from GitHub first.
 
 Original v6 acceptance and handoff (story 26)

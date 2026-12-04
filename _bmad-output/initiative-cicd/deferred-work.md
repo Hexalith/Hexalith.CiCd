@@ -26,7 +26,7 @@
 ### DW-1: Existing Module tests intermittently fail temporary Git-workspace and manifest validation in local runs.
 origin: spec-deferred 82da96cbdca1
 location: test/Hexalith.Builds.Module.Tests/AttachAdmissionTests.cs:1859
-source_spec: `2-4-fail-fast-ci-build-and-unit-tests.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: medium
 reason: Before the review patch, the full shared unit run passed 2915 Module tests with 3 existing skips. A later final run failed 98/2918 tests with Git metadata/manifest fixture errors. AttachAdmissionTests reproduced failures both with the new stop-on-fail override (12/133) and without it (92/133); individual failing tests passed and 100 fresh reflection validation probes passed. Product files are unchanged; precise test-isolation cause remains unresolved.
 status: open
@@ -35,14 +35,14 @@ status: open
 
 status: done 2026-11-23
 origin: spec-deferred b8b8df1d842a
-source_spec: `2-4-fail-fast-ci-build-and-unit-tests.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: low
 archived: 2026-11-23
 
 ### DW-3: The reusable CI job's fixed 30-minute budget may be too short for larger consumers, with no per-project hang protection.
 origin: spec-deferred 0b604b83db2d
 location: .github/workflows/ci.yml:28
-source_spec: `2-4-fail-fast-ci-build-and-unit-tests.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: medium
 reason: Builds' own hosted build/unit job took about 17 minutes. Whether EventStore, Parties or other large modules exceed 30 minutes for stages 2-3 is unknown; a hung test would consume the budget without a dump. Settle by measuring stage 2-3 durations when those modules adopt the shared CI. (declared severity: medium (unverified))
 status: open
@@ -50,7 +50,7 @@ status: open
 ### DW-4: ChatBot's test projects cannot run under the VSTest runner its global.json implies once it adopts the shared CI on SDK 10.
 origin: spec-deferred 77ba729371b3
 location: references/Hexalith.ChatBot/global.json
-source_spec: `2-4-fail-fast-ci-build-and-unit-tests.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: low
 reason: ChatBot's global.json (SDK 10.0.403) selects no test runner, so the shared pipeline uses positional VSTest as AD-13 requires. Its 14 test projects reference plain xunit.v3 (Builds catalog 4.0.3), xunit.runner.visualstudio and Microsoft.NET.Test.Sdk. A reviewer reproduced that setup: `dotnet test --no-build` fails with "Testing with VSTest target is no longer supported by Microsoft.Testing.Platform on .NET 10 SDK". This is preexisting module configuration, and ChatBot's own CI already fails. At adoption, select Microsoft.Testing.Platform in global.json or use xunit.v3.mtp-off.
 status: open
@@ -59,7 +59,7 @@ status: open
 
 status: done 2026-11-23
 origin: spec-deferred 6b2e087c4a3b
-source_spec: `2-4-fail-fast-ci-build-and-unit-tests.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: low
 archived: 2026-11-23
 
@@ -67,14 +67,14 @@ archived: 2026-11-23
 
 status: done 2026-11-23
 origin: spec-deferred 04af84c349a0
-source_spec: `2-4-fail-fast-ci-build-and-unit-tests.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: medium
 archived: 2026-11-23
 
 ### DW-7: Shared Linux restore/build passes a config-accepted leading-dash solution path to dotnet as a switch.
 origin: spec-deferred f53d0a644380
 location: references/Hexalith.Builds/Github/lib/ci_pipeline.py:282
-source_spec: `2-6-sample-module-self-test-and-the-windows-job.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-sample-module-self-test-and-the-windows-job-plan.md`
 severity: low
 reason: ci_config.validate_config path() accepts a solution such as "-consumer.slnx", and ci_pipeline.restore_and_build passes prepared.document["solution"] unchanged to "dotnet restore"/"dotnet build". dotnet parses it as a switch and fails with MSB1001; the recovery pass reproduced this failure on the Windows path. The function predates story 2-6 and is unchanged by it, and shared CI calls it before any Linux prepare, so prepare exposes no new path. The smallest fix is passing str(prepared.root / solution), as the Windows prepare script now does.
 status: done 2026-11-23
@@ -83,7 +83,7 @@ resolution: Shared Linux CI resolves the module-contained solution before passin
 ### DW-8: Retire or narrow the story 3-1 spike publishing credentials that remain live after the spike: the nuget.org policy `Hexalith.Builds CiCd`, the Zot principal `cicd-publish-spike-3-1`, and the spike
 origin: spec-deferred d1a742edfcfa
 location: nuget.org Trusted Publishing policy `Hexalith.Builds CiCd`; Hexalith/Hexalith.Builds environment `hexalith-release`; Zot principal `cicd-publish-spike-3-1`
-source_spec: `3-1-spike-oci-containers-and-nuget-login-in-the-publish-composite.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-spike-oci-containers-and-nuget-login-in-the-publish-composite-plan.md`
 severity: medium
 reason: The temporary workflow and action were removed in Builds 82eebdbff0074f62abe5a6b9a14a6ae9bd62b469, but the confirmed nuget.org policy is still active (owner Hexalith, workflow publish-spike.yml, environment hexalith-release, glob *, push new packages/versions plus unlist/relist). Any future publish-spike.yml merged to Builds main could therefore push any Hexalith-owned package. That contradicts spine line 220: after adoption, a repository's only Trusted Publishing policy is for release.yml, scoped to its package-ID prefix (Builds from its rewrite, AD-19). Builds hexalith-release also stores the spike-only Zot pair under the production secret names, while enforcement.md expects the module's own push identity there. The intent required preserving these configured inputs, and removing them needs maintainer nuget.org, GitHub and Zot administration, so this follow-up review records the work rather than performing it.
 status: open
@@ -91,7 +91,7 @@ status: open
 ### DW-9: Verify Kotlin coverage with the pinned CodeQL no-build analyzer before adopting java-kotlin in a managed module.
 origin: spec-deferred fb8938c5c76e
 location: references/Hexalith.Builds/.github/workflows/release.yml:94
-source_spec: `3-2-release-gate-jobs-and-the-outcome.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-release-gate-jobs-and-the-outcome-plan.md`
 severity: medium
 reason: Current GitHub documentation says no-build java-kotlin analyzes Java and omits Kotlin with a warning. The review did not execute a mixed Kotlin/Java fixture with pinned v4.39.3, so that pinned behavior remains unverified. A pinned mixed-language analysis and an architecture decision on the mandated no-build policy would settle it; current hosted evidence covers csharp only. Primary reference: https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/manage-your-configuration/codeql-for-compiled-languages (declared severity: medium (unverified))
 status: open
@@ -99,7 +99,7 @@ status: open
 ### DW-10: Confirm the release alert gate cannot miss a release-category alert whose most recent instance on main moves to a non-release analysis.
 origin: spec-deferred cb3b97a24b26
 location: references/Hexalith.Builds/Github/lib/release_security.py:64
-source_spec: `3-2-release-gate-jobs-and-the-outcome.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-release-gate-jobs-and-the-outcome-plan.md`
 severity: medium
 reason: The gate implements AD-18's predicate exactly: open high/critical alerts whose most_recent_instance carries a hexalith-release/ category. An alert shared with another analysis configuration on main (for example the frozen codeql.yml default /language:<lang> category) could carry that other category, and pass unblocked, if that analysis finishes processing between this run's SARIF processing and the alert read. Whether GitHub orders most_recent_instance by processing time across categories was not verified. The scoped agent token cannot read code scanning (HTTP 403), and no concurrent two-category experiment ran. A controlled two-category experiment on main, or authoritative GitHub documentation, would settle it. A fix would judge the release-category instance from /code-scanning/alerts/{number}/instances and needs an AD-18 predicate decision. (declared severity: medium (unverified))
 status: open
@@ -107,7 +107,7 @@ status: open
 ### DW-11: Module-owned NuGet audit waivers (Directory.Build.targets NoWarn and PackageReference NoWarn metadata) let NU1903 pass the create-mode release build.
 origin: spec-deferred b5fffd2156c7
 location: references/Hexalith.Builds/Github/release-build/release.targets:5-8
-source_spec: `3-3-create-mode-version-audited-build-marked-draft.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-create-mode-version-audited-build-marked-draft-plan.md`
 severity: high
 reason: Real SDK 10.0.403 reproduction through release_build.build_release with the release flags and Newtonsoft.Json 9.0.1 (GHSA-5crp-9r3c-p9vr): `<NoWarn>$(NoWarn);NU1903</NoWarn>` in a module Directory.Build.targets, or `<PackageReference Include="Newtonsoft.Json" NoWarn="NU1903" />`, builds and packs with no "blocked by a vulnerable package" diagnostic. release.targets is imported through CustomAfterMicrosoftCommonTargets, before Directory.Build.targets, and rewrites only the NoWarn/WarningsNotAsErrors properties, not item metadata. Inherited Builds props exemptions (Hexalith.Build.props WarningsNotAsErrors NU1903;NU1904) and props-level module NoWarn are still blocked, for single-target and multi-target projects with TreatWarningsAsErrors true or unset. SPEC.md:120, enforcement.md and AD-8 assign rejection of module-file audit waivers (NoWarn under any parent or attribute, NuGetAuditSuppress, MSBuildWarningsAsMessages) to the guard audit lint, story 5-2 "Guard lints and commitlint", which
 status: done 2026-11-23
@@ -116,7 +116,7 @@ resolution: Story 5-2 shipped Stage 1 audit lint in Builds v6.6.2. At that tag, 
 ### DW-12: Repair the incoming upstream routing-snapshot descriptor fixture and its four failing cases.
 origin: spec-deferred 1be219f5eebc
 location: references/Hexalith.Builds/test/Hexalith.Builds.Module.Tests/SelectedRoutingCatalogSnapshotTests.cs:289
-source_spec: `3-4-the-publish-composite.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-the-publish-composite-plan.md`
 severity: medium
 reason: Upstream merge e588605ccf2c6577a2490e1a3fc512f8ffdc3960 introduced required ownerRunId/runId/role fields while SelectedRoutingCatalogSnapshotTests.CreateDescriptor still emits only environmentId. Reviewer executed the focused class: 34 tests, 4 failures, exit 2; negative controls also short-circuit. These C# changes were already on origin/main before resumed publisher changes.
 status: done 2026-11-23
@@ -125,7 +125,7 @@ resolution: Builds `b74b467ac5ce5d9f9fc440f43e279b7093b539de` binds all three fi
 ### DW-13: Strengthen the upstream malformed explicit-port CLI tests so missing manifest errors cannot satisfy them.
 origin: spec-deferred 633fd01f9c74
 location: references/Hexalith.Builds/test/Hexalith.Builds.Module.Tests/StartupReadinessTests.cs:37
-source_spec: `3-4-the-publish-composite.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-the-publish-composite-plan.md`
 severity: medium
 reason: StartupReadinessTests uses --manifest unused and asserts only UsageOrManifest, the same exit code returned when manifest resolution fails. A valid manifest plus parse diagnostic and no-start observation would distinguish the intended refusal. This test was introduced by the preserved upstream merge, outside this story's changes.
 status: done 2026-11-23
@@ -134,7 +134,7 @@ resolution: The CLI regression uses a declared verification suite and checks HXC
 ### DW-14: Complete and retain focused .NET verification for the incoming endpoint and attached-routing changes.
 origin: spec-deferred 9b8d2c86e776
 location: references/Hexalith.Builds/src/libraries/Hexalith.Builds.Tooling/Runtime/SelectedRoutingCatalogSnapshot.cs:83
-source_spec: `3-4-the-publish-composite.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-the-publish-composite-plan.md`
 severity: medium
 reason: Story 3-4's required Python/workflow/API checks do not execute the unrelated incoming C# changes. A reviewer ran the routing-snapshot class and found four failures; the upstream changes need their own focused verification and repair rather than silently attributing Python success to them.
 status: done 2026-11-23
@@ -143,7 +143,7 @@ resolution: Builds `b74b467ac5ce5d9f9fc440f43e279b7093b539de` repaired the routi
 ### DW-15: Add independent attached-routing identity refusal cases for attached run, environment, role and hold bindings.
 origin: spec-deferred b0bd6a702108
 location: references/Hexalith.Builds/test/Hexalith.Builds.Module.Tests/NativeTestExecutorTests.cs:762
-source_spec: `3-4-the-publish-composite.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-the-publish-composite-plan.md`
 severity: medium
 reason: The incoming NativeTestExecutorTests attached-routing test varies ownerRunId only while SelectedRoutingCatalogSnapshot validates several independent identity fields. Exact owner/environment/role/hold substitutions would establish refusal for each newly introduced boundary.
 status: done 2026-11-23
@@ -152,7 +152,7 @@ resolution: The attached-routing theory now substitutes the descriptor environme
 ### DW-16: Verify attached candidate-policy refusal independently of TestObservation.
 origin: spec-deferred 1499f0465ace
 location: references/Hexalith.Builds/src/libraries/Hexalith.Builds.Tooling/Runtime/NativeTestExecutor.cs:400
-source_spec: `3-4-the-publish-composite.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-the-publish-composite-plan.md`
 severity: medium
 reason: Incoming NativeTestExecutor code refuses attachments when CandidatePolicy is populated, but no test supplies CandidatePolicy with absent TestObservation. Existing access-observation refusal does not isolate that branch.
 status: done 2026-11-23
@@ -161,7 +161,7 @@ resolution: Builds `565b9e63bce9d3b5b43483d01da81ef7ceb33a20` adds an attachment
 ### DW-17: Preserve the requested explicit endpoint in unmanaged occupied-port diagnostics.
 origin: spec-deferred fc4e7db0f6d6
 location: references/Hexalith.Builds/src/libraries/Hexalith.Builds.Tooling/Runtime/CompositionPortAllocator.cs:184
-source_spec: `3-4-the-publish-composite.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-the-publish-composite-plan.md`
 severity: low
 reason: Incoming AllocateOwned throws SocketException for an unmanaged occupied explicit port and CompositionEngine maps this to generic HXR020 text without the requested endpoint. The request remains available to the caller, so this is a diagnostic usability issue.
 status: done 2026-11-23
@@ -170,7 +170,7 @@ resolution: HXR020 names the requested loopback endpoint when its pre-launch bin
 ### DW-18: Move the upstream explicit-endpoint README section out of License and update the stale attached-routing and claim-retry text.
 origin: spec-deferred f697010b556c
 location: references/Hexalith.Builds/README.md:1399
-source_spec: `3-4-the-publish-composite.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-the-publish-composite-plan.md`
 severity: low
 reason: Upstream commit bfda07ee appends "### Explicit endpoints and attached routing snapshots" (README.md:1399) after "## License" (README.md:1394), so it renders as a License subsection. README.md:641-643 still says owners requiring routing-catalog observations fail attached runs as startup-failure. README.md:752-754 still says every claim conflict retries up to 64 times, with no exception for explicit ports. Not changed by publisher work.
 status: done 2026-11-23
@@ -179,7 +179,7 @@ resolution: Builds `565b9e63bce9d3b5b43483d01da81ef7ceb33a20` moves explicit end
 ### DW-19: Test and explain the upstream refusal of explicit EventStore ports on attached suites.
 origin: spec-deferred b3ca79539e5e
 location: references/Hexalith.Builds/src/libraries/Hexalith.Builds.Module.Cli/ModuleCommandApplication.cs:450
-source_spec: `3-4-the-publish-composite.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-the-publish-composite-plan.md`
 severity: medium
 reason: ModuleCommandApplication refuses --attach-to combined with --eventstore-port through generic HXC001 "The command line is invalid." ModuleCommandExecutionService:119-122 throws for Down, runId or out-of-range ports. Searching test/ for eventstore-port/EventStorePort finds only StartupReadinessTests, none with --attach-to, and the guard message appears in no test. Removing either guard fails no test, although the README promises "Attachments cannot request owner ports". Arrived with upstream merge e588605c.
 status: done 2026-11-23
@@ -188,7 +188,7 @@ resolution: HXC001 names both incompatible flags. The live-owner test verifies t
 ### DW-20: Make the explicit-port exclusion from independent allocation observable in a test.
 origin: spec-deferred fc5d41ad69ba
 location: references/Hexalith.Builds/src/libraries/Hexalith.Builds.Tooling/Runtime/CompositionPortAllocator.cs:174
-source_spec: `3-4-the-publish-composite.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-the-publish-composite-plan.md`
 severity: medium
 reason: CompositionPortAllocator adds the requested port to the excluded set before Allocate, then overwrites EventStoreHttp. The existing distinctness test requests a port already handed out in-process, which _handedOut skips anyway. The other tests take OS-ephemeral ports outside the Linux candidate range. Deleting excluded.Add(requested) fails no test, even though an in-range request (such as the README's 18080) could then be given to a second endpoint. A deterministic test likely needs an injectable candidate source. Upstream change.
 status: done 2026-11-23
@@ -197,7 +197,7 @@ resolution: The regression observes the explicit port in the exclusion set passe
 ### DW-21: Remove the ephemeral-port reuse race from the upstream explicit-port tests.
 origin: spec-deferred 873dc1ab4adc
 location: references/Hexalith.Builds/test/Hexalith.Builds.Module.Tests/StartupReadinessTests.cs:66
-source_spec: `3-4-the-publish-composite.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-the-publish-composite-plan.md`
 severity: low
 reason: StartupReadinessTests:66-69 binds an OS-assigned loopback port, stops the listener and then requests that port for the owner. CompositionResourceClaimStoreTests:67 reallocates the same way. Any parallel test or outbound connection can take the released port in between, which makes failures intermittent. Upstream test code.
 status: done 2026-11-23
@@ -206,7 +206,7 @@ resolution: The successful CLI fixture selects a port from the normal allocator.
 ### DW-22: Confirm whether attached children can rewrite the owner's routing-catalog proofs that later attachments capture.
 origin: spec-deferred d10c03683eda
 location: references/Hexalith.Builds/src/libraries/Hexalith.Builds.Tooling/Runtime/NativeTestExecutor.cs:400
-source_spec: `3-4-the-publish-composite.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-the-publish-composite-plan.md`
 severity: medium
 reason: Upstream removed the attached refusal for owners requiring routing-catalog observations (NativeTestExecutor.cs:400 now refuses only on TestObservation/CandidatePolicy/hold mismatch). Unverified: settle it by checking whether attached children get write access to the owner's platform-components/<env>-catalog proofs, and whether SelectedRoutingCatalogSnapshot re-verifies those bytes against the owner capture after each attached child exits. (declared severity: medium (unverified))
 status: open
@@ -214,7 +214,7 @@ status: open
 ### DW-23: Qualify out-of-band release mutation after final authenticated GET and before DELETE.
 origin: spec-deferred 18e5300409ca
 location: references/Hexalith.Builds/Github/lib/release_complete.py:192
-source_spec: `3-5-complete-mode-reruns-finish-from-the-original-artifact.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-complete-mode-reruns-finish-from-the-original-artifact-plan.md`
 severity: medium
 reason: The required immediate live revalidation and standard release concurrency are implemented. Actual GitHub behavior for an external editor/publisher in this remaining interval was not destructively qualified because retained story 3-4 resources must remain untouched. Settle with an authorized disposable two-actor experiment and a supported serialization or atomicity decision. Potential medium impact is unverified. (declared severity: medium (unverified))
 status: open
@@ -241,7 +241,7 @@ status: open
 ### DW-24: On create-mode drift, release resolve still emits CodeQL and nightly-hook settings parsed from the drifted dispatch-SHA configuration, so the owned edit can steer the release security jobs.
 origin: spec-deferred 5638b7c7b782
 location: references/Hexalith.Builds/Github/lib/release_state.py resolve (dispatch_settings emission before require_clean); references/Hexalith.Builds/.github/workflows/release.yml codeql/nightly-hook if
-source_spec: `5-1-guard-drift-detection-and-the-release-drift-check.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-drift-detection-and-the-release-drift-check-plan.md`
 severity: medium
 reason: Follow-up review BH1/IA-D1. release_state.resolve emits dispatch_settings(git, sha, ...) after the completed comparison but before Comparison.require_clean() raises. release.yml gates codeql and nightly-hook only on !cancelled() && config-valid == 'true' (plus codeql != '[]' / nightly-hook == 'true'), not on the resolve result. So an owned edit setting "codeql": [] skips release CodeQL, and adding "nightly" to hooks starts nightly-hook, which runs $/Github/prepare with the registry pull secrets and then ./.github/actions/nightly. test_module_create_matches_accepted_state_and_blocks_drift_before_false_switch asserts codeql == ["ruby"] from the drifted file. This is pre-existing: the baseline emitted dispatch settings unconditionally, before any check. The story's AC and Design Notes explicitly keep these settings available to the existing security jobs, and no publication handoff occurs. Settling it needs a design decision: emit the accepted (expected) configuration's settings on drift,
 status: open
@@ -249,7 +249,7 @@ status: open
 ### DW-25: Release resolve configuration diagnostics still name a random, already-deleted temporary path instead of the committed logical configuration path.
 origin: spec-deferred bcf2d39cf4a1
 location: references/Hexalith.Builds/Github/lib/release_state.py dispatch_settings
-source_spec: `5-1-guard-drift-detection-and-the-release-drift-check.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-drift-detection-and-the-release-drift-check-plan.md`
 severity: low
 reason: Follow-up review BH3/VG3. release_state.dispatch_settings materializes the dispatch blob into tempfile.TemporaryDirectory(prefix="hexalith-release-config-") and passes it to load_config. Two calls on an invalid configuration printed /tmp/hexalith-release-config-e4hcdqgv/hexalith-ci.json: ... and then /tmp/hexalith-release-config-m4ev6d9i/hexalith-ci.json: .... The guard's expected_state.load_ci maps loader errors to the committed path. dispatch_settings already has this behavior at implementation baseline f01c3ab70f7e7401b3b73217983955f7771a1465, and this story did not change it. Fix: apply the same str(error).replace(str(path), relative) mapping, and assert the logical path and repeat stability in test_release_adapters.
 status: done 2026-11-23
@@ -258,7 +258,7 @@ resolution: Release resolve names the committed configuration path for validatio
 ### DW-26: Builds main stays red on two baseline failures with no follow-up owner: the package-catalog validator's 14 EventStore 4.2.0-versus-5.0.0 assertions (exit 1) and the 44 failing Evidence.Tests
 origin: spec-deferred 25bd20338ca7
 location: references/Hexalith.Builds package catalog contracts job; test/Hexalith.Builds.Evidence.Tests
-source_spec: `5-1-guard-drift-detection-and-the-release-drift-check.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-drift-detection-and-the-release-drift-check-plan.md`
 severity: medium
 reason: Follow-up review BH14. Both failures reproduce on integration revision 05a75b626fb73c6e386d16c41e885f193d3cff16 (run 43387068103), before this story's source. They come from upstream dependency/catalog changes: Props/Directory.Packages.props moved HexalithEventStoreVersion to 5.0.0 while the catalog assertions still require 4.2.0. The story-5-1 verification exception tolerates them for story verification only. The deferred-work ledger has no entry for either failure. While they persist, Builds' own release green-CI gate cannot pass. Settle by reconciling the catalog validator with the EventStore 5.0.0 pin, and by triaging the 44 Evidence.Tests failures in their owning upstream change.
 status: done 2026-11-23
@@ -267,7 +267,7 @@ resolution: The story 5-1 follow-up at Builds `185e3a4e695f392e114eacffbdecd2a23
 ### DW-27: Exact-name catalog snapshots accept case-varied consumer names.
 origin: spec-deferred a3d95c73af72
 location: references/Hexalith.Builds/src/libraries/Hexalith.Builds.Tooling/Workspace/CatalogVersionMaterializer.cs:175; Runtime/CompositionDeclarationOptions.cs:183
-source_spec: `5-1-guard-drift-detection-and-the-release-drift-check.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-drift-detection-and-the-release-drift-check-plan.md`
 severity: medium
 reason: Review EC1/BH2: MSBuildProjectName.Equals selectors are case-sensitive, but CatalogVersionMaterializer stores project views with OrdinalIgnoreCase and CompositionDeclarationOptions.ReadRecordedPackageVersion uses OrdinalIgnoreCase. A clean Hexalith.Parties.Tests view selects SDK4.2/OpenAPI2; hexalith.Parties.Tests selects SDK5/OpenAPI3 but can reuse the recorded retained view. Both paths were traced and disposable MSBuild evaluations confirmed the selection difference. This is present in upstream integration cae351e20093634483afad16aca3bfd90845eda8, before the story follow-up commit; fix exact-name materialization/lookup and add a case-varied consumer test in the catalog workstream.
 status: done 2026-11-23
@@ -276,7 +276,7 @@ resolution: Builds records exact project names in materialized and on-demand vie
 ### DW-28: The no-snapshot catalog package reader selects conditional EventStore4.2 instead of the default SDK5 view.
 origin: spec-deferred db73a849f2fd
 location: references/Hexalith.Builds/src/libraries/Hexalith.Builds.Tooling/Runtime/CompositionDeclarationOptions.cs:147
-source_spec: `5-1-guard-drift-detection-and-the-release-drift-check.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-drift-detection-and-the-release-drift-check-plan.md`
 severity: medium
 reason: Review BH1: CompositionDeclarationOptions.ReadCatalogPackageVersion resolves $(HexalithEventStoreVersion) using the first XML descendant without evaluating its condition. The integrated catalog now declares the retained conditional 4.2.0 before the default 5.0.0, while the first OpenAPI declarations remain 11.0.0/3.11.0. This yields a crossed default tuple through the public no-snapshot overload. The implementation and declaration order are present unchanged in integration cae351e20093634483afad16aca3bfd90845eda8; this story changes neither file. Use an evaluated default view or require the materialized snapshot in that owning catalog change.
 status: done 2026-11-23
@@ -285,7 +285,7 @@ resolution: Builds selects default properties in source order, skipping consumer
 ### DW-29: The Python catalog selector reader omits the new Equals-based consumer views from runtime inventory.
 origin: spec-deferred 499534893948
 location: references/Hexalith.Builds/Tools/evaluated_catalog.py:96; Tools/runtime_toolchain_v2.py:186
-source_spec: `5-1-guard-drift-detection-and-the-release-drift-check.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-drift-detection-and-the-release-drift-check-plan.md`
 severity: medium
 reason: Review BH3: Tools/evaluated_catalog.py.conditioned_catalog_project_names recognizes quoted == expressions only. Tools/runtime_toolchain_v2.py.inventory evaluates a consumer-specific catalog only when the project stem is in that returned set. The integrated MSBuildProjectName.Equals selectors are therefore omitted and affected projects receive the default SDK5 inventory. The C# selector reader was updated upstream but this Python reader was not; both the new selectors and this omission already exist in integration cae351e20093634483afad16aca3bfd90845eda8. Extend the Python selector extraction and behavioral inventory tests in that catalog workstream.
 status: done 2026-11-23
@@ -294,7 +294,7 @@ resolution: Python inventory discovers literal Equals selectors in preprocessed 
 ### DW-30: Current toolchain defaults and some tests remain coupled to newly frozen v1 runtime pins.
 origin: spec-deferred 4a73d8a5fd2b
 location: references/Hexalith.Builds/src/libraries/Hexalith.Builds.Tooling/Runtime/CompositionToolchainPins.cs:34; test/Hexalith.Builds.Module.Tests/SupportedPlatformPinsCatalogTests.cs:29
-source_spec: `5-1-guard-drift-detection-and-the-release-drift-check.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-drift-detection-and-the-release-drift-check-plan.md`
 severity: low
 reason: Review BH4/BH9: SupportedPlatformPins now returns immutable v1 literals, but CompositionToolchainPins.DaprRuntimeVersion still delegates to that facade and CompositionPrerequisiteProbe uses it for its documented catalog default. SupportedPlatformPinsCatalogTests also retains current-versus-frozen equality for FrontComposer and Dapr. Values currently agree, so no current hosted failure exists; a future approved current-catalog update would leave the default probe on the frozen runtime and reject the otherwise independent catalog update in tests. This authority split was introduced by the preserved upstream frozen-pin work and is present at integration cae351e20093634483afad16aca3bfd90845eda8. Reconcile the intended current/frozen facade and test authorities in that workstream.
 status: done 2026-11-23
@@ -303,7 +303,7 @@ resolution: Builds already reads the current Dapr runtime pin for composition pr
 ### DW-31: Active retained compatibility package selections have no current conditional-selection audit records.
 origin: spec-deferred a5740c625d89
 location: references/Hexalith.Builds/Tools/package-version-audit.json; Props/Directory.Packages.props
-source_spec: `5-1-guard-drift-detection-and-the-release-drift-check.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-drift-detection-and-the-release-drift-check-plan.md`
 severity: medium
 reason: Review BH5: The current package audit rows bind EventStore.Gateway5.0.0, ASP.NET OpenAPI11.0.0, OpenAPI3.11.0 and OpenIdConnect11.0.0. The active named views select 4.2.0, 10.0.15, 2.13.0 and 10.0.15, respectively, but any old observations are labeled historical and do not bind the current conditional selections. This leaves current listing/retention provenance incomplete for those consumers. The audit and selectors are unchanged from upstream integration cae351e20093634483afad16aca3bfd90845eda8; extend current view-bound audit evidence in the owning package-audit workstream.
 status: done 2026-11-23
@@ -312,7 +312,7 @@ resolution: The remaining SDK 4.2 selectors were retired by Builds 286ed438367e9
 ### DW-32: Automatic response-file isolation lacks a real consumer-authority regression test.
 origin: spec-deferred ac138a90e03b
 location: references/Hexalith.Builds/Tools/validate-central-package-versions.ps1:218; Tools/test-consumer-package-authority-validator.ps1
-source_spec: `5-1-guard-drift-detection-and-the-release-drift-check.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-drift-detection-and-the-release-drift-check-plan.md`
 severity: medium
 reason: Review VG1, pre-verified: Removing only -noAutoResponse from validate-central-package-versions.ps1 still passed all 23 central-validator scenarios. A disposable ancestor Directory.Build.rsp setting FixtureVersion=9.9.9 under TMPDIR made both actual and expected consumer evaluations use 9.9.9 and validation exit successfully after that mutation; current code correctly rejects 9.9.9 instead of 1.2.3. The consumer-authority suite covers local XML overrides but not this response-file path. The isolation fix and test gap already exist in upstream integration cae351e20093634483afad16aca3bfd90845eda8 and are outside this story-authored patch. Add the demonstrated real-process poisoned-response-file case to the owning consumer-authority suite.
 status: open
@@ -336,7 +336,7 @@ status: open
 ### DW-33: A rerun release run may still list its earlier attempt's same-name outcome artifact, which would make a valid current-attempt outcome non-unique.
 origin: spec-deferred 124d582e1b7d
 location: tools/nightly.py:338
-source_spec: `8-1-nightly-releases.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-nightly-releases-plan.md`
 severity: medium
 reason: `outcome()` requires exactly one `hexalith-release-outcome` artifact before it rejects artifacts created before `run_started_at`. If GitHub's list-run-artifacts endpoint returns earlier attempts' artifacts for a rerun, every rerun target fails closed as an unreadable outcome (medium if true). To settle it, list the artifacts of a hosted rerun release run. If earlier attempts appear, filter by `created_at >= run_started_at` before the uniqueness check. (declared severity: medium (unverified))
 status: done 2026-11-23
@@ -346,14 +346,14 @@ resolution: A hosted Timesheets rerun listed same-name publication artifacts fro
 
 status: done 2026-11-23
 origin: spec-deferred fda010c8a0b1
-source_spec: `8-1-nightly-releases.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-nightly-releases-plan.md`
 severity: medium
 archived: 2026-11-23
 
 ### DW-35: Anonymous trusted-Builds REST acquisition in each nightly job may exhaust the shared unauthenticated rate limit on hosted runners.
 origin: spec-deferred 30d6c9d78f3f
 location: tools/delivery_runtime.py:365 (Transport.builds), reused by tools/nightly_runtime.py Transport
-source_spec: `8-1-nightly-releases.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-nightly-releases-plan.md`
 severity: medium
 reason: Each nightly job acquires the trusted Builds release through delivery's existing anonymous `Transport.builds` reads: about four per job, twelve per night. If hosted runners share egress IPs, the 60/hour unauthenticated quota may already be spent, failing initialization and with it the whole night (medium if true). The same anonymous pattern already runs hourly in delivery and passed story 7's hosted requalification. To settle it, record the X-RateLimit headers from hosted nightly runs. If they show exhaustion, authenticate these public reads with the job token. (declared severity: medium (unverified))
 status: done 2026-11-23
@@ -372,7 +372,7 @@ resolution: Dispatch, wait and publish-ready use the existing read-only job toke
 ### DW-36: Verify eligible-source accounting can distinguish legitimate token-floor filtering from unexpectedly missing substantial detector inputs.
 origin: spec-deferred c8c02347814a
 location: tools/scan.py:findings
-source_spec: `9-nightly-cross-module-duplicate-scan.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-nightly-cross-module-duplicate-scan-plan.md`
 severity: high
 reason: The report validator accepts coherent all-zero counters. Actual pinned jscpd 5.4.3 reports zero sources for two comment-heavy 100-line files below the token floor, while substantial 100-line copies report two sources and one clone. No engine failure on an eligible substantive corpus was reproduced. Establish the pinned engine's eligible-source counting contract and reproduce an unexpectedly omitted eligible input before introducing a coverage invariant. Evidence: _bmad-output/implementation-artifacts/story-9-parent-counter-check.log. This is review finding B10, unverified, rather than an observed production defect. (declared severity: high (unverified))
 status: open
@@ -497,7 +497,7 @@ status: open
 ### DW-37: Unreadable `deferred:` items in 11-pilot-migration-commons-and-polymorphicserializations.md
 origin: spec-deferred-malformed 1d1be2e49bcd
 location: n/a
-source_spec: `11-pilot-migration-commons-and-polymorphicserializations.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-pilot-migration-commons-and-polymorphicserializations-plan.md`
 severity: low
 reason: The dev session recorded deferred findings the orchestrator could not parse, so they were NOT filed as entries: item 1: not a mapping (got str); item 2: not a mapping (got str). Read `11-pilot-migration-commons-and-polymorphicserializations.md`'s frontmatter and re-file them by hand.
 status: done 2026-11-23
@@ -507,14 +507,14 @@ resolution: Reconciled both original findings. Story 30-3's approved organizatio
 
 status: done 2026-11-22
 origin: spec-deferred 4ec62ad298c1
-source_spec: `30-1-verify-the-cicd-app-workflow-inventory.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-verify-the-cicd-app-workflow-inventory-plan.md`
 severity: medium
 archived: 2026-11-23
 
 ### DW-39: Current route-specific owner continuation or retirement confirmations remain pending.
 origin: spec-deferred 10b7fe32491e
 location: docs/cicd-app-inventory.md#migration-owner-dispositions
-source_spec: `30-1-verify-the-cicd-app-workflow-inventory.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-verify-the-cicd-app-workflow-inventory-plan.md`
 severity: medium
 reason: All thirteen migration route/profile records preserve historical authority and read-only hosted results but have retirement_confirmation_observed false. No route was removed. The corresponding EventStore or Projects owner must provide an attributable decision before retirement; historical success cannot supply consent.
 status: open
@@ -522,7 +522,7 @@ status: open
 ### DW-40: Workflow discovery skips case-variant extensions such as .YML.
 origin: spec-deferred 5a4d3459c21e
 location: tools/check_app_inventory.py:184
-source_spec: `30-1-verify-the-cicd-app-workflow-inventory.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-verify-the-cicd-app-workflow-inventory-plan.md`
 severity: medium
 reason: tools/check_app_inventory.py and check_global.workflow_paths compare path.suffix case-sensitively, so a .github/workflows file ending .YML that selects cicd-app is not inspected. GitHub documents only .yml and .yaml and does not state whether matching is case-sensitive. A hosted probe of an uppercase-extension workflow, or an authoritative GitHub statement, settles it; if GitHub runs such files, casefold the suffix in both discovery paths. (declared severity: medium (unverified))
 status: done 2026-11-23
@@ -532,14 +532,14 @@ resolution: CiCd conservatively inspects case variants of both YAML extensions. 
 
 status: done 2026-11-23
 origin: spec-deferred 20f3d4904c68
-source_spec: `28-3-executable-fixtures-out-of-evidence.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-executable-fixtures-out-of-evidence-plan.md`
 severity: medium
 archived: 2026-11-23
 
 ### DW-42: Live in-progress procedures still name executables under evidence, which AGENTS.md now forbids without exception.
 origin: spec-deferred eaab043bb34f
 location: _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-tenants-plan.md:64
-source_spec: `28-3-executable-fixtures-out-of-evidence.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-executable-fixtures-out-of-evidence-plan.md`
 severity: medium
 reason: spec-23-migrate-tenants.md (in-progress) names evidence/23/read-preflight.py for the next read-only AD-21 refresh and evidence/23/qualify-eventstore-snapshot-candidate.py; eventstore-release-readiness-20261117 READMEs invoke evidence-resident verify and audit scripts. Pre-existing: the removed AGENTS.md sentence exempted only the runbook-named pre-adoption runners for stories 17, 18, 20 and 21, which this story relocated. Resolution needs AGENTS.md wording or relocating story 23 tooling, both outside this story.
 status: done 2026-11-23
@@ -549,7 +549,7 @@ resolution: The live Tenants preflight, its test and the prerequisite verifier n
 
 status: done 2026-11-23
 origin: spec-deferred ef40bb6bea8b
-source_spec: `28-3-executable-fixtures-out-of-evidence.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-executable-fixtures-out-of-evidence-plan.md`
 severity: medium
 archived: 2026-11-23
 
@@ -557,7 +557,7 @@ archived: 2026-11-23
 
 origin: manual recovery of story 11 deferred item 2 from DW-37, 2026-11-23
 location: nuget.org Trusted Publishing policies for the Hexalith package owner
-source_spec: `11-pilot-migration-commons-and-polymorphicserializations.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-pilot-migration-commons-and-polymorphicserializations-plan.md`
 severity: high
 reason: The November 22 readback identified nine other repository policies whose wildcard push scopes covered Commons and PolymorphicSerializations package IDs. The maintainer accepted the pilot with this exception open. Recheck the nine policy IDs and record the owner-approved disposition of each overlap. [Pilot repair receipt](../specs/spec-cicd/evidence/11/ad-7-ad-21-maintainer-repair-20261122.json) · [Maintainer acceptance](tickets/epic-cicd/tickets/story-pilot-migration-commons-and-polymorphicserializations-plan.md#maintainer-acceptance--2026-11-22)
 status: open
@@ -571,7 +571,7 @@ status: open
 ### DW-45: Delivery's shared concurrency group can replace a pending main push before its evidence check runs.
 origin: spec-deferred 85628a2803d3
 location: .github/workflows/deliver.yml:20
-source_spec: `28-6-evidence-policy-and-growth-stop.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-evidence-policy-and-growth-stop-plan.md`
 severity: medium
 reason: The existing workflow-level group uses GitHub's single pending slot. If a later run replaces the pending push, that next push compares against its own previous SHA. A replay or concurrency redesign affects Delivery scheduling.
 status: done 2026-11-23
@@ -580,7 +580,7 @@ resolution: Evidence has its own PR and main push workflow without concurrency. 
 ### DW-46: Nightly's observers consume the aggregate Delivery run status and conclusion.
 origin: spec-deferred e9bd5aa3af46
 location: tools/nightly_delivery_wait.py:331 and tools/nightly.py:205
-source_spec: `28-6-evidence-policy-and-growth-stop.md`
+source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-evidence-policy-and-growth-stop-plan.md`
 severity: medium
 reason: An evidence-only failure can make an otherwise qualifying post-bump Delivery run red to the propagation observer. The pre-dispatch barrier also waits for the aggregate run to finish.
 status: done 2026-11-23

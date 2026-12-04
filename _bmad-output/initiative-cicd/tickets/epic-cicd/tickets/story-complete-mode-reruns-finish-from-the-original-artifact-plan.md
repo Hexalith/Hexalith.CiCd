@@ -30,6 +30,8 @@ v6_key: "3-5"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R12. This is the v7 mapping of the original scope, not new verification evidence.
+
 Make a rerun complete a marked draft from the release artifact of the run that created it, without rebuilding or re-checking, and delete a stale draft whose artifact is gone only when none of its packages or images was published (R12; AD-16, AD-17). A version is never republished from different content.
 
 Original v6 acceptance and handoff (story 3-5)

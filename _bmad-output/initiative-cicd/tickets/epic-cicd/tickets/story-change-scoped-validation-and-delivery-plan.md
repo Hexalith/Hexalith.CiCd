@@ -19,6 +19,8 @@ v6_key: "28-4"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R4. This is the v7 mapping of the original scope, not new verification evidence.
+
 Classify each candidate against the PR base or the accepted delivered commits as none, module or full; run only the checks a class can affect; start no delivery for a prose/receipt push (R4; AD-3, AD-6).
 
 Original v6 acceptance and handoff (story 28-4)

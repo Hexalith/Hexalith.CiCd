@@ -7,8 +7,8 @@ baseline_revision: "a23d2a818806fcbc377f4dfe6ce357d24bd15dcf"
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
-  - '{project-root}/_bmad-output/specs/spec-cicd/SPEC.md'
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/architecture-cicd-2026-11-07/ARCHITECTURE-SPINE.md'
+  - '{project-root}/_bmad-output/initiative-cicd/tickets/epic-cicd/epic-cicd.md'
+  - '{project-root}/_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md'
 warnings: [oversized]
 deferred:
   - summary: >-
@@ -37,6 +37,8 @@ v6_key: "8-1"
 ---
 
 ## Migrated acceptance contract
+
+Ticket requirement trace — R13, R15. This is the v7 mapping of the original scope, not new verification evidence.
 
 Add nightly.yml at 02:17 UTC with the dispatch job (after any running delivery; only adopted modules whose callers match delivered/<Repo>, plus builds-release.yml), the wait job (at most 5 hours), and publish-ready, which publishes ready drafts with the App and writes the verdicts and summary (R13, R15; AD-18).
 

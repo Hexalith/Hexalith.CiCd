@@ -16,6 +16,8 @@ baseline_revision: "46532c7d9647f2bc2e852c935ab0857c83931ed0"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R11. This is the v7 mapping of the original scope, not new verification evidence.
+
 Write the CI/CD-ownership block text and the .claude/settings.json deny-entry list in this repo's templates (run check.py before pushing, no YAML-asserting tests, no skip markers, fresh-main product branches and a the qualified prohibition of using Update branch to import owned CI/CD changes, with product-only reapplication from current main), make AI.Tools' shared guide link to the block and drop the release-on-merge line, and add the gate rule to this repo's AGENTS.md (R11; enforcement.md, gate-classification.md).
 
 Original v6 acceptance and handoff (story 10-2)

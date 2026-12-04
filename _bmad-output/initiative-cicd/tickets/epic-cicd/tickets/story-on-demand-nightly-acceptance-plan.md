@@ -14,6 +14,8 @@ baseline_revision: "0b873999bc34f527a055a915328bde4b5d7d1428"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R13, R16. This is the v7 mapping of the original scope, not new verification evidence.
+
 A read-only tool judges one nightly.yml run on main, scheduled or dispatched, and reports each module's own verdict, so stories accept a nightly outcome without waiting for 02:17 UTC (R13, R16; AD-18).
 
 Original v6 acceptance and handoff (story 29-1)

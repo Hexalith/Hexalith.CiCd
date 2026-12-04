@@ -10,6 +10,8 @@ v6_key: "29-2"
 
 ## Migrated acceptance contract
 
+Ticket requirement trace — R13. This is the v7 mapping of the original scope, not new verification evidence.
+
 Bind central ready publication to the original archive and inventory verified by the exact target attempt. Check immediately before publishing and verify the immutable result and attempt afterward (R13; AD-18).
 
 Original v6 acceptance and handoff (story 29-2)
