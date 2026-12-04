@@ -1,0 +1,27 @@
+{
+  "schema": "hexalith.parties-builds-gitlink-proposal.v1",
+  "status": "proposed-not-delivered",
+  "repository": "Hexalith/Hexalith.Parties",
+  "base": "e69377e90307d289690bd8f4db1d866d93565aff",
+  "owner_delta": {
+    "path": "references/Hexalith.Builds",
+    "mode": "160000",
+    "from": "3357264070ffe41a71d30cadec71a19edd723e40",
+    "to": "27599b9eddc5dbef8f7dac206e3a725aaac79a00",
+    "result_tree": "14b07a199144fefd8f94a712235d5e46dccc2b84"
+  },
+  "separate_parties_candidate": {
+    "existing_local_commit": "b4b74ee6ef295746130732681b940dfe54550f26",
+    "mcpcli_pin_from": "4d467f39f141ca8696ed90aff34ad136f494778f",
+    "mcpcli_pin_to": "f542d349478a54daf92782463ce591369a42bcca",
+    "result_tree_after_both_pin_changes": "6d89f24f7e6f4e4a44fbdfeba8c5f01e50db3986"
+  },
+  "verification": "Exact fetches from the configured GitHub origins succeeded for both replacement commits. A temporary Git index verified that the CiCd owner delta changes exactly one gitlink and that the combined candidate differs from the existing local commit only at the two approved gitlinks. Fetchability and tree identity do not establish product or release qualification.",
+  "focused_product_checks": {
+    "source": "b4b74ee6ef295746130732681b940dfe54550f26",
+    "command": "python3 -B -m unittest test_platform_declaration test_runtime_observation_contract test_public_runtime_observation_contract test_public_reader_roles",
+    "result": "66 passed on the unchanged product source in an isolated archive; no native, package-mode, or browser runtime qualification claimed",
+    "log_sha256": "9f76333323ba57b9670ca15beb4b55646052476e8f2c84428451891e7d668d01"
+  },
+  "delivery_boundary": "The owner approved restoring the preceding pair of pins. Apply the Builds delta through the CiCd owner path, outside the Parties product push. The current Story 21 product-push approval requires unchanged owned inputs and cannot itself deliver the Builds change. Require fresh exact-input qualification on the final candidate and use the module-agent for the Parties product push. Do not register or adopt Parties as part of this proposal."
+}
