@@ -1,0 +1,264 @@
+---
+type: "epic"
+title: "Deliver and operate managed Hexalith CI/CD"
+parent: "initiative-cicd"
+status: "in-progress"
+covers: ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16"]
+refined: true
+sources: ["_bmad-output/initiative-cicd/archive-v6/spec-cicd/SPEC.md"]
+companions: ["_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md", "_bmad-output/specs/spec-cicd/enforcement.md", "_bmad-output/specs/spec-cicd/gate-classification.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/adoption-execution.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/baseline-and-targets.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/module-inventory.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md"]
+after: []
+risk: "high"
+---
+
+# Deliver and operate managed Hexalith CI/CD
+
+## Description
+
+**Pain to solve.** Hexalith has 18 interdependent .NET repositories, built by one maintainer working with AI coding agents. Each repository runs its own CI/CD, and agents "fix" red builds by editing workflows, adding gates, or re-pinning Builds. As of 2026-11-07, the main CI workflow fails on 60–100% of runs in 9 of the 15 repositories that have one, and the 90th-percentile run time reaches 65 minutes. Most failures come from CI checking itself, not from the product. Human review can't fix this: there is one human, agents can bypass review, and GitHub Free offers no org-wide enforcement. So this repository (Hexalith.CiCd) becomes the only place CI/CD changes. Hexalith.Builds is the shared runtime, with one CI pipeline and one release pipeline. This repository renders, delivers, enforces, and audits the CI/CD of the other 17 repositories, the modules. Every decision is measured against the same principles: fully automated, fast, simple, pragmatic, and nothing done twice. Three groups are served:
+- The maintainer: a red build means the product is broken, and releases are there every morning.
+- Module agents: a short pipeline whose failures point at the product.
+- Agents in this repository: one view across every module.
+
+The architecture spine (first companion) decides how each capability is built, in AD-1 to AD-21. Where this spec and an AD conflict on how, build to the AD and raise an update.
+
+## Outcome
+
+The 17 managed modules receive the same CI/CD contract with fast feedback, policy recovery and independently verifiable release outcomes.
+
+## Requirements
+
+- R1 (CAP-1, parent R1): **Shared CI pipeline**
+  - **intent:** Every module runs CI through one reusable Builds CI workflow, called from a rendered thin caller.
+  - **success:**
+    - All 17 modules call the same Builds CI workflow through a rendered `ci.yml` and `.github/hexalith-ci.json`.
+    - `domain-ci.yml` (v1) and `domain-ci-v2.yml` (v2) are deleted.
+    - Each module's `.github/workflows/` holds only rendered files.
+    - Builds runs the same workflow from its own `builds-ci.yml` (R15).
+- R2 (CAP-2, parent R2): **Fail-fast CI**
+  - **intent:** A CI run reports the cheapest, most-likely failure first and stops there.
+  - **success:** On a commit with a failing unit-test project, the run fails at that project. No later test project, hook, or integration test runs. Every test inside the failing project still runs. Main CI p90 is ≤ 10 min for a standard module.
+- R3 (CAP-3, parent R3): **Local pre-push check**
+  - **intent:** Agents run the guard, build, and unit-test stages locally with one command before they push.
+  - **success:** A single Builds-provided command, run on a commit, gives the same pass or fail as CI stages 1–3 on that commit.
+- R4 (CAP-4, parent R4): **Module setup, rendering, and delivery**
+  - **intent:** A setup file per module in this repository turns on shared stages and enables custom actions. This repository renders every owned file from it and delivers them, so one CI/CD change reaches every module in one pass.
+  - **success:**
+    - Re-rendering from unchanged setup files produces no diff.
+    - Enabling a custom action needs only a setup-file change here.
+    - Owned files reach a module only through delivery, as one `build(cicd): …` commit, and only when there is a diff. The restore job (R8) is the one exception.
+    - A module that fails its own checks is skipped and reported, and the other modules are still delivered. The skipped module's guard, restore and release keep enforcing its last accepted render, so the rejected render never turns it red. Every delivery run re-applies that render, even while this repository's global checks fail. A module with no accepted render yet gets nothing.
+    - Validation covers what changed ([enforcement.md](../../../specs/spec-cicd/enforcement.md)). A prose or receipt change completes without reading Builds or any module. A change to one module's setup checks that module and the shared checks it reads. Any other or ambiguous change runs every check. A push whose changes against an accepted commit are only prose and receipts starts no delivery. Scheduled delivery still re-applies every accepted render.
+    - A repository is onboarded when the maintainer preconditions are met (AD-21) and it is added here as a submodule with its setup file. It then comes under delivery, the guard, the scheduler, and the duplicate scan.
+- R5 (CAP-5, parent R5): **Custom actions at hook points**
+  - **intent:** A module's custom actions in `.github/actions/**` run at named hook points inside the shared CI job and reuse its build and environment. Independently prepared hosted jobs and explicit private-service qualifications use the selected Builds contract's generic job model.
+  - **success:**
+    - The only hook points are `after-unit-tests`, `after-integration-tests`, and `nightly`.
+    - An enabled hook runs without repeating checkout, restore, build, or environment setup.
+    - A hook that needs browsers or Dapr enables that shared knob. An independently prepared custom job uses its validated setup, runner, matrix and dependencies.
+    - An action declared for Windows or macOS runs in its own job on that runner, only after the main job passes.
+    - Native Aspire hooks enable the shared trusted Linux toolchain and retain module-owned isolated case execution and provenance. An optional complete-job timeout is bounded to six hours; existing modules keep the 30-minute default.
+    - Approved manual qualifications use a designated private Linux runner and approval environment, only on an explicit dispatch selection after green CI at the same source SHA. They receive only explicitly named environment secrets and the exact per-run authority digest; ordinary CI and unattended nightly jobs receive none of these secrets. The private job builds once with environment preparation disabled, preserving its owner-provisioned fixture runtimes.
+    - EventStore's MVP qualifies the applicable on-premises Kubernetes/kind and native product lanes. Ordinary CI keeps the offline Azure schema, payload, invariant and security checks without Azure secrets. Live Azure qualification and provisioning of its private runner, approval environment, authority and secret custody are deferred until post-MVP. The explicit owner-authorized manual contract remains intact.
+- R6 (CAP-6, parent R6): **One Builds version**
+  - **intent:** Every module references one exact Builds release tag, through the callers, `hexalith-ci.json`, and the submodule, moved together by delivery.
+  - **success:**
+    - No CI run uses two Builds versions.
+    - Within one night of a Builds release, all modules reference it, unless it is a new major, is listed in `builds-skip`, or is not an acceptable tag (Constraints). A module skipped by its own checks stays on its previous tag, and the red delivery run reports it.
+    - A rollback to an older tag is not undone by the next night's bump.
+    - A Builds bump commit never triggers a module release.
+- R7 (CAP-7, parent R7): **Token-level block**
+  - **intent:** GitHub rejects module-agent token pushes that touch `.github/workflows/**`, and refuses module-agent workflow dispatches.
+  - **success:**
+    - A push made with a module-agent token that changes a workflow file is refused.
+    - A `workflow_dispatch` made with a module-agent token is refused.
+- R8 (CAP-8, parent R8): **Guard**
+  - **intent:** CI/CD changes made outside this repository fail on PRs and are undone on `main`.
+  - **success:**
+    - A PR that changes an owned file fails with the diff and the ownership message.
+    - A push to `main` that changes an owned file fails with the same message. A restore commit repairs it and starts a new CI run. Restore skips `.github/workflows/**`. While the delivered Builds tag differs from the running one, it also skips the Builds gitlink, its `.gitmodules` section, and `hexalith-ci.json`. It writes `hexalith-ci.json` only once the module's workflows equal the delivered render.
+    - No such change persists beyond the next CI run. What restore skips doesn't persist beyond the next delivery, within 1 h, even in a module that delivery skips.
+    - A release run on a commit whose owned files differ from the delivered state fails.
+- R9 (CAP-9, parent R9): **Module-specific custom actions**
+  - **intent:** Custom actions contain no generic building blocks and no code shared with another module. Shared code moves to Builds.
+  - **success:**
+    - The guard rejects a custom action that uses any deny-listed building block.
+    - The daily scan, which runs in its own workflow, fails and names the code when a fragment appears in the custom actions of two or more modules.
+    - Zero such fragments remain.
+- R10 (CAP-10, parent R10): **Product-only gates**
+  - **intent:** Every gate that remains checks the product.
+  - **success:**
+    - After migration, no job or step checks the CI itself, agent tooling, story evidence, or workflow YAML.
+    - No module test asserts workflow YAML.
+    - Kept module-specific product checks run as custom actions.
+- R11 (CAP-11, parent R11): **Agent rules**
+  - **intent:** Module agents are told that CI/CD is owned here, and Claude Code agents are denied edits to owned paths.
+  - **success:**
+    - Every module's `AGENTS.md`, `CLAUDE.md`, and `.github/copilot-instructions.md` carry the delivered CI/CD-ownership block, which the guard checks.
+    - AI.Tools' shared guide links to that block and no longer says releases happen on merge.
+    - Every `.claude/settings.json` has the deny entries, checked by the guard, and keeps its own allow list.
+    - `bmad-testarch-ci` is absent from all modules.
+- R12 (CAP-12, parent R12): **Shared release pipeline**
+  - **intent:** Every module releases through one reusable Builds release workflow. It publishes only a commit whose CI passed and whose owned files match the delivered state, builds packages once with the real version, and completes when rerun.
+  - **success:**
+    - On a red `main`, the release fails with "main is red, nothing released".
+    - With no releasable commit, it succeeds with "nothing to release".
+    - With `HEXALITH_RELEASE_PUBLISH_ENABLED` set to `false`, it succeeds with "publishing disabled". Any value other than `true` or `false` fails it.
+    - Rerunning a failed release finishes it without duplicates, from the build of the run that created its draft. A version is never republished from different content.
+    - The tag is created last, and the release never commits to `main`.
+    - The four release patterns and the three `recover-partial-release.yml` copies are gone.
+- R13 (CAP-13, parent R13): **Nightly release scheduler**
+  - **intent:** Each night, this repository starts the release workflow of Builds and of every adopted module whose callers match their delivered state, all at once. It publishes the GitHub releases those runs can't publish themselves, and reports whether they all succeeded.
+  - **success:**
+    - Each morning, every module with a green `main`, releasable commits, and no blocking finding (R14) has a new release:
+      - Its packages and containers are pushed by a run in its own Actions tab.
+      - That run also publishes the GitHub release and its tag, unless GitHub refuses its token because the release commit's workflows differ from `main`'s. That is always the case when a release is completed after a bump. This repository's nightly run then publishes it with the App.
+    - A failure shows as a failed run in that repository and turns this repository's nightly run red.
+    - An adopted module whose live callers differ from its delivered state, whose adoption push failed, or whose immutable releases are off is not released, and turns the nightly run red.
+    - `HEXALITH_RELEASE_PUBLISH_ENABLED` set to `false` stops that module from publishing.
+    - A `workflow_dispatch` of `nightly.yml` on `main` with `qualify-bump` false runs the same jobs as the 02:17 UTC schedule. Anything that needs a nightly outcome may start one instead of waiting for the night. The maintainer or an interactive CiCd session starts it, never a module agent.
+    - Judge each module on its eligibility, its own release run's CodeQL and release-or-nothing result, and its delivery after a bump. For module acceptance, also require a passing scan row for that module's dispatch commit. A failed row is still acceptable when its only errors are discovery coverage gaps that a human decision has reviewed and CiCd records for that module, each by path, diagnostic and a digest of the reported source line. Any other error, any finding involving that module, or a changed line at a recorded gap fails acceptance. Until the daily scan moves, use the nightly attempt's scan artifact. After the move, use the first qualifying daily scan covering that revision (AD-18). Failures in nightly jobs fail the night. The independent scan reports failures in its own workflow.
+- R14 (CAP-14, parent R14): **Nightly security analysis**
+  - **intent:** CodeQL analyzes each module once per nightly run (R13), inside its release run, and never on a push or PR. High and critical findings block that night's release.
+  - **success:**
+    - No module runs CodeQL on a push or PR.
+    - An open high or critical CodeQL alert from the release analysis blocks that module's release.
+    - A package with a high or critical vulnerability (NU1903, NU1904) blocks the release, and so does an audit that can't run (NU1900, NU1905).
+    - The guard rejects module files that waive or bypass the release audit ([enforcement.md](../../../specs/spec-cicd/enforcement.md)).
+- R15 (CAP-15, parent R15): **Builds tests its pipeline by running it**
+  - **intent:** Builds' own CI lints its workflows and runs the reusable CI against Builds itself and its sample module. Builds releases through the same nightly run as the modules.
+  - **success:**
+    - A Builds change that breaks the sample module's CI fails Builds' CI.
+    - No Builds test asserts workflow text.
+    - After the first release, which is dispatched by hand, the only unattended Builds release is the nightly one. Any other dispatch comes from an interactive CiCd session.
+- R16 (CAP-16, parent R16): **Migration**
+  - **intent:** All 17 modules move onto the shared pipelines, simplest first, and the legacy CI/CD in Builds is deleted.
+  - **success:**
+    - Each module is adopted by one delivery commit. It is done when its CI is green and its own outcome in a nightly run started after its adoption (R13), scheduled or dispatched, passes: CodeQL passes and the release succeeds or reports nothing to release.
+    - All 17 modules are managed from here.
+    - Builds then holds only the AD-20 end state:
+      - `.github/workflows/` holds only `ci.yml`, `release.yml`, `builds-ci.yml`, `builds-release.yml`, and `ci-cd-standards.md`;
+      - `Github/` and `Tools/` hold only what those workflows and `check.py` use;
+      - the root `package.json` carries no legacy release configuration.
+
+## Story Coverage Matrix
+
+| Requirement | v7 story IDs |
+| --- | --- |
+| R1 | 4, 5, 271 |
+| R2 | 5, 8 |
+| R3 | 6 |
+| R4 | 1, 4, 41, 42, 43, 7, 281, 282, 301, 303, 283, 284, 285 |
+| R5 | 8, 10, 293, 20, 311, 312 |
+| R6 | 7, 82, 281, 285 |
+| R7 | 1, 101, 303 |
+| R8 | 41, 51, 53, 7 |
+| R9 | 52, 9, 287 |
+| R10 | 11, 13, 14, 15, 17, 18, 19, 20, 311, 21, 312, 22, 24, 23 |
+| R11 | 102 |
+| R12 | 31, 32, 33, 34, 35, 36 |
+| R13 | 34, 81, 82, 11, 291, 293, 20, 292 |
+| R14 | 32, 33, 52 |
+| R15 | 2, 3, 10, 36, 37, 41, 81 |
+| R16 | 1, 11, 291, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 23, 25, 26, 271, 272 |
+
+## Constraints
+
+- Builds holds all shared CI/CD code and is changed only by agents in this repository. Builds is the runtime, not a managed module: it has no setup file and is never rendered, delivered to, bumped, duplicate-scanned, or guarded against a delivered ref. In Builds, the guard runs only against the sample module's fixture perimeter (AD-19).
+- Everything a module's CI and release depend on is committed in the module, except the expected state that the guard and the release drift check read from this repository's `delivered/<Repo>`. Builds contains no module names or module-specific conditions (AD-1, AD-2, AD-8).
+- Delivery is the only writer of owned files into modules. The guard's restore job is the one exception (AD-6, AD-8).
+- In each module, this repository owns (AD-4):
+  - `.github/workflows/`, as a whole directory: an unrendered file is drift
+  - `.github/hexalith-ci.json` and `.github/dependabot.yml`
+  - the Builds submodule pointer and its `.gitmodules` section
+  - the deny entries in `.claude/settings.json`
+  - the marked CI/CD block in `AGENTS.md`, `CLAUDE.md`, and `.github/copilot-instructions.md`
+
+  The following must be absent from modules: semantic-release and commitlint config (including `.commitlintrc*`) and dependencies, the commitlint `.husky` hook line, every `Directory.Build.rsp`, and `bmad-testarch-ci`. Semantic-release and commitlint exist only in Builds. `.github/actions/**` is module-owned: it is linted and scanned, but never restored.
+- GitHub Free has no org rulesets, no required workflows, and no push rulesets that restrict workflow paths on public repos. Enforcement is token scoping, the guard, the release drift check, nightly's pre-dispatch check, and hourly delivery, nothing else ([enforcement.md](../../../specs/spec-cicd/enforcement.md)).
+- Agent Apps (AD-7):
+  - `claude`, `cursor`, and `semgrep-app` are installed on no managed repository.
+  - `chatgpt-codex-connector` is installed only on the modules that use it, never on this repository or Builds. There it keeps Workflows write access that the org can't remove, so it can publish its own module through an edited workflow on `main`.
+  - That is accepted. Per-module publish credentials limit it to that module, and the guard, nightly's pre-dispatch check, the release drift check, and hourly delivery repair the files.
+- Agents push directly to `main`. Human review, CODEOWNERS, and required-status-check rulesets are not enforcement layers. The design assumes careless agents, not malicious ones.
+- `uses:` can't be an expression, so Builds calls custom actions only at fixed, named hook points.
+- Shared CI is one job, run in a fixed order: cheapest and most likely to fail first (`pipeline-stages.md`). Separate jobs follow the selected contract (AD-8, AD-12):
+  - enabled hosted custom jobs, including validated Linux/matrix lanes, run after main CI; nightly/manual lanes use the separate qualification workflow
+  - the restore job, which isolates write permission from custom actions
+  - the approved manual private-service qualification job described in R5; it is never automatically dispatched
+- Nothing runs twice:
+  - CodeQL runs only in the nightly release.
+  - CI checks out Builds and only the other submodules that the module's package-mode build or its tests read, as listed in its `submodules` knob (`pipeline-stages.md`).
+  - Optional `npmWorkspaces` and `dotnetTools` preparation is default-disabled, strict, contained and performed once before hooks; it never makes hooks rebuild shared outputs (`pipeline-stages.md`, story 18).
+  - Commitlint runs inside the guard.
+  - The release trusts green CI for the same SHA, skips the tests, and packs once.
+  - Tool suites run when their inputs change; the nightly bump runs only the checks that read the Builds pin.
+  - Dependency review is dropped. NuGet audit runs only in the release build.
+  - Known exceptions: a module with a `nightly` hook compiles twice a night; a separately requested private qualification builds once on its designated runner because no cross-run binary transfer exists.
+- A gate exists only if it checks the product: compilation, tests, security and dependency scans, commit format, or package publishing ([gate-classification.md](../../../specs/spec-cicd/gate-classification.md)).
+- Evidence in this repository keeps decisions and identities: revisions, tree and blob ids, digests, and run and artifact links. Raw logs, tree dumps, generated patches, packages, test results and earlier attempts stay in Actions or `$TMPDIR`, and executed code lives under `tools/` (`AGENTS.md`). A check outside the delivery verdict rejects new raw, executable or over-256-KiB files under `_bmad-output/`. History is never rewritten.
+- Builds is referenced by exact release tag, and its `v*` tags can't be moved or deleted (the AD-21 tag ruleset, applied to Builds by AD-19). The callers, `hexalith-ci.json`, and the submodule move together. Adopting a new major or rolling back is a commit in this repository, at any time (AD-10).
+  - Modules take only an acceptable tag: its GitHub release is published, immutable, and authored by `github-actions[bot]`, and its commit is an ancestor of Builds' `main`. This repository's global checks reject any other.
+  - Immutable releases are turned on in Builds before its first rewritten release, and in each module right after its adoption (AD-19, AD-21).
+  - The scheduled bump runs once a night; a dispatched nightly (R13) may bump again the same day. It takes the newest acceptable tag within the current major, skipping the tags in `builds-skip`.
+- Builds releases on every commit type except `docs`, `test`, and `style`, with no prerelease channel, so a central package change in `Props/Directory.Packages.props` always reaches the modules through the next bump.
+- Release publication consumes the authenticated original artifact without checkout, source execution or rebuilding: uncompressed OCI `containers/*.tar` preserve their complete platform index and child/config/layer bytes. Official Skopeo 1.22.3 uses `copy --all --preserve-digests`, pinned by image digest and reported source commit in Builds `Tools/spikes/publish-tools.json`; a conflicting version root fails before any publication write and the complete remote graph is verified afterward (AD-11, AD-17; story 3-1).
+- SHA-pinned NuGet/login v1.2.0 runs inside the remote `publish` composite in the caller-owned `hexalith-release` job. Nested login and same-context caller login both passed; no caller-key fallback input is added. Signed build provenance and `attestations: write` are excluded: a later publisher's default attestation identifies its own source/run, not the original package/image build. OCI labels are not signed attestations (AD-17; story 3-1).
+- Each module releases independently. Dependency bumps are non-releasable `build(deps)` commits that ship with the module's next releasable change. A `fix(deps)` commit forces a release. There is no release cascade.
+- A release starts only from `workflow_dispatch` on `main`, never on a push. The scheduler dispatches it nightly, and module agents can't. Every release step is safe to rerun. `HEXALITH_RELEASE_PUBLISH_ENABLED` stays as a per-repository kill switch, and its value must be exactly `true` or `false`.
+- Every Builds file that a managed module uses today, directly or through a Builds workflow, stays unchanged until all 17 modules are adopted. Callers outside them are not waited for. New pipeline code goes in new files, and a Builds-only workflow is deleted in the change that ships its replacement (AD-20). Tests aren't frozen: a change that renames or deletes a Builds-only workflow deletes every test that asserts its text, even inside a frozen directory.
+- Claude Code deny rules go in each module's `.claude/settings.json`, never in machine-wide managed settings: a deny there would also block agents here from editing Builds.
+- Credentials (AD-7):
+  - One organization GitHub App is installed on all current and future Hexalith repositories. It delivers managed CI/CD files, dispatches release workflows, and publishes their GitHub releases. R4 and R16 govern which repositories enter managed CI/CD.
+    - Its private key exists only in this repository's `cicd-app` environment, restricted to `main`. The reviewed consumers are seven workflows and ten jobs: delivery, four nightly App jobs, and five closed manual migration jobs. The [App inventory](../../../docs/cicd-app-inventory.md) records every token, profile, target, owner disposition and retirement condition; `tools/check_app_inventory.py` enforces the reviewed source boundary during global validation.
+    - Those jobs must run only isolated standard-library Python, git, and SHA-pinned actions. The inventory retains the visibility diagnostic's inline non-isolated Python discrepancy and the optional proposal token's ungranted Pull requests scope. The 2026-11-22 implementation readback verifies the active installation's `all` mode, effective grants and main-only environment. The earlier selected-list HTTP 403 and story 11's `Hexalith.Docs` exception describe the historical selected-mode policy.
+    - Each job mints its own short-lived tokens with explicit owner, repository set and permission inputs and uses none more than 50 minutes after minting.
+  - Org owners and agents in this repository can reach the App key through a push to `main`. This is accepted under the careless-agent model. The key never enters a module.
+  - Each repository's publish job runs in its own `hexalith-release` environment, from `main` only. The environment holds that module's own registry push identity. After adoption, the module's only nuget.org Trusted Publishing policy names that environment and is scoped to the module's package IDs.
+  - Nothing unattended uses a personal token.
+  - Module agents use a token that has no Workflows, Administration, Actions, Variables, or Secrets write access.
+  - Agents in this repository use a second token, scoped to Builds and this repository, in interactive sessions only.
+  - Agent sessions never run with the maintainer's personal `gh` login, which has the `workflow` scope. The one exception is a read-only GET the user explicitly authorizes in an interactive session, run with that profile for the single command (AD-7).
+- Actions limits:
+  - Reusable workflows nest at most 10 levels deep, with at most 50 called workflows per run.
+  - From 2026-12-02, `pull_request_target` is blocked by default on public repos.
+  - Artifacts and logs are kept at most 90 days on public repos, and GitHub removes runs past retention. A draft release can be completed only while its build artifact exists.
+
+## Boundaries
+
+- The other public Hexalith repositories (about 43); only the 18 in `references/` are managed. The final legacy deletion doesn't wait for them, and breaks the 14 that still run `Github/package-release@main` (`module-inventory.md`).
+- Upgrading the GitHub plan to get org-wide rulesets or required workflows.
+- Changes to product test suites, beyond how CI runs them.
+- Unifying .NET SDK versions: each module's `global.json` stays module-owned, and CI/CD never rewrites it.
+- Deployment to runtime environments.
+- Defending against malicious agents.
+- Enforcement through human review, CODEOWNERS, or required-status-check rulesets.
+- Reordering stages automatically from run history; a pre-push hook.
+- A same-night release cascade in dependency order.
+- Repacking CI-built packages for the release.
+- Central failure detail: the nightly run reports only pass or fail with run links, and the details stay in each module's own run.
+
+## Done when
+
+- Each morning, every module with releasable changes and no blocking finding has a new release, started by the scheduler with nobody touching it. A red CI run in any module means the product is broken. Any CI/CD edit made outside this repository has already been undone. An edit that restore can't reach, such as a workflow file or the Builds pin while a bump is being delivered, is undone within an hour, even in a module that delivery skips.
+- The numeric targets, such as main CI success ≥ 95% in every repository and p90 ≤ 10 min, are in `baseline-and-targets.md`, measured the same way as the 2026-11-07 baseline.
+
+## Notes
+
+### Assumptions
+
+- The rules of the current `ci-cd-standards.md` that this spec doesn't override carry over: SDK from `global.json`, explicit secrets (never `secrets: inherit`), and tests per project. The standard is rewritten to match this spec, with exact tags, nightly dispatch, and one CI and one release pattern.
+- For the p90 target, a "standard module" is one whose CI runs only shared stages and fixed-point hooks, with no job on another runner.
+- Success rates are re-measured with the baseline method (`baseline-and-targets.md`).
+
+## References
+
+- parent — [initiative-cicd.md](../../initiative-cicd.md)
+- source — [SPEC.md](../../archive-v6/spec-cicd/SPEC.md)
+- companion — [architecture-cicd-2026-11-07.md](../../architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md)
+- companion — [enforcement.md](../../../specs/spec-cicd/enforcement.md)
+- companion — [gate-classification.md](../../../specs/spec-cicd/gate-classification.md)
+- companion — [adoption-execution.md](adoption-execution.md)
+- companion — [baseline-and-targets.md](baseline-and-targets.md)
+- companion — [module-inventory.md](module-inventory.md)
+- companion — [pipeline-stages.md](pipeline-stages.md)

@@ -1,0 +1,820 @@
+[[entry]]
+id = 1
+v6_key = "1"
+type = "story"
+title = "Maintainer preconditions and remaining checks"
+description = "Meet the one-time org settings and the CiCd and Builds preconditions (AD-7, AD-19, AD-21): the App and this repo's cicd-app environment, rulesets on main, v* tags and delivered/**, the agent-App installation scope, the CiCd-agent token that stories 2 to 9 run under, the HEXALITH_* org secrets and variables with a pull-only Zot account, restricted legacy org secrets, 90-day retention, push protection, and Builds' nuget.org policy for builds-release.yml with environment production, scoped to Hexalith.Builds*. Check whether a package-mode build reads any submodule besides Builds, and whether a ruleset can restrict v* tag creation to GitHub Actions and the App, and record both answers in the spec.\n\nOriginal v6 acceptance and handoff (story 1)\n\nDraft the checklist and verify through the API what the App's permissions allow; the maintainer creates the App and changes org and repository settings. CiCd and Builds keep exactly the org owners as collaborators, no deploy keys, and no write installation except the App. Keep Builds' NuGet publishing working across the rename in story 2-1. From story 2-1 on, agent sessions use the CiCd-agent token, never the maintainer's personal gh login."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R4", "R7", "R16"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-maintainer-preconditions-and-remaining-checks-plan.md"]
+done_checkpoint = true
+
+[[entry]]
+id = 2
+v6_key = "2-1"
+type = "story"
+title = "Rename Builds' own workflows"
+description = "Rename Builds' own ci.yml and build-release.yml to builds-ci.yml and builds-release.yml (AD-19, AD-20): repoint their hard-coded identities, including the green-CI check, delete the tests that assert their text and repoint the rest, drop the dependency-review call, delete eventstore-maintenance-publisher.yml, and exclude the frozen paths from Builds' dependabot.yml. Builds' CI stays green and its NuGet publishing keeps working through story 1's policy on builds-release.yml (R15).\n\nOriginal v6 acceptance and handoff (story 2-1)\n\nWork in references/Hexalith.Builds; commit and push there. Frozen files stay unchanged except tests (AD-20), including the composites modules call directly: initialize-dotnet, initialize-build, create-release, and verify."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R15"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-rename-builds-own-workflows-plan.md"]
+
+[[entry]]
+id = 3
+v6_key = "2-2"
+type = "story"
+title = "Builds' own quality checks"
+description = "Make builds-ci.yml run actionlint and zizmor with their committed configs and the ignores in the spine's Action references convention, the Python tests on 3.12 and on the runner's python3, and the public-API check against the last release tag (R15; AD-10, AD-11). No Builds test asserts workflow text.\n\nOriginal v6 acceptance and handoff (story 2-2)\n\nWork in references/Hexalith.Builds; commit and push there. Frozen files stay unchanged except tests (AD-20), including the composites modules call directly: initialize-dotnet, initialize-build, create-release, and verify."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R15"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-builds-own-quality-checks-plan.md"]
+
+[[entry]]
+id = 4
+v6_key = "2-3"
+type = "story"
+title = "CI config contract"
+description = "Add schemas/hexalith.ci.v1.json with every knob and its default, its stdlib loader in Github/lib/, and Builds' own hand-written hexalith-ci.json without buildsTag, with builds-ci.yml running the loader and the schema over the same valid and invalid fixtures (R1; AD-1, AD-3, AD-4, AD-19).\n\nOriginal v6 acceptance and handoff (story 2-3)\n\nWork in references/Hexalith.Builds; commit and push there. Frozen files stay unchanged except tests (AD-20), including the composites modules call directly: initialize-dotnet, initialize-build, create-release, and verify. Define submodules as the list of additional direct gitlink paths required by the package-mode build or its tests (story 1, AD-12)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R1", "R4"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-ci-config-contract-plan.md"]
+
+[[entry]]
+id = 5
+v6_key = "2-4"
+type = "story"
+title = "Fail-fast CI: build and unit tests"
+description = "Write the reusable ci.yml through stage 3: a Release package-mode build without audit, then the shared test classifier and unit tests project by project, stopping at the first failing project, run by builds-ci.yml against Builds itself (R1, R2; AD-9, AD-12, AD-13). The classifier and build flags are scripts that check.py (story 6) reuses.\n\nOriginal v6 acceptance and handoff (story 2-4)\n\nWork in references/Hexalith.Builds; commit and push there. Frozen files stay unchanged except tests (AD-20), including the composites modules call directly: initialize-dotnet, initialize-build, create-release, and verify. Verify $/ first and apply the AD-9 fallback if it fails (spine Deferred). For a module with a solution, have ci.yml initialize Builds and the listed direct submodules at their recorded commits and output the validated list. Stage 1, the guard, arrives in 5-1; keep its slot first in the job."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md"]
+
+[[entry]]
+id = 8
+v6_key = "2-5"
+type = "story"
+title = "Stage 4: environment setup and hook points"
+description = "Add the one environment-setup composite (Dapr at the Builds Props/ pins, bumped to 1.19.1; browsers; the registry pull login; each as enabled), then the after-unit-tests hook, integration tests project by project, and the after-integration-tests hook, so an enabled hook reuses the job's build and environment (R2, R5; AD-12, AD-14). Linux prepare (2-6) reuses this composite.\n\nOriginal v6 acceptance and handoff (story 2-5)\n\nWork in references/Hexalith.Builds; commit and push there. Frozen files stay unchanged except tests (AD-20), including the composites modules call directly: initialize-dotnet, initialize-build, create-release, and verify."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R2", "R5"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-stage-4-environment-setup-and-hook-points-plan.md"]
+
+[[entry]]
+id = 10
+v6_key = "2-6"
+type = "story"
+title = "Sample module self-test and the Windows job"
+description = "Add Samples/Hexalith.Sample/, importing Builds through the module MSBuild files, with its hook and job actions in Builds' root .github/actions/; a second builds-ci.yml call of the reusable ci.yml with the test-only module-root input; the ci.yml outputs that Windows prepare uses; the prepare composite; and one Windows job shaped like a rendered one (R5, R15; AD-12, AD-19). A Builds change that breaks the sample's CI fails Builds' CI.\n\nOriginal v6 acceptance and handoff (story 2-6)\n\nWork in references/Hexalith.Builds; commit and push there. Frozen files stay unchanged except tests (AD-20), including the composites modules call directly: initialize-dotnet, initialize-build, create-release, and verify."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R5", "R15"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-sample-module-self-test-and-the-windows-job-plan.md"]
+
+[[entry]]
+id = 31
+v6_key = "3-1"
+type = "spike"
+title = "Spike: OCI containers and NuGet/login in the publish composite"
+description = "Prove that containers built once as OCI archives can be pushed from a remote publish composite and that NuGet/login works inside it, or apply the spine's Deferred fallback (NuGet/login in the caller's publish job, its key passed as a composite input), and decide whether publish adds build provenance (AD-17, spine Deferred). Record the answers so the spine and the spec are updated before 3-2 builds on them.\n\nOriginal v6 acceptance and handoff (story 3-1)\n\nWork in references/Hexalith.Builds; commit and push there."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R12"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-spike-oci-containers-and-nuget-login-in-the-publish-composite-plan.md"]
+plan_checkpoint = true
+done_checkpoint = true
+
+[[entry]]
+id = 32
+v6_key = "3-2"
+type = "story"
+title = "Release gate jobs and the outcome"
+description = "Write the reusable release.yml's resolve job (release SHA and mode, kill switch, green CI), the codeql matrix and nightly-hook jobs at github.sha, the release-outcome schema and the final outcome job, so a red main fails with \"main is red, nothing released\", a false kill switch ends \"publishing disabled\", and an open high or critical alert blocks the release (R12, R14; AD-16, AD-17, AD-18). The drift check joins resolve in 5-1.\n\nOriginal v6 acceptance and handoff (story 3-2)\n\nWork in references/Hexalith.Builds; commit and push there. resolve runs stdlib only with contents: write and actions: read (AD-16, AD-17). nightly-hook uses 2-6's prepare."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R12", "R14"]
+after = [31]
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-release-gate-jobs-and-the-outcome-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 33
+v6_key = "3-3"
+type = "story"
+title = "Create mode: version, audited build, marked draft"
+description = "Add the version job (commit-analyzer and release-notes-generator under the module and Builds release rules), the build that packs once with the audit gate and uploads the release artifact, and the draft job that creates the marked draft only after the artifact, or refuses when main's workflows changed during the run (R12, R14; AD-16, AD-17). No releasable commit ends \"nothing to release\", and a vulnerable package or an audit that can't run blocks the release.\n\nOriginal v6 acceptance and handoff (story 3-3)\n\nWork in references/Hexalith.Builds; commit and push there. The draft carries the five hexalith-release trailers and accepts only a one-step version increment (AD-17)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R12", "R14"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-create-mode-version-audited-build-marked-draft-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 34
+v6_key = "3-4"
+type = "story"
+title = "The publish composite"
+description = "Write the publish composite: it checks the artifact, logs in with NuGet/login, pushes the packages with --skip-duplicate and the containers by version tag, then publishes the draft with the tag created last, or ends ready when GITHUB_TOKEN can't publish it, and writes the outcome (R12, R13; AD-17). It follows 3-1's answers on containers, login and provenance.\n\nOriginal v6 acceptance and handoff (story 3-4)\n\nWork in references/Hexalith.Builds; commit and push there. publish refuses a v<version> tag that points elsewhere (AD-17)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R12", "R13"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-the-publish-composite-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 35
+v6_key = "3-5"
+type = "story"
+title = "Complete mode: reruns finish from the original artifact"
+description = "Make a rerun complete a marked draft from the release artifact of the run that created it, without rebuilding or re-checking, and delete a stale draft whose artifact is gone only when none of its packages or images was published (R12; AD-16, AD-17). A version is never republished from different content.\n\nOriginal v6 acceptance and handoff (story 3-5)\n\nWork in references/Hexalith.Builds; commit and push there."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R12"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-complete-mode-reruns-finish-from-the-original-artifact-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 36
+v6_key = "3-6"
+type = "story"
+title = "Rewrite builds-release.yml onto the shared release"
+description = "Rewrite builds-release.yml to call the reusable release with ci-workflow builds-ci.yml and release-rules builds, its publish job in hexalith-release via $/Github/publish (R15; AD-19). The same change removes the G-4/G-6 jobs and tests, the build-and-test aggregator and the codeql.yml call from builds-ci.yml, and classifies the Props/ catalog validators (AD-11, AD-20, gate-classification.md).\n\nOriginal v6 acceptance and handoff (story 3-6)\n\nWork in references/Hexalith.Builds; commit and push there. The maintainer switches Builds' nuget.org policy from environment production to hexalith-release in the same window (AD-19)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R12", "R15"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-rewrite-builds-release-yml-onto-the-shared-release-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 37
+v6_key = "3-7"
+type = "story"
+title = "Bootstrap the first Builds release"
+description = "Re-check AD-19's release preconditions right before the dispatch (no orphan v* tag, exact kill switch, immutable releases, 90-day retention, policy on hexalith-release), dispatch the first release of the new pipeline by hand, and seed this repo's builds-version with its tag (R15; AD-19).\n\nOriginal v6 acceptance and handoff (story 3-7)\n\nThe dispatch comes from an interactive CiCd session; builds-version is committed in this repo. If the bootstrap run ends ready, the maintainer publishes its draft by hand after publish-ready's checks (AD-19)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R15"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-bootstrap-the-first-builds-release-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 41
+v6_key = "4-1"
+type = "story"
+title = "Perimeter contract and library in Builds"
+description = "Add schemas/hexalith.perimeter.v1.json, its stdlib loader, and the one perimeter library that the guard, restore and delivery share, covering every AD-4 entry kind, with fixtures in builds-ci.yml (R4, R8; AD-4). Ship them in a hand-dispatched Builds release and move this repo's builds-version to that tag.\n\nOriginal v6 acceptance and handoff (story 4-1)\n\nWork in references/Hexalith.Builds; commit and push there. The library reads paths from git and writes only to the index (AD-4). The release is dispatched from an interactive CiCd session (R15)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R4", "R8", "R15"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-perimeter-contract-and-library-in-builds-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 42
+v6_key = "4-2"
+type = "story"
+title = "Setup files and the render"
+description = "Write the setup-file handling, templates and render.py in this repo, rendering every owned file and each rendered/<Repo>.perimeter.json from setup/, templates/ and Builds at builds-version: callers with the hexalith-release publish job and Windows jobs fed by the ci job's outputs, a complete hexalith-ci.json validated as rendered, and dependabot.yml (R4; AD-3, AD-5, AD-10). Decide the Dependabot ecosystems, schedule, and who merges module Dependabot PRs.\n\nOriginal v6 acceptance and handoff (story 4-2)\n\nWork in this repo: setup/, templates/, rendered/, tools/. render.py declares PEP 723 dependencies locked with uv lock --script (AD-11). Test with fixture setup files; real ones arrive at onboarding. The instruction-block and deny-entry texts arrive in 10-2; render placeholders until then."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R4"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-setup-files-and-the-render-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 43
+v6_key = "4-3"
+type = "story"
+title = "Delivery's validate job"
+description = "Add deliver.yml with its validate job only: the global checks as one script the nightly bump reuses, the anonymous per-module checks, and one JSON verdict output, on push to main, pull_request, hourly at minute 47 and by hand (R4; AD-3, AD-6). It holds no secret.\n\nOriginal v6 acceptance and handoff (story 4-3)\n\nWork in this repo. The validate job checks perimeters only once builds-version names 4-1's tag."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R4"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-deliverys-validate-job-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 51
+v6_key = "5-1"
+type = "story"
+title = "Guard drift detection and the release drift check"
+description = "Build the guard as stage 1 of the shared CI: it reads its module's delivered/<Repo> by anonymous sparse clone, compares the AD-4 perimeter and the enabled actions before parsing anything, and fails with the ownership message, including when the ref or perimeter is missing; in Builds it runs only in builds-ci.yml's Samples/Hexalith.Sample/ call, through expected-source (R8; AD-4, AD-8, AD-19). Add the same comparison to the release's resolve job as the drift check against delivered-sha (AD-17).\n\nOriginal v6 acceptance and handoff (story 5-1)\n\nWork in references/Hexalith.Builds; commit and push there. Use 4-1's perimeter library and loader; Builds' self-test uses the fixture tree in Samples/Hexalith.Sample/ (AD-19)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R8"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-drift-detection-and-the-release-drift-check-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 52
+v6_key = "5-2"
+type = "story"
+title = "Guard lints and commitlint"
+description = "Add the guard's custom-action lint (composite only, uses: limited to .github/actions/ or full-SHA third-party actions, the deny list), the audit lint, and commitlint with today's Builds limits plus the skip-marker rule, run inside the guard composite (R9, R14; AD-8, enforcement.md). The same change deletes commitlint-caller.yml (AD-20).\n\nOriginal v6 acceptance and handoff (story 5-2)\n\nWork in references/Hexalith.Builds; commit and push there. Delete commitlint-caller.yml only after story 1's ruleset cut."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R9", "R14"]
+after = [1]
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-lints-and-commitlint-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 53
+v6_key = "5-3"
+type = "story"
+title = "Restore job"
+description = "Add the restore job: on a push to main with drift it recomputes the expected state from delivered/<Repo>, writes it in one commit under the AD-8 conditions (never workflows, the lockstep set only at the running tag, hexalith-ci.json only once the workflows match), stops on a non-fast-forward, and dispatches CI on main (R8; AD-8). It never runs with module-root.\n\nOriginal v6 acceptance and handoff (story 5-3)\n\nWork in references/Hexalith.Builds; commit and push there."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R8"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-restore-job-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 6
+v6_key = "6"
+type = "story"
+title = "Local check command"
+description = "Provide check.py in Builds: it first compares the HEAD gitlink with the checked-out Builds submodule, then checks through the AD-4 loader that both equal buildsTag, then runs the same guard, build flags, and classified unit tests as CI stages 1–3 (R3; AD-15). No pre-push hook.\n\nOriginal v6 acceptance and handoff (story 6)\n\nWork in references/Hexalith.Builds; commit and push there."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R3"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-local-check-command-plan.md"]
+
+[[entry]]
+id = 7
+v6_key = "7"
+type = "story"
+title = "Delivery: the single write path into modules"
+description = "Add the deliver job to deliver.yml, in environment cicd-app: after validation it runs the App per-module checks, advances each passing module's delivered/<Repo> ref only forward, then re-applies the render at every existing ref with Builds' library, even when the global checks fail, and pushes one build(cicd) commit with an App token when there is a diff, on push, hourly at minute 47, and by hand (R4, R6, R8; AD-6, AD-7). Runs on main are never cancelled, each run uploads delivery.json, a skipped module keeps its previous ref and is reported, and the 26-hour nightly freshness check applies only once nightly.yml has run.\n\nOriginal v6 acceptance and handoff (story 7)\n\nWork in this repo. The App key stays in cicd-app and never enters a module, Builds, or an agent session; the deliver job runs only stdlib Python, git, and SHA-pinned actions (AD-7). Delivery starts only once builds-version ships the perimeter schema and library."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R4", "R6", "R8"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-delivery-the-single-write-path-into-modules-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 81
+v6_key = "8-1"
+type = "story"
+title = "Nightly releases"
+description = "Add nightly.yml at 02:17 UTC with the dispatch job (after any running delivery; only adopted modules whose callers match delivered/<Repo>, plus builds-release.yml), the wait job (at most 5 hours), and publish-ready, which publishes ready drafts with the App and writes the verdicts and summary (R13, R15; AD-18).\n\nOriginal v6 acceptance and handoff (story 8-1)\n\nWork in this repo. App jobs run in cicd-app, mint their own tokens, and re-mint before 50 minutes; every job stays under 6 hours. Story 9 puts the scan between publish-ready and the bump."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R13", "R15"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-nightly-releases-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 82
+v6_key = "8-2"
+type = "story"
+title = "Nightly Builds bump"
+description = "Add the bump job (newest acceptable tag in the current major not in builds-skip, re-rendered on the tip of CiCd main with no secrets), bump-push with GITHUB_TOKEN and the tag-substitution check, delivery-wait over delivery.json and module CI, and keepalive, with a test that a rollback (an older builds-version plus builds-skip) is not undone by the next bump (R6; AD-10, AD-18). Check that a GITHUB_TOKEN push of nested rendered workflows is accepted, and otherwise move bump-push to an App token (the spine's story-8 check).\n\nOriginal v6 acceptance and handoff (story 8-2)\n\nWork in this repo. App jobs run in cicd-app, mint their own tokens, and re-mint before 50 minutes; every job stays under 6 hours. Story 9 puts the scan between publish-ready and the bump."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R6", "R13"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-nightly-builds-bump-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 9
+v6_key = "9"
+type = "story"
+title = "Nightly cross-module duplicate scan"
+description = "Add the scan to nightly.yml after publish-ready: it reads each module's live main with this repo's committed jscpd config and fails, naming the code, when a fragment appears in the custom actions or called scripts of two or more modules, without blocking the bump (R9, enforcement.md). Tune the threshold, including the early noise from Memories' and Tenants' Python tooling."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R9"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-nightly-cross-module-duplicate-scan-plan.md"]
+
+[[entry]]
+id = 101
+v6_key = "10-1"
+type = "story"
+title = "Module-agent token"
+description = "Qualify the supplied AD-7 module-agent token with three pre-adoption checks: workflow-changing push refusal and workflow-dispatch refusal (R7), and product-only branch push from current main. Meaningful PR Update branch is deferred to story 11 by the human's 2026-11-15 decision after GitHub refused its historical-head fixture. Use existing real history on a declared module; prior delivery is not required. Record the verified findings separately from actual delivery proof. Story 11 subsequently qualified both post-delivery fresh-main pushes and both meaningful Update branch operations: GitHub allowed the latter to import owned workflows. 10-2's qualified instruction forbids importing owned CI/CD changes through that operation and directs product-only reapplication from current main. The pilot probe PRs/refs are cleaned up without merging.\n\nOriginal v6 acceptance and handoff (story 10-1)\n\nUse the dedicated token from the protected credential file /home/administrator/.config/gh-module-agent/token, not a gh profile; preserve the default CiCd-agent authentication. Commons is a candidate declared module. Exercise real GitHub operations using existing history, changing no owned file or module main ref, manufacturing no delivery and adopting no module for this qualification. Use disposable refs/PRs, do not merge, and clean up. Report exact revisions, responses and evidence limits; leave actual post-CiCd-delivery confirmation to story 11's checkpoint."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R7"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-module-agent-token-plan.md"]
+
+[[entry]]
+id = 102
+v6_key = "10-2"
+type = "story"
+title = "Agent instructions and deny entries"
+description = "Write the CI/CD-ownership block text and the .claude/settings.json deny-entry list in this repo's templates (run check.py before pushing, no YAML-asserting tests, no skip markers, fresh-main product branches and a the qualified prohibition of using Update branch to import owned CI/CD changes, with product-only reapplication from current main), make AI.Tools' shared guide link to the block and drop the release-on-merge line, and add the gate rule to this repo's AGENTS.md (R11; enforcement.md, gate-classification.md).\n\nOriginal v6 acceptance and handoff (story 10-2)\n\nAI.Tools' guide: module-agent token. Templates and AGENTS.md: this repo."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R11"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-agent-instructions-and-deny-entries-plan.md"]
+
+[[entry]]
+id = 11
+v6_key = "11"
+type = "story"
+title = "Pilot migration: Commons and PolymorphicSerializations"
+description = "Adopt both repos through the AD-21 sequence and apply the gate rule (R10, R16). The pause after this story is for watching one real nightly run, scheduled or dispatched (R13): the pilots' CodeQL and releases, the Builds bump, and delivery. At this existing pilot checkpoint, confirm 10-1's branch findings and test its deferred Update branch operation after real CiCd delivery. Create a product-only probe head/PR before delivery, then update it afterward. Confirm or correct 10-2's instruction restrictions before accepting the checkpoint.\n\nOriginal v6 acceptance and handoff (story 11)\n\nCheck the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Commons and references/Hexalith.PolymorphicSerializations with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Before pilot adoption, use the restricted module credential to create a disposable product-only probe branch/PR from current main, with unchanged workflows; record its full base/head revisions. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push. After the first real delivery, use the same restricted credential from /home/administrator/.config/gh-module-agent/token to rerun a product-only branch push from current post-delivery main and attempt Update branch on the pre-delivery probe PR, bringing the actual delivery's workflow change into its head. Record actual delivery/base revisions and server outcomes; use disposable refs/PRs, change no owned file or main ref, do not merge, and clean up. Confirm or correct 10-2's instruction restrictions if findings differ, before accepting this existing pilot checkpoint."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R10", "R13", "R16"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-pilot-migration-commons-and-polymorphicserializations-plan.md"]
+plan_checkpoint = true
+done_checkpoint = true
+
+[[entry]]
+id = 281
+v6_key = "28-1"
+type = "story"
+title = "Self-contained maintenance test fixture"
+description = "test_maintenance.py builds its owner repository and target clone in its own temporary directory, so it passes from actions/checkout and from the bump's remote-less scratch checkout (R6; AD-18).\n\nOriginal v6 acceptance and handoff (story 28-1)\n\nWork in this repo. Keep every refusal in tools/maintenance.py unchanged. Acceptance criteria: story 28-1 in section 4.1 of _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md (approved 2026-11-18); write them into this story's file at plan time."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R4", "R6"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-self-contained-maintenance-test-fixture-plan.md"]
+
+[[entry]]
+id = 282
+v6_key = "28-2"
+type = "story"
+title = "One authenticated Builds lookup per delivery run"
+description = "The deliver controller verifies each distinct Builds tag once per run with an App token it already holds, and reuses the result for preflight and application of every module (R4; AD-6, AD-10).\n\nOriginal v6 acceptance and handoff (story 28-2)\n\nProduction changes are limited to tools/deliver.py and tools/delivery_runtime.py. The human resolution on 2026-11-22 for run 20261122-125939-b817 permits one test exception: correct only the request-assertion block in tools/tests/test_deliver.py::test_failed_global_with_passing_names_keeps_refs_and_repairs_accepted_render to require nonempty Builds-only requests, the exact existing CiCd fixture token on every request, and exactly one release-tag read. Preserve every existing accepted-ref, skipped-advancement and rendered-repair assertion. All other tests and fixtures remain unchanged; the full verification gate must pass. This resolution supersedes the earlier two-file-only/test-freeze dispatch and proposal handoff solely for this correction. The immutable bootstrap and its pin stay unchanged. Acceptance criteria: story 28-2 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md). Qualify shared run state, object identity and bounded refusal diagnostics as specified in _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md (28-2)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R4"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-one-authenticated-builds-lookup-per-delivery-run-plan.md"]
+
+[[entry]]
+id = 301
+v6_key = "30-1"
+type = "story"
+title = "Verify the CiCd App workflow inventory"
+description = "Check every CiCd workflow that can reach the App key against AD-7 and reconcile the declared jobs and token scopes with hosted environment restrictions and installation grants.\n\nOriginal v6 acceptance and handoff (story 30-1)\n\nWork in CiCd with the maintainer and the EventStore and Projects owners. Test workflow discovery and job-level repository and permission bounds. Record read-only hosted evidence and owner disposition for each migration route. Acceptance criteria are in the 2026-11-19 sprint change proposal under 30-1. Retirement requires the corresponding owner's confirmation."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R4"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-verify-the-cicd-app-workflow-inventory-plan.md"]
+
+[[entry]]
+id = 303
+v6_key = "30-3"
+type = "story"
+title = "Reconcile organization-wide CiCd App access"
+description = "Align the CiCd credential contract and onboarding guidance with the active Hexalith installation's All repositories setting. Verify the installation, grants, environment binding and scoped workflow token policy independently.\n\nOriginal v6 acceptance and handoff (story 30-3)\n\nApply the approved 2026-11-22 sprint change proposal. Record the read-only organization installation and environment receipts, reconcile DW-38 and verify source policy and managed perimeter identities against the baseline."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R4", "R7"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-reconcile-organization-wide-cicd-app-access-plan.md"]
+
+[[entry]]
+id = 302
+v6_key = "30-2"
+type = "story"
+title = "Document and reproduce validation from a fresh checkout"
+description = "Give a new CiCd maintainer a tested Linux path from cloning the parent to reproducing its render, running an offline suite and starting the online checks with the documented prerequisites.\n\nOriginal v6 acceptance and handoff (story 30-2)\n\nWork in README.md and docs/duplicate-scan.md. Use the live registration directory and the six-language detector test. Record the clean-checkout result and online prerequisites against 30-2 in the 2026-11-19 sprint change proposal."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = []
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-document-and-reproduce-validation-from-a-fresh-checkout-plan.md"]
+
+[[entry]]
+id = 283
+v6_key = "28-3"
+type = "story"
+title = "Executable fixtures out of evidence"
+description = "Move every executable with a live consumer out of evidence directories into tools/qualification/, and add a test that no tracked file outside the prose/receipt set references _bmad-output/ (R4; AGENTS.md).\n\nOriginal v6 acceptance and handoff (story 28-3)\n\nWork in this repo. Keep runner logic unchanged apart from paths; update docs/pre-adoption-publication.md, story 20's invoke note and the AGENTS.md Evidence section's transitional sentence. Acceptance criteria: story 28-3 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md). Record runner identities and exercise relocated consumers in a clean checkout as specified in _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md (28-3)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R4"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-executable-fixtures-out-of-evidence-plan.md"]
+
+[[entry]]
+id = 284
+v6_key = "28-4"
+type = "story"
+title = "Change-scoped validation and delivery"
+description = "Classify each candidate against the PR base or the accepted delivered commits as none, module or full; run only the checks a class can affect; start no delivery for a prose/receipt push (R4; AD-3, AD-6).\n\nOriginal v6 acceptance and handoff (story 28-4)\n\nWork in this repo: tools/change_scope.py (stdlib), validate.py, check_global.py, deliver.yml, test_validate.py. A missing or unknown scope is full. Record hosted run links in the story file, not in a new bundle. Classes and baseline: enforcement.md \"What a change runs\". Acceptance criteria: story 28-4 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md). Qualify the hosted scope matrix and measure delivery and barrier time as specified in _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md (28-4)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R4"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-change-scoped-validation-and-delivery-plan.md"]
+
+[[entry]]
+id = 285
+v6_key = "28-5"
+type = "story"
+title = "Pin-scoped bump checks"
+description = "The nightly bump runs the global checks and suites that read the Builds pin; validation of the bump commit stays full (R6; AD-3, AD-18).\n\nOriginal v6 acceptance and handoff (story 28-5)\n\nWork in this repo: check_global.py suite selection, bump.py. Acceptance criteria: story 28-5 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md). Exercise a rejected pin and a pin-independent failure separately as specified in _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md (28-5)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R4", "R6"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-pin-scoped-bump-checks-plan.md"]
+
+[[entry]]
+id = 286
+v6_key = "28-6"
+type = "story"
+title = "Evidence policy and growth stop"
+description = "Add a non-verdict evidence job to deliver.yml that rejects new raw, executable or over-256-KiB files under _bmad-output/, and make docs/pre-adoption-publication.md ask for one receipt instead of a new evidence directory (SPEC Constraints; AGENTS.md).\n\nOriginal v6 acceptance and handoff (story 28-6)\n\nWork in this repo. The job holds no secret and is not a need of deliver. The AGENTS.md Evidence section already landed with the spec update. Acceptance criteria: story 28-6 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md). Measure added evidence separately from the existing tree as specified in _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md (28-6)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = []
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-evidence-policy-and-growth-stop-plan.md"]
+
+[[entry]]
+id = 287
+v6_key = "28-7"
+type = "story"
+title = "Independent duplicate scan"
+description = "Move the nightly scan job into scan.yml on its own daily schedule and manual dispatch; the bump needs only publish-ready (R9; AD-18).\n\nOriginal v6 acceptance and handoff (story 28-7)\n\nWork in this repo. Same tool, config and report schema; keepalive enables scan.yml. Acceptance criteria: story 28-7 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md). Qualify the existing exact-head scan reader with the independent producer as specified in _bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md (28-7)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R9"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-independent-duplicate-scan-plan.md"]
+
+[[entry]]
+id = 288
+v6_key = "28-8"
+type = "story"
+title = "Remove raw evidence from the tree"
+description = "After 28-3 and 28-6, delete from HEAD the raw evidence kinds that no tracked file outside evidence references; no history rewrite.\n\nOriginal v6 acceptance and handoff (story 28-8)\n\nRequires its own maintainer approval before starting. Acceptance criteria: story 28-8 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = []
+after = [283, 286]
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-remove-raw-evidence-from-the-tree-plan.md"]
+plan_checkpoint = true
+done_checkpoint = true
+
+[[entry]]
+id = 291
+v6_key = "29-1"
+type = "story"
+title = "On-demand nightly acceptance"
+description = "A read-only tool judges one nightly.yml run on main, scheduled or dispatched, and reports each module's own verdict, so stories accept a nightly outcome without waiting for 02:17 UTC (R13, R16; AD-18).\n\nOriginal v6 acceptance and handoff (story 29-1)\n\nWork in this repo: tools/nightly_acceptance.py (stdlib plus the caller's gh), its tests, test_nightly_workflow.py and docs/nightly.md. Generalize the checks of evidence/11/authenticate-scheduled-20261118.py without importing it. Read-only: no dispatch, rerun, mint or credential switch. Acceptance criteria: story 29-1 in section 4.1 of the approved sprint change proposal (_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18-on-demand-nightly/sprint-change-proposal-2026-11-18-on-demand-nightly.md)."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R13", "R16"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-on-demand-nightly-acceptance-plan.md"]
+
+[[entry]]
+id = 12
+v6_key = "12"
+type = "story"
+title = "Migrate AI.Tools"
+description = "Complete the R16 migration for adopted, package-free AI.Tools by verifying its delivered Builds pin and its own nightly outcome.\n\nOriginal v6 acceptance and handoff (story 12)\n\nFollow the frozen Story 12 contract and the approved AI.Tools-specific AD-21 scope. Verify the existing delivery adoption and continue from adopted main with solution none. Verify the main-only hexalith-release environment, GitHub publishing, immutable releases and applicable organization grants. The package-free inventory makes module Zot push credentials, scoped nuget.org policy, associated legacy publishing revocations and NuGet waiver transfer inapplicable. Verify the delivered immutable Builds pin and a fresh eligible central nightly for AI.Tools. The acceptance decision assigns remaining shared publication work to 29-2."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R16"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-ai-tools-plan.md"]
+
+[[entry]]
+id = 13
+v6_key = "13"
+type = "story"
+title = "Migrate Works"
+description = "Move Works onto the shared pipelines and classify its unclassified gates with the rule in gate-classification.md (R10, R16). Its replaced setup steps are listed in module-inventory.md.\n\nOriginal v6 acceptance and handoff (story 13)\n\nCheck the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Works with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R10", "R16"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-works-plan.md"]
+
+[[entry]]
+id = 14
+v6_key = "14"
+type = "story"
+title = "Migrate Agents"
+description = "Move Agents onto the shared pipelines, deleting the pinned-source gate and classifying \"Enforce package test floors\" (R10, R16).\n\nOriginal v6 acceptance and handoff (story 14)\n\nCheck the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Agents with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R10", "R16"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-agents-plan.md"]
+
+[[entry]]
+id = 15
+v6_key = "15"
+type = "story"
+title = "Migrate McpCli"
+description = "Move McpCli onto the shared pipelines, replacing its bespoke release, deleting agent-instructions-sync, and adding the missing baseline (R10, R16). It is the first repo with Aspire AppHost tests in shared stage 4; confirm whether they need anything beyond the runner's Docker.\n\nOriginal v6 acceptance and handoff (story 15)\n\nCheck the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.McpCli with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R10", "R16"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md"]
+done_checkpoint = true
+
+[[entry]]
+id = 16
+v6_key = "16"
+type = "story"
+title = "Migrate Conversations"
+description = "Move Conversations onto the shared pipelines (R16). It is the first repo whose custom action needs a rendered job on another OS (Windows), fed by the ci job's outputs and with no environment setup.\n\nOriginal v6 acceptance and handoff (story 16)\n\nCheck the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Conversations with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R16"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-conversations-plan.md"]
+done_checkpoint = true
+
+[[entry]]
+id = 17
+v6_key = "17"
+type = "story"
+title = "Migrate Folders"
+description = "Move Folders onto the shared pipelines. Its kept product checks become the first custom actions (end-to-end and accessibility as hooks with the browsers knob, contract-spine, and nightly-drift as the nightly hook), its drift and policy lanes are classified with the gate rule, and its 27 YAML-asserting tests are deleted (R10, R16).\n\nOriginal v6 acceptance and handoff (story 17)\n\nCheck the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Folders with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R10", "R16"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-folders-plan.md"]
+done_checkpoint = true
+
+[[entry]]
+id = 18
+v6_key = "18"
+type = "story"
+title = "Migrate Projects"
+description = "Move Projects onto the shared pipelines, deleting its workflow-policy gate and story-named jobs and adding Dependabot (R10, R16).\n\nOriginal v6 acceptance and handoff (story 18)\n\nCheck the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Projects with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R10", "R16"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md"]
+
+[[entry]]
+id = 293
+v6_key = "29-3"
+type = "story"
+title = "Long-running nightly wait continuation"
+description = "Extend the central nightly wait controller, workflow and docs to cover a module's configured nightlyTimeoutMinutes (up to 360 minutes) plus subsequent version, build and publication stages without exceeding GitHub's 6-hour job limit or reusing stale tokens, while preserving the 45-minute default and existing behavior for all other modules (R5, R13; AD-7, AD-18).\n\nOriginal v6 acceptance and handoff (story 29-3)\n\nImplement the remaining CiCd items 4-5 of _bmad-output/implementation-artifacts/prerequisite-19-long-running-nightly-hooks.md (items 1-3 already shipped in Builds v6.1.0 and CiCd render). Per _bmad-output/specs/spec-cicd/evidence/19/blockers-20261118.json, begin implementation only after the maintainer decides ChatBot's product scope (EventStore 5 net11.0 retarget and atomic participation). Work in tools/nightly.py, tools/nightly_runtime.py, .github/workflows/nightly.yml, docs/nightly.md, setup/README.md, their tests, and if a new cicd-app continuation job is added, docs/cicd-app-inventory.md and tools/app-workflow-policy.json (AD-7). Preserve fresh scoped App mints under 50 minutes, exact run/attempt correlation, cancellation, truthful timeouts and final verdicts; test boundaries with simulated clocks without multi-hour sleeps."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R5", "R13"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-long-running-nightly-wait-continuation-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 19
+v6_key = "19"
+type = "story"
+title = "Migrate ChatBot"
+description = "Move ChatBot onto the shared pipelines: stop the release on every push, delete its evidence gates and story-named jobs, and add the missing baseline (R10, R16).\n\nOriginal v6 acceptance and handoff (story 19)\n\nWait for story 29-3 (the CiCd half of prerequisite-19-long-running-nightly-hooks.md) and the maintainer's ChatBot product-scope decision before registering or adopting ChatBot. Check the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.ChatBot with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R10", "R16"]
+after = [293]
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-chatbot-plan.md"]
+
+[[entry]]
+id = 20
+v6_key = "20"
+type = "story"
+title = "Migrate EventStore"
+description = "Move EventStore off frozen domain-ci.yml, preserving package, consumer, folded-snapshot, browser, payload and Dapr/broker product coverage through managed actions and retiring workflow, agent and story-evidence gates using the refreshed evidence/20 inventory (R10, R16). Qualify applicable on-premises Kubernetes/kind routes, retain offline Azure schema, payload, invariant and security checks without Azure secrets, and preserve the compatible manual Azure qualification contract (R5).\n\nOriginal v6 acceptance and handoff (story 20)\n\nFollow the approved spec-20-migrate-eventstore.md and AD-21 ordering. Verify applicable on-premises Kubernetes/kind qualification and offline Azure checks for MVP. Defer the dedicated Azure runner, approval environment, authority and secret custody provisioning, and live Azure qualification until post-MVP. Preserve fixture runtimes. Use the EventStore-only pre-adoption verifier in tools/qualification/pre-adoption/eventstore/ before preparation pushes, with exact source/Builds identities, unchanged owned portions and immediate freshness checks. This exception expires at accepted adoption; normal check.py then becomes mandatory. Keep the conditional registration in evidence/20/planned-registration.yml until the maintainer preflight, hosted historical .NET 10 toolchain, and complete product-source scanner qualification pass. A local SDK probe or a schema-valid render cannot substitute for those conditions. Product writes use module-agent, shared changes use CiCd-agent, and approved administration uses command-local maintainer access. Preserve legacy publishing until delivery adopts the module; retire tool-only npm and Husky assets after adoption. Release a compatible Builds API before registration; require live-main actions, one committed setup/pin/render candidate and successful locked validation. Immediately after adoption, enable immutable releases and retire legacy grants/policies. Record the normal checker, green adoption CI, applicable MVP qualification and EventStore's own passing R13/R16 nightly evidence. The central nightly.yml run must start after adoption on main, by schedule or by an authorized workflow dispatch with qualify-bump false."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R5", "R10", "R13", "R16"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-eventstore-plan.md"]
+
+[[entry]]
+id = 311
+v6_key = "31-1"
+type = "story"
+title = "Shared native build reuse in Builds.Module.Cli"
+description = "Add an explicit, validated way for Hexalith.Builds.Module.Cli to reuse original audited Release test and composition artifacts in module hooks without restoring or compiling them, while keeping default behavior for existing consumers (R5, R10; AD-2, AD-10, AD-14). Ship and qualify the capability through an authorized Builds release before enabling package-mode native hooks in story 21.\n\nOriginal v6 acceptance and handoff (story 31-1)\n\nImplement the required shared capability in _bmad-output/implementation-artifacts/prerequisite-21-native-build-reuse.md (inspected interfaces in _bmad-output/specs/spec-cicd/evidence/21/runner-build-reuse.json). Work in references/Hexalith.Builds with CiCd-agent (module-agnostic per AD-2). Bind reused artifacts to source, package cohort, target framework, configuration and composition model; reject missing, stale, foreign or changed bytes; preserve private credential issuance, descriptor ownership, authenticated endpoints, persisted-state observation, cancellation, expiry, cleanup and native TRX validation. Prove reuse across profiles without compiler invocations and mismatch rejection through the same production boundary, then ship through an authorized Builds release. Separate from frozen-created support (done) and grants no Parties adoption or publication authority."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R5", "R10"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-shared-native-build-reuse-in-builds-module-cli-plan.md"]
+plan_checkpoint = true
+
+[[entry]]
+id = 21
+v6_key = "21"
+type = "story"
+title = "Migrate Parties"
+description = "Move Parties off domain-ci v2, deleting rc-gate, the startup diagnostics, and the story-named jobs, and classifying its two CI-owner gates (R10, R16). It has 11 YAML-asserting tests to delete.\n\nOriginal v6 acceptance and handoff (story 21)\n\nWait for story 31-1 (prerequisite-21-native-build-reuse.md) to ship in an acceptable Builds release before enabling package-mode native hooks, registering or adopting Parties. Check the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Parties with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R10", "R16"]
+after = [311]
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-parties-plan.md"]
+
+[[entry]]
+id = 312
+v6_key = "31-2"
+type = "story"
+title = "Shared rollout tools, prepared OCI inputs and Debug/source composition support"
+description = "Extend Builds' module-agnostic CI preparation, pipeline and schema contract with narrowly scoped Debug/source catalog composition, shared rollout tool preparation and hash-bound prepared OCI inputs, while keeping normal builds and releases in Release/package mode (R5, R10; AD-2, AD-10, AD-12, AD-14). Ship and qualify the compatible Builds release and CiCd render support before registering or adopting Memories in story 22.\n\nOriginal v6 acceptance and handoff (story 31-2)\n\nImplement the shared Builds and CiCd prerequisites required by _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-memories-plan.md (lines 30-31, 54) and _bmad-output/specs/spec-cicd/evidence/22/prerequisite-handoff.md (contract table). Audit what already shipped through current builds-version (e.g. npmWorkspaces) and add only demonstrated remaining gaps: narrowly scoped Debug/source compilation and source-selected catalog behavior with exact direct dependency pins and separate outputs (no general command runner or build matrix), packaged Aspire runtime composition, shared Coverlet/MTP coverage collection, SQL/rollout tool preparation (kind/kubectl/pinned runtime deps) and hash-bound immutable prepared OCI inputs. Work in references/Hexalith.Builds (Github/lib/{ci_environment,ci_pipeline}.py and schemas) and CiCd templates/render as needed with CiCd-agent, keep Builds module-agnostic (AD-2), amend AD-12/AD-14 at spec_checkpoint if contract knobs change, qualify the existing 45-minute hook allowance before adding timeout settings, and ship an acceptable Builds release before story 22."
+verify = "Qualify the shared tools, prepared OCI inputs and Debug/source composition through the documented focused checks and accepted Builds release before Memories adoption."
+covers = ["R5", "R10"]
+after = []
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml"]
+plan_checkpoint = true
+
+[[entry]]
+id = 22
+v6_key = "22"
+type = "story"
+title = "Migrate Memories"
+description = "Move Memories onto the shared pipelines, deleting its story-named jobs and its 11 YAML-asserting tests (R10, R16). Its Python tooling under tests/ is classified with the gate rule.\n\nOriginal v6 acceptance and handoff (story 22)\n\nWait for story 31-2 (shared rollout tools, prepared OCI inputs and Debug/source composition support) to ship in an acceptable Builds release before registering or adopting Memories. Check the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Memories with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R10", "R16"]
+after = [312]
+hitl = true
+risk = "high"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-memories-plan.md"]
+
+[[entry]]
+id = 24
+v6_key = "24"
+type = "story"
+title = "Migrate FrontComposer"
+description = "Move FrontComposer onto the shared pipelines, keeping its browser regression tests as a custom action, deleting the flaky-test governance, the quarantine run, the IDE parity check, and 13 YAML-asserting tests, and classifying Gate 2b, Coverage Summary, and Quarantine Summary (R10, R16). SDK versions hard-coded in its workflows go with them; global.json stays module-owned.\n\nOriginal v6 acceptance and handoff (story 24)\n\nCheck the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.FrontComposer with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Cut over FrontComposer only after EventStore's accepted delivery and green adoption CI, following the ordered adoption contract. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "After accepted EventStore adoption, verify that FrontComposer passes its product checks, green adoption CI and the exact post-adoption nightly acceptance."
+covers = ["R10", "R16"]
+after = [20]
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml"]
+
+[[entry]]
+id = 23
+v6_key = "23"
+type = "story"
+title = "Migrate Tenants"
+description = "Move Tenants onto the shared pipelines, deleting story-guards and its 12 YAML-asserting tests (R10, R16). Its Python tooling under tests/ is classified with the gate rule.\n\nOriginal v6 acceptance and handoff (story 23)\n\nCheck the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Tenants with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Cut over Tenants only after FrontComposer's accepted delivery and green adoption CI, following the ordered adoption contract. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R10", "R16"]
+after = [24]
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-tenants-plan.md"]
+
+[[entry]]
+id = 25
+v6_key = "25"
+type = "story"
+title = "Migrate Timesheets"
+description = "Move Timesheets onto the shared pipelines (R16). Its local checkout is stale, so read its current workflows from GitHub first.\n\nOriginal v6 acceptance and handoff (story 25)\n\nUpdate the submodule pointer first; the local checkout is stale. Check the AD-21 maintainer preconditions, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Timesheets with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R16"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-timesheets-plan.md"]
+
+[[entry]]
+id = 26
+v6_key = "26"
+type = "story"
+title = "Migrate Platform"
+description = "Move Platform onto the shared pipelines, replacing its tuple CI preflight (R16). Its local checkout is stale, so read its current workflows from GitHub first.\n\nOriginal v6 acceptance and handoff (story 26)\n\nUpdate the submodule pointer first; the local checkout is stale. Check the AD-21 maintainer preconditions, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Platform with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R16"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md"]
+
+[[entry]]
+id = 271
+v6_key = "27-1"
+type = "story"
+title = "Delete legacy Builds CI/CD"
+description = "Once all 17 modules are adopted, delete everything in Builds outside the AD-20 end state (.github/workflows/ keeps only ci.yml, release.yml, builds-ci.yml, builds-release.yml, and ci-cd-standards.md; Github/ and Tools/ keep only what those and check.py use; the root package.json loses its legacy release configuration), and remove the frozen-path exclusions from dependabot.yml and the zizmor config (R1, R16; AD-20). Decide the fate of the HXP301 candidate gate.\n\nOriginal v6 acceptance and handoff (story 27-1)\n\nWork in references/Hexalith.Builds; commit and push there. The 14 unmanaged repos that run Github/package-release@main break on their next push (module-inventory.md); tell the maintainer before deleting."
+verify = "Verify the retained Builds workflow and runtime allowlist, and confirm the 17 managed modules are already on shared CI/CD before deleting legacy paths."
+covers = ["R1", "R16"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml"]
+
+[[entry]]
+id = 272
+v6_key = "27-2"
+type = "story"
+title = "Rewrite the standard and re-measure"
+description = "Rewrite ci-cd-standards.md to match this spec, then re-measure every target in baseline-and-targets.md with the baseline method (R16, Success signal).\n\nOriginal v6 acceptance and handoff (story 27-2)\n\nThe standard: references/Hexalith.Builds, commit and push there. The measurement: gh run list over each repo's last 200 runs."
+verify = "Re-measure the 17 modules against the original baseline and record the revised standards and post-migration CI, release and guard outcomes."
+covers = ["R16"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml"]
+
+[[entry]]
+id = 292
+v6_key = "29-2"
+type = "story"
+title = "Harden nightly ready publication"
+description = "Bind central ready publication to the original archive and inventory verified by the exact target attempt. Check immediately before publishing and verify the immutable result and attempt afterward (R13; AD-18).\n\nOriginal v6 acceptance and handoff (story 29-2)\n\nFollow stories/29-2-harden-nightly-ready-publication.md and the Story 12 maintainer decision. Keep the existing central finalizer and scoped App access. Qualify the resulting handoff with a hosted package-bearing ready release and exact-attempt and mismatched-archive regressions."
+verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+covers = ["R13"]
+after = []
+hitl = false
+risk = "low"
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-harden-nightly-ready-publication-plan.md"]
