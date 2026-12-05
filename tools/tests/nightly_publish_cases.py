@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import delivery_runtime
 import nightly_runtime as runtime
 import nightly_publish as publisher
-from nightly_support import Opener, RELEASE as BUILDS_SOURCE, TAG as BUILDS_TAG
+from nightly_support import Opener, RELEASE as BUILDS_SOURCE, TAG as BUILDS_TAG, metadata, zip_document
 
 
 def git(root, *arguments, data=None):
@@ -91,7 +91,8 @@ class PublicationFixture:
                     "outcomeError": "", "publication": "pending", "verdict": "pending", "reason": ""}
         self.current = {"id": 99, "path": self.workflow, "event": "workflow_dispatch", "head_branch": "main",
                         "head_sha": self.head, "repository": {"full_name": "Hexalith/" + self.repository},
-                        "html_url": self.run["link"], "run_attempt": 1, "status": "completed", "conclusion": "success"}
+                        "html_url": self.run["link"], "run_attempt": 1, "status": "completed", "conclusion": "success",
+                        "run_started_at": "2026-11-24T02:17:00Z"}
         self.current_change_on_repeat = None
         self.current_gets = 0
         self.tags = []
@@ -100,8 +101,10 @@ class PublicationFixture:
         self.change_body = False
         self.gets = 0
         self.patch_error = None
+        self.patch_applied = True
         self.patch_response = None
         self.wrong_tag = False
+        self.tag_objects = {}
         self.api = self
         self.budget = runtime.Budget(1000, 3300, token_epoch=1000, clock=lambda: 1001)
         delivery_runtime._SECRETS.append(self.token)
@@ -137,6 +140,19 @@ class PublicationFixture:
         self.set_publication(publication.serialize({"schema": publication.SCHEMA, "repository": repository,
             "sha": self.sha, "version": "1.1.0", "artifactRun": 10, "artifactId": 20,
             "artifactDigest": self.digest, "packages": records}))
+        self.set_proof({"schema": "hexalith.release-ready.v1", "repository": repository, "dispatchHead": self.head,
+                        "runId": 99, "runAttempt": 1, "sha": self.sha, "version": "1.1.0",
+                        "draftId": 88, "lastTag": "v1.0.0", "artifactRun": 10, "artifactId": 20,
+                        "artifactDigest": self.digest, **inventory, "asset": self.asset_snapshot()})
+
+    def set_proof(self, document):
+        self.proof = document
+        self.proof_zip = zip_document("ready.json", document)
+        self.proof_metadata = [metadata(30, "hexalith-release-ready-1", self.proof_zip, 99, self.head,
+                                        created="2026-11-24T02:18:00Z")]
+
+    def asset_snapshot(self):
+        return {key: self.assets[0][key] for key in ("id", "size", "digest")}
 
     def set_publication(self, data):
         self.publication = data
@@ -178,12 +194,16 @@ class PublicationFixture:
             return deepcopy(self.metadata)
         if path == prefix + "/git/matching-refs/tags/v1.1.0":
             return deepcopy(self.tags)
+        if path.startswith(prefix + "/git/tags/"):
+            return deepcopy(self.tag_objects[path.rsplit("/", 1)[-1]])
         raise AssertionError("unexpected authenticated GET: " + path)
 
     def pages(self, path, token=None, *, field=None, deadline=None):
         if token != self.token:
             raise AssertionError("unexpected publication listing")
         self.requests.append(path)
+        if path == "/repos/Hexalith/" + self.repository + "/actions/runs/99/artifacts" and field == "artifacts":
+            return deepcopy(self.proof_metadata)
         if path == "/repos/Hexalith/" + self.repository + "/releases/88/assets":
             return deepcopy(self.assets)
         if path != "/repos/Hexalith/" + self.repository + "/releases":
@@ -196,29 +216,27 @@ class PublicationFixture:
         self.requests.append("releases/assets/90")
         return self.publication
 
-    def artifact_bytes(self, repository, metadata, token):
-        if (repository, metadata, token) != (self.repository, self.metadata, self.token):
-            raise AssertionError("wrong original build artifact")
-        self.requests.append("actions/artifacts/20/zip")
-        return self.build_archive
-
-    def release_manifest(self, repository, metadata, token, scratch):
-        if (repository, metadata, token) != (self.repository, self.metadata, self.token):
-            raise AssertionError("wrong original build artifact")
-        self.requests.append("actions/artifacts/20/release-manifest")
-        api = runtime.API(self.budget, repositories=(self.repository,), opener=Opener([self.build_archive]))
-        return api.release_manifest(repository, metadata, token, scratch)
+    def artifact_member(self, repository, artifact, member, token):
+        if (repository, artifact["id"], member, token) != (self.repository, 30, "ready.json", self.token):
+            raise AssertionError("wrong ready proof artifact")
+        self.requests.append("actions/artifacts/30/zip")
+        api = runtime.API(self.budget, repositories=(self.repository,), opener=Opener([self.proof_zip]))
+        return api.artifact_member(repository, artifact, member, token)
 
     def publish_draft(self, repository, identity, document, token):
         if repository != self.repository or identity != 88 or token != self.token:
             raise AssertionError("unexpected publication identity")
         self.writes.append(deepcopy(document))
+        self.requests.append("PATCH")
         if document != {"tag_name": "v1.1.0", "target_commitish": self.sha, "draft": False}:
             raise AssertionError("publication changed extra release fields")
+        if self.patch_error and not self.patch_applied:
+            raise RuntimeError(self.patch_error)
         self.live["draft"] = False
         self.live["immutable"] = True
-        self.tags = [{"ref": "refs/tags/v1.1.0", "object": {
-            "type": "commit", "sha": self.base if self.wrong_tag else self.sha}}]
+        if not self.tags or self.wrong_tag:
+            self.tags = [{"ref": "refs/tags/v1.1.0", "object": {
+                "type": "commit", "sha": self.base if self.wrong_tag else self.sha}}]
         if self.patch_error:
             raise RuntimeError(self.patch_error)
         return deepcopy(self.patch_response or self.live)
@@ -253,7 +271,8 @@ class TestNightlyPublication(unittest.TestCase):
         self.assertTrue(fixture.publish(), fixture.run)
         self.assertEqual(fixture.run["publication"], "published")
         self.assertEqual(len(fixture.writes), 1)
-        self.assertIn("actions/artifacts/20/zip", fixture.requests)
+        self.assertIn("actions/artifacts/30/zip", fixture.requests)
+        self.assertNotIn("actions/artifacts/20/zip", fixture.requests)
         self.assertIn("releases/assets/90", fixture.requests)
         self.assertFalse((fixture.root / "scratch").joinpath("product.txt").exists())
 
@@ -265,7 +284,7 @@ class TestNightlyPublication(unittest.TestCase):
         self.assertEqual(fixture.run["publication"], "published")
         self.assertEqual(len(fixture.writes), 1)
         self.assertIn("/repos/Hexalith/Hexalith.Builds/actions/artifacts/20", fixture.requests)
-        self.assertIn("actions/artifacts/20/release-manifest", fixture.requests)
+        self.assertIn("actions/artifacts/30/zip", fixture.requests)
         self.assertIn("releases/assets/90", fixture.requests)
         self.assertNotIn("actions/artifacts/20/zip", fixture.requests)
 
@@ -289,7 +308,7 @@ class TestNightlyPublication(unittest.TestCase):
         fixture.set_original_inventory(image=image.read_bytes())
         self.assertTrue(fixture.publish(), fixture.run)
         self.assertEqual(len(fixture.writes), 1)
-        self.assertIn("actions/artifacts/20/release-manifest", fixture.requests)
+        self.assertIn("actions/artifacts/30/zip", fixture.requests)
         self.assertIn("releases/assets/90", fixture.requests)
         self.assertNotIn("actions/artifacts/20/zip", fixture.requests)
 
@@ -334,6 +353,9 @@ class TestNightlyPublication(unittest.TestCase):
                               "artifactRun": 11, "artifactId": 21, "artifactDigest": "sha256:" + "c" * 64,
                               "packages": [document["packages"][0] | {"id": "fixture.Package"}]}
                     fixture.set_publication(contract.serialize(document | {change: values[change]}))
+                if change in {"malformed", "canonical", "files", "repository", "sha", "version",
+                              "artifactRun", "artifactId", "artifactDigest", "packages"}:
+                    fixture.set_proof(fixture.proof | {"asset": fixture.asset_snapshot()})
                 self.assertFalse(fixture.publish(), fixture.run)
                 self.assertEqual(fixture.writes, [])
                 self.assertIn(expected, fixture.run["reason"])
@@ -347,21 +369,56 @@ class TestNightlyPublication(unittest.TestCase):
         document["packages"][0]["id"] = "Fixture.Other"
         fixture.set_publication(contract.serialize(document))
         self.assertFalse(fixture.publish(), fixture.run)
-        self.assertIn("original artifact inventory differs from draft release trailers", fixture.run["reason"])
+        self.assertIn("live draft archive or inventory differs from the ready proof", fixture.run["reason"])
         self.assertEqual(fixture.writes, [])
 
-    def test_original_manifest_source_version_and_container_inventory_are_checked(self):
-        cases = ({"sha": "c" * 40}, {"version": "1.2.0"}, {"containers": [{"name": "product/other"}]})
+    def test_ready_proof_identity_and_inventory_are_closed_and_correlated(self):
+        cases = ({"sha": "c" * 40}, {"version": "1.2.0"}, {"containers": ["product/other"]},
+                 {"containers": [{"name": "product/other"}]}, {"packages": ["Fixture.Z", "Fixture.A"]},
+                 {"packages": ["Fixture.Package", "fixture.package"]}, {"extra": True}, {"asset": {}},
+                 {"runId": 100}, {"runAttempt": True}, {"draftId": 89}, {"dispatchHead": "c" * 40},
+                 {"lastTag": ""}, {"repository": "Hexalith.Other"}, {"artifactId": "20"},
+                 {"artifactDigest": "invalid"}, {"schema": "hexalith.release-ready.v2"})
         for changed in cases:
             with self.subTest(changed=changed), tempfile.TemporaryDirectory(dir=self.temp.name) as directory:
                 fixture = PublicationFixture(Path(directory), self.helpers)
                 fixture.set_original_inventory(("Fixture.Package",))
-                manifest = {"sha": fixture.sha, "version": "1.1.0", "packages": [{"id": "Fixture.Package"}],
-                            "containers": []} | changed
-                with patch.object(fixture, "release_manifest", return_value=manifest):
-                    self.assertFalse(fixture.publish(), fixture.run)
-                self.assertIn("inventory differs" if "containers" in changed else "manifest source or version mismatch",
-                              fixture.run["reason"])
+                fixture.set_proof(fixture.proof | changed)
+                self.assertFalse(fixture.publish(), fixture.run)
+                self.assertIn("ready proof", fixture.run["reason"])
+                self.assertEqual(fixture.writes, [])
+
+    def test_coordinated_replacement_of_archive_draft_and_asset_cannot_authorize_publication(self):
+        fixture = self.fixture
+        fixture.set_original_inventory(("Fixture.Package",))
+        captured = deepcopy(fixture.proof)
+        # A second otherwise coherent publication at the same source, while
+        # the correlated outcome still names the same draft and version.
+        digest = "sha256:" + "6" * 64
+        fixture.live["body"] = fixture.live["body"].replace(fixture.digest, digest)
+        fixture.metadata["digest"] = digest
+        contract = self.helpers.publish.publication
+        fixture.set_publication(contract.serialize(contract.read(fixture.publication) | {"artifactDigest": digest}))
+        fixture.set_proof(captured)
+        self.assertFalse(fixture.publish(), fixture.run)
+        self.assertIn("live draft archive or inventory differs from the ready proof", fixture.run["reason"])
+        self.assertEqual(fixture.writes, [])
+
+    def test_missing_stale_or_unreadable_proof_fails_without_patch(self):
+        for change in ("missing", "stale", "duplicate", "zip"):
+            with self.subTest(change=change), tempfile.TemporaryDirectory(dir=self.temp.name) as directory:
+                fixture = PublicationFixture(Path(directory), self.helpers)
+                artifact = fixture.proof_metadata[0]
+                if change == "missing":
+                    fixture.proof_metadata.clear()
+                elif change == "stale":
+                    artifact["created_at"] = "2026-11-24T02:16:00Z"
+                elif change == "duplicate":
+                    fixture.proof_metadata.append(artifact | {"id": 31})
+                else:
+                    fixture.proof_zip = b"changed byte payload"
+                self.assertFalse(fixture.publish(), fixture.run)
+                self.assertIn("ready proof" if change != "zip" else "ZIP size or digest mismatch", fixture.run["reason"])
                 self.assertEqual(fixture.writes, [])
 
     def test_github_only_publication_requires_the_original_empty_asset(self):
@@ -378,7 +435,7 @@ class TestNightlyPublication(unittest.TestCase):
                     fixture.publication = self.helpers.publish.publication.serialize(
                         self.helpers.publish.publication.read(fixture.publication) | {"artifactRun": 11})
                 elif change == "build-archive":
-                    fixture.build_archive = b"wrong bytes"
+                    fixture.metadata["digest"] = "sha256:" + "c" * 64
                 self.assertFalse(fixture.publish(), fixture.run)
                 self.assertEqual(fixture.writes, [])
 
@@ -388,7 +445,7 @@ class TestNightlyPublication(unittest.TestCase):
         fixture.set_original_inventory(("Fixture.Package",))
         fixture.live["body"] = body.replace(old_digest, fixture.digest)
         self.assertFalse(fixture.publish(), fixture.run)
-        self.assertIn("original artifact inventory differs", fixture.run["reason"])
+        self.assertIn("live draft archive or inventory differs", fixture.run["reason"])
         self.assertEqual(fixture.writes, [])
 
     def test_completion_rerun_during_package_publication_read_prevents_patch(self):
@@ -441,25 +498,72 @@ class TestNightlyPublication(unittest.TestCase):
 
                 fixture.publication_bytes = replace
                 self.assertFalse(fixture.publish(), fixture.run)
-                self.assertIn("draft changed during publication" if change == "draft" else "does not point at the built commit",
+                self.assertIn("draft changed during publication" if change == "draft" else "version tag changed",
                               fixture.run["reason"])
                 self.assertEqual(fixture.writes, [])
 
-    def test_asset_replaced_during_final_completion_lookup_prevents_patch(self):
+    def test_rerun_during_last_asset_metadata_lookup_prevents_patch(self):
+        fixture = self.fixture
+        fixture.set_original_inventory(("Fixture.Package",))
+        pages = fixture.pages
+
+        def rerun(path, *args, **kwargs):
+            data = pages(path, *args, **kwargs)
+            if path.endswith("/releases/88/assets") and fixture.requests.count(path) == 3:
+                fixture.current.update(run_attempt=2, status="in_progress", conclusion=None)
+            return data
+
+        fixture.pages = rerun
+        self.assertFalse(fixture.publish(), fixture.run)
+        self.assertIn("correlated completion run changed", fixture.run["reason"])
+        self.assertEqual(fixture.writes, [])
+
+    def test_asset_replaced_during_final_completion_lookup_fails_readback(self):
         fixture = self.fixture
         fixture.set_original_inventory(("Fixture.Package",))
         get = fixture.get
 
         def replace(path, *args, **kwargs):
             data = get(path, *args, **kwargs)
-            if path.endswith("/actions/runs/99") and fixture.current_gets == 2:
+            if path.endswith("/actions/runs/99") and fixture.current_gets == 3:
                 fixture.assets[0]["id"] = 91
             return data
 
         fixture.get = replace
         self.assertFalse(fixture.publish(), fixture.run)
-        self.assertIn("asset changed before publication", fixture.run["reason"])
-        self.assertEqual(fixture.writes, [])
+        self.assertIn("does not retain the verified package publication asset", fixture.run["reason"])
+        self.assertEqual(len(fixture.writes), 1)
+
+    def test_existing_tag_root_cannot_change_during_final_completion_lookup(self):
+        for variant in ("absent", "unchanged", "changed"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory(dir=self.temp.name) as directory:
+                fixture = PublicationFixture(Path(directory), self.helpers)
+                initial, replacement = "a" * 40, "b" * 40
+                fixture.tag_objects = {oid: {"sha": oid, "object": {"type": "commit", "sha": fixture.sha}}
+                                       for oid in (initial, replacement)}
+
+                def annotated(oid):
+                    return [{"ref": "refs/tags/v1.1.0", "object": {"type": "tag", "sha": oid}}]
+
+                if variant != "absent":
+                    fixture.tags = annotated(initial)
+                get = fixture.get
+
+                def replace(path, *args, **kwargs):
+                    data = get(path, *args, **kwargs)
+                    if variant == "changed" and path.endswith("/actions/runs/99") and fixture.current_gets == 3:
+                        fixture.tags = annotated(replacement)
+                    return data
+
+                fixture.get = replace
+                self.assertEqual(fixture.publish(), variant != "changed", fixture.run)
+                self.assertEqual(len(fixture.writes), 1)
+                if variant == "changed":
+                    self.assertIn("existing version tag changed during publication", fixture.run["reason"])
+                elif variant == "absent":
+                    self.assertEqual(fixture.tags[0]["object"], {"type": "commit", "sha": fixture.sha})
+                else:
+                    self.assertEqual(fixture.tags, annotated(initial))
 
     def test_replaced_asset_after_patch_prevents_a_verified_publication(self):
         for field, value in (("id", 91), ("size", 1), ("digest", "sha256:" + "1" * 64)):
@@ -483,6 +587,8 @@ class TestNightlyPublication(unittest.TestCase):
     def test_source_must_be_an_ancestor_of_dispatched_head(self):
         fixture = self.fixture
         fixture.current["head_sha"] = fixture.run["dispatchHead"] = fixture.base
+        fixture.set_proof(fixture.proof | {"dispatchHead": fixture.base})
+        fixture.proof_metadata[0]["workflow_run"]["head_sha"] = fixture.base
         self.assertFalse(fixture.publish(), fixture.run)
         self.assertIn("ancestor of the dispatch head", fixture.run["reason"])
         self.assertEqual(fixture.writes, [])
@@ -494,7 +600,7 @@ class TestNightlyPublication(unittest.TestCase):
             def pages(self, path, token, *, deadline=None):
                 calls.append((path, token, deadline))
                 return []
-        api = publisher._ReleaseApi(Pages(), fixture.repository, fixture.token, fixture.budget, fixture.run)
+        api = publisher._ReleaseApi(Pages(), fixture.repository, fixture.token, fixture.budget, fixture.run, "1.1.0")
         self.assertEqual(api.pages("/repos/Hexalith/" + fixture.repository + "/releases?per_page=100", deadline=1030), [])
         self.assertEqual(calls, [("/repos/Hexalith/" + fixture.repository + "/releases", fixture.token, 1030)])
 
@@ -567,29 +673,55 @@ class TestNightlyPublication(unittest.TestCase):
                 self.assertEqual(fixture.writes, [])
 
     def test_returned_release_and_postpublication_tag_are_independent_checks(self):
-        for kind in ("response", "immutable", "tag"):
+        for kind in ("response", "immutable", "tag", "release-id", "release-body", "rerun", "unreadable",
+                     "tag-after-finalizer"):
             with self.subTest(kind=kind), tempfile.TemporaryDirectory(dir=self.temp.name) as directory:
                 fixture = PublicationFixture(Path(directory), self.helpers)
                 if kind == "response":
                     fixture.patch_response = deepcopy(fixture.live) | {
                         "draft": False, "immutable": True, "target_commitish": fixture.base}
-                elif kind == "immutable":
-                    fixture.patch_response = deepcopy(fixture.live) | {"draft": False, "immutable": False}
-                else:
+                elif kind == "tag":
                     fixture.wrong_tag = True
+                else:
+                    get = fixture.get
+
+                    def changed(path, *args, **kwargs):
+                        value = get(path, *args, **kwargs)
+                        if not fixture.writes:
+                            return value
+                        if path.endswith("/releases/88"):
+                            if kind == "unreadable":
+                                raise AssertionError("fresh release response was unreadable")
+                            return value | {"immutable": {"immutable": False}, "release-id": {"id": 89},
+                                            "release-body": {"body": value["body"] + "\nchanged notes"}}.get(kind, {})
+                        if kind == "tag-after-finalizer" and path.endswith("/git/matching-refs/tags/v1.1.0"):
+                            if fixture.requests.count("/repos/Hexalith/Hexalith.Alpha/releases/88") >= 4:
+                                return []
+                        if kind == "rerun" and path.endswith("/actions/runs/99"):
+                            return value | {"run_attempt": 2}
+                        return value
+
+                    fixture.get = changed
                 self.assertFalse(fixture.publish())
                 self.assertEqual(len(fixture.writes), 1)
                 self.assertEqual(fixture.run["publication"], "failed")
 
-    def test_uncertain_patch_is_not_retried_or_accepted_from_preexisting_publication(self):
-        fixture = self.fixture
-        fixture.patch_error = "transport lost " + fixture.token
-        self.assertFalse(fixture.publish())
-        self.assertEqual(len(fixture.writes), 1)
-        self.assertNotIn(fixture.token, fixture.run["reason"])
-        fixture.patch_error = None
-        self.assertFalse(fixture.publish())
-        self.assertEqual(len(fixture.writes), 1)
+    def test_uncertain_patch_is_not_retried_even_if_release_remains_a_draft(self):
+        for applied in (False, True):
+            with self.subTest(applied=applied), tempfile.TemporaryDirectory(dir=self.temp.name) as directory:
+                fixture = PublicationFixture(Path(directory), self.helpers)
+                fixture.patch_applied = applied
+                fixture.patch_error = "transport lost " + fixture.token
+                self.assertFalse(fixture.publish())
+                self.assertEqual(len(fixture.writes), 1)
+                self.assertIs(fixture.live["draft"], not applied)
+                failed_row = deepcopy(fixture.run)
+                self.assertNotIn(fixture.token, failed_row["reason"])
+                requests = fixture.requests.copy()
+                fixture.patch_error = None
+                self.assertFalse(fixture.publish())
+                self.assertEqual(fixture.requests, requests)
+                self.assertEqual(fixture.run, failed_row)
 
     def test_mixed_verdicts_keep_all_links_and_write_summary_before_failure(self):
         original = self.fixture.run

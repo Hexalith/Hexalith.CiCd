@@ -1,80 +1,127 @@
 ---
 title: 'Harden nightly ready publication'
-type: "bugfix"
-created: '2026-11-24'
-status: "draft"
-context: []
+type: bugfix
 ticket: 292
 v6_key: "29-2"
+created: '2026-12-05'
+status: built
+baseline_revision: 'a9c4be135d748c480744a31a4fcbbf6bffd66e0f'
+route: full
+route_source: auto
+risk: high
+review: quick
+review_source: pinned
+lenses_ran: [quick]
+review_loop_iteration: 0
+context:
+  - _bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md
+  - _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-ai-tools-plan.md
 ---
 
-## Migrated acceptance contract
-
-Ticket requirement trace — R13. This is the v7 mapping of the original scope, not new verification evidence.
-
-Bind central ready publication to the original archive and inventory verified by the exact target attempt. Check immediately before publishing and verify the immutable result and attempt afterward (R13; AD-18).
-
-Original v6 acceptance and handoff (story 29-2)
-
-Follow stories/29-2-harden-nightly-ready-publication.md and the Story 12 maintainer decision. Keep the existing central finalizer and scoped App access. Qualify the resulting handoff with a hosted package-bearing ready release and exact-attempt and mismatched-archive regressions.
-
-
-<intent-contract>
+<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-Central Nightly completes a `ready` draft using the original build archive and
-inventory verified by the exact successful target attempt. The maintainer
-approved pre-write checks and immutable readback for the remaining work from
-[Story 12](story-migrate-ai-tools-plan.md#maintainer-acceptance--2026-11-24).
+**Traces:** R13 (nightly release scheduler), AD-7 (App isolation), AD-18 (nightly orchestration).
+
+**Problem:** A successful `ready` outcome identifies a draft but doesn't identify the archive and inventory the target verified. The central publisher currently takes those from the live draft and can miss a rerun during its last asset lookup.
+
+**Approach:** Bind central publication to proof from the exact successful target attempt. Recheck the live handoff before the write and verify the immutable result afterward. This is the remaining work from [Story 12's maintainer acceptance](story-migrate-ai-tools-plan.md#maintainer-acceptance--2026-11-24).
 
 ## Boundaries & Constraints
 
-- Keep the central `publish-ready` job, scoped GitHub App access and pinned
-  Builds finalizer. Package and container publication stay in the target run.
-- Reuse the authenticated target-attempt artifact handoff. Keep App job
-  artifact reads bounded and in memory under AD-7. Preserve older-source,
-  GitHub-only and container-only completion.
-- GitHub updates the release by ID. A concurrent change after the last
-  pre-write check can be detected after an immutable release is created. Report
-  the row as failed if readback observes a conflict or cannot verify the
-  result. Send at most one publication request for the handoff. [GitHub release update API](https://docs.github.com/en/rest/releases/releases#update-a-release)
+**Always:** Keep one central publish request, the pinned Builds finalizer, existing repository-scoped App grants and bounded in-memory artifact reads. Packages and images remain target-owned. Preserve older-source completion and package-bearing, container-only and GitHub-only releases.
 
-## Acceptance
+**Never:** Infer provenance from mutable trailers alone, rebuild or republish payloads centrally, retry an uncertain PATCH, or change module permissions, release policy or Secrets. A concurrent change can fall between GET and PATCH. Detect it on readback when observable and fail the row, without claiming rollback or atomicity. [GitHub release update API](https://docs.github.com/en/rest/releases/releases#update-a-release)
 
-- Given a successful `ready` attempt, when Nightly authenticates its evidence,
-  then the original producer run, archive ID and digest, and verified package
-  and container inventory match the selected draft and original artifact.
-  The canonical `hexalith-package-publication.v1.json` asset matches the same
-  identity and exact package IDs, including an empty list for container-only
-  or GitHub-only releases.
-- Given missing, malformed, or conflicting evidence, or a change to the attempt,
-  marked draft, version tag, or asset observed before publication, when the
-  finalizer checks the handoff, then the row fails without a publish PATCH.
-- Given a publish request, when Nightly reads back the result, then it reports
-  success only for the same verified attempt and immutable release ID, the same
-  publication asset ID, size and digest, and a peeled version tag at the
-  original source. A later observed mismatch or an unreadable result fails
-  the row without a second write.
+## I/O & Edge-Case Matrix
 
-</intent-contract>
+| ID | Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|---|---|---|---|---|
+| R13 | Ready proof | Exact successful attempt and original archive | Draft, archive metadata, verified package/container inventories and canonical publication asset agree | Missing, malformed or conflicting evidence fails without PATCH |
+| R13 | Changed preconditions | Attempt, marked draft, tag or asset changes before write and is observed | No publication | Fail the row, including a rerun observed after the final asset read |
+| R13 | Immutable readback | PATCH requested once | Same successful attempt, same immutable release ID/body, same asset ID/size/digest and peeled tag at the original SHA | Conflict, unreadable result or uncertain PATCH fails without a second write |
 
-## Implementation & Verification
+</frozen-after-approval>
 
-- [ ] In Builds `Github/lib/release_publish.py` and `Github/publish/action.yml`,
-  expose the original archive identity and inventory already verified by the
-  publisher in authenticated evidence tied to the exact `ready` attempt.
-- [ ] In CiCd `tools/nightly.py`, `tools/nightly_publish.py`, and
-  `tools/nightly_runtime.py`, authenticate that evidence, compare it with the
-  draft and publication asset, and check the attempt and release through
-  readback. Keep a compatible rollout between released Builds and CiCd.
-- [ ] Extend the existing publication fixtures in
-  `tools/tests/nightly_publish_cases.py` and the relevant Builds release tests.
-  Cover a mismatched archive, a superseded attempt at the final asset read,
-  and a conflict observable only after publication. Exercise package-bearing,
-  container-only and GitHub-only inventories.
-- [ ] Qualify one hosted package-bearing `ready` handoff through the central
-  writer. Record the immutable Builds pin, exact run and attempt, original
-  archive and publication asset identities and digests, and verified release
-  and peeled tag. See the [Story 12 review](story-migrate-ai-tools-plan.md#2026-11-24--hosted-acceptance-and-finalizer-re-review)
-  for the reproduced race and archive verification gaps.
+## Code Map
+
+- `references/Hexalith.Builds/Github/lib/release_publish.py` — `authenticate` verifies original ZIP bytes and payload closure. `verify_packages`, OCI publication and `ensure_package_publication` complete target verification before `finalize_release` can return ready. The outcome phase owns file creation and cleanup.
+- `references/Hexalith.Builds/Github/publish/action.yml` — SHA-pinned upload of the existing single-member v1 outcome. Keep that contract unchanged for pinned Builds readers and `tools/nightly_acceptance.py`.
+- `tools/nightly.py:outcome/poll`, `tools/nightly_runtime.py:API.artifact_member` — run-scoped artifact selection, bounded ZIP/digest/JSON verification and post-read attempt check. Reuse this pattern for proof without changing nightly handoff rows.
+- `tools/nightly_publish.py:publish_target/_ReleaseApi` — reuse pinned `selected_draft`, `producer`, `artifact_metadata`, package codec and `finalize_release`. Remove the obsolete `nightly_runtime.API.release_manifest` disk-backed path. Keep bare Git for ancestry.
+- `tools/app-workflow-policy.json`, `docs/nightly.md`, AD-18 — bind any changed selector sources and document the new ready and rollout contracts. Current pin `v6.14.0` resolves to `aca07ff3007d4ec06b76112c871b5b9fb3085dc5`.
+
+## Tasks & Acceptance
+
+**Execution:**
+
+- [x] `references/Hexalith.Builds/Github/lib/release_publish.py`, `Github/publish/action.yml` in Builds — emit a distinct, required `hexalith-release-ready-<attempt>` containing only `ready.json`, only after a successful ready result. Test with `Github/lib/tests/test_release_publish.py`.
+- [x] `tools/nightly_runtime.py`, `tools/nightly_publish.py` — compare the live draft against a separate authenticated proof snapshot. Before the sole PATCH, recheck draft/body and tag, asset metadata, then current attempt. After finalization, fresh-read the release by ID, asset metadata, peeled tag and attempt before green.
+- [x] `tools/tests/nightly_publish_cases.py`, `tools/tests/test_nightly_runtime.py` — test all matrix cases, including older-source, mismatched archive despite matching draft and asset, missing/malformed/stale proof, last-asset-read rerun and conflicts visible only after PATCH. Replace tests for retired disk ZIP reads with proof tests.
+- [x] `tools/app-workflow-policy.json`, `docs/nightly.md`, AD-18 — bind the reviewed source and document the new handoff and rollout.
+- [ ] `docs/nightly.md` rollout — release the compatible Builds producer, bump and deliver its pin, then activate the strict CiCd writer. Record exact evidence from a fresh hosted package-bearing ready publication here.
+
+**Acceptance Criteria:**
+
+- R13: When Builds emits ready proof, existing Nightly readers shall still accept its unchanged v1 outcome.
+- R13: When a successful target reports published, nothing or disabled, Nightly shall reduce it without requiring ready proof.
+- R13: When an eligible hosted package-bearing target hands off ready after rollout, the central writer shall record a verified publication with the exact source, attempt, archive, asset and immutable release identities.
+
+## Implementation Notes
+
+- BMad step 3 is local-only (no push or remote operations). Do not activate enforcement in production or run the hosted gate during this step. Build and verify both source changes locally. Preserve the existing Builds checkout, which diverges from its locally recorded origin/main. Prepare the durable Builds change in an isolated worktree from that recorded ref, record its full revision, and report the fresh remote check and rollout as outstanding. Store only disposable verification copies under the private TMPDIR.
+- The unrelated Projects migration plan already had a concurrent edit at implementation start. Preserve it and keep it out of this story’s patch scope.
+
+## Plan Change Log
+
+## Review Triage Log
+
+Quick review — high 3, medium 3, low 0, false 1, maybe-false 0.
+
+| Verdict | Route | Evidence |
+|---|---|---|
+| medium | patch | The Builds composite uploads the v1 outcome before the required proof. A proof upload failure leaves a durable ready document on a failed job, in conflict with AD-17. |
+| high | patch | A failed persisted row can re-enter `publish_target` through the publish command. Its new adapter has no memory of the earlier uncertain write. Keep failed publication terminal within the same Nightly attempt. |
+| high | patch | The adapter captures the pre-write tag root but stops comparing it at PATCH. A pre-existing tag can change root and still peel to the same source, so the changed tag was observable but accepted. |
+| medium | defer | The slot and PATCH share the pre-existing deadline. A write started late can leave too little time for readback. The approved contract correctly fails that row, but budgeting for predictable readback is a separate operator tuning issue. |
+| high | patch | The policy's historical `reviewed_revision` does not identify the new selector bytes. Bind the exact reviewed sources to a real local source commit without staging concurrent edits. |
+| false | reject | The Projects change is visible in the required all-working-tree diagnostic diff, but is a concurrent edit and is neither staged nor included in the Nightly change. Preserve it. |
+| medium | reject | This is an open rollout gate, not a local code defect. No released proof-capable Builds pin, delivery or hosted package-bearing ready run exists yet. The R13 criterion remains required. |
+
+## Design Notes
+
+Use a closed v1 proof with repository, dispatch head, run and attempt, ready SHA/version/draft ID/last tag, original producer/ID/digest, sorted package IDs and container names, and the target-verified asset ID/size/digest. Select by exact attempt artifact name and creation time, verify metadata and bytes, and compare the payload to the correlated run/outcome. Check original GitHub artifact metadata against the digest already verified over bytes by the target. Central never downloads the original archive. Preserve existing producer restrictions for any special publication route.
+
+Builds first, from freshly fetched main in an isolated checkout. Deliver the compatible immutable tag before activating strict CiCd publication for eligible callers. An older or incompatible ready attempt then fails closed. Keep non-ready behavior and App scope unchanged.
+
+## Verification
+
+- Builds checkout: `run-with-temp uv run --offline --python 3.12 --with PyYAML==6.0.3 --with jsonschema==4.26.0 python -B Github/lib/tests/test_release_publish.py -v`. Repeat for `test_release_outcome.py` and `test_release_complete.py` in the same directory.
+- CiCd checkout: `run-with-temp uv run --offline --locked --script --python 3.12 tools/tests/test_nightly.py -v` and the same command with `tools/tests/test_nightly_runtime.py`.
+- CiCd policy: `run-with-temp uv run --locked --script --python 3.12 tools/check_app_inventory.py`. Check the rollout pin with the repository's pin suites and delivery evidence.
+- Hosted: use an eligible scheduled or authorized ordinary Nightly with a genuine package-bearing ready draft. Authenticate the Builds pin, target run/attempt, ready artifact ID/digest, original archive and inventories, publication asset ID/size/digest, central verdict, immutable release and peeled tag. Retain links/digests, not archives. A historical, directly published or nothing-to-release run does not close this gate.
+
+### Local implementation evidence
+
+- Builds candidate `80c5a5e7e65a962040a3a0919f070bafb4070997`, tree `27079731d5fdfdc4b3c5f487526ca54df851b8ad`, branch `fix/nightly-ready-proof`, in the isolated `builds-nightly-ready-proof` sibling worktree. Parent `15b0bcfcf59c6368da3f78c6c40e30e453ac25f3` is the locally recorded Builds `origin/main`, not a fresh remote observation. Publisher blob `d5fe02d3dcd38d6b545610aeb59351ecc235af50`, composite blob `ea93eadcf3a711e498b2efc5dfd504a902c05861`, publisher tests blob `a337286207490adbd78f95a94633de36e34ad89d`. The original Builds checkout stayed at `b5d5627a86b7347cadf2567ef04dcd86f0d479be`. The exact Builds commit message passed commitlint.
+- Builds publisher (23 tests), outcome (38), and complete (23) passed with the offline commands above. The composite fixture verified the unchanged v1 outcome, the exact attempt proof on ready, and job failure for an unbound or failed required upload.
+- CiCd source blobs are `b4b9027b2f23aba14861204ad0310c71e0f12942` (runtime) and `7ee8c3e7c5900402402a50b221ee175988940f4f` (publisher). The candidate App policy binds their byte hashes. The historical `reviewed_revision` is unchanged pending review and a committed CiCd source revision. The offline App inventory reported 7 workflows, 11 jobs and 87 mints, and its 21 mutation tests passed. No workflow, permission or secret was changed.
+- The locked, offline CiCd suites above passed (78 Nightly and 45 Nightly runtime tests).
+- The 30 publication cases also passed separately with exported helper objects from the existing pin `v6.14.0` (`aca07ff3007d4ec06b76112c871b5b9fb3085dc5`) and from the Builds candidate commit. This is local compatibility evidence, not proof of a release tag, pin bump or delivery.
+- Local renderer parity passed, as did the five offline `check_global.run_tool_tests(..., "pin")` suites against the existing pin (204 tests). The full global check includes authenticated remote release and audit reads, so it was not run in this local-only step. A separate local `test_repository_inputs.py` run passed 39 of 40 tests. Its only failure flags the pre-existing evidence reference in `.agents/skills/bmad/scripts/setup.py:2629`, whose blob still equals the baseline `4c4067c4dac20ca2e3adee7f846dec85441f434c`.
+
+### Review repair evidence
+
+- Builds follow-up `76b167a547483ac9344dc6e01c17afcb807912cd`, tree `c5f4fcd30b439b6e03e2957cab5c087461b09cd3`, advances the local candidate branch from `80c5a5e7e65a962040a3a0919f070bafb4070997`. Publisher blob `d164889de1388bb18e548bbe2f3e4f684866f53f`, composite blob `e128a4980044b8ce61bb1ffd657a0c369488db4e`, publisher tests blob `bfb9f93710f4bba54d3f6738cfc6aae1d4f6a049`. Commitlint and all 23 publisher tests passed. The composite fixture checks that the required proof upload precedes the only v1 outcome upload and that a failed proof upload serializes a v1 `failed` outcome.
+- Nightly publisher repair blob `50183b366e2ae596e73f797b1871a24ecf0bba4e`, SHA-256 `662abe7827ea07e5fa0beab90fcd519f3c6eb3ab66d276c4b8e3ac324d85d901`. `run-with-temp uv run --offline --locked --script --python 3.12 tools/tests/test_nightly.py -v TestNightlyPublication` passed 31 tests, including no repeat request for a failed row whose release is still a draft, rejection of a replaced tag root that still peels to the same SHA, and acceptance of a newly created tag. Only the publisher's policy byte hash was refreshed. The CiCd index and `reviewed_revision` were left untouched.
+- The final App policy binds reviewed CiCd source commit `f7a4f720e07503092f83165eb33cbeefb7e5b3dd` (tree `0f6892a1f66aaad2560bc04861a4cd1c7ba4f64e`, local branch `fix/cicd-nightly-ready-proof-source`). Both selector files match the commit and the policy's SHA-256 hashes. The source commit contains only those files and passed pinned commitlint. The shared main checkout and its index were not committed or staged. The locked inventory and 21 mutation tests passed again.
+- The runtime fixture now selects the legacy outcome by name when both artifacts are listed. Its clock-boundary assertion and all 45 runtime tests pass. Builds publisher, outcome, and completion suites passed again on the final Builds revision (23, 38, and 23 tests).
+- Final locked CiCd Nightly suite passed all 79 tests. Matrix coverage includes package-bearing, container-only, and GitHub-only success, missing or mismatched proof without a write, an attempt change during the final asset read, and conflicting or unreadable post-write evidence without another PATCH.
+
+### Rollout evidence outstanding
+
+No remote operation ran in the local implementation step. Fresh Builds
+`origin/main` verification, publication of a compatible immutable Builds tag,
+CiCd pin qualification and delivery readback, activation of the strict CiCd
+writer, and a fresh hosted package-bearing ready publication all remain open.

@@ -740,8 +740,9 @@ class RuntimeTests(unittest.TestCase):
             before = time.struct_time((2026, 11, 17, 1, 0, 0, 1, 321, 0))
             after = time.struct_time((2026, 11, 17, 1, 0, 2, 1, 321, 0))
             with mock.patch.object(nightly_support.zipfile.time, "localtime", return_value=before):
-                info, = api.pages("/repos/Hexalith/Hexalith.Alpha/actions/runs/1001/artifacts",
-                                  "inert-poll-token", field="artifacts")
+                artifacts = api.pages("/repos/Hexalith/Hexalith.Alpha/actions/runs/1001/artifacts",
+                                      "inert-poll-token", field="artifacts")
+                info, = (item for item in artifacts if item["name"] == "hexalith-release-outcome")
             payloads = []
             original = api.opener.open
             def capture(*args, **kwargs):
@@ -827,63 +828,52 @@ class RuntimeTests(unittest.TestCase):
                 api.artifact_member("Hexalith.Alpha", info, "outcome.json", "inert")
             self.assertEqual(len(opener.requests), 1)
 
-    def test_original_release_archive_streams_beyond_the_ordinary_zip_bound(self):
-        manifest = {"sha": "a" * 40, "version": "1.0.0", "packages": [], "containers": []}
-        buffer = io.BytesIO()
-        with zipfile.ZipFile(buffer, "w") as archive:
-            archive.writestr("release-manifest.json", json.dumps(manifest))
-            archive.writestr("packages/unread.nupkg", b"x" * rt.MAX_ZIP)
-        payload = buffer.getvalue()
-        info = metadata(8, "release", payload, 9, manifest["sha"])
-        api, opener, clock = self.api([(302, {}, {"Location": "https://fixture.blob.core.windows.net/archive"}), payload])
-        api.budget.deadline = clock() + 12
-        with self.assertRaisesRegex(rt.NightlyError, "oversized"):
-            api.artifact_bytes("Hexalith.Alpha", info, "inert")
-        self.assertFalse(opener.requests)
+    def test_ready_artifact_uses_exact_attempt_and_bounded_credential_free_download(self):
+        proof = {"ready": True}
+        payload = zip_document("ready.json", proof)
+        head = "a" * 40
+        started = "2026-11-14T02:17:00Z"
+        now = "2026-11-14T02:17:01Z"
+        current = metadata(8, "hexalith-release-ready-2", payload, 9, head, created=now)
+        prior = metadata(7, "hexalith-release-ready-1", payload, 9, head, created=now)
+        stale = metadata(6, "hexalith-release-ready-2", payload, 9, head, created="2026-11-14T02:16:59Z")
+        run = {"id": 9, "run_attempt": 2, "run_started_at": started, "head_sha": head}
+        api, opener, _ = self.api([{"total_count": 3, "artifacts": [prior, stale, current]},
+                                   (302, {}, {"Location": "https://fixture.blob.core.windows.net/proof"}), payload])
+        self.assertEqual(rt.ready_artifact(api, "Hexalith.Alpha", run, "inert"),
+                         (proof, {"id": 8, "digest": current["digest"]}))
+        self.assertEqual([request.selector for request, _ in opener.requests],
+                         ["/repos/Hexalith/Hexalith.Alpha/actions/runs/9/artifacts?per_page=100&page=1",
+                          "/repos/Hexalith/Hexalith.Alpha/actions/artifacts/8/zip", "/proof"])
+        self.assertEqual([request.get_header("Authorization") for request, _ in opener.requests],
+                         ["Bearer inert", "Bearer inert", None])
 
-        read = nightly_support.Response.read
-        amounts = []
-
-        def bounded(response, size):
-            amounts.append(size)
-            self.assertLessEqual(size, rt.DOWNLOAD_CHUNK)
-            return read(response, size)
-
-        with tempfile.TemporaryDirectory() as scratch, mock.patch.object(nightly_support.Response, "read", bounded):
-            self.assertEqual(api.release_manifest("Hexalith.Alpha", info, "inert", scratch), manifest)
-            self.assertEqual(list(Path(scratch).iterdir()), [])
-        self.assertGreater(len(amounts), 8)
-        self.assertEqual(opener.requests[0][0].get_header("Authorization"), "Bearer inert")
-        self.assertIsNone(opener.requests[1][0].get_header("Authorization"))
-        self.assertEqual([timeout for _request, timeout in opener.requests], [12, 12])
-
-    def test_original_release_archive_checks_download_and_manifest_bounds(self):
-        payload = zip_document("release-manifest.json", {})
-        info = metadata(8, "release", payload, 9, "a" * 40)
-        cases = ((payload[:-1], info, "ZIP size or digest mismatch"),
-                 (payload + b"x", info, "ZIP size or digest mismatch"),
-                 (payload, info | {"digest": "sha256:" + "b" * 64}, "ZIP size or digest mismatch"),
-                 (payload, info | {"size_in_bytes": rt.MAX_RELEASE_ZIP + 1}, "oversized"))
-        with tempfile.TemporaryDirectory() as scratch:
-            for wire, observed, reason in cases:
-                with self.subTest(reason=reason, size=observed["size_in_bytes"], length=len(wire)):
-                    api, _, _ = self.api([wire])
-                    with self.assertRaisesRegex(rt.NightlyError, reason):
-                        api.release_manifest("Hexalith.Alpha", observed, "inert", scratch)
-            for member, value, reason in (("other.json", {}, "exactly one release manifest"),
-                                          ("release-manifest.json", b" " * (rt.MAX_RELEASE_MANIFEST + 1),
-                                           "manifest metadata refused")):
-                with self.subTest(member=member):
-                    wire = zip_document(member, value)
-                    api, _, _ = self.api([wire])
-                    with self.assertRaisesRegex(rt.NightlyError, reason):
-                        api.release_manifest("Hexalith.Alpha", metadata(8, "release", wire, 9, "a" * 40),
-                                             "inert", scratch)
-            with mock.patch.object(rt, "MAX_RELEASE_ZIP_INDEX", 64):
-                api, _, _ = self.api([payload])
-                with self.assertRaisesRegex(rt.NightlyError, "ZIP metadata exceeds size limit"):
-                    api.release_manifest("Hexalith.Alpha", info, "inert", scratch)
-            self.assertEqual(list(Path(scratch).iterdir()), [])
+    def test_ready_artifact_refuses_stale_foreign_oversized_and_invalid_bytes(self):
+        head = "a" * 40
+        started = "2026-11-14T02:17:00Z"
+        payload = zip_document("ready.json", {})
+        info = metadata(8, "hexalith-release-ready-1", payload, 9, head, created=started)
+        run = {"id": 9, "run_attempt": 1, "run_started_at": started, "head_sha": head}
+        for change in ({"name": "hexalith-release-ready-2"}, {"created_at": "2026-11-14T02:16:59Z"},
+                       {"created_at": None}, {"workflow_run": {"id": 10, "head_sha": head}},
+                       {"workflow_run": {"id": 9, "head_sha": "b" * 40}}, {"expired": True},
+                       {"size_in_bytes": rt.MAX_ZIP + 1}, {"digest": "invalid"}):
+            with self.subTest(change=change):
+                api, opener, _ = self.api([{"total_count": 1, "artifacts": [info | change]}])
+                with self.assertRaises(rt.NightlyError):
+                    rt.ready_artifact(api, "Hexalith.Alpha", run, "inert")
+                self.assertEqual(len(opener.requests), 1)
+        for wire, digest, reason in ((payload[:-1], info["digest"], "ZIP size or digest mismatch"),
+                                     (payload, "sha256:" + "d" * 64, "ZIP size or digest mismatch"),
+                                     (zip_document("outcome.json", {}), None, "exactly its expected JSON member"),
+                                     (zip_document("ready.json", b'{"a":1,"a":2}'), None, "duplicate JSON key")):
+            with self.subTest(reason=reason):
+                observed = metadata(8, info["name"], wire, 9, head, created=started)
+                if digest is not None:
+                    observed.update(digest=digest, size_in_bytes=len(payload))
+                api, _, _ = self.api([{"total_count": 1, "artifacts": [observed]}, wire])
+                with self.assertRaisesRegex(rt.NightlyError, reason):
+                    rt.ready_artifact(api, "Hexalith.Alpha", run, "inert")
 
     def test_closed_state_is_bound_to_registry_run_attempt_source_and_phase(self):
         original = state()
