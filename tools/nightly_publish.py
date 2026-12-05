@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import hashlib
 import html
+import json
 from pathlib import Path
 import re
 import tempfile
 from types import SimpleNamespace
 
-from nightly_runtime import DIGEST, MAX_PUBLICATION, Git, NightlyError, clean, name, run_identity
+from nightly_runtime import DIGEST, MAX_PUBLICATION, Git, NightlyError, clean, name, positive, ready_artifact, run_identity
 
 PACKAGE_PUBLICATION = "hexalith-package-publication.v1.json"
 
@@ -21,7 +22,7 @@ PACKAGE_PUBLICATION = "hexalith-package-publication.v1.json"
 class _ReleaseApi:
     """Adapt the bounded nightly API to the tagged release helper interface."""
 
-    def __init__(self, api, repository, token, budget, row):
+    def __init__(self, api, repository, token, budget, row, version):
         self.api = api
         self.repository = "Hexalith/" + name(repository, module=False)
         self.token = token
@@ -29,6 +30,10 @@ class _ReleaseApi:
         self.row = row
         self.publication_asset = None
         self.recheck_draft = None
+        self.tag_ref = f"refs/tags/v{version}"
+        self.tag_path = f"/repos/{self.repository}/git/matching-refs/tags/v{version}"
+        self.tag_snapshot = None
+        self.write_requested = False
 
     def _path(self, path):
         if not isinstance(path, str) or not path.startswith("/repos/" + self.repository + "/"):
@@ -43,6 +48,19 @@ class _ReleaseApi:
             if (not isinstance(repository, dict)
                     or repository.get("full_name") != self.repository):
                 raise NightlyError("original producer repository identity mismatch")
+        if path == self.tag_path and isinstance(value, list):
+            # The pinned finalizer validates and peels this ref. Also reject a
+            # different observed root, even if it would peel to the same SHA.
+            roots = tuple((target.get("type"), target.get("sha")) if isinstance(target, dict) else None
+                          for item in value if isinstance(item, dict) and item.get("ref") == self.tag_ref
+                          for target in (item.get("object"),))
+            if self.tag_snapshot is None:
+                self.tag_snapshot = roots
+            elif roots != self.tag_snapshot:
+                if not self.write_requested:
+                    raise NightlyError("version tag changed before publication")
+                if self.tag_snapshot:
+                    raise NightlyError("existing version tag changed during publication")
         return value
 
     def pages(self, path, *, deadline=None):
@@ -52,18 +70,27 @@ class _ReleaseApi:
         return self.api.pages(path, self.token, deadline=deadline)
 
     def publish_draft(self, identity, document):
-        if self.recheck_draft is None:
+        if self.recheck_draft is None or self.write_requested:
             raise NightlyError("live draft verification unavailable")
         self.recheck_draft()
-        _current_completion(self, self.row)
         if self._publication_metadata(identity) != self.publication_asset:
             raise NightlyError("package publication asset changed before publication")
-        released = self.api.publish_draft(self.repository.split("/", 1)[1], identity, document, self.token)
-        if not isinstance(released, dict) or released.get("immutable") is not True:
+        _current_completion(self, self.row)
+        self.write_requested = True
+        return self.api.publish_draft(self.row["repository"], identity, document, self.token)
+
+    def verify_publication(self, values, helpers):
+        if not self.write_requested:
+            raise NightlyError("release helper did not request publication")
+        identity = values["draft-id"]
+        released = self.get(f"/repos/{self.repository}/releases/{identity}", deadline=self.clock() + 120)
+        helpers.validate_release(released, values, draft=False, body=values["body"])
+        if released.get("immutable") is not True:
             raise NightlyError("published release was not verified as immutable")
         if self._publication_metadata(identity) != self.publication_asset:
             raise NightlyError("immutable release does not retain the verified package publication asset")
-        return released
+        helpers.version_tag(self, values, required=True)
+        _current_completion(self, self.row)
 
     def _publication_metadata(self, draft_id):
         assets = self.pages(f"/repos/{self.repository}/releases/{draft_id}/assets", deadline=self.clock() + 120)
@@ -77,8 +104,10 @@ class _ReleaseApi:
             raise NightlyError("package publication asset metadata is invalid")
         return {key: asset[key] for key in ("id", "size", "digest")}
 
-    def read_publication(self, values, contract):
-        self.publication_asset = self._publication_metadata(values["draft-id"])
+    def read_publication(self, values, contract, verified_asset):
+        if self._publication_metadata(values["draft-id"]) != verified_asset:
+            raise NightlyError("live package publication asset differs from the ready proof")
+        self.publication_asset = verified_asset
         data = self.publication_bytes(self.publication_asset["id"])
         document = contract.read(data)
         if contract.serialize(document) != data:
@@ -138,20 +167,40 @@ def _current_completion(api, row):
     if (run["run_attempt"] != row["runAttempt"] or run["head_sha"] != row["dispatchHead"]
             or run["status"] != "completed" or run["conclusion"] != "success"):
         raise NightlyError("correlated completion run changed or is no longer successful")
+    return run
 
 
-def _manifest_inventory(manifest, values):
-    if (not isinstance(manifest, dict) or set(manifest) != {"sha", "version", "packages", "containers"}
-            or manifest["sha"] != values["sha"] or manifest["version"] != values["version"]):
-        raise NightlyError("original release manifest source or version mismatch")
+def _proof_values(proof, row, outcome, draft):
+    expected = {"schema": "hexalith.release-ready.v1", "repository": "Hexalith/" + row["repository"],
+                **{key: row[key] for key in ("dispatchHead", "runId", "runAttempt")},
+                **{key: outcome[key] for key in ("sha", "version", "lastTag")},
+                "draftId": int(outcome["draftId"])}
+    if (not isinstance(proof, dict)
+            or set(proof) != expected.keys() | {"artifactRun", "artifactId", "artifactDigest",
+                                                "packages", "containers", "asset"}):
+        raise NightlyError("ready proof has missing or unknown fields")
+    for key in ("runId", "runAttempt", "draftId", "artifactRun", "artifactId"):
+        positive(proof[key], "ready proof contains a malformed ID")
+    if any(proof[key] != value for key, value in expected.items()):
+        raise NightlyError("ready proof differs from the correlated release attempt or outcome")
+    digest, asset = proof["artifactDigest"], proof["asset"]
+    if not isinstance(digest, str) or not DIGEST.fullmatch(digest):
+        raise NightlyError("ready proof archive digest is malformed")
+    if (not isinstance(asset, dict) or set(asset) != {"id", "size", "digest"}
+            or type(asset["id"]) is not int or asset["id"] < 1
+            or type(asset["size"]) is not int or not 1 <= asset["size"] <= MAX_PUBLICATION
+            or not isinstance(asset["digest"], str) or not DIGEST.fullmatch(asset["digest"])):
+        raise NightlyError("ready proof package publication asset is malformed")
     inventory = {}
-    for kind, key in (("packages", "id"), ("containers", "name")):
-        items = manifest[kind]
-        if not isinstance(items, list) or any(not isinstance(item, dict) or not isinstance(item.get(key), str)
-                                              for item in items):
-            raise NightlyError("original release manifest inventory is malformed")
-        inventory[kind] = sorted(item[key] for item in items)
-    return inventory
+    for kind, pattern in (("packages", draft.PACKAGE_ID), ("containers", draft.CONTAINER_NAME)):
+        items = proof[kind]
+        if (not isinstance(items, list)
+                or any(not isinstance(item, str) or not pattern.fullmatch(item) for item in items)
+                or items != sorted(items) or len({item.casefold() for item in items}) != len(items)):
+            raise NightlyError("ready proof inventory is malformed")
+        inventory[kind] = items
+    return {"artifact-run": str(proof["artifactRun"]), "artifact-id": str(proof["artifactId"]),
+            "artifact-digest": digest, "inventory": inventory}
 
 
 def publish_target(row, helpers, transport, scratch, budget, token):
@@ -163,6 +212,8 @@ def publish_target(row, helpers, transport, scratch, budget, token):
     """
     if row.get("publication") == "published":
         return True
+    if row.get("publication") == "failed":
+        return False
     try:
         outcome = helpers.outcome.validate_outcome(row.get("outcome"))
         if (row.get("eligibility") != "eligible" or row.get("dispatch") != "dispatched"
@@ -176,8 +227,11 @@ def publish_target(row, helpers, transport, scratch, budget, token):
         workflow = ".github/workflows/" + ("builds-release.yml" if repository == "Hexalith.Builds" else "release.yml")
         if row.get("workflow") != workflow:
             raise NightlyError("publication caller workflow identity mismatch")
-        api = _ReleaseApi(transport.api, repository, token, budget, row)
+        api = _ReleaseApi(transport.api, repository, token, budget, row, outcome["version"])
+        current = _current_completion(api, row)
+        proof, proof_artifact = ready_artifact(transport.api, repository, current, token)
         _current_completion(api, row)
+        original = _proof_values(proof, row, outcome, helpers.draft)
         values = {"sha": outcome["sha"], "version": outcome["version"],
                   "draft-id": str(int(outcome["draftId"])), "last-tag": outcome["lastTag"]}
         scratch = Path(scratch)
@@ -189,23 +243,17 @@ def publish_target(row, helpers, transport, scratch, budget, token):
             _refresh(objects, transport, repository)
             git = _ReleaseGit(objects)
             live = helpers.complete.selected_draft(git, api, values)
-            # The selected live draft supplies all five original trailers. The
-            # producer may precede the current completion run and its head SHA.
+            if any(values[key] != value for key, value in original.items()):
+                raise NightlyError("live draft archive or inventory differs from the ready proof")
+            # The producer may precede this completion and its dispatch head.
+            # Do not download the archive again or trust draft trailers alone.
             helpers.publish.producer(api, values, "Hexalith/" + repository + "/" + workflow + "@refs/heads/main")
             metadata = api.get("/repos/" + api.repository + "/actions/artifacts/" + values["artifact-id"],
                                deadline=api.clock() + 120)
             helpers.draft.artifact_metadata(metadata, artifact_id=int(values["artifact-id"]),
                 run_id=int(values["artifact-run"]), digest=values["artifact-digest"], sha=values["sha"])
-            if values["inventory"] == {"packages": [], "containers": []}:
-                payload = transport.api.artifact_bytes(repository, metadata, token)
-                inventory = helpers.draft.artifact_inventory(payload, sha=values["sha"],
-                    version=values["version"], digest=values["artifact-digest"], repository=api.repository)
-            else:
-                manifest = transport.api.release_manifest(repository, metadata, token, directory)
-                inventory = _manifest_inventory(manifest, values)
-            if inventory != values["inventory"]:
-                raise NightlyError("original artifact inventory differs from draft release trailers")
-            values["package-publication"] = api.read_publication(values, helpers.publish.publication)
+            helpers.publish.version_tag(api, values)
+            values["package-publication"] = api.read_publication(values, helpers.publish.publication, proof["asset"])
             values["body"] = live["body"]
             _refresh(objects, transport, repository)
             if not git.ancestor(values["sha"], row["dispatchHead"]):
@@ -221,6 +269,12 @@ def publish_target(row, helpers, transport, scratch, budget, token):
             if (document.get("outcome") != "published" or document.get("sha") != values["sha"]
                     or document.get("version") != values["version"]):
                 raise NightlyError("release helper did not verify completed publication")
+            api.verify_publication(values, helpers.publish)
+        receipt = {key: proof[key] for key in ("repository", "dispatchHead", "runId", "runAttempt", "sha", "version",
+                                               "draftId", "artifactRun", "artifactId", "artifactDigest", "asset")}
+        receipt.update(readyArtifact=proof_artifact, immutable=True,
+                       bodyDigest="sha256:" + hashlib.sha256(values["body"].encode()).hexdigest())
+        print("Verified ready publication " + json.dumps(receipt, sort_keys=True), flush=True)
         row["publication"] = "published"
         row["reason"] = "GitHub publication verified"
         return True

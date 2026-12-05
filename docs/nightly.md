@@ -82,13 +82,39 @@ eligible for another poll within the existing deadline. Complete-mode releases
 may intentionally publish a SHA older than the dispatched run's head.
 
 Successful `published`, `nothing` and `disabled` outcomes pass. A successful
-`ready` outcome passes only after the App authenticates the original bot-marked
-draft, producer run and artifact digest, captured base ancestry, unchanged body
-and version tag; publishes the same draft with one PATCH; and verifies the
-returned release and peeled tag. A nonsuccess run, failed or unreadable
-outcome, unfinished run, failed eligibility, uncertain dispatch/publication or
-missing orchestration state fails the night. Package and image publishing
-stays in the target run; nightly never rebuilds or republishes their bytes.
+`ready` outcome requires the separate `hexalith-release-ready-<attempt>`
+artifact from the exact successful target attempt. It contains only
+`ready.json` (`hexalith.release-ready.v1`). The target writes it after
+authenticating the original archive bytes and inventory, verifying all package
+and container publications, and reading back the canonical package publication
+asset. The existing `hexalith-release-outcome` artifact and its single
+`outcome.json` member remain unchanged. If the required proof upload fails, the
+target records `failed` in that outcome. Other outcomes do not require proof.
+
+Nightly authenticates the ready ZIP in memory and correlates the proof with
+the target repository, run, attempt, dispatch head and ready outcome. The
+proof's source may be older than the dispatch head, but must be its ancestor.
+The bot-marked draft must agree with the proof's original producer, archive ID
+and digest, and package and container inventories. Nightly verifies the
+producer and archive metadata through GitHub but never downloads the original
+archive. It checks the canonical asset against the target-verified asset ID,
+size and digest, even for an empty package inventory.
+
+The pinned Builds finalizer performs the release update. Immediately before
+one PATCH, Nightly rechecks the marked draft and body, version tag, asset
+metadata, and then the successful attempt. After finalization it reads the
+release anew by ID and requires the same body, an immutable release, the same
+asset identity, the version tag peeled to the release SHA, and the same
+successful attempt. If the tag already existed, it must retain the same root
+object. The `Verified ready publication` log line records the
+resulting identities without changing the Nightly handoff. A change can still
+land between requests. A conflict observed before PATCH prevents the write,
+and a conflict observed afterward fails the row even if an immutable release
+now exists. A failed slot stays failed on re-entry. Nightly never retries an
+uncertain PATCH, rolls back a release, or
+rebuilds or republishes packages or images. A nonsuccess run, failed or
+unreadable outcome or ready proof, unfinished run, failed eligibility, or
+missing orchestration state also fails the night.
 
 Each App job mints its own tokens through the pinned mint action. Dispatch and
 publication use one explicitly scoped token per target. The delivery barrier
@@ -210,6 +236,18 @@ Dispatching Nightly again without a fix only reports nothing to release.
 every named module passes, 1 when any fails, and 2 when the run is rejected or
 unreadable. Alongside the compact receipt, record each module's dispatch SHA,
 the deciding scan run and attempt, and the artifact name, ID and SHA-256 digest.
+
+For the ready-proof rollout, first release Builds through its existing release
+flow and confirm the immutable tag and revision. Let CiCd bump to that tag and
+deliver the compatible callers. Confirm eligible callers have received the pin
+before activating strict Nightly publication. Older ready attempts without
+compatible proof cannot be published by the strict writer. Verify the rollout
+with a new eligible, package-bearing target that actually ends `ready`. A
+direct `published`, a no-op, or a historical run does not exercise the handoff.
+Record the Builds pin, Nightly and target run links, target attempt and source,
+ready artifact ID/digest, original archive and inventories, publication asset
+ID/size/digest, central verdict, immutable release and peeled tag. Retain
+identities and digests, not copies of the release payloads.
 
 ## Builds bumps and rollback
 

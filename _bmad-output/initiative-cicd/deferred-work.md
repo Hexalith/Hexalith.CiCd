@@ -807,3 +807,7 @@ status: open
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-shared-rollout-tools-prepared-oci-inputs-and-debug-source-co-plan.md`
   summary: Run retained Memories rollout checks, NightlyTests, and Benchmarks in one combined invocation against Builds v6.14.0 during story 1.22 adoption acceptance.
   evidence: Story 1.312 qualified NightlyTests (67/67, 632 s) and Benchmarks (17/17, 9 s) in 11m 07s on Memories 9626e2b4 against Builds 3d0a4dd1c (diff to v6.14.0 aca07ff30 is Props and release actions only) and separately qualified rollout in 365 s on 3b59755f (~17m 08s combined vs 45m budget), but did not execute all three in one single invocation on v6.14.0.
+
+- source_plan: `tickets/epic-cicd/tickets/story-harden-nightly-ready-publication-plan.md`
+  summary: Measure whether Nightly needs a readback reserve within the existing per-target budget.
+  evidence: The release PATCH and fresh readback share the target slot. A late successful PATCH can leave too little time for readback, which correctly fails the row. Use hosted timings to decide whether to reserve time before writing without reducing healthy sibling capacity.
