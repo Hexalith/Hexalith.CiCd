@@ -1431,7 +1431,7 @@ print(json.dumps(dispatch_settings(git, "a" * 40, "Hexalith/Hexalith.McpCli")))
                 "environment": "hexalith-release", "permissions": {"contents": "write", "actions": "read", "id-token": "write"},
                 "steps": [{"uses": f"Hexalith/Hexalith.Builds/Github/publish@{fixture.tag}", "with": values}],
             })
-            self.assertEqual(set(values), set(publish_api))
+            self.assertEqual(set(values), {key for key, item in publish_api.items() if item.get("required", False)})
             self.assert_arguments_supplied(values, publish_api)
             self.assertTrue(set(handoff) <= release_api["outputs"].keys())
             self.assertTrue(all(publish_api[key]["required"] for key in values))

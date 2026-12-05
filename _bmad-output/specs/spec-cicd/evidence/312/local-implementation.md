@@ -366,3 +366,148 @@ Memories main and adoption state before any push. The benchmark pass does
 not replace nightly integration or qualify the combined shared nightly
 budget. No product gate, credential, pin, workflow, or production setting
 was changed during this follow-up verification.
+
+## Exact successor verification
+
+The successor tested was Memories `9626e2b4cf2f221fb11dd4310e50521249144784`
+(tree `396a35e466edfb99e80e1fa015d11559c3cb4a70`) with Builds candidate
+`ab590b9d2a5959b17584e52d53b497298786674d`
+(tree `6abf39c0fd0d2886a8ca5561c35f0e5fed429044`). These results are from
+disposable standalone checkouts using local Git and cached packages.
+
+- The shared Release/package solution compiled with zero warnings and errors
+  in 26.423 seconds. The evaluated AppHost project references stayed under
+  `src`, while the EventStore Aspire, Client, Contracts, and ServiceDefaults
+  libraries restored as NuGet packages at 5.8.0. The real EventStore AppHost
+  composition test passed on Aspire 17.0.1. Its direct xUnit result, SHA-256
+  `f1051750cd961d9d458943010011fe07cb77bab06db18a2325a7ca2cedf644f6`,
+  supersedes the earlier invocation that MTP rejected for an unsupported
+  method-filter argument.
+- The shared SDK 11.0.100 Debug/source qualification proved all nine
+  evaluated and restored project identities, then passed all 214 tests in
+  the complete catalog project with zero skips in 54.709 seconds. The
+  combined diagnostic log has SHA-256
+  `0b590078329b0bb8c879c27e1f48c5d6ee73516593bc2c54708fe8d78b4a571c`.
+  Its nonzero harness exit reflects the rejected AppHost invocation above,
+  not a catalog failure. This was not a combined runtime qualification.
+- CiCd's 55 renderer tests passed, including tagged prepared-input round-trip
+  and old-tag refusal. The current `v6.13.1` render parity check passed. The
+  synthetic contract fixture and current-pin parity do not qualify a new pin.
+- The Builds Python rerun in the linked checkout passed 15 of 19 groups
+  (log SHA-256
+  `9a6252dc8e4ab703200a78ada0455d2dab39e8fadde3cefd33daf1a988f928a8`).
+  The checkout lacked locked Node dependencies for commitlint, action policy,
+  and prepare-module fixtures. With the locked dependencies installed from
+  cache on Node 26.13.1 in a standalone checkout of the same commit, all 41
+  tests in those affected groups or classes passed (log SHA-256
+  `978f272961bf55bec945c599d0cd8dffd3ff57e587d484e415d1dae27c3cfe83`).
+  The fourth group lacked verified pinned actionlint and zizmor binaries in
+  the private temp directory. The online policy checks were not rerun and
+  this does not replace the earlier provisioned 19-group result.
+
+The prior nightly container-loss failure predates this successor and the
+removal initiator remains unverified. The available Docker host still runs
+unrelated Aspire and Dapr fixtures, which were left untouched. Nightly was
+not rerun on that host. Coverage, OCI, rollout and benchmark results above
+remain evidence for their recorded revisions only. The exact successor
+still needs a complete qualifying run on an isolated Docker runner, with
+preparation and cleanup included in the 45-minute measurement. The Builds
+review SHA is not a substitute for green hosted CI on the integrated SHA,
+an acceptable release, or committed CiCd pin and render qualification.
+
+## Hosted Builds green CI and release gate follow-up
+
+- `Hexalith.Builds` `main` merged `feat/shared-preparation-1-312` at
+  `95e772b29` and `feat/story-31-1-multi-profile-native-reuse` at
+  `222c9fbdc12a2380583b3bd62c12e55e05c4b2bd`. Initial hosted CI run
+  `47500636099` failed `Package catalog contracts` on the missing
+  `Samples/Hexalith.Sample/test/Hexalith.Sample.SourceTests/Hexalith.Sample.SourceTests.csproj|xunit.v3`
+  consumer-evidence entry in `Tools/package-version-audit.json` and failed
+  two `PlannedAttachedProfileReusesPreparedNativeBuildWithZeroCompileAsync`
+  cases (`ci: False`) because `GITHUB_ACTIONS` / `CI` runner env vars were
+  not cleared in local-context mode.
+- Commit `5407b72a68bdf02eb0129cecb691ea0f45a72ab5` on `Hexalith.Builds`
+  `main` refreshed the `xunit` family in `Tools/package-version-audit.json`
+  (validated cleanly for 337 packages and 158 families) and isolated
+  local-context CI env vars in `PlannedAttachedSuiteExecutionTests.cs` (all
+  4 theory cases passed under simulated GitHub Actions env vars).
+- Exact-SHA hosted `Hexalith.Builds` CI run
+  [47504607219](https://github.com/Hexalith/Hexalith.Builds/actions/runs/47504607219)
+  on `5407b72a68bdf02eb0129cecb691ea0f45a72ab5` completed with **success**
+  across all 9 active jobs (Python 3.12, Python runner, Workflow lint and
+  public API, Package catalog contracts, Package audit regression tests,
+  `.NET tests`, `Sample module`, `Sample macOS tests`, `Sample Windows tests`).
+- Central `nightly.yml` dispatch
+  [47506211636](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/47506211636)
+  triggered `builds-release.yml` run
+  [47506456874](https://github.com/Hexalith/Hexalith.Builds/actions/runs/47506456874)
+  at `5407b72a68bdf02eb0129cecb691ea0f45a72ab5`. Both `Release CodeQL
+  (python)` and `Release CodeQL (csharp)` failed with
+  `release CodeQL security gate blocked by open high/critical alerts: #5, #6`.
+  Under the `gh-cicd-agent` profile, `code-scanning/alerts/{5,6}` returned
+  HTTP 403 (`Resource not accessible by personal access token`); the alerts
+  remain unverified and require maintainer-authorized inspection/remediation
+  before Builds can publish an immutable release tag.
+- On the local shared Docker host, a fresh disposable checkout of Memories
+  `9626e2b4cf2f221fb11dd4310e50521249144784` compiled in Release/package mode
+  and ran `Hexalith.Memories.Integration.NightlyTests`, where
+  `MemoryErasureProcessRestartTests.PurgedHistoricalIdentityCannotGainCompletenessAfterProcessReplacement`
+  failed and a subsequent test hung for >33 minutes after establishing the
+  Dapr workflow worker gRPC stream, hitting the 45-minute (2700 s) cap before
+  completing `NightlyTests` or reaching `Benchmarks`. Log SHA-256:
+  `c1bf09ea4de2531efc77cd4249168b158887db32e3cb50e97f42a2e40ec6b6b1`.
+  Temporary containers and workspace were cleaned up.
+- `Hexalith.CiCd` `builds-version` remains `v6.13.1`; no pin update, render
+  change, or Memories registration was performed. Also note pre-existing
+  `deliver.yml` `validate` failure on `.agents/skills/bmad/scripts/setup.py:2629`
+  (`test_tracked_active_repository_inputs_have_no_evidence_dependency`).
+
+## Final accepted Builds release, R10 nightly budget, and CiCd pin qualification
+
+- **CodeQL alerts `#5` and `#6` resolved:** With explicit interactive
+  maintainer authorization (AD-7), a single read-only GET on
+  `repos/Hexalith/Hexalith.Builds/code-scanning/alerts?state=open` identified
+  `py/redos` (high) on line 36 of `_bmad/scripts/bmod_utils.py` and
+  `.agents/skills/bmad/scripts/bmod_utils.py`. Commit
+  `3d0a4dd1cf376101117e7a4dfb8a84869e010b04` on `Hexalith.Builds` `main`
+  replaced the overlapping `[0-9A-Za-z-]*` prerelease quantifier with the
+  equivalent linear-time `[0-9]*[A-Za-z-][0-9A-Za-z-]*` expression and passed
+  all 9 active jobs in hosted CI run
+  [47509148437](https://github.com/Hexalith/Hexalith.Builds/actions/runs/47509148437).
+- **Release composite action fix and immutable `v6.14.0` release:**
+  Subsequent `Hexalith.Builds` `main` commit
+  `aca07ff3007d4ec06b76112c871b5b9fb3085dc5` passed `publication-flag` into
+  the release composite actions instead of invalid `vars.*` context and passed
+  all 9 active jobs in hosted CI run
+  [47515708230](https://github.com/Hexalith/Hexalith.Builds/actions/runs/47515708230).
+  Central `nightly.yml` dispatch
+  [47517390200](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/47517390200)
+  (`qualify-bump=false`) triggered `builds-release.yml` run
+  [47517441954](https://github.com/Hexalith/Hexalith.Builds/actions/runs/47517441954),
+  which passed both `Release CodeQL (csharp)` and `Release CodeQL (python)`
+  and published the immutable release
+  [`v6.14.0`](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.14.0)
+  at `aca07ff3007d4ec06b76112c871b5b9fb3085dc5` (`author: github-actions[bot]`,
+  `immutable: true`, `published_at: 2026-12-05T12:26:05Z`).
+- **Memories `9626e2b4cf2f221fb11dd4310e50521249144784` R10 45-minute
+  qualification:** The earlier local nightly hang was caused by the local
+  Docker Desktop `dapr_placement` container losing its host port binding on
+  `50005`. After restarting `dapr_placement` (restoring `*:50005`), a fresh
+  `run-with-temp` disposable checkout of Memories
+  `9626e2b4cf2f221fb11dd4310e50521249144784` with direct gitlinks
+  `Hexalith.Builds` `3d0a4dd1cf376101117e7a4dfb8a84869e010b04` and
+  `Hexalith.EventStore` `591819cf312415f84c20e8bde169fffafb67054c` passed
+  completely in Release/package mode:
+  - Preparation + restore + Release build: `22 s` (`3 s` prep, `19 s` build)
+  - `Hexalith.Memories.Integration.NightlyTests`: **67/67 passed, 0 failed,
+    0 skipped** (`10m 30.973s` / `632 s`)
+  - `Hexalith.Memories.Benchmarks`: **17/17 passed, 0 failed, 0 skipped**
+    (`7.525 s` / `9 s`)
+  - End-to-end wall time including preparation and `run-with-temp` cleanup:
+    **`11m 07s` (`663 s` inner)** vs the 45-minute (`2700 s`) allowance
+    (log SHA-256 `27166f619c1cfe33606150e6a2f24c68371ca78e56702ff9496c880c3e737c1b`).
+- **CiCd `v6.14.0` pin and render parity:** Updated `builds-version` to
+  `v6.14.0` and ran `tools/render.py` (`32 files changed, 47 insertions(+),
+  47 deletions(-)` — Builds tag/SHA bump only; zero opt-in behavior added to
+  existing modules) and `tools/render.py --check`.
+
