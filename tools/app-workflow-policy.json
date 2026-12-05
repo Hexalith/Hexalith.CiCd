@@ -1,6 +1,6 @@
 {
   "schema": "hexalith.cicd-app-inventory.v1",
-  "reviewed_revision": "4a649b50a90247e18f9f2360fdaa7ce2dc0c99a1",
+  "reviewed_revision": "f7a4f720e07503092f83165eb33cbeefb7e5b3dd",
   "selector_sources": {
     "tools/delivery_bootstrap.py": {
       "sha256": "4432b135997e953c18d86e5ae249fb3fbe28514fcc75ca543847e4b1773b3beb",
@@ -19,12 +19,12 @@
       "bound": "At most three CiCd Actions-read barrier slices within two hours. At most 17 committed registry modules plus fixed Builds; slots, polls and handoff inventories validated against those identities. Hook allowances come only from the byte-verified delivered render (integer 1-360, default 45). Two wait jobs poll at most 310 minutes each, only pending targets, only before the inherited aggregate deadline of 300 + max(0, longest dispatched hook - 45) minutes (maximum 615); each later job accepts only its immediate predecessor's artifact."
     },
     "tools/nightly_runtime.py": {
-      "sha256": "6267ccc90d1e2da3441f74116d79a66c7d62faddbbbad1af086ab253cf182a24",
-      "bound": "Only CiCd, Builds and validated registered module identities. Publication evidence reads use the selected target scope, controller and token budgets, and credential-free storage redirects. Ordinary artifact ZIPs remain capped at 8 MiB. Original release ZIPs stream to private scratch in at most 1 MiB chunks with a 2 GiB archive limit, bounded ZIP metadata and a 1 MiB manifest limit. The job token is used only for initialization handoffs and fixed, public Builds REST reads. Workflow enable is limited to CiCd's nightly.yml, deliver.yml and scan.yml. Closed state rows carry hookMinutes (integer 1-360, 45 for Builds and unselected rows); the aggregate wait deadline is recomputed from dispatched rows."
+      "sha256": "d81f16494d28aff4fe360380fac604da3f22ea76d084445001e1f316710d6df6",
+      "bound": "Only CiCd, Builds and validated registered module identities. The exact attempt's ready proof is selected from its run-scoped artifact listing by name and creation time, then read as a single JSON member. All artifact ZIP reads are bounded in memory at 8 MiB, and package publication assets at 2 MiB. Evidence uses only the selected target scope, controller and token budgets, and credential-free storage redirects. The job token is used only for initialization handoffs and fixed, public Builds REST reads. Workflow enable is limited to CiCd's nightly.yml, deliver.yml and scan.yml. Closed state rows carry hookMinutes (integer 1-360, 45 for Builds and unselected rows); the aggregate wait deadline is recomputed from dispatched rows."
     },
     "tools/nightly_publish.py": {
-      "sha256": "f2a4454e333ae4f455d0c78eabbe2c314444c00542e51922224ad15714464665",
-      "bound": "Only authenticated successful nightly target attempts can finalize their original ready draft with the selected per-target token. The original archive inventory must match the draft, and exactly one existing canonical publication asset must match the original artifact and package inventory. After the final asset download, live draft, tag, attempt and asset identity checks precede the single PATCH. The immutable release must retain the verified asset ID, size and digest."
+      "sha256": "662abe7827ea07e5fa0beab90fcd519f3c6eb3ab66d276c4b8e3ac324d85d901",
+      "bound": "Only authenticated successful nightly target attempts with matching ready proof can finalize the original draft with the selected per-target token. The live marked draft, original producer and archive metadata, and canonical package publication asset must agree with the target-verified snapshot. Bare Git verifies ancestry; the original archive is never downloaded. Live draft, tag, asset and attempt checks precede one PATCH, with the attempt read last. Fresh readback verifies immutable release identity and body, asset identity, peeled tag and attempt before green."
     },
     "tools/nightly_delivery_wait.py": {
       "sha256": "6e958dc3886af7b8d9c390acade4e253a5976602657bbef2138384d941d49f00",

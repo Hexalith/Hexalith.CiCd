@@ -107,7 +107,7 @@ class Workspace(DeliveryWorkspace):
         self.directory = self.root / "nightly-dispatch"
         git(self.builds, "update-ref", "refs/heads/main", RELEASE)
         self.config.update(responses={}, dispatch_fail=[], status_fail=[], run_get_404s={}, pending=[], outcomes={},
-                           ready_releases={}, original_runs={}, original_artifacts={}, publication_assets={},
+                           ready_releases={}, original_runs={}, original_artifacts={}, publication_assets={}, ready_proofs={},
                            publication_fail=[],
                            publications=str(self.root / "publications.jsonl"),
                            handoffs={}, run_attempts={}, run_started={}, clock=NOW, cancelled=False,
@@ -139,7 +139,13 @@ class Workspace(DeliveryWorkspace):
         command = [sys.executable, "-I", str(Path(__file__).resolve()), "driver", str(self.config_path), *args]
         result = subprocess.run(command, env=env or self.env(**extra), capture_output=True)
         self.last = result
-        if result.stdout or result.stderr:
+        self.publication_receipt = None
+        prefix = b"Verified ready publication "
+        if operation == "publish" and result.returncode == 0 and result.stdout.startswith(prefix):
+            self.publication_receipt = json.loads(result.stdout.removeprefix(prefix))
+        elif result.stdout:
+            raise AssertionError("controller emitted unexpected output: " + repr(result.stdout + result.stderr))
+        if result.stderr:
             raise AssertionError("controller emitted unexpected output: " + repr(result.stdout + result.stderr))
         return result.returncode
 
@@ -199,6 +205,15 @@ class Workspace(DeliveryWorkspace):
             "text": publication}
         self.config["outcomes"][repository] = {"schema": "hexalith.release-outcome.v1", "sha": sha,
             "version": version, "outcome": "ready", "draftId": release_id, "lastTag": last_tag}
+        run = 1001 + [*self.config["modules"], "Hexalith.Builds"].index(repository)
+        head = git(remote, "rev-parse", "refs/heads/main")
+        proof = {"schema": "hexalith.release-ready.v1", "repository": "Hexalith/" + repository,
+                 "dispatchHead": head, "runId": run, "runAttempt": 1, "sha": sha, "version": version,
+                 "draftId": release_id, "lastTag": last_tag, "artifactRun": producer_id,
+                 "artifactId": artifact_id, "artifactDigest": digest, "packages": [], "containers": [],
+                 "asset": {key: self.config["publication_assets"][repository]["metadata"][key]
+                           for key in ("id", "size", "digest")}}
+        self.config["ready_proofs"][repository] = proof
         return live
 
     def allowances(self, documents):
@@ -393,8 +408,16 @@ def fixture_transport(rt, config):
             document = config["outcomes"].get(repository, {"schema": "hexalith.release-outcome.v1", "sha": source, "outcome": "nothing"})
             payload = zip_document("outcome.json", document)
             info = metadata(identity + 2000, "hexalith-release-outcome", payload, identity, source)
+            proof = config.get("ready_proofs", {}).get(repository)
+            artifacts = [info]
+            if proof is not None:
+                ready_zip = zip_document("ready.json", proof)
+                artifacts.append(metadata(identity + 3000, f"hexalith-release-ready-{proof['runAttempt']}",
+                                          ready_zip, proof["runId"], proof["dispatchHead"]))
+                if suffix == f"actions/artifacts/{identity + 3000}/zip":
+                    return 200, ready_zip
             if suffix == f"actions/runs/{identity}/artifacts":
-                return 200, {"total_count": 1, "artifacts": [info]}
+                return 200, {"total_count": len(artifacts), "artifacts": artifacts}
             if suffix == f"actions/artifacts/{identity + 2000}/zip":
                 rerun = config.get("rerun_on_download", {}).get(repository)
                 if rerun:

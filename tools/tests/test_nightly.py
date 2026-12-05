@@ -389,6 +389,14 @@ class NightlyControllerTests(_ControllerCase):
         # A failed publication slot step is red in Actions; a published one is green.
         self.assertEqual(workspace.call("publish", phase="publish-ready", slot=1), 1)
         self.assertEqual(workspace.call("publish", phase="publish-ready", slot=2), 0)
+        receipt = workspace.publication_receipt
+        proof = workspace.config["ready_proofs"]["Hexalith.Beta"]
+        self.assertEqual({key: receipt[key] for key in ("repository", "dispatchHead", "sha", "runId", "runAttempt",
+                                                        "draftId", "artifactRun", "artifactId", "artifactDigest", "asset")},
+                         {key: proof[key] for key in ("repository", "dispatchHead", "sha", "runId", "runAttempt",
+                                                     "draftId", "artifactRun", "artifactId", "artifactDigest", "asset")})
+        self.assertTrue(receipt["immutable"])
+        self.assertEqual(receipt["readyArtifact"]["id"], proof["runId"] + 3000)
         first, second, _ = workspace.state("publish-ready")["targets"]
         self.assertEqual(first["publication"], "failed")
         self.assertEqual(second["publication"], "published")
