@@ -811,3 +811,10 @@ status: open
 - source_plan: `tickets/epic-cicd/tickets/story-harden-nightly-ready-publication-plan.md`
   summary: Measure whether Nightly needs a readback reserve within the existing per-target budget.
   evidence: The release PATCH and fresh readback share the target slot. A late successful PATCH can leave too little time for readback, which correctly fails the row. Use hosted timings to decide whether to reserve time before writing without reducing healthy sibling capacity.
+
+- source_plan: none
+  summary: Repair McpCli conformance and Dapr preparation independently of the Conversations compatibility repair.
+  evidence: [McpCli CI](https://github.com/Hexalith/Hexalith.McpCli/actions/runs/47549192228) rejected changed Builds inputs in conformance and failed live Dapr preparation on an occupied host port.
+- source_plan: none
+  summary: Repair Works Platform parity and resolve the blocking CodeQL findings independently of the Conversations compatibility repair.
+  evidence: [Works CI](https://github.com/Hexalith/Hexalith.Works/actions/runs/47547381616) refused a Builds tag/gitlink mismatch, and [Works Release](https://github.com/Hexalith/Hexalith.Works/actions/runs/47543916355) reported two blocking CodeQL alerts.
