@@ -1,0 +1,46 @@
+{
+  "schema": "hexalith.frontcomposer-happy-partition.v1",
+  "measured_on": "7cec6d0ce5843082fc07f339ea140ddc47e99671",
+  "evidence_sha256": "b2a5ea62f7a1bf144360f6e0915f96b0adb56aaf3a99db2c624ecfc46745",
+  "shards": {
+    "happy-1": {
+      "paths": [
+        "src/Hexalith.FrontComposer.SourceTools/Parsing/FieldTypeMapper.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Parsing/NestedProjectionIdentity.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Parsing/ProjectionTemplateMarkerInfo.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/CommandFormTransform.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/CommandRendererTransform.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/FluxorModel.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/FormFieldModel.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/McpManifestTransform.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/RazorModel.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/RazorModelTransform.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/RegistrationModel.cs"
+      ],
+      "estimated_worker_seconds": 21342
+    },
+    "happy-2": {
+      "paths": [
+        "src/Hexalith.FrontComposer.SourceTools/Parsing/AttributeParser.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Parsing/CommandParser.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Parsing/CommandTargetModel.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Parsing/DomainModel.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Parsing/EquatableArray.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Parsing/ProjectionTemplateMarkerParser.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Parsing/SourceTypeNameFormatter.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/CamelCaseHumanizer.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/ColumnModel.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/CommandFluxorModel.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/CommandFluxorTransform.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/CommandRendererModel.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/FluxorModelTransform.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/FormFieldTypeCategory.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/ProjectionRenderStrategy.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/RegistrationModelTransform.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/SchemaFingerprintTransform.cs",
+        "src/Hexalith.FrontComposer.SourceTools/Transforms/TypeCategory.cs"
+      ],
+      "estimated_worker_seconds": 21341
+    }
+  }
+}
