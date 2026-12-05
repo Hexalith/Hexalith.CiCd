@@ -1404,6 +1404,177 @@ evidence does not establish Platform enrollment.
   This proves missing-handoff refusal in both unchanged native cases. It
   does not establish a successful package route or a product assertion pass.
 
+#### Released shared-stage and owner enrollment refresh, 2026-12-05
+
+- Builds `v6.14.0` (`aca07ff3007d4ec06b76112c871b5b9fb3085dc5`, tree
+  `816f3cf897a52826cf0332bbf423df38f414cb3d`) already supplies the shared
+  consumer through `nativeBuildReuse`. Its integration stage verifies prior
+  build and unit handoffs, replaces only the project paired with the package
+  profile, and passes its configured minimum test count to the owner helper.
+  The helper requires the matching same-job owner, successful package result,
+  content-bound native TRX and exact-run cleanup. The pipeline suite (blob
+  `4417acd8eb2dd8b6aa72a9c223fb6775f9c69f8f`) passed 64 tests on Python
+  3.14.4. The owner suite (blob `153cd1602db2e4dd7b283cad567ae4a556ae7bba`)
+  passed 84 on Python 3.12.13. Both ran from disposable archives of that
+  tag, with no skips. The controls include the source/package profile pair,
+  the two-case floor, refused missing and mismatched owner evidence, and
+  exact-run cleanup. These are shared harness checks, not Projects product
+  passes. No separate local shared-stage patch is needed for this pass.
+- The standalone Projects checkout and its cached `origin/main` are
+  `e9476479148eb86e6f7536cb97e6e5158e8de112` (tree
+  `5ffb114cffbea9e58a1a943872abbc06c7e1`). It pins Platform
+  `cfc327c6398b4be076bd9279b4532ddeff642b3e` (tree
+  `4a93318a56bc13dd7a57cf96c825ff703aab6031`), which includes
+  [the generated realm change](https://github.com/Hexalith/Hexalith.Platform/pull/66)
+  for the exact **source** suite only. Platform still owns the missing
+  package contract. Its companion producer (blob
+  `b97f482014aef3f3823633a0fcad866b8c0e25ca`) accepts only Parties, its
+  prepared AppHost (blob `1bb0f3f537ccafa7f47682accf23b9eef2dfc6c2`)
+  rejects non-Parties selectors, and package server binding (blob
+  `1d03a50b01881a82263633676673ab94ce44e6ca`) does not bind a sealed
+  `owner.projects` executable. These three blobs also match cached
+  Platform main `66149a49c20195a6a951c26a78ece0437b2838bc`.
+  Platform must enroll an exact Projects Development/package profile in
+  companion preparation and prepared launch, using the sealed Projects
+  executable, matching gateway and catalog reader, signed workload issuer
+  and scoped stores. `CompositionDeclarationClosure` in Builds (blob
+  `4b435d3da9529da3c77b1706c5af7b38bf5d28aa`) now resolves the extra
+  owners for the canonical Projects **source** selector only. The package
+  selector must authenticate the catalog-selected release commit and
+  declaration content for Parties, Folders and Conversations, and bind the
+  selected closure to the run plan. Do not copy the source fallback or
+  substitute the complete Platform image topology.
+- The unchanged Projects manifest (blob
+  `44148c0379abe93e6558da390d672cd2137d3663`) still declares only the
+  source profile. `test --manifest module/hexalith.module-manifest.v2.json
+  --profile durable-story-7-1 --mode package --output json` returned
+  exit 1, `HXC002`, with no run ID on both Projects' cached CLI 6.12.1
+  and the pinned Platform's cached CLI 6.13.1 (6.13.1 DLL SHA-256
+  `55d2d77d375334316224976e7eb93ac313e02b72d6a37919935325a232d8840e`,
+  identical JSON SHA-256
+  `a5f83564c27a505cb8447d44a67f2fc7a7446935a19fc7bec01b3d5595c23801`).
+  Updating the CLI alone cannot enroll the package suite.
+- The exact unchanged integration test tree
+  `429c6417553df805ff64647d750dbbaa0893878e` restored with all-level NuGet
+  audit, low threshold and warnings as errors, and built with `--no-restore`
+  in Release/package mode using SDK 11.0.100 and the Projects Builds gitlink
+  `5407b72a68bdf02eb0129cecb691ea0f45a72ab5`. It resolved the published
+  `Hexalith.EventStore.Testing.Integration/5.8.0`. Restore and build log
+  SHA-256 are `ff4583a4cad36be8a1fab477112c5f5a57b10f84cf1d3c55a6024bc3b41bde0c`
+  and `d89b8b836fc5bb78b11ad577bda52acb52541fad16d9f986be31d5a4ca05a868`.
+  Running the prebuilt DLL with `--report-xunit-trx` and no
+  `HEXALITH_TEST_ENVIRONMENT_PATH` produced exit 2 and two `HXT106` fixture
+  refusals (two total, two failed, zero skipped; TRX SHA-256
+  `07a2637330caef13bf4604741809786d8995e35802d8e3e28dbe3027615e4d4e`).
+  No topology was launched and both scratch workspaces were removed.
+- CiCd commit `a9c4be135d748c480744a31a4fcbbf6bffd66e0f` passed
+  `run-with-temp uv run --locked --offline --script --python 3.12
+  tools/render.py --check` at the existing `v6.14.0` pin. This checks only
+  the registered modules. Projects is still unregistered and its cached main
+  has no managed CI configuration. Hosted validation and the post-adoption
+  checker did not run.
+
+Leave the source declaration and the two native cases intact. After Platform
+and Builds enroll and release the owner path, add the distinct package profile
+and exact tool pin with `rollForward: false`, configure the shared two-case
+minimum, and verify both passing native TRX rows and owner cleanup on the
+same sealed Release build. This local pass changed no module code or pins,
+did not qualify either case through the package route, and did not publish,
+register or adopt Projects.
+
+
+#### Local Projects package enrollment candidate, 2026-12-05
+
+Implemented the local `durable-story-7-1-package` profile for the existing MTP
+project. The `durable-story-7-1` source declaration and native test tree
+`429c6417553df805ff64647d750dbbaa0893878e` are unchanged. The package companion
+builds the active Projects executable, extension-enabled EventStore gateway,
+and catalog reader in Release against the selected catalog. It seals them as
+`owner.projects`, `owner.eventstore`, and `catalog-reader`. Only the exact
+prepared Development profile can launch. It uses the generated signed
+workload issuer and the existing run-scoped Redis and Dapr bindings.
+Dependencies are taken from the Projects closure, with no complete-Platform
+selector, McpCli workload, or Projects image substitution.
+
+Builds authenticates the selected Parties, Folders, and Conversations
+snapshots against the catalog's release commit and raw manifest SHA-256,
+alongside the ordinary reference owners. The AppHost revalidates that closure
+against the content identity in the signed prepared run plan. The released
+`nativeBuildReuse` stage and its exact-run finalizer are unchanged. No
+registered module, managed CI file, tool manifest, release, or adoption state
+was changed in this pass.
+
+**Revisions.** The starting revisions were Platform
+`66149a49c20195a6a951c26a78ece0437b2838bc`, Builds
+`aca07ff3007d4ec06b76112c871b5b9fb3085dc5` (tag `v6.14.0`), Projects
+`e9476479148eb86e6f7536cb97e6e5158e8de112`, and CiCd
+`a9c4be135d748c480744a31a4fcbbf6bffd66e0f`. Projects' committed Platform
+gitlink was `cfc327c6398b4be076bd9279b4532ddeff642b3e`. The real producer
+attempt used the patched source-built Builds tool (`6.14.0-local`), a
+disposable Projects candidate `a8a0519a772672bce061b2ce2d0243fea95f4d69`
+(tree `1801a26e8cf32c4292d90fb860221754982e2e63`) and disposable Platform
+candidate `d7aea116949075d107504059eec7b21ca876ff71` (tree
+`3351b2f75131fecfb7eadcfe8752f5b6bbf9b2a4`). Neither candidate was tagged,
+published, or pushed.
+
+**Qualification remains blocked before sealing.** The real
+`prepare-native-build` exited 2 with no run ID or receipt. `HXW011` requires
+a versioned **Hexalith.Platform** release containing this enrollment.
+`HXW009` requires the direct **Hexalith.Projects** Builds gitlink
+`5407b72a68bdf02eb0129cecb691ea0f45a72ab5` to match Platform's catalog pin
+`222c9fbdc12a2380583b3bd62c12e55e05c4b2bd`, or the later **Hexalith.CiCd**
+managed producer to supply its authenticated exact Builds authority.
+An authorized successor must select one compatible catalog and exact issued
+Builds tool that contains the closure change.
+
+The **Hexalith.Platform** release also needs regenerated declaration
+provenance and owner package locks, plus intake image digests for the
+catalog-selected Folders and Conversations workloads. Under Platform's
+current pin, Folders selects `2.6.0` at
+`9d51727270a598ce79287fdc0780231c38176733` and Conversations selects
+`2.4.1` at `2f23ba72ca55f1e5c526b27f5ba3dc397201b6be`. The retained
+Platform evidence names Folders `2.5.0` and Conversations `2.4.0`.
+Builds `v6.14.0` instead selects Folders `2.6.1` at
+`16a73a080c64ea6d72bd1e07e8003ab51907e4c9` and EventStore `6.0.0` at
+`c1faa0bf14cf189b24453d50611c8613e58be545`, whereas the retained
+Platform EventStore lock is `5.8.0`. Builds already records the release
+manifest hashes, which were independently matched to the Git blobs. Parties
+`4.0.3` already matches Platform's snapshot. For the other owners identical
+manifest bytes across releases do not substitute for matching release commits
+or package and image locks.
+
+No Projects workload was provisioned, so neither native case has a passing
+sealed package run and there is no Projects exact-run cleanup receipt.
+The runner listed zero environments before and after the refusal, and the
+private workspace was removed. The shared harness's exact-run cleanup
+controls are not a substitute for that missing product result.
+
+
+**Local verification (SDK 11.0.100).** Both the unchanged MTP executable and the
+Projects Server built in Release/package mode with all-level NuGet audit.
+These independent builds are not a prepared run. The real package command
+without a receipt refused with `HXW013`. The source profile still refused
+package selection with `HXC002`. The unchanged executable without a descriptor
+reported two total, zero passed, two failed, and zero skipped (both `HXT106`).
+
+| Evidence | Outcome | SHA-256 |
+| --- | --- | --- |
+| Real producer response | `HXW011` and `HXW009`, no allocation | `39cb7b03c1ee03f1dd5c9003d417195798b7b94533d4d7c5a39face6fe26574f` |
+| Missing native build receipt | `HXW013`, no allocation | `96f175849cfc149fb8deeecb89ce9ab792e7bf833d3e1803faa845000424420c` |
+| Unchanged native TRX without a descriptor | 0/2 passed, no skips | `cd6f3ed125b4104c620408481e74bb8bbd60f7715acd720168f3a853f081a08f` |
+| Builds declaration closure | 62 passed, 0 failed/skipped. Includes the valid Projects package closure, missing Parties evidence, wrong Folders commit, and wrong Conversations manifest hash. | `584094fac6c6fd8b15469d53252e093cc52d247f0b9767ea9d00d2591edf54e6` |
+| Builds prepared receipt controls | 3 passed, 0 failed/skipped. Missing and mismatched receipts and plan tampering were refused. | `d0db91ba30d5186dc2822fd9664b1a990d9e9d2484649ad77a57931b4e9e88ea` |
+| Platform Projects prepared admission | 2 passed, 0 failed/skipped. Missing and mismatched plans added no resources. Two unchanged source/prepared entry controls separately passed. | `465aeef67ad2086beab92b715e9edb1150f1e6e17d974b82ac073b2b6ec0f24b` |
+| Shared `nativeBuildReuse` pipeline | 64 passed, 0 skipped on Python 3.14.4 | `385224919accfe49ec372e1d0459696cd8d198873c667096cbb52aa95a673070` |
+| Shared owner evidence and exact-run cleanup fixture | 84 passed, 0 skipped on Python 3.12.13 | `e493e5b7b74abbfc426287e0c42d85c686a18ccd3da43be2aea700c90921dc11` |
+| Local evidence inventory | Retained output, build logs, test logs, and exact candidate patches | `0ed286a46481516413b2aab1f238d832625e7b7adebf05ccc96558a8486e8bfa` |
+
+Evidence was retained in the sibling workspace directory
+`platform-projects-package-qualification-2026-12-05/`. Patch SHA-256s are
+Platform `04392e660964cdba1bcda28d1baa18255f2b12fbabcc1bd871c856bfdd463cff`,
+Builds `8e881ed8ff76f7061f5a0f68df3965f375a209933cfb7d75ba0ecfc7ab1c072b`,
+and Projects `3c172b774851b920785662e115f8cfa5338a8d23eeec197a29f984a520a59ca1`.
+
 ## Spec Change Log
 
 - 2026-11-18 — Human approved the [on-demand nightly sprint change](../../../sprint-change-proposal-2026-11-18-on-demand-nightly/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines, including frozen ones; no other constraint changed.
