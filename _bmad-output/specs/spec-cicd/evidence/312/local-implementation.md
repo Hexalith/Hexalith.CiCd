@@ -1,8 +1,15 @@
 # Story 1.312 local implementation evidence
 
-**Decision:** partial qualification only. No registration, adoption, release,
-pin update or parked approval change was made. Do not treat this as authorization
-to ship or as a passing 45-minute combined nightly run.
+**Decision:** accepted Builds release `v6.14.0`
+(`aca07ff3007d4ec06b76112c871b5b9fb3085dc5`, `github-actions[bot]`,
+`immutable: true`) and qualified CiCd pin/render (`check_global.py --suites pin`,
+`tools/render.py --check`, `tools/check_evidence.py` green). Memories
+`9626e2b4cf2f221fb11dd4310e50521249144784` remains unregistered and unadopted
+(handed to story 1.22); parked C1 approval is unchanged. Full `tools/validate.py`
+on `Hexalith.CiCd` `main` still hits the pre-existing BMad v7 failure in
+`tools/tests/test_repository_inputs.py` (`.agents/skills/bmad/scripts/setup.py:2629`).
+Earlier sections below are retained as chronological audit trail and superseded
+by the final section.
 
 ## Source and input identity
 
@@ -227,6 +234,8 @@ retry log SHA-256 respectively:
 `7f1974526994fcec3c72797c92ab4718752b650f8ee6abb921bfcb24f1fa1bcf`.
 
 ## Outstanding qualification
+
+*(Historical snapshot before the final `v6.14.0` release and R10 rerun; superseded by the final section below.)*
 
 Fourteen of sixteen committed C1 input files still match. Both mismatches are
 under `deploy/kubernetes/overlays/production/`.
@@ -510,4 +519,13 @@ an acceptable release, or committed CiCd pin and render qualification.
   `v6.14.0` and ran `tools/render.py` (`32 files changed, 47 insertions(+),
   47 deletions(-)` — Builds tag/SHA bump only; zero opt-in behavior added to
   existing modules) and `tools/render.py --check`.
+- **CiCd pin-bump qualification gates:** On the committed candidate
+  (`builds-version` = `v6.14.0`, `rendered/` regenerated, and
+  `tools/tests/test_render.py` updated for optional `Github/publish/action.yml`
+  inputs, `v6.13.0` fixture tag, and per-field old-tag refusal checks):
+  - `run-with-temp env UV_NO_CACHE=1 uv run --locked --script --python 3.12 tools/check_global.py --suites pin`: **passed** (App workflow inventory, reviewed coverage gaps, committed render inputs/render, immutable delivery bootstrap, render reproducibility, schemas and caller interfaces, acceptable Builds `v6.14.0` publication, 25 workflows online `actionlint 1.7.12` + `zizmor 1.33.1`, and all 5 pin suites: `test_conversations_qualification.py` 27/27, `test_delivery_workflow.py` 26/26, `test_render.py` 55/55 including active `v6.14.0` round-trip assertions, `test_render_legacy.py` 16/16, `test_validate.py` 80/80).
+  - `uv run --locked --script --python 3.12 tools/render.py --check`: **passed**.
+  - `python3 -I tools/check_evidence.py`: **passed**.
+  - `tools/tests/test_repository_inputs.py`: 39/40 passed; 1 pre-existing failure on `.agents/skills/bmad/scripts/setup.py:2629` (unrelated to story 1.312).
+- **Combined R10 scope note:** `3d0a4dd1c..aca07ff30` in `Hexalith.Builds` changed only `Props/` dependency pins/audits and release composite action inputs (no CI/runtime changes). Combining the `9626e2b4` nightly+benchmark run (`663 s`) with the earlier `3b59755f` rollout run (`365 s`) totals `1028 s` (`17m 08s`) vs the `2700 s` (45-minute) budget; running rollout + nightly + benchmarks in one single invocation against `v6.14.0` is logged in `_bmad-output/initiative-cicd/deferred-work.md` for story 1.22 adoption acceptance.
 

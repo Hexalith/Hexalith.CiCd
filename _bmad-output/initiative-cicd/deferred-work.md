@@ -803,3 +803,7 @@ status: open
 ## Deferred from: code review of spec-18-migrate-projects.md (2026-12-02)
 
 - Remaining Story 18 Acceptance Criteria and four Execution Tasks outside Blocker 1 remain uncompleted (`Hexalith.CiCd/_bmad-output/implementation-artifacts/spec-18-migrate-projects.md:53-65`): Platform integration suite lifecycle (`Hexalith.Projects.Platform.IntegrationTests` / `durable-story-7-1`), full compatibility + actual-owner browser qualification on `EventStore v5.8.0`, active CiCd registration (`setup/Hexalith.Projects.yml`, `rendered/`), App delivery, post-adoption legacy cleanup, normal `check.py`, and genuine CAP-13/CAP-16 nightly acceptance remain open for subsequent Story 18 slices.
+
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-shared-rollout-tools-prepared-oci-inputs-and-debug-source-co-plan.md`
+  summary: Run retained Memories rollout checks, NightlyTests, and Benchmarks in one combined invocation against Builds v6.14.0 during story 1.22 adoption acceptance.
+  evidence: Story 1.312 qualified NightlyTests (67/67, 632 s) and Benchmarks (17/17, 9 s) in 11m 07s on Memories 9626e2b4 against Builds 3d0a4dd1c (diff to v6.14.0 aca07ff30 is Props and release actions only) and separately qualified rollout in 365 s on 3b59755f (~17m 08s combined vs 45m budget), but did not execute all three in one single invocation on v6.14.0.

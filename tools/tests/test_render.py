@@ -238,14 +238,23 @@ class RenderTests(unittest.TestCase):
             "preparedOci": [{"id": "sample", "project": "src/Server.csproj", "dockerAmd64": True}],
         }
         default = {"solution": "Fixture.slnx"}
-        with workspace(tag="v6.13.1") as fixture:
+        old_reject_cases = {
+            "tests.debugSource": {"tests": {"debugSource": options["tests"]["debugSource"]}},
+            "tests.reports.coverage.collector": {"tests": {"reports": {"coverage": {
+                "projects": [project], "collector": "coverlet-mtp"}}}},
+            "tests.reports.coverage.filters": {"tests": {"reports": {"coverage": {
+                "projects": [project], "filters": options["tests"]["reports"]["coverage"]["filters"]}}}},
+            "prerequisites.rollout": {"prerequisites": options["prerequisites"]},
+            "preparedOci": {"preparedOci": options["preparedOci"]},
+        }
+        with workspace(tag="v6.13.0") as fixture:
             fixture.document(default)
             fixture.cli()
             old_config = fixture.json()
             before = file_bytes(fixture.root / "rendered")
-            for key, value in options.items():
-                with self.subTest(old_rejects=key):
-                    fixture.document(default | {key: value})
+            for label, override in old_reject_cases.items():
+                with self.subTest(old_rejects=label):
+                    fixture.document(default | override)
                     self.assertNotEqual(0, fixture.cli(check=False).returncode)
                     self.assertEqual(before, file_bytes(fixture.root / "rendered"))
             if PREPARED_INPUTS_CANDIDATE is not None:

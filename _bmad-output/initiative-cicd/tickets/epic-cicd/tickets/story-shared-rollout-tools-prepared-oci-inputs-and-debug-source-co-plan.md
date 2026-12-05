@@ -3,14 +3,14 @@ title: 'Shared rollout tools, prepared OCI inputs and Debug/source composition s
 type: feature
 ticket: 312
 created: '2026-12-04'
-status: in-progress
+status: built
 baseline_revision: 'e543d5e3dd581964e9aba2867632ee68a0debbcd'
 route: full
 route_source: auto
 risk: high
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - _bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md
@@ -82,6 +82,13 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `local-implementation.md` (R10): `663 s` run omitted retained rollout checks and ran on `3d0a4dd1c` rather than `aca07ff30` (`v6.14.0`) | `medium` | `patch` + `defer` | Verified: `3d0a4dd1c..aca07ff30` touched only `Props/` and release composite actions (zero CI/runtime changes), and `663 s` + earlier `365 s` rollout = `17m 08s` vs 45 min; documented scope explicitly in `local-implementation.md` and deferred single-invocation combined rollout+nightly+benchmark run to `deferred-work.md` for story 1.22 acceptance. |
+| `local-implementation.md`: pin-bump verification (`check_global.py --suites pin`, `test_render.py`, `check_evidence.py`) unrecorded | `medium` | `patch` | Verified: checks ran after the evidence section was written. Recorded exact pass results and pre-existing `test_repository_inputs.py` BMad failure in `local-implementation.md`. |
+| `local-implementation.md`: header `**Decision:**` and `## Outstanding qualification` contradicted final section | `medium` | `patch` | Verified: updated header `**Decision:**` to current `v6.14.0` accepted state and marked `## Outstanding qualification` as historical/superseded. |
+| `tools/tests/test_render.py:230-250`: hardcoded `v6.13.1` (not in `AGENTS.md` fixture tags) and bundled `"tests"` subtest | `medium` | `patch` | Verified: switched old-tag baseline to `v6.13.0` and split old-tag rejection into independent `tests.debugSource`, `tests.reports.coverage.collector`, `tests.reports.coverage.filters`, `prerequisites.rollout`, and `preparedOci` subtests. |
 
 ## Design Notes
 
