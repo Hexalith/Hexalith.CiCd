@@ -243,9 +243,9 @@ The current patch and kustomization Git blobs are
 `df5a3cba011544239d1d2e7092b377228cf0aaa9` and
 `8c167a260568e668f91f4fb49310b0853ba7273a`, respectively.
 Do not roll these changes back to match an approval hash. The existing
-owner profile activation and requalification process is required. Disposable
-rollout and recovery and the complete 45-minute nightly/benchmark budget
-remain unqualified. The later shipping checkpoint must obtain
+owner profile activation and requalification process is required before
+reopening the parked campaign. The complete 45-minute shared
+nightly/benchmark budget remains unqualified. The later shipping checkpoint must obtain
 exact-SHA green hosted Builds/sample CI, a bot-published immutable release,
 and new-pin/render qualification before handing the result to story 1.22.
 
@@ -267,7 +267,102 @@ documentation and renderer tests only. No rendered files, setup registration,
 version pin or gitlink changed. Memories commit
 `3b59755f4ae3d8744009a13da38413ac742abc11` is held locally. Fresh Memories main
 remains `c0874e2c85785815a223fb1a64a6f7693ffb828f` and is not adopted.
-The approved Memories pre-adoption procedure lacks exact-input
-package/consumer and complete applicable retained runtime evidence, including
-the unresolved C1 approval mismatch. The ordinary coverage, Debug/source
-and browser passes do not substitute for those publication gates.
+At publication of the two review branches, the Memories pre-adoption
+procedure still lacked exact-input package/consumer and applicable retained
+runtime evidence. The ordinary coverage, Debug/source and browser passes
+did not substitute for those publication gates.
+
+## Memories pre-adoption verification follow-up
+
+The committed Memories CI workflow and the owner-approved scope reset
+explicitly park the live C1 campaign under DW-730 until a Production path
+enables lifecycle writes. Earlier references in this record to a C1 runtime
+blocker applied to that parked profile, not to the ordinary disposable
+rollout. This product-only branch changes no Production settings and does
+not reopen or qualify C1. Neither approved hash was edited.
+
+The exact local commit `3b59755f4ae3d8744009a13da38413ac742abc11`, tree
+`0ac37bd81b5be096a0943fef1c92565aa660df46`, was tested in standalone
+disposable checkouts. Its seven changed files leave the complete owned
+contents, direct gitlinks, and Production C1 inputs byte- and mode-identical
+to `c0874e2c85785815a223fb1a64a6f7693ffb828f`. The scoped recursive Git
+tree listing for those inputs has SHA-256
+`7bb3984bd346761fd30581bef01d94212f37b7bcdb3c14fb26c3be10f35e5008`.
+
+- The audited Release/package pack produced all ten declared packages at
+  private version `0.0.0-ci-test`. The canonical package validator, nine
+  isolated package consumers, and the CLI archive-only check passed. The
+  package and consumer log with exact artifact digests has SHA-256
+  `19e51e1c24bc2ba4c50248de485c070a2f1c3fb444ad93d98853aa50c232e9cb`.
+- The existing disposable production rollout passed with zero skips on
+  pinned kind, kubectl, Dapr 1.19.1, and the pinned node image. Five candidate
+  image archives were prepared without publishing. Product health,
+  authorization, store, persistence/recovery, and cleanup ran in the private
+  cluster. The production Vault store declarations were unchanged and the
+  evidence validator passed. Archive preparation through rollout evidence
+  validation took 365 seconds. Log SHA-256
+  `fa866d0badd1e590e2b62c6024af315ba346b7e64c5315322ec7439da069cf41`.
+- The complete candidate commit message passed commitlint from immutable
+  bot-published Builds `v6.13.1`, revision
+  `f484b4f1f0b0c614ceca920e11a34cc46b4f9a51`, using its locked npm tool
+  manifest at Git blob `11329930270f565671057da3cdbcb975c79a588e`. The
+  locked install reported zero vulnerabilities and verified registry
+  signatures for all 307 packages.
+- All 12 retained release dispatch checks passed against the independent
+  release workflow's approved Builds execution revision
+  `28c6d245bcb1584efbb6e8e1cbbcb12b7feeb250`, including the version-floor
+  check that refuses a different helper checkout. The extra legacy CI
+  assertion equating that execution revision to the owned Builds gitlink
+  fails identically on current main and the candidate. Neither pin was
+  changed. The [existing gate classification](../22/gate-cleanup.md)
+  separates this CI pin assertion from the retained release behavior.
+  The [hosted main baseline](https://github.com/Hexalith/Hexalith.Memories/actions/runs/47411755447)
+  also failed its guarded release-dispatch step. That run does not cover
+  this candidate.
+- The complete ordinary integration project passed 852 of 855 tests, with
+  three pre-existing fixture skips and no failures. In the following nightly
+  project, Docker removed the fixture's Redis, graph, and OpenBao containers
+  together while requests were active. The run logged five subsequent
+  failures and was stopped before the benchmark stage. Its overall verdict
+  is not a pass. The removal pattern matches the previously recorded
+  DW-813 symptom, but the removal initiator is unverified. Log SHA-256
+  `13fd365ba972c7b1f3a0ee8e126d8473865b6e4e4c5e47efb5d31222cb14e2c4`.
+- The configured nightly lane reproduced the removal. At 07:31:01 UTC
+  Docker recorded exit 137 for the same three resources within one second,
+  all labeled with Aspire controller PID 1224843. The controller was still
+  running after the removal. Nightly tests then failed and that attempt was
+  stopped. Log SHA-256
+  `955e32aad8d97c5cbaad9039158715b511becd173e139b9bbd6e4bf9a247778d`.
+- A third nightly attempt used the
+  [documented private DCP state store](https://github.com/microsoft/dcp#environment-variables-affecting-dcp-behavior)
+  without altering cleanup, test selection, or thresholds. Aspire again
+  lost fixture containers and the syntactic search outage test timed out
+  waiting for Redis recovery. The suite cannot be qualified on this host.
+  The stopped attempt log SHA-256 is
+  `efce136604aa8641639d90848d2c3fe1e4d0f7b49dbf7255d646f03d4fc94efe`.
+- Independently, the configured benchmark project passed all 17 tests with
+  zero skips and its independent score comparison matched. Result artifact
+  SHA-256 `f2c5ce56bc866497b7cd2b03b32eaae77c5f475ea942b4ec0e3feb8d1249651e`.
+  Benchmark log SHA-256
+  `918f9bccf259ca126c27ea41818f81e85a88df0b7ac1a30b7a0b3823be1fdb18`.
+- All 181 active container publication fixtures passed, covering full-set
+  inventory, drift and occupied-destination refusals, evidence, and partial
+  publication recovery. The separate historical Builds qualification harness
+  refused its existing CI gitlink/profile mismatch and reported seven setup
+  or downstream errors. Its owned pin and profile are unchanged. The
+  direct publisher fixtures and approved execution-helper checks above supply
+  the retained product results, not a pass for that legacy harness.
+- The supplementary retained suites also passed 133 deployment evidence,
+  31 owner discovery, 162 functional retention, and 19 approved-publication
+  tests. The policy and tooling log through approved publication, including
+  both disclosed legacy CI refusals, has SHA-256
+  `0964a0b4c0b59b4cfb2550f527da1a42fde7452074d0ac6a99a7b9685b882f5e`.
+
+**Publication decision.** Keep Memories `fix/cicd-qualification-inputs` at
+`3b59755f4ae3d8744009a13da38413ac742abc11` local. The required complete
+nightly lane has no passing verdict. Obtain a clean disposable runner with
+a stable Docker environment for the exact candidate, then revalidate fresh
+Memories main and adoption state before any push. The benchmark pass does
+not replace nightly integration or qualify the combined shared nightly
+budget. No product gate, credential, pin, workflow, or production setting
+was changed during this follow-up verification.
