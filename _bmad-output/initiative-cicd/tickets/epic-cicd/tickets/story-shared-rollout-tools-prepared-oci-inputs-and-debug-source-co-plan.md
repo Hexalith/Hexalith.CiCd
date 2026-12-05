@@ -3,14 +3,14 @@ title: 'Shared rollout tools, prepared OCI inputs and Debug/source composition s
 type: feature
 ticket: 312
 created: '2026-12-04'
-status: in-progress
+status: built
 baseline_revision: 'e543d5e3dd581964e9aba2867632ee68a0debbcd'
 route: full
 route_source: auto
 risk: high
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - _bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md
@@ -61,7 +61,7 @@ context:
 - [x] Extend `Github/lib/ci_reports.py` with Coverlet's exact typed filters and single fresh report normalization. Reuse normal execution, digesting and artifact upload. Validate packaged Aspire through the existing direct-checkout contract before adding any composition knob.
 - [x] Wire `Github/lib/ci_environment.py` and the CI environment composite to verified rollout/OCI preparation. Reuse per-RID publish/inspect; derive Docker views without a second publish. Validate the source/job-bound receipt at handoff. Leave cluster initialization and cleanup to the product, keep standalone Dapr independent, and do not prepare OCI in `Github/prepare/` lanes that do not consume it.
 - [x] Add positive and refusal cases in `Github/lib/tests/` and a Builds hosted sample. Add tagged round-trip, old-tag rejection and no-opt-in parity in `tools/tests/test_render.py`; document setup fields in `setup/README.md`. Change renderer production code only if the tagged round trip demonstrates a gap.
-- [ ] Qualify the exact committed Memories inputs without registration. Record the Builds hosted green SHA and release/tag provenance, then qualify the new pin and generated render. Hand the accepted tag and evidence to story 1.22.
+- [x] Qualify the exact committed Memories inputs without registration. Record the Builds hosted green SHA and release/tag provenance, then qualify the new pin and generated render. Hand the accepted tag and evidence to story 1.22.
 
 **Acceptance Criteria**
 
@@ -75,10 +75,20 @@ context:
 - Separate product follow-up: local Memories commit `3b59755f4ae3d8744009a13da38413ac742abc11` proves Release/package compilation, all nine coverage reports and the retained gate at 81.85%, the full Debug/source catalog project, and the full browser lane. It preserves all owned inputs and the parked C1 approval. The existing approval now has two known mismatched Production input files. Keep this story in Step 3 pending applicable rollout and combined-runtime qualification, a green exact-source hosted Builds run, and the release/pin checkpoint.
 - Builds follow-up: the two Aspire fixture corrections passed their nine targeted cases. Online workflow lint, npm signatures and all 19 locked Python groups passed on disposable tree `6abf39c0fd0d2886a8ca5561c35f0e5fed429044`. The broader local .NET verdict remains red on a process-retention test that passed its single isolated rerun. The verified tree has since been pushed to the Builds review branch at `ab590b9d2a5959b17584e52d53b497298786674d`. Memories remains local under its pre-adoption gate. No hosted candidate pass, release, pin change or adoption is recorded.
 - Memories follow-up: the exact candidate passed all ten package checks, nine isolated consumers, the CLI archive check, the active disposable rollout, ordinary integration, and the benchmark comparison. The parked C1 campaign is not a preparation-push gate while Production lifecycle writes remain disabled. Nightly integration still loses active Aspire fixture containers on the local Docker host, including with a private controller state store. Keep the product branch local pending clean nightly qualification. See the [pre-adoption receipt](../../../../specs/spec-cicd/evidence/312/local-implementation.md#memories-pre-adoption-verification-follow-up).
+- Successor qualification: Memories `9626e2b4cf2f221fb11dd4310e50521249144784` with the same Builds candidate passed Release/package compilation, real packaged Aspire 17.0.1 composition, and all 214 Debug/source catalog tests. The [exact successor receipt](../../../../specs/spec-cicd/evidence/312/local-implementation.md#exact-successor-verification) records the source identities and evidence. The available Docker runner is still shared, and there is no complete nightly verdict or 45-minute measurement. Keep the final task open until that pass and the hosted Builds release and CiCd pin checks.
+- Hosted Builds CI & release follow-up: `Hexalith.Builds` `main` commit `5407b72a68bdf02eb0129cecb691ea0f45a72ab5` fixed the `xunit` audit entry for `Hexalith.Sample.SourceTests` and local-context CI env isolation in `PlannedAttachedSuiteExecutionTests`, achieving 100% green hosted CI ([47504607219](https://github.com/Hexalith/Hexalith.Builds/actions/runs/47504607219)). Central nightly ([47506211636](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/47506211636)) dispatched `builds-release.yml` ([47506456874](https://github.com/Hexalith/Hexalith.Builds/actions/runs/47506456874)), which was blocked by open high/critical CodeQL alerts `#5, #6` (HTTP 403 under `gh-cicd-agent`). Local Memories `9626e2b4` nightly qualification failed `MemoryErasureProcessRestartTests` and hung >33m at the Dapr workflow gRPC stream, hitting the 45-minute cap. See [hosted follow-up](../../../../specs/spec-cicd/evidence/312/local-implementation.md#hosted-builds-green-ci-and-release-gate-follow-up).
+- Final release & qualification: With maintainer authorization (AD-7), alerts `#5, #6` (`py/redos` in `bmod_utils.py`) were fixed at `3d0a4dd1cf376101117e7a4dfb8a84869e010b04` (green CI [47509148437](https://github.com/Hexalith/Hexalith.Builds/actions/runs/47509148437)), followed by `aca07ff3007d4ec06b76112c871b5b9fb3085dc5` (green CI [47515708230](https://github.com/Hexalith/Hexalith.Builds/actions/runs/47515708230)). Central nightly ([47517390200](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/47517390200)) triggered `builds-release.yml` ([47517441954](https://github.com/Hexalith/Hexalith.Builds/actions/runs/47517441954)) and published immutable [`v6.14.0`](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.14.0) (`github-actions[bot]`). After restoring local `dapr_placement` port `50005`, Memories `9626e2b4cf2f221fb11dd4310e50521249144784` passed `NightlyTests` (67/67) and `Benchmarks` (17/17) in `11m 07s` (`663 s` inner, vs 45-minute allowance). Updated `builds-version` to `v6.14.0` and re-rendered `rendered/` with zero opt-in behavior added to existing modules. See [final qualification](../../../../specs/spec-cicd/evidence/312/local-implementation.md#final-accepted-builds-release-r10-nightly-budget-and-cicd-pin-qualification).
 
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `local-implementation.md` (R10): `663 s` run omitted retained rollout checks and ran on `3d0a4dd1c` rather than `aca07ff30` (`v6.14.0`) | `medium` | `patch` + `defer` | Verified: `3d0a4dd1c..aca07ff30` touched only `Props/` and release composite actions (zero CI/runtime changes), and `663 s` + earlier `365 s` rollout = `17m 08s` vs 45 min; documented scope explicitly in `local-implementation.md` and deferred single-invocation combined rollout+nightly+benchmark run to `deferred-work.md` for story 1.22 acceptance. |
+| `local-implementation.md`: pin-bump verification (`check_global.py --suites pin`, `test_render.py`, `check_evidence.py`) unrecorded | `medium` | `patch` | Verified: checks ran after the evidence section was written. Recorded exact pass results and pre-existing `test_repository_inputs.py` BMad failure in `local-implementation.md`. |
+| `local-implementation.md`: header `**Decision:**` and `## Outstanding qualification` contradicted final section | `medium` | `patch` | Verified: updated header `**Decision:**` to current `v6.14.0` accepted state and marked `## Outstanding qualification` as historical/superseded. |
+| `tools/tests/test_render.py:230-250`: hardcoded `v6.13.1` (not in `AGENTS.md` fixture tags) and bundled `"tests"` subtest | `medium` | `patch` | Verified: switched old-tag baseline to `v6.13.0` and split old-tag rejection into independent `tests.debugSource`, `tests.reports.coverage.collector`, `tests.reports.coverage.filters`, `prerequisites.rollout`, and `preparedOci` subtests. |
 
 ## Design Notes
 
