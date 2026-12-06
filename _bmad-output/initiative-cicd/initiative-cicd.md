@@ -2,7 +2,7 @@
 type: "initiative"
 title: "Hexalith.CiCd"
 status: "in-progress"
-sources: ["_bmad-output/initiative-cicd/brief-cicd-2026-11-07/brief-cicd-2026-11-07.md", "_bmad-output/initiative-cicd/brief-cicd-2026-11-07/addendum.md", "_bmad-output/initiative-cicd/archive-v6/spec-cicd/SPEC.md"]
+sources: ["_bmad-output/initiative-cicd/brief-cicd-2026-11-07/brief-cicd-2026-11-07.md", "_bmad-output/initiative-cicd/brief-cicd-2026-11-07/addendum.md", "_bmad-output/initiative-cicd/archive-v6/spec-cicd/SPEC.md", "_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md", "_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-18-on-demand-nightly/sprint-change-proposal-2026-11-18-on-demand-nightly.md", "_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md", "_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-22/sprint-change-proposal-2026-11-22.md", "_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-27/sprint-change-proposal-2026-11-27.md", "_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-27-readiness-blockers/sprint-change-proposal-2026-11-27-readiness-blockers.md", "_bmad-output/initiative-cicd/sprint-change-proposal-2026-11-27-readiness-concerns/sprint-change-proposal-2026-11-27-readiness-concerns.md"]
 companions: ["_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md"]
 after: []
 risk: "high"
@@ -48,9 +48,20 @@ Maintainers and module agents get consistent delivery and fast feedback, with el
 - This initiative covers Hexalith.CiCd, its shared Hexalith.Builds runtime and the 17 managed modules only.
 - Product test suites, SDK choices and deployment stay outside this initiative except where the canonical contract explicitly requires CI integration.
 
+## Notes
+
+- Decision (2026-12-06): Reconciled all seven v6 `sprint-change-proposal-2026-11-*` documents as adopted `sources:` on this initiative. Each proposal was approved and applied to `epic-cicd.md`, `tickets.toml`, and `architecture-cicd-2026-11-07.md` before the v6-to-v7 migration; zero unapplied requirement changes remain.
+
 ## References
 
 - brief — [brief-cicd-2026-11-07.md](brief-cicd-2026-11-07/brief-cicd-2026-11-07.md)
 - addendum — [addendum.md](brief-cicd-2026-11-07/addendum.md)
+- source — [sprint-change-proposal-2026-11-18.md](sprint-change-proposal-2026-11-18/sprint-change-proposal-2026-11-18.md)
+- source — [sprint-change-proposal-2026-11-18-on-demand-nightly.md](sprint-change-proposal-2026-11-18-on-demand-nightly/sprint-change-proposal-2026-11-18-on-demand-nightly.md)
+- source — [sprint-change-proposal-2026-11-19.md](sprint-change-proposal-2026-11-19/sprint-change-proposal-2026-11-19.md)
+- source — [sprint-change-proposal-2026-11-22.md](sprint-change-proposal-2026-11-22/sprint-change-proposal-2026-11-22.md)
+- source — [sprint-change-proposal-2026-11-27.md](sprint-change-proposal-2026-11-27/sprint-change-proposal-2026-11-27.md)
+- source — [sprint-change-proposal-2026-11-27-readiness-blockers.md](sprint-change-proposal-2026-11-27-readiness-blockers/sprint-change-proposal-2026-11-27-readiness-blockers.md)
+- source — [sprint-change-proposal-2026-11-27-readiness-concerns.md](sprint-change-proposal-2026-11-27-readiness-concerns/sprint-change-proposal-2026-11-27-readiness-concerns.md)
 - architecture — [architecture-cicd-2026-11-07.md](architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md)
 - epic — [epic-cicd.md](tickets/epic-cicd/epic-cicd.md)

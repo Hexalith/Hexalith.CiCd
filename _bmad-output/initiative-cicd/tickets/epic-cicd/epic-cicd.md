@@ -245,6 +245,8 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 
 ## Notes
 
+- Decision (2026-12-06): Gated `1.271` (Delete legacy Builds CI/CD) behind all 17 module migrations (`11`, `12`, `13`, `14`, `15`, `16`, `17`, `18`, `19`, `20`, `21`, `22`, `24`, `23`, `25`, `26`) per AD-20 and R16, and gated `1.272` (Rewrite the standard and re-measure) behind those same 17 module migrations plus `271` per `module-inventory.md` (`ci-cd-standards.md` is rewritten once legacy files are deleted).
+
 ### Assumptions
 
 - The rules of the current `ci-cd-standards.md` that this spec doesn't override carry over: SDK from `global.json`, explicit secrets (never `secrets: inherit`), and tests per project. The standard is rewritten to match this spec, with exact tags, nightly dispatch, and one CI and one release pattern.

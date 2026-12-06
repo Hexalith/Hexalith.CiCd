@@ -3,7 +3,7 @@ title: 'Shared rollout tools, prepared OCI inputs and Debug/source composition s
 type: feature
 ticket: 312
 created: '2026-12-04'
-status: built
+status: done
 baseline_revision: 'e543d5e3dd581964e9aba2867632ee68a0debbcd'
 route: full
 route_source: auto
