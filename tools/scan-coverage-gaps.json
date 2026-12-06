@@ -1239,6 +1239,150 @@
       }
     },
     {
+      "module": "Hexalith.Memories",
+      "path": "tools/access_telemetry_campaign_profile.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "55fa3cc957623ca466aca79984bc2e6a40853d539e79a365429e792e14ab9a1d",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "22",
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "module": "Hexalith.Memories",
+      "path": "tools/access_telemetry_campaign_profile.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "29d30d08f11aa23702c026e22c096c6b861b81821c554442e50dab81571f8b31",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "22",
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "module": "Hexalith.Memories",
+      "path": "tools/access_telemetry_functional_retention.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "aadf38d5e74e23f18062061b33a1d212602144027e84d89b8589a34ee6fd4327",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "22",
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "module": "Hexalith.Memories",
+      "path": "tools/access_telemetry_owner_discovery.py",
+      "diagnostic": "local-script discovery: unsafe subprocess cwd: unsafe source path: /",
+      "line_sha256": "23641d78a0ad4fb16eaeae2ef442ed59db9fb54eb706b09d34a75b2f55f5c7b3",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "22",
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "module": "Hexalith.Memories",
+      "path": "tools/production_deployment_process.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "5d87ff339bfc4a48757f990e6c33446ba0afe0ab7bd43f7b2511df20417d60cf",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "22",
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "module": "Hexalith.Memories",
+      "path": "tools/production_deployment_process.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "b23997c20fad2bfd39fd73809788c4b0e432ecdfbe4a31be01c1af0e120b930a",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "22",
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "module": "Hexalith.Memories",
+      "path": "tools/verify-backup-recovery.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "195cd60fa5b5053711bbccc7f4a5a3e9dcde158348f5bacd0135d91c03ada811",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "22",
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "module": "Hexalith.Memories",
+      "path": "tools/verify_access_telemetry_lifecycle.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "7852b89db03e123a538b46bf71b061b6863b12d2147bde05838124b42912b39c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "22",
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "module": "Hexalith.Memories",
+      "path": "tools/verify_access_telemetry_lifecycle.py",
+      "diagnostic": "local-script discovery: unresolved forwarded wrapper argv: the wrapper changes or passes on its parameter",
+      "line_sha256": "463447fea8806b16e49ed9e2563031a54fabeccfefd30ecb07b186d0c28b204c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "22",
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "module": "Hexalith.Memories",
+      "path": "tools/verify_access_telemetry_lifecycle.py",
+      "diagnostic": "local-script discovery: unresolved forwarded wrapper argv: the wrapper changes or passes on its parameter",
+      "line_sha256": "855afef62c8a4cb3f021eef9f9c53bc055209616aff4968e562b1d4b9206fbe8",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "22",
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "module": "Hexalith.Memories",
+      "path": "tools/verify_access_telemetry_lifecycle.py",
+      "diagnostic": "local-script discovery: unsupported Git mode or unresolved Git options",
+      "line_sha256": "51e586f4198e22798bdc326fcf4a74fc7fb825077d33c94d37d69ede6ae2265c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "22",
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "module": "Hexalith.Memories",
+      "path": "tools/verify_access_telemetry_lifecycle.py",
+      "diagnostic": "local-script discovery: unsupported Git mode or unresolved Git options",
+      "line_sha256": "9d14af960572abfaa8f725de88b8528fde387181b012c4572b21820c4e6c51e0",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "22",
+        "date": "2026-12-06"
+      }
+    },
+    {
       "module": "Hexalith.Works",
       "path": "references/Hexalith.Platform/eng/bound_builds.py",
       "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
