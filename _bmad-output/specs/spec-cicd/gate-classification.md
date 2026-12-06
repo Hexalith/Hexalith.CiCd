@@ -58,6 +58,16 @@ failed report; do not fabricate seals, relax its validator or edit the owned
 module workflow directly. The [source-bound readiness packet](../../implementation-artifacts/evidence/eventstore-release-readiness-2026-11-17/20261116T234322Z/README.md)
 records the actual failure and publication boundaries.
 
+**Removal candidate (2026-12-06).** Delete only
+`.github/workflows/phase-4-gate-risk-matrix.yml` (blob
+`23d89a3e33c7f939bb083dfebc7d92166498b59c` at EventStore main
+`e1f0aea75b2ea1671346f488f084bb9ae6e548ae`). Neither the fixture test nor the
+validator and matrix inputs exist in that source. The [PR run](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/47641678059/job/146057251391?pr=423)
+and the [main run](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/47641768995)
+both report zero tests for the retired fixture. Neither workflow job is a
+required check on `main`. Deliver the deletion through the CiCd-owned migration
+path. Do not restore the retired inputs or disable any retained product check.
+
 Keep the independent product checks: package-mode compilation, Contracts and
 typed-query generator tests, Gateway behavior, published API compatibility,
 payload protection, Dapr broker/runtime controls, security/dependency scans,
