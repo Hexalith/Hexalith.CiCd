@@ -59,7 +59,7 @@ Contracts that also declare the explicit native `job-timeout-minutes` override
 retain that override's precedence over `ciTimeoutMinutes`.
 
 Modules use the .NET 11 SDK selected by their global.json. An optional
-`additionalSdkVersion` selects another exact .NET 11 SDK for prepared jobs.
+`additionalSdkVersion` selects another exact .NET 10 or .NET 11 SDK for prepared jobs.
 
 Hooks are `after-unit-tests`, `after-integration-tests` and `nightly`; their actions
 and custom job actions live at `.github/actions/<name>/action.yml` in the module.

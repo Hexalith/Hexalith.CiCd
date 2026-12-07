@@ -443,6 +443,8 @@ class RenderTests(unittest.TestCase):
         self.assertEqual("11.0.100", prepare["additional-sdk-version"])
         self.assertEqual("${{ needs.ci.outputs.additional-test-projects }}", prepare["additional-test-projects"])
         self.assertEqual({"additional-sdk-version": "11.0.100"}, renderer.shared_ci_call(config, interfaces)["with"])
+        config_net10 = dict(config, additionalSdkVersion="10.0.404")
+        self.assertEqual({"additional-sdk-version": "10.0.404"}, renderer.shared_ci_call(config_net10, interfaces)["with"])
         del interfaces["prepare_inputs"]["module-authority"]
         with self.assertRaisesRegex(renderer.RenderError, "platform authority"):
             renderer.execution_jobs(config, {}, interfaces)

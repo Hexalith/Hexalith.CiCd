@@ -44,6 +44,600 @@
       }
     },
     {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "3f33662a2beb77db980c067af25463aedd36ba877c1f4ad455d4215cb23fb8f7",
+      "caller_sha256": [
+        "beee0b15864db915c6db8508085760a2e6919d7d99570fa4132beed42fc6983e"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "3f33662a2beb77db980c067af25463aedd36ba877c1f4ad455d4215cb23fb8f7",
+      "caller_sha256": [
+        "c9d7ba49209af073886308f9075282fcd8454e0f75090175f2e2c5ff3e022390"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
+      "line_sha256": "3f33662a2beb77db980c067af25463aedd36ba877c1f4ad455d4215cb23fb8f7",
+      "caller_sha256": [
+        "0f75497599f1a598f55ebb17da35f49dc36dc60398e7d5e9fa72344db09bd87c"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
+      "line_sha256": "3f33662a2beb77db980c067af25463aedd36ba877c1f4ad455d4215cb23fb8f7",
+      "caller_sha256": [
+        "26383420c9caa909d6ccd8bc380c82f914a68ea031117f01cbdf649cef543953"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
+      "line_sha256": "3f33662a2beb77db980c067af25463aedd36ba877c1f4ad455d4215cb23fb8f7",
+      "caller_sha256": [
+        "997004ac185a86abe53eef02a425e32ac49f026cd3f0ffc40e3412d7f3ebd7ce"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
+      "line_sha256": "3f33662a2beb77db980c067af25463aedd36ba877c1f4ad455d4215cb23fb8f7",
+      "caller_sha256": [
+        "b176894da1aba781b40e4346239224a1fc08f29bc74b79333e1236b20b953aff"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
+      "line_sha256": "3f33662a2beb77db980c067af25463aedd36ba877c1f4ad455d4215cb23fb8f7",
+      "caller_sha256": [
+        "cc7ebf1d0dc1d71761f6d5457607fb57a1a4392abd23486dbb3d9da4fcd1ca5c"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "096e393999fb726c957f64eb6ac18f29ec0ebba89e25ab294071556c32153824",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "0fff3ffa0af57996a299dde8e7765111c78c7ef4a7f39d132146c134d786baa7",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "290a523e1999a5379fe5ab19b0a9330759c76366c496d6361a0682126e33604c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "4b6cc5f41bb4a3d6da27f4db49ff20ce860933e386ae5374f50f4cd66685300e",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "6a88b289a2f15b589ae70c43775646773b096aad3295ac5e62b07026e02eb36a",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "fd9ebfd15d75a332ae79cc51535269d5348cd0bd7fda39aabc21e271fcd198e5",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "01501c7a9d0374d048e2e7ff2ae17427a6995c09cccf82b863530d4879ec4bdb",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "0a4ed02fa1ec28174c533c15470b9ace41404700a1bc2ee053ec42b46105b803",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "3f33662a2beb77db980c067af25463aedd36ba877c1f4ad455d4215cb23fb8f7",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "5ce80bc97116918ca091b08e303955fbd14fb0d2210e6559ff711051b8c607b3",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "69396490fea9a0db6b57b7afa0734c6d27a82a11203ea1e8ec3c2bdc9507b4d2",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "6df0cce39e583b6b4fb87c9cceb3fdbe434e3dc3dd6475b45e7e18db9075de52",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "711cd95de686b6adefeb038de6a6b87bec914198bd222b44e2fbfcd256f89adc",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "a41d8d7594daf02306c95f2521b78af84198a2838c63a8b8055cf9a9d52c8685",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/legacy_sidecar_runtime.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "25f05b13101e2871cf3de80903cceb298672a39e9831fd4d4696ca536375b77c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/legacy_sidecar_runtime.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "3bc10e4b968ec663f0c3483e12935e99855faf024d6b1b9301e47f662ee591b7",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/qualify-payload-azure.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "f122beda66e7e9d3a5d33718be5e3690b8c5eaf29a9bdbff3bccbcb3476e55c2",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/qualify-payload-azure.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "31cd4ddfc48ca4dcc22e1109c0bb81edbeddf3eebcaff1949516dba26a9034a3",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/qualify-payload-azure.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "712f2e5979cc6866e6d16f73adc8378e775c133a51fbac31bb529296a7966d8d",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "line_sha256": "7e4c3d62787ce232d87257001833f73d4b1fea6ce7eaa3b27ee66761e4601773",
+      "caller_sha256": [
+        "0a91b0892b24bd546f619e3f1b3944cf5335dfd6bd79048a50e24d3deac2c39e"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "line_sha256": "7e4c3d62787ce232d87257001833f73d4b1fea6ce7eaa3b27ee66761e4601773",
+      "caller_sha256": [
+        "bb84a9e9a3612ff1e3fdf5d38a89c275081a69f271794f815f46e3f1ef4fcb59"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "line_sha256": "7e4c3d62787ce232d87257001833f73d4b1fea6ce7eaa3b27ee66761e4601773",
+      "caller_sha256": [
+        "e08eb56ab0f4e3757716eefcc6f1e3aa54cbc74a0d3211c6f1c02a389d793585"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
+      "line_sha256": "7e4c3d62787ce232d87257001833f73d4b1fea6ce7eaa3b27ee66761e4601773",
+      "caller_sha256": [
+        "82a7be527e36b934fc7cdebe8193fc64e4c9dae2e47a71851d458aed50355952"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
+      "line_sha256": "7e4c3d62787ce232d87257001833f73d4b1fea6ce7eaa3b27ee66761e4601773",
+      "caller_sha256": [
+        "c455d878bc15abf02ce972a45a190daac43540003c2585ce3d7a95703a72504e"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: unresolved forwarded wrapper argument at line N",
+      "line_sha256": "7e4c3d62787ce232d87257001833f73d4b1fea6ce7eaa3b27ee66761e4601773",
+      "caller_sha256": [
+        "5db7c5ac723853fd48c742c7ee871b4f2260b2caef94af6ceae40b8f57f63087"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: unresolved forwarded wrapper argument at line N",
+      "line_sha256": "7e4c3d62787ce232d87257001833f73d4b1fea6ce7eaa3b27ee66761e4601773",
+      "caller_sha256": [
+        "d2c3841a6402a01495d55db17e8f45c0ab96b827b199c38f001594c966355e9f"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: unresolved forwarded wrapper argument at line N",
+      "line_sha256": "7e4c3d62787ce232d87257001833f73d4b1fea6ce7eaa3b27ee66761e4601773",
+      "caller_sha256": [
+        "d9ce55960d35e22d469b0959a7dffd494cbfdcb1bacba6882e47b78ea0e25068"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/dapr_runtime_qualification.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "f26c7b6a85c6ca54f6c72b666282dd170616235cb110b6b53d3b6f08480b6766",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/folded-snapshot-compatibility/run.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "172069f73e92491b4bdfe39257b4dcb23497fd3bffc846617a06e9572b3f5a17",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/folded-snapshot-compatibility/run.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "f15bb88204db9d7ef6cf395aa4fcd47d16a9c21bab4410bedc99e935bcc91e0a",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/folded-snapshot-compatibility/run.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "f6104d8eba1f6278d9ded6277ac81c98960c0496a1efd969ca72815e61c2d84f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/folded-snapshot-compatibility/run.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "051c4fe529f15bcd3b9db216e1e65ca451c1cfd1c38d1db3e0c088be2b5128f5",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/folded-snapshot-compatibility/run.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "0c835335498bb12ec5fd7d6b5dba2510a78c621c619f1e94420ec48b82794ce5",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/folded-snapshot-compatibility/run.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "6e4f3fb1b73de59e13b67983abc83b59e8c9186a13406457e0101ca56ef03cf5",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/folded-snapshot-compatibility/run.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "e974a7ad8a1b318f7dcc289c09e1b4739adef1f68dba70a145303c20091fbdce",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/pack-release-packages.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "96c027ad92d194ad80c69d76017ac41e3f68b0c3d57bfab2c0fc9d123810ef5a",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/prepare-route-catalog-tools.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "ae94987e2b1a8e07a823ee0609922ab7785f4604545f84247925b541ea3dc6e3",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/published_runtime_archives.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "0abaa0512533206a32e2caea2a55fe8d612310705cff374beae623ad1b29d632",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/qualify-dapr-brokers.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "109eb4b3dc36a32030de3d1fe8602877abc43757e21d0b17380c7030c9632006",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "tools/qualify-dapr-brokers.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "bd6523c7b6e85d84a6caa5938c7b49d076d04c66cac2432240e784c417dfde74",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-07"
+      }
+    },
+    {
       "module": "Hexalith.Folders",
       "path": "references/Hexalith.Platform/infrastructure/keycloak-workload-binding/component_fixture.py",
       "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
