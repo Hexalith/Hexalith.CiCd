@@ -2646,11 +2646,7 @@ def _output_folder_details(config_text: str, project_root: Path) -> tuple[Path, 
         if isinstance(value, str):
             folder = value
             is_external = layer_external
-    if not folder:
-        _, config_src = payload(Path(__file__).resolve().parents[1])
-        template = parse_toml(config_src.read_text(encoding="utf-8"), config_src)
-        folder = template["core"]["output_folder"]
-        is_external = False
+    folder = folder or "_bmad-output"
     root = project_root.resolve()
     if is_external:
         candidate = Path(folder)
