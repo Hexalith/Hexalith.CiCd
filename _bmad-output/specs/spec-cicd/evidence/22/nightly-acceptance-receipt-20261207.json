@@ -1,0 +1,35 @@
+{
+  "artifacts": [
+    {
+      "digest": "sha256:60b4285a8a013062c9ed71392e1eb3c84d1f7270cbd7e2d1966f8b176dcade95",
+      "id": 16054803266,
+      "name": "hexalith-nightly-nightly-1"
+    },
+    {
+      "digest": "sha256:68d514d10aeefb1b20d01a81672ba7055698b76dc4aaa3360f0963a660751c64",
+      "id": 16053185847,
+      "name": "hexalith-nightly-scan-1"
+    }
+  ],
+  "checkpoint": null,
+  "modules": {
+    "Hexalith.Memories": {
+      "reasons": [],
+      "reviewedGaps": {
+        "accepted": 12,
+        "blob": "c4fd3fc1e827346fb729c42db0bac87b4102b178",
+        "revision": "8abcda969286b274557e22b779f07de8996fd5e3",
+        "unused": 0
+      },
+      "scanObservations": 20,
+      "verdict": "pass"
+    }
+  },
+  "run": {
+    "attempt": 1,
+    "event": "workflow_dispatch",
+    "head": "8abcda969286b274557e22b779f07de8996fd5e3",
+    "id": 47803185970
+  },
+  "schema": "hexalith.nightly-acceptance-receipt.v1"
+}
