@@ -41,6 +41,7 @@ PREPARATION_PATHS = frozenset({
     "Directory.Packages.props",
     "Hexalith.FrontComposer.CI.slnx",
     "Hexalith.FrontComposer.slnx",
+    "_bmad-output/contracts/analyzer-policy-exception-ledger-v1.json",
     "docs/ci.md",
     "eng/tests/test_validate_story_artifacts.py",
     "scripts/ci-product-checks.py",
@@ -62,6 +63,7 @@ PREPARATION_PATHS = frozenset({
     "tests/Hexalith.FrontComposer.Shell.Tests/Governance/Story12_4_RedPhaseDefTests.cs",
     "tests/Hexalith.FrontComposer.Shell.Tests/Governance/TestRepository.cs",
     "tests/e2e/scripts/verify-apphost-invalid-bearer.test.mjs",
+    "tests/e2e/specs/fc-nip-command-target-identity-contract.spec.ts",
     "tests/eng/test_adopter_proof.py",
     "tests/eng/test_bmad_cleanup_legacy.py",
     "tests/eng/test_bmad_init_sanctum.py",
@@ -386,10 +388,21 @@ def main() -> int:
             "trusted_builds_sha": args.builds_sha,
         }
         save()
-        for name in ("Hexalith.Builds", "Hexalith.EventStore"):
+        for name in (
+            "Hexalith.AI.Tools",
+            "Hexalith.Builds",
+            "Hexalith.CiCd",
+            "Hexalith.Commons",
+            "Hexalith.EventStore",
+            "Hexalith.Memories",
+            "Hexalith.Parties",
+            "Hexalith.Platform",
+            "Hexalith.PolymorphicSerializations",
+            "Hexalith.Tenants",
+        ):
             path = "references/" + name
             require(path in candidate.items and candidate.items[path].mode == "160000", "Required direct product dependency is absent: " + name)
-            repository = ROOT / "references" / name
+            repository = ROOT if name == "Hexalith.CiCd" else ROOT / "references" / name
             require(git(repository, "rev-parse", "--show-toplevel") == str(repository), "Required direct repository is uninitialized: " + name)
             origin = git(repository, "config", "--get", "remote.origin.url")
             require(origin.removesuffix(".git") in ("https://github.com/Hexalith/" + name, "git@github.com:Hexalith/" + name),
@@ -420,9 +433,12 @@ def main() -> int:
             NUGET_PACKAGES=str(workspace / "nuget-packages"),
             NUGET_HTTP_CACHE_PATH=str(workspace / "nuget-http-cache"),
             NUGET_PLUGINS_CACHE_PATH=str(workspace / "nuget-plugins-cache"),
+            DiffEngine_Disabled="true",
         )
         report["private_nuget_caches"] = True
         save()
+        if configuration.get("dotnetTools"):
+            command(["dotnet", "tool", "restore"], cwd=module)
         prepared = ci_pipeline.PreparedConfig(module, module, configuration, configuration["solution"], "global.json", ())
         ci_pipeline.restore_and_build(prepared)
         report["unit_project_results"] = []

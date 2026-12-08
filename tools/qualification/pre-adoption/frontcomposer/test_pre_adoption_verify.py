@@ -132,6 +132,10 @@ class FrontComposerPreAdoptionVerifyTests(unittest.TestCase):
         self.assertFalse(plan["registry"])
         self.assertIn("references/Hexalith.EventStore", plan["submodules"])
         self.assertIn("references/Hexalith.Tenants", plan["submodules"])
+        self.assertEqual(
+            plan["tests"]["exclude"]["tests/Hexalith.FrontComposer.Shell.Tests.Bench/Hexalith.FrontComposer.Shell.Tests.Bench.csproj"],
+            "nightly",
+        )
 
 
 if __name__ == "__main__":

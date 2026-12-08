@@ -20,7 +20,9 @@
   ],
   "tests": {
     "integration": [],
-    "exclude": {},
+    "exclude": {
+      "tests/Hexalith.FrontComposer.Shell.Tests.Bench/Hexalith.FrontComposer.Shell.Tests.Bench.csproj": "nightly"
+    },
     "failSkips": false,
     "minimumExpectedTests": {}
   },
@@ -31,11 +33,14 @@
   ],
   "jobs": {},
   "submodules": [
+    "references/Hexalith.AI.Tools",
+    "references/Hexalith.CiCd",
     "references/Hexalith.Commons",
     "references/Hexalith.EventStore",
     "references/Hexalith.Memories",
     "references/Hexalith.Parties",
     "references/Hexalith.Platform",
+    "references/Hexalith.PolymorphicSerializations",
     "references/Hexalith.Tenants"
   ]
 }
