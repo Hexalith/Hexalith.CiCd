@@ -1,0 +1,41 @@
+{
+  "solution": "Hexalith.FrontComposer.CI.slnx",
+  "additionalSdkVersion": "10.0.404",
+  "ciTimeoutMinutes": 120,
+  "releaseTimeoutMinutes": 60,
+  "nightlyTimeoutMinutes": 120,
+  "dapr": true,
+  "aspire": true,
+  "browsers": true,
+  "docs": "warn",
+  "dotnetTools": true,
+  "npmWorkspaces": [
+    "tests/e2e"
+  ],
+  "registry": false,
+  "codeql": [
+    "csharp",
+    "python",
+    "javascript-typescript"
+  ],
+  "tests": {
+    "integration": [],
+    "exclude": {},
+    "failSkips": false,
+    "minimumExpectedTests": {}
+  },
+  "hooks": [
+    "after-unit-tests",
+    "after-integration-tests",
+    "nightly"
+  ],
+  "jobs": {},
+  "submodules": [
+    "references/Hexalith.Commons",
+    "references/Hexalith.EventStore",
+    "references/Hexalith.Memories",
+    "references/Hexalith.Parties",
+    "references/Hexalith.Platform",
+    "references/Hexalith.Tenants"
+  ]
+}
