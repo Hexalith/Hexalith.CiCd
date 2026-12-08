@@ -123,7 +123,7 @@ class FrontComposerPreAdoptionVerifyTests(unittest.TestCase):
 
     def test_planned_configuration_fixture_has_valid_structure(self):
         plan = json.loads((HERE / "fixtures/planned-configuration.json").read_text(encoding="utf-8"))
-        self.assertEqual(plan["solution"], "Hexalith.FrontComposer.CI.slnx")
+        self.assertEqual(plan["solution"], "eng/Hexalith.FrontComposer.CI.slnx")
         self.assertEqual(plan["additionalSdkVersion"], "10.0.404")
         self.assertTrue(plan["dapr"])
         self.assertTrue(plan["aspire"])

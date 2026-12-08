@@ -43,6 +43,7 @@ PREPARATION_PATHS = frozenset({
     "Hexalith.FrontComposer.slnx",
     "_bmad-output/contracts/analyzer-policy-exception-ledger-v1.json",
     "docs/ci.md",
+    "eng/Hexalith.FrontComposer.CI.slnx",
     "eng/tests/test_validate_story_artifacts.py",
     "scripts/ci-product-checks.py",
     "scripts/pack-release-packages.py",
@@ -451,6 +452,7 @@ def main() -> int:
             require(not git(destination, "status", "--porcelain=v1", "--untracked-files=all"),
                     "Disposable direct repository is dirty: " + name)
         os.environ.update(
+            DOTNET_CLI_HOME=str(workspace / "dotnet-cli-home"),
             NUGET_PACKAGES=str(workspace / "nuget-packages"),
             NUGET_HTTP_CACHE_PATH=str(workspace / "nuget-http-cache"),
             NUGET_PLUGINS_CACHE_PATH=str(workspace / "nuget-plugins-cache"),

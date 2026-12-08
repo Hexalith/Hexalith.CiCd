@@ -1,5 +1,5 @@
 {
-  "solution": "Hexalith.FrontComposer.CI.slnx",
+  "solution": "eng/Hexalith.FrontComposer.CI.slnx",
   "additionalSdkVersion": "10.0.404",
   "ciTimeoutMinutes": 120,
   "releaseTimeoutMinutes": 60,
