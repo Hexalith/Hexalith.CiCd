@@ -21,7 +21,8 @@
   "tests": {
     "integration": [],
     "exclude": {
-      "tests/Hexalith.FrontComposer.Shell.Tests.Bench/Hexalith.FrontComposer.Shell.Tests.Bench.csproj": "nightly"
+      "tests/Hexalith.FrontComposer.Shell.Tests.Bench/Hexalith.FrontComposer.Shell.Tests.Bench.csproj": "nightly",
+      "tests/Hexalith.FrontComposer.SourceTools.Tests/Hexalith.FrontComposer.SourceTools.Tests.csproj": "after-unit-tests"
     },
     "failSkips": false,
     "minimumExpectedTests": {}
