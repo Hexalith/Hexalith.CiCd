@@ -49,6 +49,20 @@
       "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed Python script invocation; unsafe or unresolved forwarding",
       "line_sha256": "3f33662a2beb77db980c067af25463aedd36ba877c1f4ad455d4215cb23fb8f7",
       "caller_sha256": [
+        "03e6b45596d71305a7d742dbe50f8154318206e919b1541b6f8d0f765b3912ac"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-08"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "3f33662a2beb77db980c067af25463aedd36ba877c1f4ad455d4215cb23fb8f7",
+      "caller_sha256": [
         "beee0b15864db915c6db8508085760a2e6919d7d99570fa4132beed42fc6983e"
       ],
       "occurrences": 1,
