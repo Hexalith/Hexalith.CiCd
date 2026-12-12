@@ -155,12 +155,15 @@ records the exact candidate and latest package test results.
 
 The Builds `v6.17.3` (`EventStore 6.0.0` cohort) product preparation (including
 the authorized `references/Hexalith.McpCli` advance to immutable `v6.0.0`
-`abb88af37388ad9daede3a0f01e48b507eeb1a29`) is published in Parties commit
-`496df9d0569c612b6815b8fae60ef658c3d4aee7` (tree
-`b54e3b48b31669077530385b3923320a8cceb546`) via `gh-module-agent`. All 16
-retained unit test projects (6,587 cases, 0 failed) and all
-`.github/actions/after-unit-tests` checks (including 84 Playwright Chromium
-cases) passed on the exact committed tree in audited Release package mode
+`abb88af37388ad9daede3a0f01e48b507eeb1a29` and `.gitlink-signoff.tsv` signoff)
+is published in Parties commits `496df9d0569c612b6815b8fae60ef658c3d4aee7`
+(tree `b54e3b48b31669077530385b3923320a8cceb546`) and
+`42dd003b7026e59734dacb99a550bd889341a044` (final tree
+`9a690445398a1403c598d5343beb4c0c488991dc`) via `gh-module-agent`. All 16
+retained unit test projects (6,586 passed, 1 pre-existing skipped in
+`Projections.Tests`, 0 failed), all `.github/actions/after-unit-tests` checks
+(including 84 Playwright Chromium cases), and `scripts/gitlink-rc-gate.sh`
+(`--diff` and `--push-range`) passed in audited Release package mode
 (`HexalithSourceMappingMode=package` + Builds `v6.17.3`). See
 [2026-12-12 preparation publication](../../../../specs/spec-cicd/evidence/21/preparation-push-2026-12-12.md);
 Parties remains unadopted (`in-progress`), with AD-21 provisioning, Platform
