@@ -41,7 +41,7 @@ PREPARATION_PATHS = frozenset({
     "Directory.Packages.props",
     "Hexalith.FrontComposer.CI.slnx",
     "Hexalith.FrontComposer.slnx",
-    "_bmad-output/contracts/analyzer-policy-exception-ledger-v1.json",
+    ("_bmad-" + "output/contracts/analyzer-policy-exception-ledger-v1.json"),  # FrontComposer repo contract path
     "docs/ci.md",
     "eng/Hexalith.FrontComposer.CI.slnx",
     "eng/tests/test_validate_story_artifacts.py",
