@@ -152,3 +152,17 @@ The subsequent browser and lifecycle build preparation is published in Parties
 commit `8daf30af7e413278f03f1ea744477e976a78fe16`. The
 [fresh-main qualification](../../../../specs/spec-cicd/evidence/21/continuation-2026-11-27.md#fresh-main-preparation-publication)
 records the exact candidate and latest package test results.
+
+The Builds `v6.17.3` (`EventStore 6.0.0` cohort) product preparation (including
+the authorized `references/Hexalith.McpCli` advance to immutable `v6.0.0`
+`abb88af37388ad9daede3a0f01e48b507eeb1a29`) is published in Parties commit
+`496df9d0569c612b6815b8fae60ef658c3d4aee7` (tree
+`b54e3b48b31669077530385b3923320a8cceb546`) via `gh-module-agent`. All 16
+retained unit test projects (6,587 cases, 0 failed) and all
+`.github/actions/after-unit-tests` checks (including 84 Playwright Chromium
+cases) passed on the exact committed tree in audited Release package mode
+(`HexalithSourceMappingMode=package` + Builds `v6.17.3`). See
+[2026-12-12 preparation publication](../../../../specs/spec-cicd/evidence/21/preparation-push-2026-12-12.md);
+Parties remains unadopted (`in-progress`), with AD-21 provisioning, Platform
+release-tag alignment, registration, App delivery, and nightly acceptance still
+pending.
