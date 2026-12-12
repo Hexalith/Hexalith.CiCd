@@ -104,7 +104,7 @@ exception expires at App adoption; normal `check.py` is then mandatory.
   `.github/workflows/ci.yml`, `Github/prepare/action.yml` and corresponding
   library tests — implement the narrow qualification/preparation contract with
   backward compatibility; release through the interactive shared process.
-- [ ] EventStore `.github/actions/`, `Hexalith.EventStore.slnx`, `scripts/`,
+- [x] EventStore `.github/actions/`, `Hexalith.EventStore.slnx`, `scripts/`,
   `tools/`, `tests/` and `docs/ci.md` — retain package, consumer,
   compatibility, browser, payload and broker checks; reuse shared Release
   outputs; route live projects explicitly; delete CI/governance assertions
@@ -113,13 +113,17 @@ exception expires at App adoption; normal `check.py` is then mandatory.
 - [x] `templates/.github/workflows/ci.yml.j2`, `tools/tests/test_render.py`,
   `tools/tests/test_validate.py`, `setup/README.md` — render and validate the
   manual qualification contract with explicit secrets; test failures and old configs.
-- [ ] `builds-version`, `setup/Hexalith.EventStore.yml`, `rendered/`, EventStore
+- [x] `builds-version`, `setup/Hexalith.EventStore.yml`, `rendered/`, EventStore
   gitlink — pin the acceptable release and validate one committed adoption
   candidate after actions exist on live main. Let delivery replace owned files.
 - [ ] `evidence/20/` and EventStore root npm/Husky files — authenticate adoption,
   enable immutability, retire legacy grants and tool-only npm and Husky assets
   after adoption, and record the normal checker, green adoption CI, applicable
-  on-premises qualification, offline Azure checks and EventStore's nightly outcome.
+  on-premises qualification, offline Azure checks and EventStore's nightly outcome
+  (adoption delivered, `check.py`/CI green, npm/Husky retired via PR #443, and
+  immutability enabled; 4 release CodeQL alerts, 4 Dapr 1.19.1 nightly broker
+  failures, and central `nightly.yml` verification remain open before enabling
+  release publication).
 
 **Acceptance Criteria:**
 
@@ -311,3 +315,48 @@ Python 3.12 and 3.14. Keep `status: 'in-progress'` (not `done`): Phase 1
 blockers (AD-21 maintainer provisioning, `.NET 10.0.402`/`net10.0` compatibility,
 EventStore `tools/scan.py` errors, `pre-adoption-verify.py` refresh), delivery
 adoption, post-adoption cleanup, and CAP-13/CAP-16 nightly acceptance remain open.
+
+**2026-12-12 governed CI cutover and post-adoption verification:**
+
+- **Prerequisite `Hexalith.Builds` `v6.17.3` & delivery:** Upstream `.NET 11.0.1xx`
+  and `GHSA-jhxf-6qff-p2jg` (`NU1903`) fixes shipped in `Hexalith.Builds`
+  `v6.17.3` (`790220851f5af95b5f1ec659bb05fb5636d518f2`; Builds CI `48962323460`,
+  Release `48964210472`). `Hexalith.CiCd` pinned `v6.17.3` at
+  `03f7174f38cd89f3fa656ad72235ddd9765f16ec` (after fixing `test_repository_inputs`
+  at `0f8239d3921aba01248cc772447205f36f59064e`) and delivered `v6.17.3` to
+  `Hexalith.EventStore` (`a5d4044a3137f0fc785b710502af337e06409f48`) via Delivery
+  run `48965941001`.
+- **Adopted `main` CI baseline:** Hosted `CI` run `48967776560` (`ci / Build and tests`,
+  job `150611396000`) passed on `a5d4044a3137f0fc785b710502af337e06409f48`.
+- **Post-adoption cleanup PR `#443` & merged `main` CI:** Rebased/reapplied PR `#443`
+  commits (`d127a23fdb2a179d27e812773c2bdc515e4389da` retiring `.husky/*`,
+  `package*.json`, and legacy npm/commitlint/release helpers while archiving Dapr
+  `1.19.1` inputs; `a36bd297271e0a83393829071d2e55bb1af57821` CodeQL fixes) onto
+  fresh `origin/main` (`a5d4044a3137f0fc785b710502af337e06409f48`). Verified local
+  `python3 references/Hexalith.Builds/check.py` (log SHA-256
+  `fd70af1c33203b7c30925d1cf5d1f44e64133ca5a0999f72390277867f6658b8`), 10 `tools/tests`
+  Dapr/committed-files/Phase-B Python unittest runs (245 tests OK), and PR `#443`
+  hosted `CI` run `48970998845` (`ci / Build and tests`, job `150621559874`, `success`
+  in 29m43s). Merged (`--rebase`) PR `#443` to `Hexalith.EventStore` `main`
+  (`07cc421af966dcf0fd2bab0b9a73d2c75e1e65e7`); post-merge `CI` run `48973766988`
+  (`ci / Build and tests`, job `150630326116`) passed cleanly (`success` in 27m18s).
+- **CiCd validation & duplicate scan:** `tools/validate.py` passed (`{"global":true,"modules":[10 modules]}`,
+  `actionlint 1.7.12` + `zizmor 1.33.1` across 30 workflows, log SHA-256
+  `9027c55081934e552a6eee374dc19fe3c4f0624a808001db58dbf9f0c0902069`). Live `tools/scan.py`
+  on `07cc421af966dcf0fd2bab0b9a73d2c75e1e65e7` found `0` duplicate findings and unchanged
+  `39` reviewed gaps for `Hexalith.EventStore`.
+- **Release/nightly readiness (publish disabled):** Verified `HEXALITH_RELEASE_PUBLISH_ENABLED == "false"`
+  and `immutable-releases.enabled == true`; dismissed `#318–#325` as `used in tests`, and
+  PR `#443` resolved `#317, #327, #328, #329` (`#255, #302` are marked `fixed` on `release.yml:codeql`).
+  Dry dispatch of EventStore `release.yml` run `48985162302` (`07cc421af966dcf0fd2bab0b9a73d2c75e1e65e7`,
+  version/build/publish skipped per disabled switch) exposed two remaining pre-publish blockers
+  kept open with `status: "in-progress"`:
+  1. `release / Prepare and run nightly hook` (job `150667076562`): `scripts/ci-product-checks.py nightly`
+     failed in `brokers()` on `runtime-lock-1.19.1.json` in 4 known Dapr `1.19.1` scenarios
+     (`rabbitmq/secret-rotation`, `rabbitmq/cancellation-backpressure`, `rabbitmq/missing-bindings`,
+     `kafka/cancellation-backpressure`), stopping `nightly()` before `live_scale()`.
+  2. `release / Release CodeQL` (jobs `150667076583`, `150667076633`, `150667076764`): 4 open
+     high-severity alerts (`#271`, `#272` in `src/Hexalith.EventStore/Extensions/ServiceCollectionExtensions.cs:366-367`;
+     `#316` in `tools/tests/test_dapr_phase_b_rehearsal.py:141`; `#326` in `tools/validate-dapr-phase-b-rehearsal.py:43`).
+  Central `nightly.yml` (`qualify-bump: false`) verification and legacy grant retirement confirmation
+  remain open before enabling `HEXALITH_RELEASE_PUBLISH_ENABLED=true`.
