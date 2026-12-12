@@ -147,11 +147,15 @@ obsolete. All ordinary projects compile once in the shared Release/package build
 Payload vectors and the Azure live project's offline authority-schema class run
 in `after-unit-tests`; that class receives no Azure secrets. The shared classifier
 runs browser and other ordinary integration projects. Enabled exclusions route
-Server.LiveSidecar, PublishedCompatibility and payload lifecycle/Kubernetes
-coverage to `after-integration-tests`, with fixture-owned runtimes: 1.18.2 private
-sidecar/control planes, private 1.18.4 compatibility archives, 1.18.7 payload and
-catalog executables, and 1.19.1 Kubernetes crypto plus kind 0.31.0. Shared
-infrastructure stays on the Builds pin (`v6.17.3`). The `nightly` action owns
+`Server.LiveSidecar`, `IntegrationTests` (`AssemblyParallelizationTests`), and
+`PayloadProtection.LiveSidecar` lifecycle and `KubernetesCrypto` (with pinned
+`kind` `0.31.0`) to `after-integration-tests` on Dapr `1.19.3` (reusing verified
+host binaries or installing from `deploy/dapr/qualification/runtime-lock-1.19.3.json`).
+`PublishedCompatibility` (still listed in `setup/Hexalith.EventStore.yml`
+`tests.exclude` without execution in `scripts/ci-product-checks.py`) and
+`folded-snapshot-compatibility` are pre-existing unexecuted drift tracked in
+`../../deferred-work.md`. Shared infrastructure stays on the Builds pin (`v6.17.3`
+at adoption; `v6.17.4` delivered subsequently). The `nightly` action owns
 the Kafka-only Phase A v2 broker matrix (`runtime-lock-1.19.2-kafka-only-v2.json`
 with pinned `references/Hexalith.Platform/docs/implementation/story-4-17-kafka-phase-a.json`)
 and explicit `Lane=LiveScale` checks on Dapr `1.19.3`.

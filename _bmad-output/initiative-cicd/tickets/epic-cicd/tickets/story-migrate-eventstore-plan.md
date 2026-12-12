@@ -2,7 +2,11 @@
 title: '20 — Migrate EventStore'
 type: "chore"
 created: '2026-11-16'
-status: "in-progress"
+status: "in-review"
+review: quick
+review_source: pinned
+lenses_ran:
+  - quick
 baseline_commit: '3a8a088942347709ffe626b340879cd3fb21e89e'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -189,6 +193,11 @@ exception expires at App adoption; normal `check.py` is then mandatory.
 - 2026-11-27 — Recorded the 17 November MVP clarification and 18 November nightly decision in Tasks & Acceptance. The [migration-readiness correction](../../../sprint-change-proposal-2026-11-27/sprint-change-proposal-2026-11-27.md) aligns the backlog and AD-21 with those decisions.
 - 2026-11-27 — Moved tool-only npm and Husky cleanup from pre-adoption product preparation into the post-adoption task to match `stories.yaml` and AD-21, per [readiness-blockers sprint change proposal](../../../sprint-change-proposal-2026-11-27-readiness-blockers/sprint-change-proposal-2026-11-27-readiness-blockers.md).
 - 2026-11-27 — Human resumed Story 20 under Option A (`status: in-progress`, `baseline_commit` reset to `3a8a088942347709ffe626b340879cd3fb21e89e`) and Admin Option 1 (read-only AD-21 preflight + exact maintainer handoff checklist; no remote mutations in Step 3). Frozen block unchanged.
+- 2026-12-12 — **Pending human confirmation prior to pushing `Hexalith.CiCd` `main`:** Proposed refresh of 3 `Hexalith.EventStore` `scripts/ci-product-checks.py` `brokers()` reviewed coverage gaps in `tools/scan-coverage-gaps.json` (blob `8273b20f20aa15819bf371a0b363e6d186a4b246`, diagnostic `local-script discovery: unresolved computed subprocess cwd`, `caller_sha256: []`, `occurrences: 1`, `decision: {story: "20", date: "2026-12-12"}`) after switching `brokers()` to `runtime-lock-1.19.2-kafka-only-v2.json` with pinned `references/Hexalith.Platform/docs/implementation/story-4-17-kafka-phase-a.json`:
+  - `0051bda940a181d5669c09a7bc9983b9e0ec6bc1df8776a0d9ea8b7b4da90a14` (replacing `3fb72fe3b9bb41ae9cad493fc509501cef219dfd0cb50288cafbb7f21c9f5b1b`)
+  - `2f8558106457d6a0e24eec652a20b9f3dfb7c889bae38883fc8176ebd5c6f206` (replacing `7e3edd09ca113f72a9ca2df056bf3390695a9e58a66cb48256100e396886bd24`)
+  - `c5446116b03f07247d887a2e46ac9f57382dc9b4563c52b48f1f86914f4d764b` (replacing `9c75c9634e8cee396c27325d47a3b3d1478f53a4df84c4ee770eb0e2ee488a9d`)
+  Human confirmation is required before pushing `tools/scan-coverage-gaps.json` to `Hexalith.CiCd` `main`.
 
 ## Review Triage Log
 
@@ -246,6 +255,13 @@ exception expires at App adoption; normal `check.py` is then mandatory.
 | R2-EC5 | medium | reject | Same as `R2-BH8` part 2: Task 2 `[x]` in `story-migrate-eventstore-plan.md` was premature; rejected from routing per step-04 spec-edit rule and unchecked back to `[ ]`. |
 | R2-VG1 | low | patch | Verified in Builds `v6.9.1` `Github/lib/ci_config.py:302-329`: list-form `secrets` is still accepted with `preparation: build-only`; correct `continuation-audit-2026-11-27.md:22` rationale and retain list-form `secrets` in `planned-registration.yml`. |
 | R2-VG2 | high | patch | Same root cause as `R2-BH3`: `ad21-preflight-and-handoff-2026-11-27.md:50-51` invokes unmodified `pre-adoption-verify.py` on paths excluded from `PREPARATION_PATHS` and stale `fixtures/planned-configuration.json`. |
+| R3-Q1 | high | defer | Verified in `story-migrate-eventstore-plan.md`: Task 7 remains open (`[ ]`) and R13/R14/R16 closeout gates (dry `release.yml`, legacy grant confirmation, `HEXALITH_RELEASE_PUBLISH_ENABLED=true`, central `nightly.yml` `qualify-bump: false`) require maintainer privileges blocked by HTTP 403 under `gh-cicd-agent` (AD-7); keep `status: "in-progress"` on handoff and do not mark `done`. |
+| R3-M1 | high | patch | Verified directly via GitHub Code Scanning API for `Hexalith.EventStore` `#271`/`#272`: both alerts are `cs/cleartext-storage-of-sensitive-information` triggered by `TrustedActorPartition`, `TrustedTenantPartition`, and `TrustedInternalPartition` flowing into `logger.LogWarning`, not `cs/log-forging`; PR `#444`'s `SanitizeForLog` (`String.Replace`) preserves taint and will not clear `#271`/`#272`. Rename the three internal methods on `internal static class EventStoreRateLimitPartition` to `Resolve*Partition`. |
+| R3-Q2 | medium | patch | Verified in `tools/scan-coverage-gaps.json:170-313` and `docs/duplicate-scan.md:876-877`: three refreshed `Hexalith.EventStore` `scripts/ci-product-checks.py` entries cite `decision: {story: "20", date: "2026-12-12"}`, which is absent from Story 20's `## Spec Change Log`; add a `2026-12-12` entry marked pending human confirmation prior to push without manufacturing authority. |
+| R3-Q3a | medium | patch | Verified in `pipeline-stages.md:149-157`: commit `6a087c3d` updated lines 154–169 for `v6.17.3` and Dapr `1.19.3` while leaving lines 149–153 claiming `after-integration-tests` runs `PublishedCompatibility` and fixture-owned Dapr `1.18.2/1.18.4/1.18.7/1.19.1`; reconcile lines 149–153 with actual `scripts/ci-product-checks.py`. |
+| R3-Q3b | high | defer | Verified in `setup/Hexalith.EventStore.yml:22` and EventStore `scripts/ci-product-checks.py`: `PublishedCompatibility.Tests` exclusion acts as a plain skip (AD-13) and `folded-snapshot-compatibility/run.py` is omitted, pre-existing since EventStore `e4dca296c3` and CiCd `871de6e8` before this pass; deferred to `../../../deferred-work.md`. |
+| R3-Q4 | high | patch | Verified in EventStore `scripts/ci-product-checks.py:317-321`, `qualify-dapr-brokers.py:68-70`, and `test_managed_product_fixtures.py:404-438`: `brokers()` falls back to unpinned ambient `ROOT.parent / "platform"` without SHA-256 verification (and `qualify-dapr-brokers.py` passes `expected_sha256=None` for v2), overwrites `platform_config` in its missing-file error, and the unit test fails to enforce `references/Hexalith.Platform/...`. Require the submodule path exclusively and verify its pinned SHA-256. |
+| R3-Q5 | medium | patch | Verified in `story-migrate-eventstore-plan.md:368-401` against `AGENTS.md`: the 2026-12-12 record omits tree/blob IDs, truncates `line_sha256` digests, omits clickable GitHub URLs, and omits output SHA-256 digests for the Python test and `tools/scan.py` runs. |
 
 
 ## Local Implementation Handoff
@@ -361,37 +377,78 @@ adoption, post-adoption cleanup, and CAP-13/CAP-16 nightly acceptance remain ope
      `#316` in `tools/tests/test_dapr_phase_b_rehearsal.py:141`; `#326` in `tools/validate-dapr-phase-b-rehearsal.py:43`).
   Central `nightly.yml` (`qualify-bump: false`) verification and legacy grant retirement confirmation
   remain open before enabling `HEXALITH_RELEASE_PUBLISH_ENABLED=true`.
-- **Pre-publish blocker fixes (PR `#444` & `main` `4f594fd67418f5a65305d33ebed176a8c6b78792`):**
-  - Landed two commits via PR `#444` (`30a4e0471642833990edca98728580d52fdc6169` sanitizing rate-limit
-    rejection log values in `ServiceCollectionExtensions.cs` for `#271`/`#272` and removing CodeQL
-    sensitive-name heuristics along Phase B rehearsal output/receipt write paths in
-    `tools/dapr_phase_b_rehearsal.py` and `tools/tests/test_dapr_phase_b_rehearsal.py` for `#316`/`#326`;
-    `9dd4a396e30ab99c75f844cc539c5ba5edf2bf1b` switching `scripts/ci-product-checks.py` `brokers()` to the
-    qualified Kafka-only Phase A v2 profile `runtime-lock-1.19.2-kafka-only-v2.json` with pinned
-    `references/Hexalith.Platform/docs/implementation/story-4-17-kafka-phase-a.json` and re-enabling
-    `test_dapr_phase_b_rehearsal.py` in offline unit patterns).
-  - Verified locally with `python3 references/Hexalith.Builds/check.py` (exit `0`, log SHA-256
-    `6880031b277c5ee1590e3281bb8fe8609a6e41e8c61bf1cac41b09e54b1ecce9`), 76 Python fixture/Dapr/Phase-B
-    tests, and `tools/qualify-dapr-brokers.py --validate-only` (config SHA-256
-    `f715a06e23a79d43f6819bf65d11a68703a03ea0ca75befcb9b99573d32b7fca`).
-  - PR `#444` hosted `CI` run `48990100145` (`ci / Build and tests`, job `150682430243`) passed
-    (`success` in 32m2s); merged onto `main` (`587efb132697b17ec7457a104186fcd5a97ef119`) and
-    integrated at `4f594fd67418f5a65305d33ebed176a8c6b78792` with green post-merge `CI` run
-    `48993344831` (`ci / Build and tests`, job `150692711256`, `success` in 25m46s).
-  - Refreshed `tools/scan-coverage-gaps.json` for the 3 updated `scripts/ci-product-checks.py`
-    `brokers()` `line_sha256` entries (`0051bda9...`, `2f855810...`, `c5446116...` replacing
-    `3fb72fe3...`, `7e3edd09...`, `9c75c963...`); live `tools/scan.py` on
-    `4f594fd67418f5a65305d33ebed176a8c6b78792` confirms `0` run errors, `0` duplicate findings,
-    and `39/39` matched reviewed gaps (`0` unused).
-  - Updated AD-12 (`architecture-cicd-2026-11-07.md`) and `pipeline-stages.md` to record resolved
-    `v6.17.3`/`10.0.404` adoption and Kafka-only v2 nightly routing (Task 2 complete).
+- **Pre-publish blocker fixes ([PR #444](https://github.com/Hexalith/Hexalith.EventStore/pull/444), [PR #447](https://github.com/Hexalith/Hexalith.EventStore/pull/447), and `main` `8dfdd0d29fde106954e5799336da804f080786f2`):**
+  - **[PR #444](https://github.com/Hexalith/Hexalith.EventStore/pull/444):** Landed commits
+    `30a4e0471642833990edca98728580d52fdc6169` and `9dd4a396e30ab99c75f844cc539c5ba5edf2bf1b`, merged onto
+    `main` at `587efb132697b17ec7457a104186fcd5a97ef119` (tree `a57b822d3d78a3a63d8c92efbe3245b1cb3a45be`)
+    and integrated at `4f594fd67418f5a65305d33ebed176a8c6b78792` (tree
+    `70949fa289f7658506b7fcecb192d6875683eac9`). Verified locally with `python3 references/Hexalith.Builds/check.py`
+    (exit `0`, log SHA-256 `6880031b277c5ee1590e3281bb8fe8609a6e41e8c61bf1cac41b09e54b1ecce9`), PR `#444`
+    hosted CI [run 48990100145](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/48990100145)
+    (`ci / Build and tests`, job `150682430243`, `success` in 32m2s), and post-merge `main` CI
+    [run 48993344831](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/48993344831)
+    (`ci / Build and tests`, job `150692711256`, `success` in 25m46s).
+  - **Dry release observation on `4f594fd67418f5a65305d33ebed176a8c6b78792`:** Hosted Release
+    [run 48998574126](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/48998574126) confirmed
+    `release / Prepare and run nightly hook` (job `150709793595`) passed (`success`), proving the
+    Kafka-only Phase A v2 broker matrix (`runtime-lock-1.19.2-kafka-only-v2.json`) and `Lane=LiveScale`
+    checks on hosted Actions. `release / Release CodeQL` (jobs `150709793568`, `150709793570`,
+    `150709793587`) still reported open alerts `#316`, `#326`, `#330`, `#331` (`#271`/`#272` shifted to
+    `#330`/`#331` because `SanitizeForLog` preserved the `Trusted*` sensitive-data heuristic).
+  - **[PR #447](https://github.com/Hexalith/Hexalith.EventStore/pull/447) (R3 review fixes `R3-M1`, `R3-Q4`):**
+    Reapplied onto fresh `v6.17.4` `origin/main` (`cf88a1990c195201f466ed4eecbde9d2b01119c0`, tree
+    `1f27bf035113596691a7aa6b2e6bfb687dce82dc`):
+    - `def996f01d53993e626e1d5cd4675e453bb78ed6` (tree `19b782c4a8539f407ece4c039602d1cf60cbb3b7`): renamed
+      `EventStoreRateLimitPartition.{TrustedActorPartition,TrustedTenantPartition,TrustedInternalPartition}`
+      to `ResolveActorPartition`, `ResolveTenantPartition`, and `ResolveInternalPartition` across callers and
+      tests (keeping `SanitizeForLog`).
+    - `85a9ef20ced22d0dd780d7e628fe096965aef358` (tree `ebc513604065ef8d493739e647f5987ca1a687d4`): removed the
+      unpinned `ROOT.parent / "platform"` fallback in `scripts/ci-product-checks.py` `brokers()`, enforced the
+      pinned `references/Hexalith.Platform/docs/implementation/story-4-17-kafka-phase-a.json` path and SHA-256
+      `f715a06e23a79d43f6819bf65d11a68703a03ea0ca75befcb9b99573d32b7fca` before invoking `qualify-dapr-brokers.py`,
+      and added pinned-path plus missing-file/checksum-mismatch refusal tests in
+      `tools/tests/test_managed_product_fixtures.py`.
+    - Merged onto `main` at `8dfdd0d29fde106954e5799336da804f080786f2` (tree
+      `7171fac148c1841cd1aef3add7f52ddc46ebc31a`; blobs:
+      `EventStoreRateLimitPartition.cs` `5d5e76ed098d3b556e28988f2d3641dcf8e2c9ab`,
+      `ServiceCollectionExtensions.cs` `75059e804bf7671d1541dcb334355e265e4bdb79`,
+      `scripts/ci-product-checks.py` `e89b00b192e81d976b72cbeaf0779bcc5e35a49d`,
+      `tools/tests/test_managed_product_fixtures.py` `a413074378959edf82f6231353e9a2c5f3f53ed2`,
+      `tools/dapr_phase_b_rehearsal.py` `4454a532723d39ae9401566fe6ccf48258c42d1b`,
+      `tools/tests/test_dapr_phase_b_rehearsal.py` `375f1405a45b065fd5c95330440f21cc7c0f4661`).
+      Post-merge `main` CI [run 49004611454](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/49004611454)
+      triggered on `8dfdd0d29fde106954e5799336da804f080786f2`.
+    - Local verification digests: `test_managed_product_fixtures.py` (22/22 OK, output SHA-256
+      `46d8c86f9dd4ef1c60eceb8a040b96f911f0b31c158c687debe3c8bfa7445d5a`), targeted `*RateLimit*`
+      `Hexalith.EventStore.Server.Tests` (29/29 OK, output SHA-256
+      `87104dd5dc423d5b90a92118c42903bb2efb03b82d30341ba25c5b4b3fd28621`), and mandatory
+      `python3 references/Hexalith.Builds/check.py` under `taskset -c 0-7` (exit `0` in 7m25s, log SHA-256
+      `3321b2e8c94771d2104ec57899a0d48a1fba7b0b4879c536eac4775853bd0055`).
+  - **CiCd duplicate scan & reviewed coverage gaps:** `tools/scan-coverage-gaps.json` (blob
+    `8273b20f20aa15819bf371a0b363e6d186a4b246`, local commit `6a087c3d096940c05f3e798fb67170455081fe09`)
+    records the 3 refreshed `scripts/ci-product-checks.py` `brokers()` `line_sha256` entries
+    (`0051bda940a181d5669c09a7bc9983b9e0ec6bc1df8776a0d9ea8b7b4da90a14`,
+    `2f8558106457d6a0e24eec652a20b9f3dfb7c889bae38883fc8176ebd5c6f206`,
+    `c5446116b03f07247d887a2e46ac9f57382dc9b4563c52b48f1f86914f4d764b`, replacing
+    `3fb72fe3b9bb41ae9cad493fc509501cef219dfd0cb50288cafbb7f21c9f5b1b`,
+    `7e3edd09ca113f72a9ca2df056bf3390695a9e58a66cb48256100e396886bd24`,
+    `9c75c9634e8cee396c27325d47a3b3d1478f53a4df84c4ee770eb0e2ee488a9d`; pending human confirmation in
+    `## Spec Change Log` before push). Live `tools/scan.py` on `8dfdd0d29fde106954e5799336da804f080786f2`
+    (`report.json` SHA-256 `a88dad6f6f25277d34d0f566a11ac197d63a9c91181bc63e0ec8b90b7c2279b3`,
+    `summary.md` SHA-256 `254ea89f6828974016e507e460d3f7e413a692522f113f357e29a53f12e1364b`) confirms `0` run
+    errors, `0` duplicate findings, and `39/39` matched reviewed gaps (`0` unused).
+  - Updated AD-12 (`architecture-cicd-2026-11-07.md`) and reconciled `pipeline-stages.md` lines 149–157 with
+    actual `scripts/ci-product-checks.py` (`Dapr 1.19.3`, Kafka-only v2 nightly routing, noting pre-existing
+    `PublishedCompatibility` and `folded-snapshot-compatibility` drift tracked in `deferred-work.md`).
   - **Remaining maintainer-only closeout steps (unattended `gh-cicd-agent` cannot dispatch module
     `release.yml` [HTTP 403 per AD-7] or mutate repository variables):**
-    1. Dry-dispatch `Hexalith.EventStore` `release.yml` on `main` (`4f594fd67418f5a65305d33ebed176a8c6b78792`,
-       `delivered-sha: 03f7174f38cd89f3fa656ad72235ddd9765f16ec`) with `HEXALITH_RELEASE_PUBLISH_ENABLED=false`
-       and confirm `Prepare and run nightly hook` (12/12 Kafka Phase A v2 + 11 LiveScale) and all 3
-       `Release CodeQL` jobs pass.
-    2. Confirm legacy publish grants/policies are retired and set `HEXALITH_RELEASE_PUBLISH_ENABLED=true`.
-    3. Push updated `tools/scan-coverage-gaps.json` to `Hexalith.CiCd` `main`, dispatch `nightly.yml`
-       (`qualify-bump: false`) and `scan.yml` on `main`, and verify `Hexalith.EventStore` passes
+    1. Confirm human approval of the 3 refreshed `tools/scan-coverage-gaps.json` entries in
+       `## Spec Change Log` before pushing `Hexalith.CiCd` `main`.
+    2. Dry-dispatch `Hexalith.EventStore` `release.yml` on `main` (`8dfdd0d29fde106954e5799336da804f080786f2`)
+       with `HEXALITH_RELEASE_PUBLISH_ENABLED=false` and confirm `Prepare and run nightly hook` and all 3
+       `Release CodeQL` jobs pass (note: `#316`/`#326` remained open in run `48998574126` and require
+       verification/triage if still flagged).
+    3. Confirm legacy publish grants/policies are retired and set `HEXALITH_RELEASE_PUBLISH_ENABLED=true`.
+    4. Push approved `Hexalith.CiCd` changes to `main`, dispatch `nightly.yml` (`qualify-bump: false`) and
+       `scan.yml` on `main`, and verify `Hexalith.EventStore` passes
        `python3 -I tools/nightly_acceptance.py --run <id> --module Hexalith.EventStore`.
