@@ -151,24 +151,22 @@ Server.LiveSidecar, PublishedCompatibility and payload lifecycle/Kubernetes
 coverage to `after-integration-tests`, with fixture-owned runtimes: 1.18.2 private
 sidecar/control planes, private 1.18.4 compatibility archives, 1.18.7 payload and
 catalog executables, and 1.19.1 Kubernetes crypto plus kind 0.31.0. Shared
-infrastructure stays on the Builds pin (1.19.2 runtime in v6.13.0). The
-`nightly` action owns the real broker matrix.
+infrastructure stays on the Builds pin (`v6.17.3`). The `nightly` action owns
+the Kafka-only Phase A v2 broker matrix (`runtime-lock-1.19.2-kafka-only-v2.json`
+with pinned `references/Hexalith.Platform/docs/implementation/story-4-17-kafka-phase-a.json`)
+and explicit `Lane=LiveScale` checks on Dapr `1.19.3`.
 
-Ordinary CI also retains the actor-admission diagnostics, broker execution
-profile and profile bridge product controls. Browser JavaScript is included
-in the staged CodeQL language set alongside C# and Python. Record the shared
-hosted CodeQL run and review discovered/skipped test counts before promoting
-the candidate. Keep legacy publishing, root npm and Husky intact until
-accepted adoption.
-
-The immutable Builds v6.13.0 contract renders the planned lanes but only
-accepts an additional .NET 11 SDK. The tagged published consumers still select
-SDK 10.0.402 with its latest-patch policy and folded snapshot compatibility
-runs a net10.0 consumer. Require a hosted toolchain path supported by the
-shared contract before registering EventStore. The pre-adoption verifier
-checks the historical SDK's latest-patch policy and stable .NET 10
-Core/ASP.NET runtimes locally without projecting an unsupported setting into
-hosted CI.
+Ordinary CI (`Hexalith.EventStore.CI.slnx`, `additionalSdkVersion: '10.0.404'`,
+`dapr: true`, `aspire: true`, `browsers: true`, `ciTimeoutMinutes: 180`,
+`releaseTimeoutMinutes: 60`, `nightlyTimeoutMinutes: 120`) retains the
+actor-admission diagnostics, broker execution profile, Phase B rehearsal
+verifier, and profile bridge product controls. Browser JavaScript is included
+in the CodeQL language set alongside C# and Python. `Hexalith.Builds` `v6.17.3`
+resolved the earlier `v6.13.0` `.NET 10` SDK toolchain restriction; EventStore
+was adopted via Delivery run `48965941001` (`delivered/Hexalith.EventStore` at
+`03f7174f38cd89f3fa656ad72235ddd9765f16ec`), expiring its pre-adoption bootstrap
+exception (normal `check.py` is now mandatory), and tool-only root npm and Husky
+assets were retired post-adoption via PR `#443`.
 
 The sole Azure service lane uses the generic rendered `qualification.yml`: an
 explicit `job=payload-azure` dispatch plus exact `authority-sha256`. The default

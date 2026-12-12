@@ -171,6 +171,18 @@
       "module": "Hexalith.EventStore",
       "path": "scripts/ci-product-checks.py",
       "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "0051bda940a181d5669c09a7bc9983b9e0ec6bc1df8776a0d9ea8b7b4da90a14",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-12"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
       "line_sha256": "096e393999fb726c957f64eb6ac18f29ec0ebba89e25ab294071556c32153824",
       "caller_sha256": [],
       "occurrences": 1,
@@ -207,12 +219,12 @@
       "module": "Hexalith.EventStore",
       "path": "scripts/ci-product-checks.py",
       "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
-      "line_sha256": "3fb72fe3b9bb41ae9cad493fc509501cef219dfd0cb50288cafbb7f21c9f5b1b",
+      "line_sha256": "2f8558106457d6a0e24eec652a20b9f3dfb7c889bae38883fc8176ebd5c6f206",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
         "story": "20",
-        "date": "2026-12-08"
+        "date": "2026-12-12"
       }
     },
     {
@@ -267,30 +279,6 @@
       "module": "Hexalith.EventStore",
       "path": "scripts/ci-product-checks.py",
       "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
-      "line_sha256": "7e3edd09ca113f72a9ca2df056bf3390695a9e58a66cb48256100e396886bd24",
-      "caller_sha256": [],
-      "occurrences": 1,
-      "decision": {
-        "story": "20",
-        "date": "2026-12-08"
-      }
-    },
-    {
-      "module": "Hexalith.EventStore",
-      "path": "scripts/ci-product-checks.py",
-      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
-      "line_sha256": "9c75c9634e8cee396c27325d47a3b3d1478f53a4df84c4ee770eb0e2ee488a9d",
-      "caller_sha256": [],
-      "occurrences": 1,
-      "decision": {
-        "story": "20",
-        "date": "2026-12-08"
-      }
-    },
-    {
-      "module": "Hexalith.EventStore",
-      "path": "scripts/ci-product-checks.py",
-      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
       "line_sha256": "acf3bd007efb0f701f105242a8b6bbbe172a8d3d60292f71a6ed8f3194f7eea5",
       "caller_sha256": [],
       "occurrences": 1,
@@ -309,6 +297,18 @@
       "decision": {
         "story": "20",
         "date": "2026-12-08"
+      }
+    },
+    {
+      "module": "Hexalith.EventStore",
+      "path": "scripts/ci-product-checks.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "c5446116b03f07247d887a2e46ac9f57382dc9b4563c52b48f1f86914f4d764b",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "20",
+        "date": "2026-12-12"
       }
     },
     {

@@ -97,7 +97,7 @@ exception expires at App adoption; normal `check.py` is then mandatory.
 
 - [x] `evidence/20/` — refresh identities and AD-21 readiness before product
   preparation; preserve legacy publishing until adoption.
-- [ ] `_bmad-output/specs/spec-cicd/{SPEC.md,stories.yaml,pipeline-stages.md}`,
+- [x] `_bmad-output/specs/spec-cicd/{SPEC.md,stories.yaml,pipeline-stages.md}`,
   architecture spine AD-12/14/21 — record human decisions and current gate
   inventory; resolve runner/runtime and bootstrap dependencies explicitly.
 - [x] Builds `schemas/hexalith.ci.v1.json`, `Github/lib/ci_config.py`,
@@ -120,10 +120,11 @@ exception expires at App adoption; normal `check.py` is then mandatory.
   enable immutability, retire legacy grants and tool-only npm and Husky assets
   after adoption, and record the normal checker, green adoption CI, applicable
   on-premises qualification, offline Azure checks and EventStore's nightly outcome
-  (adoption delivered, `check.py`/CI green, npm/Husky retired via PR #443, and
-  immutability enabled; 4 release CodeQL alerts, 4 Dapr 1.19.1 nightly broker
-  failures, and central `nightly.yml` verification remain open before enabling
-  release publication).
+  (adoption delivered, `check.py`/CI green, npm/Husky retired via PR #443,
+  immutability enabled, and PR #444 merged with CodeQL + Kafka-only v2 broker
+  fixes and green main CI `48993344831`; maintainer dry `release.yml` re-check,
+  legacy grant retirement confirmation, enabling `HEXALITH_RELEASE_PUBLISH_ENABLED=true`,
+  and central `nightly.yml` `qualify-bump: false` acceptance remain open).
 
 **Acceptance Criteria:**
 
@@ -360,3 +361,37 @@ adoption, post-adoption cleanup, and CAP-13/CAP-16 nightly acceptance remain ope
      `#316` in `tools/tests/test_dapr_phase_b_rehearsal.py:141`; `#326` in `tools/validate-dapr-phase-b-rehearsal.py:43`).
   Central `nightly.yml` (`qualify-bump: false`) verification and legacy grant retirement confirmation
   remain open before enabling `HEXALITH_RELEASE_PUBLISH_ENABLED=true`.
+- **Pre-publish blocker fixes (PR `#444` & `main` `4f594fd67418f5a65305d33ebed176a8c6b78792`):**
+  - Landed two commits via PR `#444` (`30a4e0471642833990edca98728580d52fdc6169` sanitizing rate-limit
+    rejection log values in `ServiceCollectionExtensions.cs` for `#271`/`#272` and removing CodeQL
+    sensitive-name heuristics along Phase B rehearsal output/receipt write paths in
+    `tools/dapr_phase_b_rehearsal.py` and `tools/tests/test_dapr_phase_b_rehearsal.py` for `#316`/`#326`;
+    `9dd4a396e30ab99c75f844cc539c5ba5edf2bf1b` switching `scripts/ci-product-checks.py` `brokers()` to the
+    qualified Kafka-only Phase A v2 profile `runtime-lock-1.19.2-kafka-only-v2.json` with pinned
+    `references/Hexalith.Platform/docs/implementation/story-4-17-kafka-phase-a.json` and re-enabling
+    `test_dapr_phase_b_rehearsal.py` in offline unit patterns).
+  - Verified locally with `python3 references/Hexalith.Builds/check.py` (exit `0`, log SHA-256
+    `6880031b277c5ee1590e3281bb8fe8609a6e41e8c61bf1cac41b09e54b1ecce9`), 76 Python fixture/Dapr/Phase-B
+    tests, and `tools/qualify-dapr-brokers.py --validate-only` (config SHA-256
+    `f715a06e23a79d43f6819bf65d11a68703a03ea0ca75befcb9b99573d32b7fca`).
+  - PR `#444` hosted `CI` run `48990100145` (`ci / Build and tests`, job `150682430243`) passed
+    (`success` in 32m2s); merged onto `main` (`587efb132697b17ec7457a104186fcd5a97ef119`) and
+    integrated at `4f594fd67418f5a65305d33ebed176a8c6b78792` with green post-merge `CI` run
+    `48993344831` (`ci / Build and tests`, job `150692711256`, `success` in 25m46s).
+  - Refreshed `tools/scan-coverage-gaps.json` for the 3 updated `scripts/ci-product-checks.py`
+    `brokers()` `line_sha256` entries (`0051bda9...`, `2f855810...`, `c5446116...` replacing
+    `3fb72fe3...`, `7e3edd09...`, `9c75c963...`); live `tools/scan.py` on
+    `4f594fd67418f5a65305d33ebed176a8c6b78792` confirms `0` run errors, `0` duplicate findings,
+    and `39/39` matched reviewed gaps (`0` unused).
+  - Updated AD-12 (`architecture-cicd-2026-11-07.md`) and `pipeline-stages.md` to record resolved
+    `v6.17.3`/`10.0.404` adoption and Kafka-only v2 nightly routing (Task 2 complete).
+  - **Remaining maintainer-only closeout steps (unattended `gh-cicd-agent` cannot dispatch module
+    `release.yml` [HTTP 403 per AD-7] or mutate repository variables):**
+    1. Dry-dispatch `Hexalith.EventStore` `release.yml` on `main` (`4f594fd67418f5a65305d33ebed176a8c6b78792`,
+       `delivered-sha: 03f7174f38cd89f3fa656ad72235ddd9765f16ec`) with `HEXALITH_RELEASE_PUBLISH_ENABLED=false`
+       and confirm `Prepare and run nightly hook` (12/12 Kafka Phase A v2 + 11 LiveScale) and all 3
+       `Release CodeQL` jobs pass.
+    2. Confirm legacy publish grants/policies are retired and set `HEXALITH_RELEASE_PUBLISH_ENABLED=true`.
+    3. Push updated `tools/scan-coverage-gaps.json` to `Hexalith.CiCd` `main`, dispatch `nightly.yml`
+       (`qualify-bump: false`) and `scan.yml` on `main`, and verify `Hexalith.EventStore` passes
+       `python3 -I tools/nightly_acceptance.py --run <id> --module Hexalith.EventStore`.
