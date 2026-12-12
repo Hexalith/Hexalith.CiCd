@@ -2,7 +2,7 @@
 title: '20 — Migrate EventStore'
 type: "chore"
 created: '2026-11-16'
-status: "in-review"
+status: "built"
 review: quick
 review_source: pinned
 lenses_ran:
