@@ -818,3 +818,7 @@ status: open
 - source_plan: none
   summary: Repair Works Platform parity and resolve the blocking CodeQL findings independently of the Conversations compatibility repair.
   evidence: [Works CI](https://github.com/Hexalith/Hexalith.Works/actions/runs/47547381616) refused a Builds tag/gitlink mismatch, and [Works Release](https://github.com/Hexalith/Hexalith.Works/actions/runs/47543916355) reported two blocking CodeQL alerts.
+
+- source_plan: `/home/administrator/projects/hexalith/cicd/_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-eventstore-plan.md`
+  summary: Reconcile pre-existing EventStore `Hexalith.EventStore.PublishedCompatibility.Tests` exclusion (`after-integration-tests` never runs it, acting as a plain skip under AD-13) and omitted `tools/folded-snapshot-compatibility/run.py` coverage.
+  evidence: Pre-existing since EventStore `e4dca296c3` and CiCd `871de6e8` before the 2026-12-12 pass: `setup/Hexalith.EventStore.yml:22` excludes `PublishedCompatibility.Tests` to `after-integration-tests`, while `scripts/ci-product-checks.py:202-270` never invokes it (asserted absent in `test_managed_product_fixtures.py`) and skips `tools/folded-snapshot-compatibility/run.py`, violating AD-13 ("There is no plain skip") and the Story 20 R10/R16 folded-snapshot acceptance text.
