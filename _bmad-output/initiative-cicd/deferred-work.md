@@ -320,14 +320,20 @@ status: open
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-lints-and-commitlint-plan.md`
   summary: Repair the pre-existing package-catalog and .NET contract failures introduced by the independent Builds catalog update before closing story 5.2's all-jobs qualification gate.
   evidence: Upstream Builds 4c1bf138368968cb4565a3aaef894353ffcf6038 failed normal CI run 43506256176 before these review corrections. Package catalog job 132164596242 fails Test authoritative package catalog with EventStore family/SDK owner-tuple mismatches; .NET job 132164596764 fails Stage 3 unit tests with stale catalog version expectations (expected 4.2.0, actual 5.0.1). Both Python lanes, workflow/API checks, sample and Windows pass at that upstream source. Story 5.2 explicitly excludes SDK/catalog pins outside the guard tool package; correcting that independent update needs separate scope authorization.
+  status: done 2026-12-13
+  resolution: Superseded by the `RESOLVED —` entry directly below, recorded in CiCd `06a3998be613e31affac5b69a755840e6a4bbcf3`: Builds `2dc16bba3053c1efc871a221a4e782a8c3da72ab` passed all seven jobs in exact-source CI run `43519435001`.
 
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-lints-and-commitlint-plan.md`
   summary: RESOLVED — the upstream catalog/.NET qualification blocker recorded for story 5.2 is closed.
   evidence: The user explicitly authorized the catalog repair. Existing production pins were preserved; current/historical consumer contracts and the two-family audit snapshot were synchronized, and the historical closure fixture now selects the retained producer view while current Platform selection still refuses older release authority. Final Builds source 2dc16bba3053c1efc871a221a4e782a8c3da72ab passed all seven jobs in normal exact-source run 43519435001, including both 892-test Python lanes, all catalog checks, full .NET, sample and Windows. This resolution supersedes the earlier open blocker entry without rewriting its historical evidence.
+  status: done 2026-12-13
+  resolution: Historical resolution marker recorded in CiCd `06a3998be613e31affac5b69a755840e6a4bbcf3`; marked done so it is not counted as open.
 
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-delivery-the-single-write-path-into-modules-plan.md`
   summary: Confirm whether GitHub's Dependabot security-updates endpoint returns HTTP 200 `{"enabled": false}` for a compliant module; if it does, `app_checks` must accept that body as well as 404 (unverified; high if true).
   evidence: Review-1 E4. The docs say 200 means enabled and 404 means not enabled, but the 200 schema carries an `enabled` boolean. `tools/deliver.py:77-78` treats any 200 as enabled, which would block every module from advancing. The CiCd-agent token gets 403 on this endpoint, so the live shape is unverified. Settle it by reading `GET /repos/Hexalith/<module>/automated-security-fixes` with an Administration-read token on a repository with Dependabot alerts on and security updates off.
+  status: done 2026-12-13
+  resolution: Live readbacks confirmed `GET /repos/Hexalith/<module>/automated-security-fixes` returns HTTP 200 `{"enabled": false, "paused": false}` on compliant modules (e.g., `../specs/spec-cicd/evidence/12/live-refresh-20261117.json`). CiCd `ba62ae71d148d3c5951f4508f7ebaf1bf49ab858` updated `tools/deliver.py:77-79` (`app_checks`) to accept both HTTP 200 `{"enabled": false}` and legacy HTTP 404 while rejecting enabled or malformed responses; covered by `tools/tests/test_deliver.py` (`test_dependabot_disabled_response_and_legacy_404_are_accepted`) and exercised across production deliveries.
 
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-delivery-the-single-write-path-into-modules-plan.md`
   summary: Measure whether per-slot Builds re-acquisition and partial-clone lazy fetches keep a full 17-module delivery inside the 36-minute soft deadline (unverified; medium if true).
@@ -419,6 +425,8 @@ resolution: Verified pinned `jscpd 5.4.3`'s eligible-source counting contract ac
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-chatbot-plan.md`
   summary: Ship bounded long-running nightly-hook support as a separate prerequisite before ChatBot adoption; see `_bmad-output/implementation-artifacts/prerequisite-19-long-running-nightly-hooks.md`.
   evidence: On 2026-11-16 the human approved the recommendations. ChatBot preserves a real weekly recovery sweep with a 330-minute job allowance and ten serial 20-minute scenarios plus 30 minutes of topology margin. Builds v6.0.6 limits the hook to 45 minutes, while CiCd currently waits 300 minutes. Reuse the existing fresh-token polling slices and handoffs, retain the 45-minute default, and extend bounded waiting through subsequent release stages. Story 19 must not adopt before the prerequisite ships.
+  status: done 2026-12-13
+  resolution: Prerequisite shipped across both parts: Builds `42625e511967a65cec8df045352fdfe027f0ac5f` (first released in `v6.1.0`, commit `a1e0c310b1f1a50d78e6132890fae6bcba769f6d`) added `nightlyTimeoutMinutes` (1–360, default 45), rendered by CiCd `5da249288476d21095c3c677563974bf90dccbbe` and pinned at `v6.1.0` in `d37a20a3318daba15066faa28f651730a7e9939e`; story 29-3 shipped bounded wait continuation on CiCd `main` in `94af83a4c8434c69ec1baed730f7dcdf5c848584` and `7ddc9d485b52d7d74a7cb322e98a50e8b5445623` (Evidence run `47085356235`, Delivery run `47085356165`). [Status record](../implementation-artifacts/prerequisite-19-long-running-nightly-hooks.md)
 
 - source_spec: `../implementation-artifacts/prerequisite-25-candidate-signing.md`
   summary: Unverified medium: determine whether exact SDK timestamp/chain command transports need a separate per-command deadline.
@@ -434,6 +442,8 @@ resolution: Verified pinned `jscpd 5.4.3`'s eligible-source counting contract ac
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-eventstore-plan.md`
   summary: Resolve the existing CiCd source-discovery capability gap before activating EventStore.
   evidence: Latest candidate discovery selects 22 files but reports 58 unresolved source-coverage diagnostics; see evidence/20/scan-source-coverage-review.json. This remains a blocking activation prerequisite, with no exclusions or audit bypass.
+  status: done 2026-12-13
+  resolution: Resolved through EventStore adoption and reviewed coverage-gap enrollment without audit bypass: `Hexalith.EventStore` enrolled on Builds `v6.17.0` in CiCd `92149cf3e224751c3ef3f1c456407094f64c1f3a`, refreshed and delivered through `81832d06f082456d81c4198d814acfab16dabf12` and `b5ba312de93cbaa55720ef803c551efcff976470`, and synchronized to 38 human-approved reviewed gaps for EventStore `699d7c58e0780b0ff72fee397fda14d116a5def9` in `0739e48c04c43afed128ab64b6947caa4fb92643` (`tools/scan-coverage-gaps.json` blob `8379c97362f6236ea465f8f560ca29e6d30ed4ac`), with `tools/scan.py` confirming 0 duplicate findings, 0 unrecordable errors, and 38/38 matched gaps. [Story 20 plan](tickets/epic-cicd/tickets/story-migrate-eventstore-plan.md)
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-fix-folders-component-fixtures.md`
   summary: Harden the existing component verifier against outer SIGTERM cancellation so private files, containers and child processes are observed and cleaned.
@@ -491,9 +501,13 @@ resolution: Verified pinned `jscpd 5.4.3`'s eligible-source counting contract ac
 - source_spec: `_bmad-output/initiative-cicd/archive-v6/implementation-artifacts/spec-14-migrate-agents.md`
   summary: Confirm, by human readback on nuget.org, that the legacy API key behind NUGET_API_KEY is expired or no longer covers Hexalith.Agents* (story 14 review finding BH7).
   evidence: Two attended probes of nuget.org/account/apikeys opened Trusted Publishing instead; only story 11's 2026-11-16 "expired" record supports the disposition. Agents' NUGET_API_KEY grant and legacy policy 26964 are already removed.
+  status: done 2026-12-13
+  resolution: Superseded by the `RESOLVED —` entry directly below, recorded in CiCd `1cd147cc509adbdd3187f4e1d89fb3b128627b79` per the 2026-11-22 human ruling retiring NuGet API keys in favor of scoped Trusted Publishing policy `28307`.
 - source_spec: `_bmad-output/initiative-cicd/archive-v6/implementation-artifacts/spec-14-migrate-agents.md`
   summary: RESOLVED — the BH7 legacy nuget.org API key readback for Hexalith.Agents is closed.
   evidence: On 2026-11-22 the human ruled "NUGET API KEYS are obsolete, use trusted publishing", so no readback will be done. Agents publishes only through scoped trusted publishing policy 28307; its NUGET_API_KEY grant and legacy policy 26964 are removed. This resolution supersedes the open entry above without rewriting its evidence.
+  status: done 2026-12-13
+  resolution: Historical resolution marker recorded in CiCd `1cd147cc509adbdd3187f4e1d89fb3b128627b79`; marked done so it is not counted as open.
 
 ### DW-37: Unreadable `deferred:` items in 11-pilot-migration-commons-and-polymorphicserializations.md
 origin: spec-deferred-malformed 1d1be2e49bcd
@@ -750,7 +764,8 @@ location: rendered/Hexalith.McpCli/.github/workflows/ci.yml:21
 source_spec: `tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
 severity: medium
 reason: Windows and macOS depend on the entire shared CI job even after the Linux hook uploads their package pair. The existing job split proposal is tracked at Hexalith/Hexalith.CiCd#12.
-status: open
+status: done 2026-12-13
+resolution: Implemented `Hexalith/Hexalith.CiCd#12` in CiCd `ae86b1e027f465a56b660651d8de154670dadfd3`: `setup/Hexalith.McpCli.yml` and `rendered/Hexalith.McpCli/.github/workflows/ci.yml` now run `custom-linux-packages`, `custom-linux-conformance`, and `custom-linux-live` in parallel after `ci`, with `windows-windows-product` and `windows-macos-product` depending only on `[ci, custom-linux-packages]` so platform lanes stay independent of Linux conformance/live failures. [Verification](../implementation-artifacts/spec-gh-12-split-mcpcli-ci-lanes.md)
 
 ### DW-61: Qualify the combined Linux deadline and diagnostics headroom.
 
@@ -813,6 +828,8 @@ status: open
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-shared-rollout-tools-prepared-oci-inputs-and-debug-source-co-plan.md`
   summary: Run retained Memories rollout checks, NightlyTests, and Benchmarks in one combined invocation against Builds v6.14.0 during story 1.22 adoption acceptance.
   evidence: Story 1.312 qualified NightlyTests (67/67, 632 s) and Benchmarks (17/17, 9 s) in 11m 07s on Memories 9626e2b4 against Builds 3d0a4dd1c (diff to v6.14.0 aca07ff30 is Props and release actions only) and separately qualified rollout in 365 s on 3b59755f (~17m 08s combined vs 45m budget), but did not execute all three in one single invocation on v6.14.0.
+  status: done 2026-12-13
+  resolution: Qualified locally in combined invocations on Builds `v6.15.2`/`v6.15.3` (~13m 15s–14m 15s vs 45m budget) and accepted end-to-end on hosted Actions under Builds `v6.16.1` (`b8ef4c255318e08d0d18515541ce93885983cb74`, CiCd `8abcda969286b274557e22b779f07de8996fd5e3`) in Memories Release run `47803494570` (`Prepare and run nightly hook`: `success`, publishing immutable `v4.2.0`), central Nightly run `47803185970`, and Duplicate Scan run `47803205248` (`tools/nightly_acceptance.py` `verdict: pass`), finalized in CiCd `dc3d377da1277133e0cba17aa3345e9ff434ba96`. [Hosted acceptance](../specs/spec-cicd/evidence/22/hosted-acceptance-20261207.md)
 
 - source_plan: `tickets/epic-cicd/tickets/story-harden-nightly-ready-publication-plan.md`
   summary: Measure whether Nightly needs a readback reserve within the existing per-target budget.
