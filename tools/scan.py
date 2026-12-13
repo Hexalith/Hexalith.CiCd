@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from collections import Counter
 import hashlib
 import json
 import os
@@ -180,12 +181,15 @@ def findings(value, manifest):
     if (any(type(total.get(key)) is not int or total[key] < 0 for key in counters)
             or total["sources"] > len(manifest) or total["clones"] != len(value["duplicates"])):
         raise rt.DeliveryError("incomplete detector statistics")
+    staged_by_format = Counter(item["format"] for item in manifest.values())
     for fmt, counters_by_format in statistics["formats"].items():
         if (fmt not in set(FORMATS.values()) or not isinstance(counters_by_format, dict)
                 or any(type(counters_by_format.get(key)) is not int or counters_by_format[key] < 0 for key in counters)):
             raise rt.DeliveryError("unsupported/incomplete detector format statistics")
-    if sum(row["sources"] for row in statistics["formats"].values()) != total["sources"]:
-        raise rt.DeliveryError("inconsistent detector source statistics")
+        if counters_by_format["sources"] > staged_by_format[fmt]:
+            raise rt.DeliveryError("inconsistent detector format source statistics")
+    if any(sum(row[key] for row in statistics["formats"].values()) != total[key] for key in counters):
+        raise rt.DeliveryError("inconsistent detector statistics")
     result, seen = [], set()
     for duplicate in value["duplicates"]:
         if (not isinstance(duplicate, dict) or duplicate.get("format") not in set(FORMATS.values())

@@ -2641,6 +2641,96 @@ class ErrorSourceTests(unittest.TestCase):
         self.assertEqual(sc.error_sources(["a.py:5: incomplete discovery"], selected, complete=False), [None])
 
 
+class FindingsStatisticsTests(unittest.TestCase):
+    COUNTERS = ("sources", "clones", "lines", "tokens", "duplicatedLines", "duplicatedTokens")
+
+    def sample(self):
+        temporary = tempfile.TemporaryDirectory(prefix="findings-stats-")
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        py_text = block("python", "dup", 18)
+        sh_text = block("bash", "unique", 18)
+        entries = (
+            ("alpha/0.py", "Hexalith.Alpha", ".github/actions/a/0.py", "python", py_text),
+            ("beta/0.py", "Hexalith.Beta", ".github/actions/a/0.py", "python", py_text),
+            ("alpha/1.sh", "Hexalith.Alpha", ".github/actions/a/1.sh", "bash", sh_text),
+            ("beta/1.sh", "Hexalith.Beta", ".github/actions/a/1.sh", "bash", sh_text),
+        )
+        manifest, paths = {}, {}
+        for rel, module, source_path, fmt, text in entries:
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+            manifest[str(target)] = {"format": fmt, "text": text, "module": module, "path": source_path}
+            paths[rel] = str(target)
+        py_stats = {"sources": 2, "clones": 1, "lines": 36, "tokens": 288, "duplicatedLines": 18, "duplicatedTokens": 144}
+        sh_stats = {"sources": 1, "clones": 0, "lines": 18, "tokens": 54, "duplicatedLines": 0, "duplicatedTokens": 0}
+        total = {key: py_stats[key] + sh_stats[key] for key in self.COUNTERS}
+        report = {
+            "statistics": {"formats": {"python": dict(py_stats), "bash": dict(sh_stats)}, "total": total},
+            "duplicates": [{
+                "format": "python", "lines": 18, "tokens": 144, "fragment": py_text,
+                "firstFile": {"name": paths["alpha/0.py"], "start": 1, "end": 18,
+                              "startLoc": {"line": 1, "column": 1, "position": 0},
+                              "endLoc": {"line": 18, "column": 1, "position": len(py_text)}},
+                "secondFile": {"name": paths["beta/0.py"], "start": 1, "end": 18,
+                               "startLoc": {"line": 1, "column": 1, "position": 0},
+                               "endLoc": {"line": 18, "column": 1, "position": len(py_text)}},
+            }],
+        }
+        return report, manifest
+
+    def test_findings_accepts_coherent_zero_sources_and_partial_format_subset(self):
+        _, manifest = self.sample()
+        zero = {key: 0 for key in self.COUNTERS}
+        self.assertEqual(sc.findings({"duplicates": [], "statistics": {"formats": {}, "total": dict(zero)}}, manifest), [])
+        partial = {"sources": 1, "clones": 0, "lines": 18, "tokens": 144, "duplicatedLines": 0, "duplicatedTokens": 0}
+        self.assertEqual(sc.findings({"duplicates": [], "statistics": {"formats": {"python": dict(partial)},
+                                                                       "total": dict(partial)}}, manifest), [])
+
+    def test_findings_rejects_per_format_source_overflow(self):
+        report, manifest = self.sample()
+        # Total stays within len(manifest) (4) and equals sum(formats.sources),
+        # but python exceeds its 2 staged files.
+        overflow = json.loads(json.dumps(report))
+        overflow["statistics"]["formats"]["python"]["sources"] = 3
+        overflow["statistics"]["total"]["sources"] = 4
+        with self.assertRaises(rt.DeliveryError) as raised:
+            sc.findings(overflow, manifest)
+        self.assertIn("format source statistics", str(raised.exception))
+
+        # Unstaged format reports a positive source count while total <= len(manifest).
+        unstaged = json.loads(json.dumps(report))
+        unstaged["statistics"]["formats"]["javascript"] = {key: (1 if key == "sources" else 0) for key in self.COUNTERS}
+        unstaged["statistics"]["total"]["sources"] = 4
+        with self.assertRaises(rt.DeliveryError) as raised:
+            sc.findings(unstaged, manifest)
+        self.assertIn("format source statistics", str(raised.exception))
+
+    def test_findings_rejects_per_format_counter_sum_drift(self):
+        baseline, manifest = self.sample()
+        self.assertEqual(len(sc.findings(baseline, manifest)), 1)
+        for key in self.COUNTERS:
+            with self.subTest(direction="under", counter=key):
+                mutated = json.loads(json.dumps(baseline))
+                mutated["statistics"]["formats"]["python"][key] -= 1
+                with self.assertRaises(rt.DeliveryError) as raised:
+                    sc.findings(mutated, manifest)
+                self.assertIn("inconsistent detector statistics", str(raised.exception))
+            with self.subTest(direction="over", counter=key):
+                mutated = json.loads(json.dumps(baseline))
+                mutated["statistics"]["formats"]["bash"][key] += 1
+                with self.assertRaises(rt.DeliveryError) as raised:
+                    sc.findings(mutated, manifest)
+                self.assertIn("inconsistent detector statistics", str(raised.exception))
+        for key in ("sources", "lines", "tokens", "duplicatedLines", "duplicatedTokens"):
+            with self.subTest(direction="empty-formats", counter=key):
+                total = {name: (1 if name == key else 0) for name in self.COUNTERS}
+                with self.assertRaises(rt.DeliveryError) as raised:
+                    sc.findings({"duplicates": [], "statistics": {"formats": {}, "total": total}}, manifest)
+                self.assertIn("inconsistent detector statistics", str(raised.exception))
+
+
 class ScanTests(acceptance_tests.Harness):
     @classmethod
     def setUpClass(cls):
@@ -3418,6 +3508,89 @@ class ScanTests(acceptance_tests.Harness):
                 self.assertIn(path + ":", (w.output / "summary.md").read_text())
                 print(f"CALIBRATION {fmt}: {finding['lines']} lines, {finding['tokens']} tokens; detected", file=sys.stderr)
                 self.assertEqual(detected["total"]["sources"], 2)
+
+    def test_pinned_detector_eligible_source_counting_contract(self):
+        counters = ("sources", "clones", "lines", "tokens", "duplicatedLines", "duplicatedTokens")
+
+        def run_with_stats(workspace):
+            detected, original = {}, self.detector.detect
+            def capture(roots):
+                value = original(roots)
+                detected.update(value["statistics"])
+                return value
+            with mock.patch.object(self.detector, "detect", capture):
+                report = workspace.scan(self.factory)
+            return report, detected
+
+        # Comment-heavy 100-line Python files sit below jscpd 5.4.3's weak-mode
+        # token floor and are coherently reported as zero counted sources.
+        with self.subTest(case="comment-heavy-below-token-floor"):
+            w = self.workspace()
+            comments = "".join(f"# comment line {i:03d} explaining behavior\n" for i in range(100))
+            self.both(w, ".github/actions/dormant/comments.py", comments)
+            report, stats = run_with_stats(w)
+            self.assertEqual(report["result"], "pass", report)
+            self.assertEqual(report["errors"], [], report)
+            self.assertEqual(report["findings"], [], report)
+            self.assertEqual([len(row["files"]) for row in report["modules"]], [1, 1])
+            self.assertEqual(stats["formats"], {})
+            self.assertEqual({k: stats["total"][k] for k in counters}, {k: 0 for k in counters})
+
+        # Both minLines (10) and minTokens (50) must be satisfied for eligibility.
+        for label, source in (
+            ("below-min-lines", "".join(f'v_{i} = fn({i}, {i + 1}, {i + 2}, {i + 3}, {i + 4}, "arg_{i}")\n' for i in range(5))),
+            ("below-min-tokens", "".join(f"x{i} = {i}\n" for i in range(15))),
+        ):
+            with self.subTest(case=label):
+                w = self.workspace()
+                self.both(w, ".github/actions/dormant/small.py", source)
+                report, stats = run_with_stats(w)
+                self.assertEqual(report["result"], "pass", report)
+                self.assertEqual(report["errors"], [], report)
+                self.assertEqual(report["findings"], [], report)
+                self.assertEqual(stats["formats"], {})
+                self.assertEqual(stats["total"]["sources"], 0)
+
+        # Substantive 100-line Python copies report both sources, one clone, and exact sums.
+        with self.subTest(case="substantive-100-lines"):
+            w = self.workspace()
+            self.both(w, ".github/actions/dormant/shared.py", block("python", "shared", 100))
+            report, stats = run_with_stats(w)
+            self.assertEqual(report["result"], "fail", report)
+            self.assertEqual(report["errors"], [], report)
+            self.assertEqual(len(report["findings"]), 1, report)
+            self.assertEqual(stats["total"]["sources"], 2)
+            self.assertEqual(stats["total"]["clones"], 1)
+            self.assertEqual(stats["formats"]["python"]["sources"], 2)
+            for key in counters:
+                self.assertEqual(sum(row[key] for row in stats["formats"].values()), stats["total"][key], key)
+
+        # Substantive multi-format copies mixed with below-floor files keep per-format
+        # counts <= staged counts and preserve exact counter sums across all 6 formats.
+        with self.subTest(case="substantive-multi-format-mixed"):
+            w = self.workspace()
+            for fmt, suffix in (("yaml", "yml"), ("bash", "sh"), ("powershell", "ps1"), ("python", "py"),
+                                ("javascript", "js"), ("typescript", "ts")):
+                self.both(w, f".github/actions/dormant/shared.{suffix}", block(fmt, "multi_" + fmt, 20))
+            w.write("Hexalith.Alpha", ".github/actions/dormant/comments.py",
+                    "".join(f"# comment line {i:03d}\n" for i in range(100)))
+            w.write("Hexalith.Alpha", ".github/actions/dormant/tiny.ts", "// tiny\nconst z: number = 0;\n")
+            w.write("Hexalith.Alpha", ".github/actions/dormant/extra.sh", block("bash", "unique_alpha", 20))
+            w.commit(w.paths["Hexalith.Alpha"])
+            report, stats = run_with_stats(w)
+            self.assertEqual(report["result"], "fail", report)
+            self.assertEqual(report["errors"], [], report)
+            self.assertEqual({row["format"] for row in report["findings"]}, set(FORMATS.values()))
+            self.assertEqual(len(report["findings"]), 6)
+            staged = {}
+            for module_row in report["modules"]:
+                for item in module_row["files"]:
+                    staged[item["format"]] = staged.get(item["format"], 0) + 1
+            self.assertEqual(staged, {"python": 3, "typescript": 3, "bash": 3, "powershell": 2, "yaml": 2, "javascript": 2})
+            self.assertEqual({fmt: row["sources"] for fmt, row in stats["formats"].items()},
+                             {"python": 2, "typescript": 2, "bash": 3, "powershell": 2, "yaml": 2, "javascript": 2})
+            for key in counters:
+                self.assertEqual(sum(row[key] for row in stats["formats"].values()), stats["total"][key], key)
 
     def test_extensionless_scripts_wrappers_and_windows_paths(self):
         w = self.workspace()
@@ -5022,9 +5195,19 @@ class ScanTests(acceptance_tests.Harness):
         def location_error(value):
             del value["duplicates"][0]["firstFile"]["startLoc"]
             return value
+        def format_source_overflow(value):
+            value["statistics"]["formats"]["javascript"] = {
+                "sources": 1, "clones": 0, "lines": 0, "tokens": 0, "duplicatedLines": 0, "duplicatedTokens": 0,
+            }
+            value["statistics"]["formats"]["python"]["sources"] -= 1
+            return value
+        def counter_sum_drift(value):
+            value["statistics"]["total"]["duplicatedLines"] += 1
+            return value
         for mutation in (lambda value: {}, lambda value: {"duplicates": []},
                          lambda value: value | {"statistics": {"formats": {}, "total": {}}}, endpoint, range_error,
-                         format_error, location_error, lambda value: value | {"duplicates": [None]}):
+                         format_error, location_error, format_source_overflow, counter_sum_drift,
+                         lambda value: value | {"duplicates": [None]}):
             with mock.patch.object(self.detector, "detect", mutated):
                 report = w.scan(self.factory)
             self.assertEqual(report["result"], "fail", report)
