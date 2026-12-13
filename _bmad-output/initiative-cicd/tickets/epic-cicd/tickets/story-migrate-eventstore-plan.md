@@ -198,6 +198,7 @@ exception expires at App adoption; normal `check.py` is then mandatory.
   - `2f8558106457d6a0e24eec652a20b9f3dfb7c889bae38883fc8176ebd5c6f206` (replacing `7e3edd09ca113f72a9ca2df056bf3390695a9e58a66cb48256100e396886bd24`)
   - `c5446116b03f07247d887a2e46ac9f57382dc9b4563c52b48f1f86914f4d764b` (replacing `9c75c9634e8cee396c27325d47a3b3d1478f53a4df84c4ee770eb0e2ee488a9d`)
   Human confirmation is required before pushing `tools/scan-coverage-gaps.json` to `Hexalith.CiCd` `main`.
+- 2026-12-13 — Human approved refreshing `Hexalith.EventStore`'s reviewed coverage gaps in `tools/scan-coverage-gaps.json` (blob `8379c97362f6236ea465f8f560ca29e6d30ed4ac`, `38` entries total: `20` unchanged, `19` removed, `18` added with `decision: {story: "20", date: "2026-12-13"}`) after EventStore `de0e6c83742d0dbac1180c0333eeff9c067a8226` / `699d7c58e0780b0ff72fee397fda14d116a5def9` refactored `scripts/ci-product-checks.py` (`17` wrapper/env entries: 8x `forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd` + 8x `forwarded wrapper call at line N: unresolved computed subprocess cwd` on `line_sha256` `9d756ef2286ff8df20499a0bf221359d8efe690c44b287e5ad0645d3524b1120`, and 1x `unresolved computed subprocess env` on `50c5027074a296d8366a4e8bfa380843833039e57dce076d2bdbfc0d1cb7c748`) and `tools/pack-release-packages.py` (1x `unresolved computed Python script invocation; unsafe or unresolved forwarding` on `39f6e1937f45ceca930e063b20539ddaf71652163c040d4b12d21fd67fc7c2b5`). Local `tools/scan.py` (`report.json` SHA-256 `2ddb8adb5bafa8e6be86adabd31628f8fcf5b03993349833f49891778d3f1790`, `summary.md` SHA-256 `984793a0f33313cfe9d4fa787496f08776a7709f05bd396352c745b52a848c3a`) confirmed `0` duplicate findings and `0` unrecordable errors.
 
 ## Review Triage Log
 
@@ -440,15 +441,11 @@ adoption, post-adoption cleanup, and CAP-13/CAP-16 nightly acceptance remain ope
   - Updated AD-12 (`architecture-cicd-2026-11-07.md`) and reconciled `pipeline-stages.md` lines 149–157 with
     actual `scripts/ci-product-checks.py` (`Dapr 1.19.3`, Kafka-only v2 nightly routing, noting pre-existing
     `PublishedCompatibility` and `folded-snapshot-compatibility` drift tracked in `deferred-work.md`).
-  - **Remaining maintainer-only closeout steps (unattended `gh-cicd-agent` cannot dispatch module
-    `release.yml` [HTTP 403 per AD-7] or mutate repository variables):**
-    1. Confirm human approval of the 3 refreshed `tools/scan-coverage-gaps.json` entries in
-       `## Spec Change Log` before pushing `Hexalith.CiCd` `main`.
-    2. Dry-dispatch `Hexalith.EventStore` `release.yml` on `main` (`8dfdd0d29fde106954e5799336da804f080786f2`)
-       with `HEXALITH_RELEASE_PUBLISH_ENABLED=false` and confirm `Prepare and run nightly hook` and all 3
-       `Release CodeQL` jobs pass (note: `#316`/`#326` remained open in run `48998574126` and require
-       verification/triage if still flagged).
-    3. Confirm legacy publish grants/policies are retired and set `HEXALITH_RELEASE_PUBLISH_ENABLED=true`.
-    4. Push approved `Hexalith.CiCd` changes to `main`, dispatch `nightly.yml` (`qualify-bump: false`) and
-       `scan.yml` on `main`, and verify `Hexalith.EventStore` passes
-       `python3 -I tools/nightly_acceptance.py --run <id> --module Hexalith.EventStore`.
+  - **EventStore `release.yml` [run 49019457287](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/49019457287) on `699d7c58e0780b0ff72fee397fda14d116a5def9` (`HEXALITH_RELEASE_PUBLISH_ENABLED=true`):**
+    - Every release gate passed: `Resolve release identity` (`150777362810`), `Prepare and run nightly hook` (`150777631933`), all three `Release CodeQL` jobs (`csharp` `150777631955`, `python` `150777631995`, `javascript-typescript` `150777632005` — zero open high/critical alerts), `Compute release version` (`150791004676`, version `7.0.0` from `v6.0.0`), `Build audited release payload` (`150791082109`, artifact `16637843722`, digest `sha256:465f742e8f90f8b163f5f46f152d6f923a508be35a64c586815b41503f6fd94c`), `Authenticate original artifact and process marked draft` (`150792664436`, marked draft `479823850`), and `Report release outcome` (`150792891649`).
+    - Only `publish` (job `150792928930`) failed at `NuGet/login` (HTTP 401): `Environment mismatch for policy 'Hexalith.EventStore': expected 'production', actual 'hexalith-release'` (outcome artifact `16638396145`, SHA-256 `10931ebd12816237f01bef372c4e9db136ab45487cf242087ae33fb361f8bcd9`).
+  - **Refreshed `tools/scan-coverage-gaps.json` (2026-12-13, blob `8379c97362f6236ea465f8f560ca29e6d30ed4ac`):** Updated `Hexalith.EventStore` entries from `39` to `38` per the `2026-12-13` `## Spec Change Log` decision to match `de0e6c83` / `699d7c58` (`0` duplicate findings, `38/38` matched, `0` unused).
+  - **Remaining maintainer closeout steps:**
+    1. On `nuget.org`, update Trusted Publishing policy `'Hexalith.EventStore'` environment from `'production'` to `'hexalith-release'` (and confirm any legacy publish grants/policies are retired).
+    2. Push the updated `tools/scan-coverage-gaps.json` commit to `Hexalith.CiCd` `main` (triggering `Delivery` validation).
+    3. Dispatch central `scan.yml` and `nightly.yml` (`qualify-bump: false`) on `Hexalith.CiCd` `main` (which will complete `Hexalith.EventStore` `v7.0.0` from marked draft `479823850` in complete mode), then authenticate EventStore with `python3 -I tools/nightly_acceptance.py --run <id> --module Hexalith.EventStore` and record the verified receipt to close Story 20.
