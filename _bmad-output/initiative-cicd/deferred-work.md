@@ -458,6 +458,8 @@ resolution: Verified pinned `jscpd 5.4.3`'s eligible-source counting contract ac
 - source_spec: `_bmad-output/implementation-artifacts/spec-fix-folders-component-fixtures.md`
   summary: Bound component-child output capture during execution to prevent disk or memory exhaustion before diagnostic truncation.
   evidence: BH3 and EC1 identify the same pre-existing capture limit gap: baseline capture_output=True accumulated without a cap; the refactor spools to disk and then reads the full output.
+  status: done 2026-12-13
+  resolution: Replaced unbounded `TemporaryFile` + `output.read()` in `component_fixture.py` (`run_child` / `run_tests`, also consumed by `verify_component.py`) with incremental `BoundedOutputCapture` (`DEFAULT_MAX_CAPTURE_BYTES = 1 MiB`, head+tail window, boundary-safe secret/JWT redaction, bounded `READER_JOIN_TIMEOUT` teardown, and `emit_child_output`) in `Hexalith.Platform` `be1fefdc0b0a62b3be46d02981d1d9b29d340001` (`fix(keycloak-binding): bound component child output capture during execution (L454)`); verified with 5 new real-process noisy-child, timeout/leaked-pipe, and `SIGTERM` regression tests (`test_component_fixture.py`: 22/22 passed with `-W error::ResourceWarning`).
 
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-self-contained-maintenance-test-fixture-plan.md`
   summary: Make test_maintenance.py independent of a developer's global Git config, such as a `url.<ssh>.insteadOf https://github.com/` rule or `core.autocrlf=true`.
