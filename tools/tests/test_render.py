@@ -378,9 +378,19 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(profile["container"], jobs["custom-workers"]["container"])
         self.assertEqual(profile["env"], jobs["custom-workers"]["env"])
         self.assertEqual(360, jobs["custom-workers"]["timeout-minutes"])
+        self.assertEqual({"contents": "read"}, jobs["custom-workers"]["permissions"])
+        self.assertEqual({"contents": "read"}, jobs["custom-aggregate"]["permissions"])
         self.assertEqual(["custom-workers"], jobs["custom-aggregate"]["needs"])
         self.assertIn("!cancelled()", jobs["custom-aggregate"]["if"])
         self.assertEqual("${{ toJSON(needs) }}", jobs["custom-aggregate"]["steps"][1]["env"]["HEXALITH_JOB_NEEDS"])
+        mutation_aggregate = self.execution_config({
+            "workers": {"runner": "ubuntu-24.04", "trigger": "nightly", "timeoutMinutes": 360,
+                        "resourceProfile": "mutation", "matrix": {"include": [{"id": "happy"}]}},
+            "aggregate": {"runner": "ubuntu-24.04", "trigger": "nightly", "needs": ["workers"],
+                          "resourceProfile": "mutation", "runAfterFailure": True}})
+        _, _, agg_jobs = renderer.execution_jobs(mutation_aggregate, {"x-resource-profiles": {"mutation": profile}})
+        self.assertEqual({"contents": "read"}, agg_jobs["custom-workers"]["permissions"])
+        self.assertEqual({"contents": "read", "actions": "read"}, agg_jobs["custom-aggregate"]["permissions"])
         with self.assertRaisesRegex(renderer.RenderError, "resource profile"):
             renderer.execution_jobs(config, {})
 

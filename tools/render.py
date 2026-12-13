@@ -553,7 +553,10 @@ def execution_jobs(config: dict, schema: dict, interfaces: dict | None = None,
             legacy[name] = options
             continue
         dependencies = options.get("needs", [])
-        job = {"runs-on": options["runner"], "permissions": {"contents": "read"},
+        permissions = {"contents": "read"}
+        if options.get("resourceProfile") == "mutation" and dependencies:
+            permissions["actions"] = "read"
+        job = {"runs-on": options["runner"], "permissions": permissions,
                "timeout-minutes": options.get("timeoutMinutes", 30)}
         if trigger == "ci":
             job["needs"] = ["ci", *(identifiers[item] for item in dependencies)]
