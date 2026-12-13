@@ -773,7 +773,8 @@ location: references/Hexalith.McpCli/tools/live-topology/ci.py:827
 source_spec: `tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
 severity: medium
 reason: The pre-existing prepare/run pair retains a private tree under runner or system scratch. The documented standalone invocation has no outer scratch cleanup. Preserve diagnostics while removing private runtime, fixtures, and caches after use or failed preparation.
-status: open
+status: done 2026-12-13
+resolution: Added path-safe `live-*` scratch cleanup (`remove_private_directory`, `cleanup_private_directory`) in `Hexalith.McpCli` `fa7e0713168030a0cbf6fb8b16b90ca4e55851c6` (`fix(live-topology): clean private scratch after prepare failure and standalone run (DW-59)`): enforces canonical `live-*` basename, no symlink traversal, `expected_parent`/inode identity verification via `dir_fd`, and refusal on `evidence`/`ROOT` overlap or `samestat` aliasing; cleans `privateDirectory` in failed `prepare()` after writing `preparation.json` and in `run()`/`run_remaining()` `finally` after `collect_live_diagnostics()` without masking primary failures, while retaining `privateDirectory` across `run_boundary()` and successful `prepare()`; verified with 5 new test methods in `tools/live-topology/test_ci.py` (206/206 passed).
 
 ### DW-60: Keep platform diagnostics available after Linux-only failures.
 
