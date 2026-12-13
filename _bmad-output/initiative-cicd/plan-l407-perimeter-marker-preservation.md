@@ -95,6 +95,7 @@ context:
 
 - **Review Pass 1 patches (2026-12-13):** Preserved non-`RESTORE_*` host environment variables in `test_restore.py` (`test_malformed_marker_fails_atomically_before_publication`) so `PATH`, `SystemRoot`/`SYSTEMROOT`/`WINDIR`, and `TMPDIR`/`TMP`/`TEMP` remain intact during `R.main()`; amended `references/Hexalith.Builds` commit to `c27368e3836cbe0591b978102439c870b0aeddb0` (parent `16662436318d20a1ab01d7ab6e078b6fa5fdf7ba`, local/unpushed). Updated `deferred-work.md` line 411 with the amended 40-char SHA and explicit local/unpushed status, and amended `Hexalith.CiCd` ledger commit to `8faf948301224fdec2b39c9c77d690f7a34a95c4` (parent `053c4e286ac538cefea79f41540a61aa507ff234`, unpushed). Re-verified: `test_perimeter.py` 53/53 OK, combined 5-suite run 152/152 OK, Builds `commitlint` 0 problems/0 warnings, and `Hexalith.CiCd` `tools/check_evidence.py` exit 0.
 
+- **Rebase & merge (2026-12-13):** Rebased `references/Hexalith.Builds` onto `origin/main` (`9d16f90ed15c5cebe84841e4bfb2aa6f182a7583`) on branch `fix/l407-perimeter-marker-preservation` (commit `8b0f587d8de9e19a8626b5872663425e4e9d5503`), re-verified 152/152 tests + `commitlint`, and merged via `Hexalith/Hexalith.Builds#273` (`b93770e5a2d31e422c45124538b60f9be0605386`). Rebased `Hexalith.CiCd` PR #27 onto `origin/main` (`e257ee108ab97a6f90cab1bc2619254261bbd8aa`) to update the recorded Builds SHA in `deferred-work.md`.
 ## Plan Change Log
 
 ## Review Triage Log
