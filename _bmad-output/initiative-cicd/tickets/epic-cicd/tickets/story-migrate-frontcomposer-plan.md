@@ -2,10 +2,14 @@
 title: '24 — Migrate FrontComposer'
 type: "chore"
 created: '2026-12-08'
-status: "in-progress"
+status: "in-review"
 baseline_commit: '768cd5828bc2d9a31c428868619547e7e22972e2'
 route: 'dispatch'
-review_loop_iteration: 0
+review: quick
+review_source: pinned
+lenses_ran:
+  - quick
+review_loop_iteration: 1
 context:
   - '{project-root}/docs/ordered-module-adoption.md'
   - '{project-root}/_bmad-output/specs/spec-cicd/gate-classification.md'
@@ -129,3 +133,15 @@ Pre-adoption dry-run (`tools/qualification/pre-adoption/frontcomposer/pre-adopti
 - **Post-adoption nightly & remaining follow-ups:**
   - Central `nightly.yml` run [49131074801](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/49131074801) dispatched FrontComposer [Release 49131301764](https://github.com/Hexalith/Hexalith.FrontComposer/actions/runs/49131301764) on `0280f469`: `release / Prepare and run nightly hook` (`151135073299`) **passed**, while `release / Release CodeQL` (`csharp`, `javascript-typescript`, `python`) failed closed on 9 pre-existing open high CodeQL alerts (`#2`, `#3` in `fc-keyboard.js`; `#4` in `eng/verify-isolated-readiness.py`; `#5`, `#9`, `#10` in `eng/dependency_graph.py`; `#6`, `#7` in `bmod_utils.py`; `#8` in `eng/check_dotnet_tools_security.py`).
   - Maintainer-only cleanup still pending: delete legacy NuGet Trusted Publishing policy `18269` on `nuget.org` and legacy org secret grants; triage/remediate CodeQL alerts `#2`..`#10` and FrontComposer `scan.yml` coverage gaps for CAP-16 `nightly_acceptance.py` pass; verify scheduled `qualification.yml` (`mutation-aggregate` cross-run control artifact permissions vs `contents: read`).
+
+## Review Triage Log
+
+| # | Lens | Location | Verdict | Route | Verified Evidence |
+| --- | --- | --- | --- | --- | --- |
+| 1 | quick | `story-migrate-frontcomposer-plan.md:85,130` | `high` | `defer` (blocks Task 7 / CAP-16 closure) | Confirmed against `epic-cicd.md:120,137`: central `nightly.yml` run `49131074801` dispatched FrontComposer Release `49131301764` on `0280f469`, where `release / Release CodeQL` failed closed on 9 pre-existing open high alerts (`#2`–`#10`). Story 24 cannot close as done until remediated. |
+| 2 | quick | `story-migrate-frontcomposer-plan.md:83,117,131`; `tools/scan-coverage-gaps.json` | `high` | `bad_plan` | Confirmed: `4d491a8f` removed `sync tools/scan-coverage-gaps.json` from Task 5 while marking it `[x]`, `tools/scan-coverage-gaps.json` has `0` FrontComposer entries despite `211` located Python gaps and `1,722` unlocated legacy entries (`1,933` total), and no hosted `scan.yml` run covers `0280f469`. `tools/nightly_acceptance.py:13-16` rejects unrecorded/unlocated errors. |
+| 3 | quick | `rendered/Hexalith.FrontComposer/.github/workflows/qualification.yml:405-406`; `tools/render.py:556` | `high` | `bad_plan` | Confirmed: `tools/render.py:556` hardcodes `permissions: {"contents": "read"}` for custom jobs, but live `Hexalith.FrontComposer/.github/actions/mutation-aggregate/action.yml:38-45` calls `actions/download-artifact@v7` across runs (`run-id`/`artifact-ids`), which requires `actions: read` and will fail HTTP 403. Hosted `qualification.yml` is also unverified (`docs/ordered-module-adoption.md:35,66-68`). |
+| 4 | quick | `story-migrate-frontcomposer-plan.md:85,131` | `high` | `intent_gap` (maintainer-only) | Confirmed against `epic-cicd.md:217`: legacy NuGet Trusted Publishing policy `18269` and legacy org secret grants remain active after adoption `7e33b1bc`. Requires maintainer credentials (`gh-cicd-agent`/`gh-module-agent` lack scope). |
+| 5 | quick | `tools/qualification/pre-adoption/frontcomposer/pre-adoption-verify.py:30-119` | `medium` | `intent_gap` | Confirmed in `e257ee10`: `PREPARATION_PATHS` was expanded by 14 paths and `Story12_4_RedPhaseDefTests.cs` renamed to `Story124RedPhaseDefTests.cs` after `d48a3c8a` was pushed, without prior human re-approval or a `Spec Change Log` entry (`docs/pre-adoption-publication.md:18-26`). Adoption is live/green and history is immutable; needs human ratification/disposition. |
+| 6 | quick | `setup/Hexalith.FrontComposer.yml:117-126`; `story-migrate-frontcomposer-plan.md:36` | `medium` | `intent_gap` | Confirmed: `<frozen-after-approval>` line 36 specifies 6 submodules (`Commons`, `EventStore`, `Memories`, `Parties`, `Platform`, `Tenants`), whereas `setup/Hexalith.FrontComposer.yml` declares 9 (adding `AI.Tools`, `CiCd`, `PolymorphicSerializations`, mirroring `8933bce0`). Needs verification against `epic-cicd.md:191` and either trimming or frozen-intent amendment. |
+| 7 | quick | `story-migrate-frontcomposer-plan.md:111-131` | `medium` | `patch` | Confirmed against `AGENTS.md` and `docs/pre-adoption-publication.md:44,57-60,66-69`: line 113 uses 8-char SHAs, and lines 114–130 omit full commit/tree/blob IDs, direct dependency gitlinks, Builds release/tool-lock proof, durable `--report` path, and artifact IDs/digests. |
