@@ -452,6 +452,8 @@ resolution: Verified pinned `jscpd 5.4.3`'s eligible-source counting contract ac
 - source_spec: `_bmad-output/implementation-artifacts/spec-fix-folders-component-fixtures.md`
   summary: Harden the existing component verifier against outer SIGTERM cancellation so private files, containers and child processes are observed and cleaned.
   evidence: BH2 verified the default SIGTERM path bypasses context cleanup; the baseline verifier already had no signal handlers around its temporary fixture and child launch.
+  status: done 2026-12-13
+  resolution: Hardened `component_fixture.py` and `verify_component.py` in `Hexalith.Platform` `3dbc02ed0ba0726f506e9a012d56e34613545848` (`fix(keycloak-binding): handle SIGTERM cleanup in component verifier (L450)`): added `TerminationRequested(BaseException)` and main-thread-safe `sigterm_scope()` plus scoped `SIGTERM` install/restore in `ComponentFixture.__enter__`/`__exit__`, unified child launch via `ComponentFixture.run_child` (`enable_subreaper`, `start_new_session=True`, `owned_processes.stop_child`), deferred re-entrant `SIGTERM` during teardown, and emitted `terminatedBySignal` in flushed cleanup JSON with exit code `143`; verified with 4 new real-process `SIGTERM` regression tests (`test_component_fixture.py`: 17/17 passed).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-fix-folders-component-fixtures.md`
   summary: Bound component-child output capture during execution to prevent disk or memory exhaustion before diagnostic truncation.
