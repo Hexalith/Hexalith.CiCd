@@ -1,0 +1,85 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  ci:
+    uses: "Hexalith/Hexalith.Builds/.github/workflows/ci.yml@v6.17.5"
+    permissions: {"actions": "write", "contents": "write"}
+    with:
+      additional-sdk-version: "10.0.404"
+      job-timeout-minutes: 120
+    secrets:
+      registry-pull-username: ${{ secrets.HEXALITH_REGISTRY_PULL_USERNAME }}
+      registry-pull-password: ${{ secrets.HEXALITH_REGISTRY_PULL_PASSWORD }}
+  "custom-browser-regressions":
+    needs:
+    - ci
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.17.5
+      with:
+        additional-sdk-version: 10.0.404
+        job-name: browser-regressions
+    - env:
+        HEXALITH_JOB_NAME: browser-regressions
+        HEXALITH_JOB_NEEDS: ${{ toJSON(needs) }}
+        HEXALITH_JOB_PARAMETERS: ${{ toJSON(matrix) }}
+        HEXALITH_QUALIFICATION_PARAMETERS: '{}'
+      uses: ./.github/actions/browser-regressions
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - engine: chromium
+          id: chromium
+        - engine: firefox
+          id: firefox
+        - engine: webkit
+          id: webkit
+    timeout-minutes: 60
+  "custom-epic9-live-acceptance":
+    needs:
+    - ci
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.17.5
+      with:
+        additional-sdk-version: 10.0.404
+        job-name: epic9-live-acceptance
+    - env:
+        HEXALITH_JOB_NAME: epic9-live-acceptance
+        HEXALITH_JOB_NEEDS: ${{ toJSON(needs) }}
+        HEXALITH_JOB_PARAMETERS: '{}'
+        HEXALITH_QUALIFICATION_PARAMETERS: '{}'
+      uses: ./.github/actions/epic9-live-acceptance
+    timeout-minutes: 60
+  "custom-test-source-router":
+    needs:
+    - ci
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.17.5
+      with:
+        additional-sdk-version: 10.0.404
+        job-name: test-source-router
+    - env:
+        HEXALITH_JOB_NAME: test-source-router
+        HEXALITH_JOB_NEEDS: ${{ toJSON(needs) }}
+        HEXALITH_JOB_PARAMETERS: '{}'
+        HEXALITH_QUALIFICATION_PARAMETERS: '{}'
+      uses: ./.github/actions/test-source-router
+    timeout-minutes: 45

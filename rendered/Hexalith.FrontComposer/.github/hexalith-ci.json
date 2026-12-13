@@ -1,0 +1,177 @@
+{
+  "additionalSdkVersion": "10.0.404",
+  "aspire": true,
+  "browsers": true,
+  "buildProjects": [],
+  "buildsTag": "v6.17.5",
+  "ciTimeoutMinutes": 120,
+  "codeql": [
+    "csharp",
+    "python",
+    "javascript-typescript"
+  ],
+  "dapr": true,
+  "docs": "warn",
+  "dotnetTools": true,
+  "hooks": [
+    "after-unit-tests",
+    "after-integration-tests",
+    "nightly"
+  ],
+  "jobs": {
+    "browser-regressions": {
+      "matrix": {
+        "include": [
+          {
+            "engine": "chromium",
+            "id": "chromium"
+          },
+          {
+            "engine": "firefox",
+            "id": "firefox"
+          },
+          {
+            "engine": "webkit",
+            "id": "webkit"
+          }
+        ]
+      },
+      "runner": "ubuntu-latest",
+      "setup": {
+        "aspire": false,
+        "browsers": true,
+        "dapr": false,
+        "dotnetTools": false,
+        "npmWorkspaces": [
+          "tests/e2e",
+          "tests/Hexalith.FrontComposer.Shell.Tests/EndToEnd"
+        ],
+        "prerequisites": {
+          "apt": true,
+          "nodeVersion": "24.10.0",
+          "npmVersion": "11.6.1"
+        }
+      },
+      "timeoutMinutes": 60
+    },
+    "epic9-live-acceptance": {
+      "runner": "ubuntu-latest",
+      "setup": {
+        "aspire": true,
+        "browsers": true,
+        "dapr": true,
+        "dotnetTools": false,
+        "npmWorkspaces": [
+          "tests/e2e"
+        ],
+        "prerequisites": {
+          "apt": true,
+          "nodeVersion": "24.10.0",
+          "npmVersion": "11.6.1"
+        }
+      },
+      "timeoutMinutes": 60
+    },
+    "lifecycle-properties": {
+      "runner": "ubuntu-latest",
+      "setup": {
+        "aspire": false,
+        "browsers": false,
+        "dapr": false,
+        "dotnetTools": false,
+        "npmWorkspaces": []
+      },
+      "timeoutMinutes": 45,
+      "trigger": "nightly"
+    },
+    "mutation-aggregate": {
+      "needs": [
+        "mutation-segments"
+      ],
+      "resourceProfile": "mutation",
+      "runAfterFailure": true,
+      "runner": "ubuntu-24.04",
+      "setup": {
+        "aspire": false,
+        "browsers": false,
+        "dapr": false,
+        "dotnetTools": true,
+        "npmWorkspaces": []
+      },
+      "timeoutMinutes": 45,
+      "trigger": "nightly"
+    },
+    "mutation-segments": {
+      "matrix": {
+        "include": [
+          {
+            "id": "happy-1",
+            "worker": "happy-1"
+          },
+          {
+            "id": "happy-2",
+            "worker": "happy-2"
+          },
+          {
+            "id": "error-handling",
+            "worker": "error-handling"
+          }
+        ]
+      },
+      "resourceProfile": "mutation",
+      "runner": "ubuntu-24.04",
+      "setup": {
+        "aspire": false,
+        "browsers": false,
+        "dapr": false,
+        "dotnetTools": true,
+        "npmWorkspaces": []
+      },
+      "timeoutMinutes": 360,
+      "trigger": "nightly"
+    },
+    "test-source-router": {
+      "runner": "ubuntu-latest",
+      "setup": {
+        "aspire": false,
+        "browsers": false,
+        "dapr": false,
+        "dotnetTools": false,
+        "npmWorkspaces": []
+      },
+      "timeoutMinutes": 45
+    }
+  },
+  "moduleManifest": null,
+  "nativeBuildReuse": false,
+  "nightlyTimeoutMinutes": 120,
+  "npmWorkspaces": [
+    "tests/e2e"
+  ],
+  "publishedBuilds": null,
+  "registry": false,
+  "releaseTimeoutMinutes": 60,
+  "schema": "hexalith.ci.v1",
+  "solution": "eng/Hexalith.FrontComposer.CI.slnx",
+  "submodules": [
+    "references/Hexalith.AI.Tools",
+    "references/Hexalith.CiCd",
+    "references/Hexalith.Commons",
+    "references/Hexalith.EventStore",
+    "references/Hexalith.Memories",
+    "references/Hexalith.Parties",
+    "references/Hexalith.Platform",
+    "references/Hexalith.PolymorphicSerializations",
+    "references/Hexalith.Tenants"
+  ],
+  "tests": {
+    "exclude": {
+      "tests/Hexalith.FrontComposer.Shell.Tests.Bench/Hexalith.FrontComposer.Shell.Tests.Bench.csproj": "nightly",
+      "tests/Hexalith.FrontComposer.SourceTools.Tests/Hexalith.FrontComposer.SourceTools.Tests.csproj": "after-unit-tests"
+    },
+    "failSkips": false,
+    "integration": [],
+    "minimumExpectedTests": {}
+  },
+  "windowsCheckout": null
+}

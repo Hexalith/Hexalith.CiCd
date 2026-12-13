@@ -1,0 +1,126 @@
+solution: eng/Hexalith.FrontComposer.CI.slnx
+additionalSdkVersion: '10.0.404'
+ciTimeoutMinutes: 120
+releaseTimeoutMinutes: 60
+nightlyTimeoutMinutes: 120
+dapr: true
+aspire: true
+browsers: true
+docs: warn
+dotnetTools: true
+npmWorkspaces:
+- tests/e2e
+registry: false
+codeql:
+- csharp
+- python
+- javascript-typescript
+tests:
+  integration: []
+  exclude:
+    tests/Hexalith.FrontComposer.Shell.Tests.Bench/Hexalith.FrontComposer.Shell.Tests.Bench.csproj: nightly
+    tests/Hexalith.FrontComposer.SourceTools.Tests/Hexalith.FrontComposer.SourceTools.Tests.csproj: after-unit-tests
+hooks:
+- after-unit-tests
+- after-integration-tests
+- nightly
+jobs:
+  browser-regressions:
+    runner: ubuntu-latest
+    timeoutMinutes: 60
+    matrix:
+      include:
+      - id: chromium
+        engine: chromium
+      - id: firefox
+        engine: firefox
+      - id: webkit
+        engine: webkit
+    setup:
+      dapr: false
+      aspire: false
+      browsers: true
+      dotnetTools: false
+      npmWorkspaces:
+      - tests/e2e
+      - tests/Hexalith.FrontComposer.Shell.Tests/EndToEnd
+      prerequisites:
+        nodeVersion: '24.10.0'
+        npmVersion: '11.6.1'
+        apt: true
+  epic9-live-acceptance:
+    runner: ubuntu-latest
+    timeoutMinutes: 60
+    setup:
+      dapr: true
+      aspire: true
+      browsers: true
+      dotnetTools: false
+      npmWorkspaces:
+      - tests/e2e
+      prerequisites:
+        nodeVersion: '24.10.0'
+        npmVersion: '11.6.1'
+        apt: true
+  test-source-router:
+    runner: ubuntu-latest
+    timeoutMinutes: 45
+    setup:
+      dapr: false
+      aspire: false
+      browsers: false
+      dotnetTools: false
+      npmWorkspaces: []
+  mutation-segments:
+    runner: ubuntu-24.04
+    trigger: nightly
+    resourceProfile: mutation
+    timeoutMinutes: 360
+    matrix:
+      include:
+      - id: happy-1
+        worker: happy-1
+      - id: happy-2
+        worker: happy-2
+      - id: error-handling
+        worker: error-handling
+    setup:
+      dapr: false
+      aspire: false
+      browsers: false
+      dotnetTools: true
+      npmWorkspaces: []
+  mutation-aggregate:
+    runner: ubuntu-24.04
+    trigger: nightly
+    resourceProfile: mutation
+    timeoutMinutes: 45
+    needs:
+    - mutation-segments
+    runAfterFailure: true
+    setup:
+      dapr: false
+      aspire: false
+      browsers: false
+      dotnetTools: true
+      npmWorkspaces: []
+  lifecycle-properties:
+    runner: ubuntu-latest
+    trigger: nightly
+    timeoutMinutes: 45
+    setup:
+      dapr: false
+      aspire: false
+      browsers: false
+      dotnetTools: false
+      npmWorkspaces: []
+submodules:
+- references/Hexalith.AI.Tools
+- references/Hexalith.CiCd
+- references/Hexalith.Commons
+- references/Hexalith.EventStore
+- references/Hexalith.Memories
+- references/Hexalith.Parties
+- references/Hexalith.Platform
+- references/Hexalith.PolymorphicSerializations
+- references/Hexalith.Tenants

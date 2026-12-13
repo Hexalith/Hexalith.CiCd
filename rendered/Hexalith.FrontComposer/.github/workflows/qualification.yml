@@ -1,0 +1,112 @@
+name: Product qualification
+on:
+  schedule:
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Nightly lanes or one explicitly authorized manual qualification
+        type: choice
+        options: ["nightly"]
+        default: "nightly"
+      parameters:
+        description: Product qualification parameters as JSON; never credentials
+        type: string
+        default: '{}'
+      authority-sha256:
+        description: Exact owner-approved private qualification authority digest
+        type: string
+        required: false
+        default: ''
+permissions: {}
+concurrency:
+  group: qualification-${{ inputs.job || 'nightly' }}
+  cancel-in-progress: false
+jobs:
+  "custom-lifecycle-properties":
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.job == 'nightly') }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.17.5
+      with:
+        additional-sdk-version: 10.0.404
+        job-name: lifecycle-properties
+    - env:
+        HEXALITH_JOB_NAME: lifecycle-properties
+        HEXALITH_JOB_NEEDS: ${{ toJSON(needs) }}
+        HEXALITH_JOB_PARAMETERS: '{}'
+        HEXALITH_QUALIFICATION_PARAMETERS: '{}'
+      uses: ./.github/actions/lifecycle-properties
+    timeout-minutes: 45
+  "custom-mutation-aggregate":
+    container:
+      image: mcr.microsoft.com/dotnet/sdk@sha256:7913685c883a29dd8ba79da96172f5c6b29ed9be706ebe95935e3ef45f19c9c1
+      options: --cpus=4 --memory=10g --memory-swap=10g
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_PROCESSOR_COUNT: '2'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+    if: ${{ github.ref == 'refs/heads/main' && !cancelled() && (github.event_name == 'schedule' || inputs.job == 'nightly') }}
+    needs:
+    - custom-mutation-segments
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.17.5
+      with:
+        additional-sdk-version: 10.0.404
+        job-name: mutation-aggregate
+        resource-profile: mutation
+    - env:
+        HEXALITH_JOB_NAME: mutation-aggregate
+        HEXALITH_JOB_NEEDS: ${{ toJSON(needs) }}
+        HEXALITH_JOB_PARAMETERS: '{}'
+        HEXALITH_QUALIFICATION_PARAMETERS: '{}'
+      uses: ./.github/actions/mutation-aggregate
+    timeout-minutes: 45
+  "custom-mutation-segments":
+    container:
+      image: mcr.microsoft.com/dotnet/sdk@sha256:7913685c883a29dd8ba79da96172f5c6b29ed9be706ebe95935e3ef45f19c9c1
+      options: --cpus=4 --memory=10g --memory-swap=10g
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_PROCESSOR_COUNT: '2'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.job == 'nightly') }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.17.5
+      with:
+        additional-sdk-version: 10.0.404
+        job-name: mutation-segments
+        resource-profile: mutation
+    - env:
+        HEXALITH_JOB_NAME: mutation-segments
+        HEXALITH_JOB_NEEDS: ${{ toJSON(needs) }}
+        HEXALITH_JOB_PARAMETERS: ${{ toJSON(matrix) }}
+        HEXALITH_QUALIFICATION_PARAMETERS: '{}'
+      uses: ./.github/actions/mutation-segments
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - id: happy-1
+          worker: happy-1
+        - id: happy-2
+          worker: happy-2
+        - id: error-handling
+          worker: error-handling
+    timeout-minutes: 360
