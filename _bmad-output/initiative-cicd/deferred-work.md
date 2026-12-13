@@ -823,7 +823,8 @@ location: references/Hexalith.McpCli/scripts/product_process.py:188
 source_spec: `tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
 severity: medium (unverified)
 reason: A second cancellation during supervisor cleanup can enter a fallback that only handles the immediate child. Settle with a controlled repeated-SIGTERM fixture that requires an owned detached descendant to be reaped and a foreign process to survive.
-status: open
+status: done 2026-12-13
+resolution: Hardened `scripts/product_process.py` in `Hexalith.McpCli` `88e0969ceae5bf6a336ea8575f9825bdcb0f4274` (`fix(ci): harden repeated SIGTERM subprocess tree cleanup (DW-64)`): added post-`Popen` POSIX `_CancellationGuard` (`pthread_sigmask` + `sigpending` + main-thread handler wrapper) shielding `finally` cleanup, subreaper restoration, and receipt writing from repeated `SIGTERM`/`SIGINT` while escalating `LinuxTree`/`PosixGroup` grace waits to `SIGKILL`+reap, added `LinuxTree.force_kill_owned` with `/proc` identity / `waitid(WNOWAIT)` direct-child verification and baseline exclusion in `_fallback_cleanup`, and added a `close(child, 0)` escalation path on interrupted `close()`; verified with real-process repeated-`SIGTERM` and interrupted-`close`/fallback tests in `scripts/tests/test_product_process.py` (pre-fix leak reproduced on baseline `HEAD`; 29/29 passed in `test_product_process.py`, 38/38 in `test_product_ci.py`).
 
 ### DW-65: Enforce approval for future stable McpCli releases.
 
