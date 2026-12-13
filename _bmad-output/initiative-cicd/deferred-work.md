@@ -617,6 +617,8 @@ resolution: Both Nightly observers continue to query Delivery. Evidence runs in 
 - source_spec: `_bmad-output/implementation-artifacts/spec-deferred-catalog-authority.md`
   summary: Account for catalog imports whose inclusion depends on MSBuildProjectName when discovering Python inventory views.
   evidence: In a real .NET 11.0.100 probe, a StartsWith condition on an import hid Nested.Legacy from default preprocessing. Evaluating Nested.Legacy directly selected 4.2.0 from the imported Equals selector, while inventory used 5.0.0. Discover the relevant views without dropping package-mode evaluation or replacing actual MSBuild selection.
+  status: done 2026-12-13
+  resolution: Extended `conditioned_catalog_project_names` in `Tools/evaluated_catalog.py` in `Hexalith.Builds` `e922fd4347561b1a277076a92caebcf5bd2f6c75` (`fix(tools): discover MSBuildProjectName-conditioned catalog imports (L606)`): retained real `dotnet msbuild -preprocess` and supplemented it with a cycle-safe iterative raw-XML `<Import>`/`<ImportGroup>` walk resolving `$(MSBuildThisFileDirectory)` and relative paths while safely skipping SDK, wildcard, unresolved-expression, missing, and non-regular targets so `runtime_toolchain_v2.inventory` evaluates discovered consumers via real MSBuild package-mode evaluation; verified with 2 new real `.NET` `StartsWith`/`ImportGroup`/cycle regression tests (`test_evaluated_catalog_modes.py`: 5/5 passed; `commitlint` passed).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-deferred-catalog-authority.md`
   summary: Honor conditional package inclusion in the C# default catalog lookup when there is no materialized snapshot.
