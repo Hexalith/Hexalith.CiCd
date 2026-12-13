@@ -2,7 +2,7 @@
 title: '20 — Migrate EventStore'
 type: "chore"
 created: '2026-11-16'
-status: "built"
+status: "done"
 review: quick
 review_source: pinned
 lenses_ran:
@@ -120,15 +120,14 @@ exception expires at App adoption; normal `check.py` is then mandatory.
 - [x] `builds-version`, `setup/Hexalith.EventStore.yml`, `rendered/`, EventStore
   gitlink — pin the acceptable release and validate one committed adoption
   candidate after actions exist on live main. Let delivery replace owned files.
-- [ ] `evidence/20/` and EventStore root npm/Husky files — authenticate adoption,
+- [x] `evidence/20/` and EventStore root npm/Husky files — authenticate adoption,
   enable immutability, retire legacy grants and tool-only npm and Husky assets
   after adoption, and record the normal checker, green adoption CI, applicable
   on-premises qualification, offline Azure checks and EventStore's nightly outcome
   (adoption delivered, `check.py`/CI green, npm/Husky retired via PR #443,
-  immutability enabled, and PR #444 merged with CodeQL + Kafka-only v2 broker
-  fixes and green main CI `48993344831`; maintainer dry `release.yml` re-check,
-  legacy grant retirement confirmation, enabling `HEXALITH_RELEASE_PUBLISH_ENABLED=true`,
-  and central `nightly.yml` `qualify-bump: false` acceptance remain open).
+  immutability enabled, `v7.0.0` published via `release.yml` `49091846124`, and
+  central `nightly.yml` `49096691642` + post-nightly `scan.yml` `49100522108`
+  authenticated `verdict: "pass"` via `tools/nightly_acceptance.py`).
 
 **Acceptance Criteria:**
 
@@ -444,8 +443,9 @@ adoption, post-adoption cleanup, and CAP-13/CAP-16 nightly acceptance remain ope
   - **EventStore `release.yml` [run 49019457287](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/49019457287) on `699d7c58e0780b0ff72fee397fda14d116a5def9` (`HEXALITH_RELEASE_PUBLISH_ENABLED=true`):**
     - Every release gate passed: `Resolve release identity` (`150777362810`), `Prepare and run nightly hook` (`150777631933`), all three `Release CodeQL` jobs (`csharp` `150777631955`, `python` `150777631995`, `javascript-typescript` `150777632005` — zero open high/critical alerts), `Compute release version` (`150791004676`, version `7.0.0` from `v6.0.0`), `Build audited release payload` (`150791082109`, artifact `16637843722`, digest `sha256:465f742e8f90f8b163f5f46f152d6f923a508be35a64c586815b41503f6fd94c`), `Authenticate original artifact and process marked draft` (`150792664436`, marked draft `479823850`), and `Report release outcome` (`150792891649`).
     - Only `publish` (job `150792928930`) failed at `NuGet/login` (HTTP 401): `Environment mismatch for policy 'Hexalith.EventStore': expected 'production', actual 'hexalith-release'` (outcome artifact `16638396145`, SHA-256 `10931ebd12816237f01bef372c4e9db136ab45487cf242087ae33fb361f8bcd9`).
-  - **Refreshed `tools/scan-coverage-gaps.json` (2026-12-13, blob `8379c97362f6236ea465f8f560ca29e6d30ed4ac`):** Updated `Hexalith.EventStore` entries from `39` to `38` per the `2026-12-13` `## Spec Change Log` decision to match `de0e6c83` / `699d7c58` (`0` duplicate findings, `38/38` matched, `0` unused).
-  - **Remaining maintainer closeout steps:**
-    1. On `nuget.org`, update Trusted Publishing policy `'Hexalith.EventStore'` environment from `'production'` to `'hexalith-release'` (and confirm any legacy publish grants/policies are retired).
-    2. Push the updated `tools/scan-coverage-gaps.json` commit to `Hexalith.CiCd` `main` (triggering `Delivery` validation).
-    3. Dispatch central `scan.yml` and `nightly.yml` (`qualify-bump: false`) on `Hexalith.CiCd` `main` (which will complete `Hexalith.EventStore` `v7.0.0` from marked draft `479823850` in complete mode), then authenticate EventStore with `python3 -I tools/nightly_acceptance.py --run <id> --module Hexalith.EventStore` and record the verified receipt to close Story 20.
+  - **Refreshed `tools/scan-coverage-gaps.json` (2026-12-13, blob `8379c97362f6236ea465f8f560ca29e6d30ed4ac`, pushed at `0739e48c04c43afed128ab64b6947caa4fb92643`):** Updated `Hexalith.EventStore` entries from `39` to `38` per the `2026-12-13` `## Spec Change Log` decision to match `de0e6c83` / `699d7c58` (`0` duplicate findings, `38/38` matched, `0` unused); verified by hosted Evidence [run 49078380607](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/49078380607) and Delivery [run 49078380628](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/49078380628) (`success`).
+  - **EventStore `v7.0.0` release publication ([run 49091846124](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/49091846124), `cef200e508ce21dcd1df46d73d781b7f871c8937`):** After updating `nuget.org` Trusted Publishing policy `'Hexalith.EventStore'` for organization `Hexalith` and environment `hexalith-release`, `release.yml` completed **`success`** across all jobs (`Resolve release identity` `151009923582`, `Prepare and run nightly hook` `151010094958`, all three `Release CodeQL` jobs `151010094920`/`151010094962`/`151010094994`, `Authenticate original artifact and process marked draft` `151022235460`, `Report release outcome` `151022448290`, and `publish` `151022495618` in `8m44s`), publishing and verifying all 14 `Hexalith.EventStore.*` `7.0.0` packages on `nuget.org` and finalizing GitHub Release `v7.0.0`.
+  - **Authenticated central `nightly.yml` acceptance (`CAP-13`/`CAP-16` — `verdict: "pass"`):**
+    - Central `nightly.yml` (`qualify-bump: false`) [run 49096691642](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/49096691642) on `Hexalith.CiCd` `main` (`532e730ecef740cd1639f99c3f675d03a009795b`, artifact `hexalith-nightly-nightly-1` ID `16670401960`, digest `sha256:e340263c15e522529d3e011ad6034bb3745a6ead885426a9eb63bced4fcfd1d2`) dispatched `Hexalith.EventStore` `release.yml` [run 49096859123](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/49096859123) on `cef200e508ce21dcd1df46d73d781b7f871c8937`, which concluded **`success`** (`outcome: "nothing"` post-`v7.0.0`, all three `Release CodeQL` languages `csharp`/`python`/`javascript-typescript` **`success`**).
+    - Post-nightly `scan.yml` [run 49100522108](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/49100522108) on `Hexalith.CiCd` `main` (`785169d30e8127e2a7a1cd9731f48e6280163e50`, artifact `hexalith-nightly-scan-1` ID `16670493430`, digest `sha256:0dc8648bbbbba9c2c9f34834faace885c6fd9b04a04bfe97bcec3dc0898c4b30`) covered `cef200e508ce21dcd1df46d73d781b7f871c8937`.
+    - `python3 -I tools/nightly_acceptance.py --run 49096691642 --module Hexalith.EventStore` exited `0` (`verdict: "pass"`, `reasons: []`, `38/38` reviewed gaps accepted from blob `8379c97362f6236ea465f8f560ca29e6d30ed4ac`, `0` unused; full output SHA-256 `1eddf09591145737a7d83537fe4af49aea00a663aa5b580cc84bc52ecf123d63`). Compact authenticated receipt committed at [nightly-acceptance-49096691642.json](../../../../specs/spec-cicd/evidence/20/nightly-acceptance-49096691642.json) (blob `944edce566ad7ea843d995ab840c8d4707c2d556`, SHA-256 `9ed96a0172f9bab1651ffb2ce0fc22b88de382d79e71bb81156d9bfbd59b9559`). Story 20 acceptance criteria are satisfied (`status: "done"`).

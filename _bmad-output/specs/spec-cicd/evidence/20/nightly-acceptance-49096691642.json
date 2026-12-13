@@ -1,0 +1,34 @@
+{
+  "artifacts": [
+    {
+      "digest": "sha256:e340263c15e522529d3e011ad6034bb3745a6ead885426a9eb63bced4fcfd1d2",
+      "id": 16670401960,
+      "name": "hexalith-nightly-nightly-1"
+    },
+    {
+      "digest": "sha256:0dc8648bbbbba9c2c9f34834faace885c6fd9b04a04bfe97bcec3dc0898c4b30",
+      "id": 16670493430,
+      "name": "hexalith-nightly-scan-1"
+    }
+  ],
+  "checkpoint": null,
+  "modules": {
+    "Hexalith.EventStore": {
+      "reasons": [],
+      "reviewedGaps": {
+        "accepted": 38,
+        "blob": "8379c97362f6236ea465f8f560ca29e6d30ed4ac",
+        "revision": "785169d30e8127e2a7a1cd9731f48e6280163e50",
+        "unused": 0
+      },
+      "verdict": "pass"
+    }
+  },
+  "run": {
+    "attempt": 1,
+    "event": "workflow_dispatch",
+    "head": "532e730ecef740cd1639f99c3f675d03a009795b",
+    "id": 49096691642
+  },
+  "schema": "hexalith.nightly-acceptance-receipt.v1"
+}
