@@ -154,6 +154,7 @@
   "schema": "hexalith.ci.v1",
   "solution": "eng/Hexalith.FrontComposer.CI.slnx",
   "submodules": [
+    "references/Hexalith.AI.Tools",
     "references/Hexalith.Commons",
     "references/Hexalith.EventStore",
     "references/Hexalith.Memories",

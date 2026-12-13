@@ -115,6 +115,7 @@ jobs:
       dotnetTools: false
       npmWorkspaces: []
 submodules:
+- references/Hexalith.AI.Tools
 - references/Hexalith.Commons
 - references/Hexalith.EventStore
 - references/Hexalith.Memories
