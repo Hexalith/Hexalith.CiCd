@@ -215,7 +215,10 @@ jobs:
 ```
 
 Every selected private lane, including dependencies of a selected aggregate,
-waits for a fresh shared `qualification-ci` run at the dispatch SHA. Its exact
+waits for a fresh shared `qualification-ci` run at the dispatch SHA, and its
+workflow condition requires a non-empty dispatch `authority-sha256` before
+`qualification-ci` starts (non-private platform-authority manual and nightly
+lanes remain eligible with empty `authority-sha256`). Its exact
 successful `source-sha` and the explicit dispatch `authority-sha256` go to Builds'
 `prepare` in `environment: preserve` mode. Builds validates the request before
 checkout, builds once and retains the owner's Dapr/runtime fixture. Private

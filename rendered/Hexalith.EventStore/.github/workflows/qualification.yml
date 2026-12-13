@@ -23,7 +23,7 @@ concurrency:
 jobs:
   "custom-payload-azure":
     environment: payload-protection-azure-conformance
-    if: ${{ github.ref == 'refs/heads/main' && needs.qualification-ci.result == 'success' && (github.event_name == 'workflow_dispatch' && contains(fromJSON('["payload-azure"]'), inputs.job)) }}
+    if: ${{ github.ref == 'refs/heads/main' && needs.qualification-ci.result == 'success' && (github.event_name == 'workflow_dispatch' && inputs.authority-sha256 != '' && contains(fromJSON('["payload-azure"]'), inputs.job)) }}
     needs:
     - qualification-ci
     permissions:
@@ -53,7 +53,7 @@ jobs:
       uses: ./.github/actions/payload-azure
     timeout-minutes: 45
   "qualification-ci":
-    if: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && contains(fromJSON('["payload-azure"]'), inputs.job))) }}
+    if: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.authority-sha256 != '' && contains(fromJSON('["payload-azure"]'), inputs.job))) }}
     permissions:
       actions: write
       contents: write

@@ -493,6 +493,20 @@ def published_builds_bind_steps(checkout: str) -> list[dict]:
              "run": PUBLISHED_BUILDS_BIND}]
 
 
+def manual_dispatch_condition(targets: list[str], private_targets: set[str]) -> str:
+    """Gate private manual targets on a non-empty authority digest."""
+    private_selected = [target for target in targets if target in private_targets]
+    open_selected = [target for target in targets if target not in private_targets]
+    clauses = []
+    if private_selected:
+        clauses.append("(github.event_name == 'workflow_dispatch' && inputs.authority-sha256 != '' && contains(fromJSON('"
+                       + json.dumps(private_selected) + "'), inputs.job))")
+    if open_selected:
+        clauses.append("(github.event_name == 'workflow_dispatch' && contains(fromJSON('"
+                       + json.dumps(open_selected) + "'), inputs.job))")
+    return clauses[0] if len(clauses) == 1 else "(" + " || ".join(clauses) + ")"
+
+
 def execution_jobs(config: dict, schema: dict, interfaces: dict | None = None,
                    published_builds_checkout: str | None = None) -> tuple[dict, dict, dict]:
     """Render fresh product jobs; private fixtures require green-source authority."""
@@ -510,6 +524,9 @@ def execution_jobs(config: dict, schema: dict, interfaces: dict | None = None,
                 seen.add(current)
                 pending.extend(configured[current].get("needs", []))
         closures[target] = seen
+    private_targets = {target for target, closure in closures.items()
+                       if any(isinstance(configured[item]["runner"], dict)
+                              and configured[item].get("trigger", "ci") == "manual" for item in closure)}
     platform_fields = []
     if interfaces is not None:
         platform_fields = [key for key in ("module-manifest", "windows-checkout", "source-revision", "module-authority")
@@ -525,7 +542,7 @@ def execution_jobs(config: dict, schema: dict, interfaces: dict | None = None,
             if config["tests"].get("additional") and ("additional-test-projects" not in interfaces["ci_outputs"]
                                                        or "additional-test-projects" not in interfaces["prepare_inputs"]):
                 raise RenderError("selected Builds contract lacks additional-test-projects platform preparation")
-    green_manual, green_nightly = set(), False
+    private_manual, platform_manual, green_nightly = set(), set(), False
     for name, options in sorted(configured.items()):
         private = isinstance(options["runner"], dict)
         platform = options["runner"] in ("windows-latest", "macos-latest")
@@ -550,9 +567,11 @@ def execution_jobs(config: dict, schema: dict, interfaces: dict | None = None,
                 green_nightly = green_nightly or authority
             else:
                 selected = sorted(target for target, closure in closures.items() if name in closure)
-                condition = "(github.event_name == 'workflow_dispatch' && contains(fromJSON('" + json.dumps(selected) + "'), inputs.job))"
-                if authority:
-                    green_manual.update(selected)
+                condition = manual_dispatch_condition(selected, private_targets)
+                if private:
+                    private_manual.update(selected)
+                elif authority:
+                    platform_manual.update(selected)
             if options.get("runAfterFailure"):
                 condition = "!cancelled() && " + condition
             if authority:
@@ -623,13 +642,16 @@ def execution_jobs(config: dict, schema: dict, interfaces: dict | None = None,
             bind = published_builds_bind_steps(published_builds_checkout)
         job["steps"] = [*bind, prepare, action]
         (ci if trigger == "ci" else qualification)[identifiers[name]] = job
-    if green_manual or green_nightly:
+    platform_manual -= private_manual
+    if private_manual or platform_manual or green_nightly:
         if interfaces is not None and "source-sha" not in interfaces["ci_outputs"]:
             raise RenderError("private qualification requires the selected Builds CI source-sha output")
         green = shared_ci_call(config, interfaces)
         conditions = []
-        if green_manual:
-            conditions.append("(github.event_name == 'workflow_dispatch' && contains(fromJSON('" + json.dumps(sorted(green_manual)) + "'), inputs.job))")
+        if private_manual:
+            conditions.append(manual_dispatch_condition(sorted(private_manual), private_manual))
+        if platform_manual:
+            conditions.append(manual_dispatch_condition(sorted(platform_manual), set()))
         if green_nightly:
             conditions.append("(github.event_name == 'schedule' || inputs.job == 'nightly')")
         green["if"] = "${{ github.ref == 'refs/heads/main' && (" + " || ".join(conditions) + ") }}"

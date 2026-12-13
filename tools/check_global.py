@@ -213,6 +213,9 @@ def check_interfaces(project: Path, repository: str, contract) -> None:
         jobs = document["jobs"]
         if filename == "qualification.yml":
             expected_jobs = renderer.execution_jobs(config, contract.schemas["ci"])[2]
+            if ("qualification-ci" in expected_jobs
+                    and jobs.get("qualification-ci", {}).get("if") != expected_jobs["qualification-ci"]["if"]):
+                raise CheckError(f"{source}/qualification-ci: qualification gate condition differs from configuration")
             for action, options in config["jobs"].items():
                 if not isinstance(options["runner"], dict):
                     continue

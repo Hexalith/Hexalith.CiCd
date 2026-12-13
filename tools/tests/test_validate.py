@@ -172,11 +172,21 @@ class ValidateTests(unittest.TestCase):
                     accepted = path.read_text()
                     for before, after in (("environment: preserve", "environment: setup"),
                                           ("secrets.AUTHORITY_JSON", "secrets.WRONG_JSON"),
-                                          ("github.event_name == 'workflow_dispatch'", "github.event_name != 'workflow_dispatch'")):
+                                          ("github.event_name == 'workflow_dispatch'", "github.event_name != 'workflow_dispatch'"),
+                                          ("inputs.authority-sha256 != '' && ", "")):
                         with self.subTest(corruption=before):
                             path.write_text(accepted.replace(before, after))
                             with self.assertRaises(global_check.CheckError):
                                 global_check.check_interfaces(fixture.root, "Hexalith.Fixture", contract)
+                    # Corrupting only qualification-ci's if: (leaving custom-azure intact) must also fail.
+                    marker = "  \"qualification-ci\":\n"
+                    prefix, separator, suffix = accepted.partition(marker)
+                    self.assertTrue(separator)
+                    tampered = prefix + separator + suffix.replace("inputs.authority-sha256 != '' && ", "", 1)
+                    self.assertNotEqual(accepted, tampered)
+                    path.write_text(tampered)
+                    with self.assertRaisesRegex(global_check.CheckError, "qualification-ci"):
+                        global_check.check_interfaces(fixture.root, "Hexalith.Fixture", contract)
                     path.write_text(accepted)
 
     def verdict(self, fixture, *, global_ok=True):

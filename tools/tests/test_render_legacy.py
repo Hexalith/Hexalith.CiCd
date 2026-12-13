@@ -293,11 +293,13 @@ class RenderTests(unittest.TestCase):
             self.assertEqual("", dispatch["authority-sha256"]["default"])
             green = workflow["jobs"]["qualification-ci"]
             self.assertEqual(expected_arguments, green["with"])
+            self.assertIn("inputs.authority-sha256 != ''", green["if"])
             job = workflow["jobs"]["custom-azure"]
             self.assertEqual(["qualification-ci"], job["needs"])
             self.assertIn("github.ref == 'refs/heads/main'", job["if"])
             self.assertIn("needs.qualification-ci.result == 'success'", job["if"])
             self.assertIn("github.event_name == 'workflow_dispatch'", job["if"])
+            self.assertIn("inputs.authority-sha256 != ''", job["if"])
             self.assertIn("contains(fromJSON(", job["if"])
             self.assertIn('"azure"', job["if"])
             self.assertIn("inputs.job", job["if"])
@@ -330,7 +332,18 @@ class RenderTests(unittest.TestCase):
             self.assertEqual(["nightly", "azure"], dispatch["job"]["options"])
             self.assertEqual("nightly", dispatch["job"]["default"])
             self.assertEqual("qualification-${{ inputs.job || 'nightly' }}", workflow["concurrency"]["group"])
+            self.assertIn("inputs.authority-sha256 != ''", workflow["jobs"]["qualification-ci"]["if"])
             fixture.cli("--check")
+            # Non-private platform-authority manual and nightly jobs keep qualification-ci unguarded by authority-sha256.
+            platform_config = self.execution_config({
+                "win-manual": {"runner": "windows-latest", "trigger": "manual"},
+                "win-nightly": {"runner": "windows-latest", "trigger": "nightly"},
+            })
+            platform_config["moduleManifest"] = "module.json"
+            _, _, platform_jobs = renderer.execution_jobs(platform_config, {})
+            self.assertNotIn("authority-sha256", platform_jobs["qualification-ci"]["if"])
+            self.assertIn('"win-manual"', platform_jobs["qualification-ci"]["if"])
+            self.assertIn("inputs.job == 'nightly'", platform_jobs["qualification-ci"]["if"])
 
     def test_old_release_rejects_manual_shape_without_replacing_accepted_render(self):
         with workspace() as fixture:

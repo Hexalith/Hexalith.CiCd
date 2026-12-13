@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -397,6 +398,8 @@ class RenderTests(unittest.TestCase):
         self.assertEqual("azure-conformance", job["environment"])
         self.assertIn("github.ref == 'refs/heads/main'", job["if"])
         self.assertIn("github.event_name == 'workflow_dispatch'", job["if"])
+        self.assertIn("inputs.authority-sha256 != ''", jobs["qualification-ci"]["if"])
+        self.assertIn("inputs.authority-sha256 != ''", job["if"])
         self.assertNotIn("env", job)
         self.assertNotIn("env", job["steps"][0])
         self.assertEqual({"environment": "preserve", "authority-sha256": "${{ inputs.authority-sha256 }}",
@@ -418,14 +421,179 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("env", job["steps"][0])
         self.assertIn('"azure"', jobs["qualification-ci"]["if"])
 
+    def eval_qualification_if(self, expression: str, *, ref: str = "refs/heads/main",
+                              event_name: str = "workflow_dispatch", job: str = "",
+                              authority_sha256: str = "", ci_result: str = "success",
+                              cancelled: bool = False) -> bool:
+        """Evaluate the closed subset of GitHub Actions expressions used by qualification jobs."""
+        text = expression.strip()
+        self.assertTrue(text.startswith("${{") and text.endswith("}}"), f"unexpected expression: {expression}")
+        body = text[3:-2].strip()
+        token_pattern = r"&&|\|\||==|!=|!|\(|\)|,|'[^']*'|contains|fromJSON|cancelled|[A-Za-z0-9_.-]+"
+        tokens = re.findall(token_pattern, body)
+        self.assertEqual(body, "".join(re.findall(r"\s+|" + token_pattern, body)),
+                         f"unparsed expression tokens: {expression}")
+        position = 0
+        values = {
+            "github.ref": ref,
+            "github.event_name": event_name,
+            "inputs.job": job,
+            "inputs.authority-sha256": authority_sha256,
+            "needs.qualification-ci.result": ci_result,
+        }
+
+        def parse_or():
+            nonlocal position
+            left = parse_and()
+            while position < len(tokens) and tokens[position] == "||":
+                position += 1
+                right = parse_and()
+                left = bool(left or right)
+            return left
+
+        def parse_and():
+            nonlocal position
+            left = parse_not()
+            while position < len(tokens) and tokens[position] == "&&":
+                position += 1
+                right = parse_not()
+                left = bool(left and right)
+            return left
+
+        def parse_not():
+            nonlocal position
+            if tokens[position] == "!":
+                position += 1
+                return not parse_not()
+            return parse_comparison()
+
+        def parse_comparison():
+            nonlocal position
+            left = parse_primary()
+            if position < len(tokens) and tokens[position] in ("==", "!="):
+                op = tokens[position]
+                position += 1
+                right = parse_primary()
+                return (left == right) if op == "==" else (left != right)
+            return left
+
+        def parse_primary():
+            nonlocal position
+            token = tokens[position]
+            if token == "(":
+                position += 1
+                value = parse_or()
+                self.assertEqual(")", tokens[position])
+                position += 1
+                return value
+            if token == "cancelled":
+                self.assertEqual(["cancelled", "(", ")"], tokens[position:position + 3])
+                position += 3
+                return cancelled
+            if token == "contains":
+                self.assertEqual("(", tokens[position + 1])
+                position += 2
+                haystack = parse_primary()
+                self.assertEqual(",", tokens[position])
+                position += 1
+                needle = parse_primary()
+                self.assertEqual(")", tokens[position])
+                position += 1
+                return needle in haystack
+            if token == "fromJSON":
+                self.assertEqual("(", tokens[position + 1])
+                position += 2
+                raw = parse_primary()
+                self.assertEqual(")", tokens[position])
+                position += 1
+                return json.loads(raw)
+            if token.startswith("'") and token.endswith("'"):
+                position += 1
+                return token[1:-1]
+            self.assertIn(token, values, f"unexpected identifier {token!r} in {expression}")
+            position += 1
+            return values[token]
+
+        result = bool(parse_or())
+        self.assertEqual(len(tokens), position, f"trailing tokens in {expression}")
+        return result
+
     def test_private_manual_aggregate_closure_runs_green_ci_before_private_workers(self):
         config = self.execution_config({"private": {"runner": {"group": "private", "labels": ["self-hosted", "linux", "x64"]},
             "trigger": "manual", "environment": "approval"}, "aggregate": {"runner": "ubuntu-latest", "trigger": "manual",
             "needs": ["private"], "runAfterFailure": True}})
         _, _, jobs = renderer.execution_jobs(config, {})
         self.assertIn('"aggregate"', jobs["qualification-ci"]["if"])
+        self.assertIn("inputs.authority-sha256 != ''", jobs["qualification-ci"]["if"])
         self.assertIn('"aggregate"', jobs["custom-private"]["if"])
+        self.assertIn("inputs.authority-sha256 != ''", jobs["custom-aggregate"]["if"])
         self.assertEqual(["custom-private"], jobs["custom-aggregate"]["needs"])
+        # Empty authority-sha256 skips qualification-ci, custom-private, and even runAfterFailure custom-aggregate.
+        for target in ("private", "aggregate"):
+            self.assertFalse(self.eval_qualification_if(jobs["qualification-ci"]["if"], job=target, authority_sha256=""))
+            self.assertFalse(self.eval_qualification_if(jobs["custom-private"]["if"], job=target, authority_sha256="", ci_result="skipped"))
+            self.assertFalse(self.eval_qualification_if(jobs["custom-aggregate"]["if"], job=target, authority_sha256="", ci_result="skipped"))
+        # Non-empty authority-sha256 allows the closure to run, including custom-aggregate after worker failure.
+        digest = "a" * 64
+        self.assertTrue(self.eval_qualification_if(jobs["qualification-ci"]["if"], job="aggregate", authority_sha256=digest))
+        self.assertTrue(self.eval_qualification_if(jobs["custom-private"]["if"], job="aggregate", authority_sha256=digest, ci_result="success"))
+        self.assertTrue(self.eval_qualification_if(jobs["custom-aggregate"]["if"], job="aggregate", authority_sha256=digest))
+        self.assertFalse(self.eval_qualification_if(jobs["custom-aggregate"]["if"], job="aggregate", authority_sha256=digest, cancelled=True))
+
+    def test_qualification_ci_authority_digest_guard_splits_private_from_platform_and_nightly(self):
+        private_runner = {"group": "private", "labels": ["self-hosted", "linux", "x64"]}
+        config = self.execution_config({
+            "helper": {"runner": "ubuntu-latest", "trigger": "manual"},
+            "azure": {"runner": private_runner, "trigger": "manual", "environment": "approval", "needs": ["helper"]},
+            "win-manual": {"runner": "windows-latest", "trigger": "manual"},
+            "mixed-aggregate": {"runner": "ubuntu-latest", "trigger": "manual",
+                                "needs": ["azure", "win-manual"], "runAfterFailure": True},
+            "win-nightly": {"runner": "windows-latest", "trigger": "nightly"},
+        })
+        config["moduleManifest"] = "module.json"
+        _, _, jobs = renderer.execution_jobs(config, {})
+        green_if = jobs["qualification-ci"]["if"]
+        # Private manual targets (and mixed aggregates containing a private job) require non-empty authority-sha256.
+        for target in ("azure", "mixed-aggregate"):
+            self.assertFalse(self.eval_qualification_if(green_if, job=target, authority_sha256=""))
+            self.assertTrue(self.eval_qualification_if(green_if, job=target, authority_sha256="f" * 64))
+            self.assertFalse(self.eval_qualification_if(jobs["custom-azure"]["if"], job=target, authority_sha256="", ci_result="skipped"))
+            self.assertFalse(self.eval_qualification_if(jobs["custom-helper"]["if"], job=target, authority_sha256=""))
+            self.assertFalse(self.eval_qualification_if(jobs["windows-win-manual"]["if"], job=target, authority_sha256="", ci_result="skipped"))
+            self.assertFalse(self.eval_qualification_if(jobs["custom-mixed-aggregate"]["if"], job=target, authority_sha256=""))
+        # Non-private manual helper runs without authority-sha256 and without qualification-ci.
+        self.assertFalse(self.eval_qualification_if(green_if, job="helper", authority_sha256=""))
+        self.assertTrue(self.eval_qualification_if(jobs["custom-helper"]["if"], job="helper", authority_sha256=""))
+        # Non-private platform-authority manual target remains eligible with empty authority-sha256.
+        self.assertTrue(self.eval_qualification_if(green_if, job="win-manual", authority_sha256=""))
+        self.assertTrue(self.eval_qualification_if(jobs["windows-win-manual"]["if"], job="win-manual", authority_sha256="", ci_result="success"))
+        self.assertFalse(self.eval_qualification_if(jobs["custom-azure"]["if"], job="win-manual", authority_sha256="", ci_result="success"))
+        self.assertFalse(self.eval_qualification_if(jobs["custom-mixed-aggregate"]["if"], job="win-manual", authority_sha256=""))
+        # Non-private platform-authority nightly target remains eligible on schedule and nightly dispatch with empty authority-sha256.
+        self.assertTrue(self.eval_qualification_if(green_if, event_name="schedule", job="", authority_sha256=""))
+        self.assertTrue(self.eval_qualification_if(green_if, event_name="workflow_dispatch", job="nightly", authority_sha256=""))
+        self.assertTrue(self.eval_qualification_if(jobs["windows-win-nightly"]["if"], event_name="schedule", job="", authority_sha256="", ci_result="success"))
+        self.assertTrue(self.eval_qualification_if(jobs["windows-win-nightly"]["if"], event_name="workflow_dispatch", job="nightly", authority_sha256="", ci_result="success"))
+        # Mixed aggregate runs all jobs when non-empty authority-sha256 is supplied.
+        digest = "b" * 64
+        self.assertTrue(self.eval_qualification_if(jobs["custom-helper"]["if"], job="mixed-aggregate", authority_sha256=digest))
+        self.assertTrue(self.eval_qualification_if(jobs["custom-azure"]["if"], job="mixed-aggregate", authority_sha256=digest, ci_result="success"))
+        self.assertTrue(self.eval_qualification_if(jobs["windows-win-manual"]["if"], job="mixed-aggregate", authority_sha256=digest, ci_result="success"))
+        self.assertTrue(self.eval_qualification_if(jobs["custom-mixed-aggregate"]["if"], job="mixed-aggregate", authority_sha256=digest))
+        # Non-main refs never satisfy qualification-ci.
+        self.assertFalse(self.eval_qualification_if(green_if, ref="refs/heads/feature", job="win-manual", authority_sha256=digest))
+
+        # Pure non-private platform-authority config (windowsCheckout + manual + nightly) never mentions authority-sha256.
+        platform_only = self.execution_config({
+            "win-manual": {"runner": "windows-latest", "trigger": "manual"},
+            "win-nightly": {"runner": "windows-latest", "trigger": "nightly"},
+        })
+        platform_only["windowsCheckout"] = {"exclude": []}
+        _, _, platform_jobs = renderer.execution_jobs(platform_only, {})
+        self.assertNotIn("authority-sha256", platform_jobs["qualification-ci"]["if"])
+        self.assertTrue(self.eval_qualification_if(platform_jobs["qualification-ci"]["if"], job="win-manual", authority_sha256=""))
+        self.assertTrue(self.eval_qualification_if(platform_jobs["qualification-ci"]["if"], event_name="schedule", job="", authority_sha256=""))
+        self.assertTrue(self.eval_qualification_if(platform_jobs["qualification-ci"]["if"], event_name="workflow_dispatch", job="nightly", authority_sha256=""))
 
     def test_platform_authority_and_additional_sdk_use_only_the_selected_complete_interface(self):
         names = ("solution", "submodules", "global-json", "module-manifest", "windows-checkout", "source-revision", "module-authority")
@@ -550,11 +718,15 @@ class RenderTests(unittest.TestCase):
             self.assertEqual("", dispatch["authority-sha256"]["default"])
             green = workflow["jobs"]["qualification-ci"]
             self.assertEqual(expected_arguments, green["with"])
+            self.assertIn("inputs.authority-sha256 != ''", green["if"])
+            self.assertFalse(self.eval_qualification_if(green["if"], job="azure", authority_sha256=""))
+            self.assertTrue(self.eval_qualification_if(green["if"], job="azure", authority_sha256="a" * 64))
             job = workflow["jobs"]["custom-azure"]
             self.assertEqual(["qualification-ci"], job["needs"])
             self.assertIn("github.ref == 'refs/heads/main'", job["if"])
             self.assertIn("needs.qualification-ci.result == 'success'", job["if"])
             self.assertIn("github.event_name == 'workflow_dispatch'", job["if"])
+            self.assertIn("inputs.authority-sha256 != ''", job["if"])
             self.assertIn("contains(fromJSON(", job["if"])
             self.assertIn('"azure"', job["if"])
             self.assertIn("inputs.job", job["if"])
@@ -1720,7 +1892,7 @@ def lint_fixtures() -> None:
         # assert that the currently published tag implements that API.
         ci_permissions = renderer.permission_union(renderer.yaml_document(
             (contract.root / ".github/workflows/ci.yml").read_bytes(), "selected CI"))
-        for fixture_name, fixture_jobs in (
+        for fixture_name, fixture_jobs, extra_config in (
             ("Hexalith.Fixture-execution", {
                 "segments": {"runner": "ubuntu-24.04", "trigger": "nightly", "timeoutMinutes": 360,
                              "matrix": {"include": [{"id": "happy-path"}, {"id": "error-handling"}]}},
@@ -1729,16 +1901,26 @@ def lint_fixtures() -> None:
                               "secrets": {"AUTHORITY_JSON": "PAYLOAD_AZURE_AUTHORITY_JSON"}},
                 "azure-array": {"runner": {"group": "private-ephemeral", "labels": ["self-hosted", "linux", "x64"]},
                                 "trigger": "manual", "environment": "approval", "preparation": "build-only",
-                                "timeoutMinutes": 180, "secrets": ["AUTHORITY_JSON"]}}),
+                                "timeoutMinutes": 180, "secrets": ["AUTHORITY_JSON"]}}, {}),
             ("Hexalith.Fixture-manual-execution", {
                 "azure-map": {"runner": {"group": "private-ephemeral", "labels": ["self-hosted", "linux", "x64"]},
                               "trigger": "manual", "environment": "approval",
                               "secrets": {"AUTHORITY_JSON": "PAYLOAD_AZURE_AUTHORITY_JSON"}},
                 "azure-array": {"runner": {"group": "private-ephemeral", "labels": ["self-hosted", "linux", "x64"]},
                                 "trigger": "manual", "environment": "approval", "preparation": "build-only",
-                                "timeoutMinutes": 180, "secrets": ["AUTHORITY_JSON"]}}),
+                                "timeoutMinutes": 180, "secrets": ["AUTHORITY_JSON"]}}, {}),
+            ("Hexalith.Fixture-mixed-authority-execution", {
+                "win-nightly": {"runner": "windows-latest", "trigger": "nightly"},
+                "win-manual": {"runner": "windows-latest", "trigger": "manual"},
+                "azure-map": {"runner": {"group": "private-ephemeral", "labels": ["self-hosted", "linux", "x64"]},
+                              "trigger": "manual", "environment": "approval",
+                              "secrets": {"AUTHORITY_JSON": "PAYLOAD_AZURE_AUTHORITY_JSON"}},
+                "aggregate": {"runner": "ubuntu-latest", "trigger": "manual",
+                              "needs": ["azure-map", "win-manual"], "runAfterFailure": True}},
+             {"moduleManifest": "module.json"}),
         ):
             execution = RenderTests().execution_config(fixture_jobs)
+            execution.update(extra_config)
             execution["buildsTag"] = contract.tag
             _, _, jobs = renderer.execution_jobs(execution, {})
             jobs["qualification-ci"]["permissions"] = ci_permissions
