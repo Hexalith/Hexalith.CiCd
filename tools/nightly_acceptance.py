@@ -103,7 +103,7 @@ MAX_RESPONSE = 16 * 1024 * 1024
 MAX_MEMBER = {"report.json": 16 * 1024 * 1024, "summary.md": 16 * 1024 * 1024}
 # An artifact may hold its members at their caps stored uncompressed, plus ZIP framing.
 ZIP_OVERHEAD = 1024 * 1024
-MAX_RECEIPT = 16 * 1024
+MAX_RECEIPT = 32 * 1024
 MAX_REASON = 200
 PAGE = 100
 
@@ -141,7 +141,7 @@ class Unproven(Exception):
 
 
 class ReceiptTooLarge(Exception):
-    """The identity-only receipt would exceed 16 KiB."""
+    """The identity-only receipt would exceed 32 KiB."""
 
 
 def clean(value, limit=MAX_REASON):
@@ -594,13 +594,15 @@ def authenticate_publication_asset(github, prefix, release, expected, package_id
 
 
 def publication_proof(github, name, row, run, clock):
-    """Bind a successful completion attempt to its original draft, build and immutable release."""
+    """Bind a successful release publication to its original draft, build and immutable release."""
     outcome = row["outcome"]
     source, version, draft, last_tag = (outcome.get(key) for key in ("sha", "version", "draftId", "lastTag"))
     if (set(outcome) != {"schema", "outcome", "sha", "version", "draftId", "lastTag"}
-            or not VERSION.fullmatch(str(version)) or not positive(draft) or not isinstance(last_tag, str)
+            or not isinstance(version, str) or not VERSION.fullmatch(version)
+            or not positive(draft) or not isinstance(last_tag, str)
             or (last_tag and (not last_tag.startswith("v") or not VERSION.fullmatch(last_tag[1:])))):
-        raise Unproven("outcome source is not the dispatched head or lacks a valid completion draft identity")
+        raise Unproven("outcome lacks a valid publication draft identity" if source == row["dispatchHead"]
+                       else "outcome source is not the dispatched head or lacks a valid completion draft identity")
     repository = f"{OWNER}/{name}"
     prefix = "repos/" + repository
     started = timestamp(run.get("run_started_at"))
@@ -614,13 +616,14 @@ def publication_proof(github, name, row, run, clock):
     if not same(parse_json(document["outcome.json"]), outcome):
         raise Unproven("completion attempt outcome differs from the central nightly row")
     # GitHub returns comparison totals on every page and large patch
-    # data only on the first page.
-    comparison = github.json(prefix + f"/compare/{source}...{row['dispatchHead']}?per_page=1&page=2")
-    if (not isinstance(comparison, dict) or comparison.get("status") != "ahead"
-            or not same(comparison.get("behind_by"), 0) or not positive(comparison.get("ahead_by"))
-            or any(not isinstance(comparison.get(key), dict) or comparison[key].get("sha") != source
-                   for key in ("base_commit", "merge_base_commit"))):
-        raise Unproven("original source is not a proven ancestor of the exact dispatch head")
+    # data only on the first page. Same-SHA releases need no ancestry compare.
+    if source != row["dispatchHead"]:
+        comparison = github.json(prefix + f"/compare/{source}...{row['dispatchHead']}?per_page=1&page=2")
+        if (not isinstance(comparison, dict) or comparison.get("status") != "ahead"
+                or not same(comparison.get("behind_by"), 0) or not positive(comparison.get("ahead_by"))
+                or any(not isinstance(comparison.get(key), dict) or comparison[key].get("sha") != source
+                       for key in ("base_commit", "merge_base_commit"))):
+            raise Unproven("original source is not a proven ancestor of the exact dispatch head")
     tag = "v" + version
     release = github.json(prefix + f"/releases/{draft}")
     expected_release = {"id": draft, "immutable": True, "draft": False, "prerelease": False,
@@ -1102,7 +1105,7 @@ def judge_module(github, name, row, scan, push, delivery, artifacts):
                           "version": clean(outcome.get("version", ""), 40),
                           "publication": row["publication"], "dispatchHead": row["dispatchHead"]}
     if row["dispatch"] == "dispatched":
-        check_publication = not reasons and outcome.get("sha") != row["dispatchHead"]
+        check_publication = not reasons and outcome.get("outcome") in {"published", "ready"}
         problems, detail = remote_release(github, name, row, artifacts, check_publication=check_publication)
         reasons.extend(problems)
         verdict["release"].update(detail)
@@ -1221,7 +1224,7 @@ def judge(run_id, modules, checkpoint=None, *, github, clock=time.time):
 
 
 def receipt(report):
-    """Identities only: run, artifacts, per-module verdicts and reasons; at most 16 KiB."""
+    """Identities only: run, artifacts, per-module verdicts and reasons; at most 32 KiB."""
     checkpoint = report["checkpoint"]
     value = {"schema": RECEIPT_SCHEMA,
              "run": {key: report["run"][key] for key in ("id", "attempt", "event", "head")},
@@ -1245,7 +1248,7 @@ def receipt(report):
                 "unused": sum(entry["unused"] for entry in gaps["unused"])}
     data = (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode()
     if len(data) > MAX_RECEIPT:
-        raise ReceiptTooLarge(f"receipt would be {len(data)} bytes, over the 16 KiB limit")
+        raise ReceiptTooLarge(f"receipt would be {len(data)} bytes, over the {MAX_RECEIPT // 1024} KiB limit")
     return data
 
 
@@ -1266,7 +1269,7 @@ def arguments(argv):
     parser.add_argument("--run", required=True, help="nightly.yml run id on Hexalith.CiCd")
     parser.add_argument("--module", action="append", required=True, help="module repository to judge (repeatable)")
     parser.add_argument("--checkpoint", choices=("pilot",), help="also judge story 11's shared bump and keepalive")
-    parser.add_argument("--receipt", help="write the identity-only receipt here (at most 16 KiB)")
+    parser.add_argument("--receipt", help=f"write the identity-only receipt here (at most {MAX_RECEIPT // 1024} KiB)")
     args = parser.parse_args(argv)
     if not re.fullmatch(r"[1-9][0-9]{0,19}", args.run):
         raise UsageError("--run must be a positive run id")

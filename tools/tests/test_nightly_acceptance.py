@@ -181,7 +181,7 @@ class World:
                 "link": f"https://github.com/Hexalith/{module}/actions/runs/{run_id}", "hookMinutes": 45,
                 "eligibility": "eligible", "dispatch": "dispatched", "status": "completed", "conclusion": "success",
                 "outcome": {"schema": "hexalith.release-outcome.v1", "sha": head(module), "outcome": "published",
-                            "version": "1.2.3"},
+                            "version": "1.2.3", "draftId": 500 + index, "lastTag": "v1.2.2"},
                 "outcomeError": "", "publication": "pending", "verdict": "pass", "reason": "release workflow succeeded"}
 
     def pushed(self, conclusions=None):
@@ -243,15 +243,58 @@ class World:
         routes[API + f"actions/runs/{RUN}/attempts/{self.run['run_attempt']}/jobs?per_page=100"] = {
             "total_count": len(jobs), "jobs": jobs}
         self.add_artifacts(routes, blobs, self.run, self.artifact_documents(), 14410984147)
-        for module, row in self.rows.items():
+        for index, (module, row) in enumerate(self.rows.items(), 1):
             remote = {"id": row["runId"], "path": row["workflow"], "event": "workflow_dispatch", "head_branch": "main",
                       "head_sha": row["dispatchHead"], "run_attempt": row["runAttempt"], "status": row["status"],
-                      "conclusion": row["conclusion"], "repository": {"full_name": "Hexalith/" + module}}
+                      "conclusion": row["conclusion"], "run_started_at": CREATED,
+                      "repository": {"full_name": "Hexalith/" + module}}
             remote.update(self.remote_overrides.get(module, {}))
-            routes[f"repos/Hexalith/{module}/actions/runs/{row['runId']}"] = remote
+            prefix = f"repos/Hexalith/{module}"
+            routes[prefix + f"/actions/runs/{row['runId']}"] = remote
             jobs = self.release_jobs[module]
-            routes[f"repos/Hexalith/{module}/actions/runs/{row['runId']}/attempts/{row['runAttempt']}/jobs"
+            routes[prefix + f"/actions/runs/{row['runId']}/attempts/{row['runAttempt']}/jobs"
                    "?per_page=100"] = {"total_count": len(jobs), "jobs": jobs}
+            outcome = row.get("outcome")
+            if (isinstance(outcome, dict) and outcome.get("outcome") in {"published", "ready"}
+                    and outcome.get("sha") == row["dispatchHead"] and row["runId"] > 0
+                    and isinstance(outcome.get("version"), str) and tool.VERSION.fullmatch(outcome["version"])
+                    and tool.positive(outcome.get("draftId"))):
+                source, version, draft = outcome["sha"], outcome["version"], outcome["draftId"]
+                tag = "v" + version
+                outcome_id, build_id, asset_id = 8000 + index, 8500 + index, 8800 + index
+                outcome_payload = zip_bytes({"outcome.json": outcome})
+                digest = "sha256:" + hashlib.sha256(f"{module}:{source}:{version}".encode()).hexdigest()
+                tag_sha = hashlib.sha1(f"tag:{module}:{tag}".encode()).hexdigest()
+                publication = json.dumps({
+                    "schema": tool.PACKAGE_SCHEMA, "repository": f"Hexalith/{module}", "sha": source,
+                    "version": version, "artifactRun": row["runId"], "artifactId": build_id,
+                    "artifactDigest": digest, "packages": []}).encode()
+                routes[prefix + f"/actions/runs/{row['runId']}/artifacts?per_page=100"] = {
+                    "total_count": 1, "artifacts": [{
+                        "id": outcome_id, "name": tool.RELEASE_OUTCOME, "size_in_bytes": len(outcome_payload),
+                        "digest": "sha256:" + hashlib.sha256(outcome_payload).hexdigest(),
+                        "expired": False, "created_at": CREATED, "expires_at": "2027-02-16T08:05:37Z",
+                        "workflow_run": {"id": row["runId"], "head_sha": row["dispatchHead"], "head_branch": "main"},
+                    }]}
+                routes[prefix + f"/releases/{draft}"] = {
+                    "id": draft, "tag_name": tag, "target_commitish": source,
+                    "author": {"login": "github-actions[bot]"}, "immutable": True, "draft": False, "prerelease": False,
+                    "body": f"notes\nhexalith-release: {source}\nhexalith-release-run: {row['runId']}\n"
+                            f"hexalith-release-artifact: {build_id} {digest}\n"
+                            "hexalith-release-packages:\nhexalith-release-containers:\n",
+                    "assets": [{
+                        "id": asset_id, "name": tool.PACKAGE_PUBLICATION, "state": "uploaded", "size": len(publication),
+                        "digest": "sha256:" + hashlib.sha256(publication).hexdigest(),
+                    }]}
+                routes[prefix + f"/actions/artifacts/{build_id}"] = {
+                    "id": build_id, "name": "release", "digest": digest,
+                    "workflow_run": {"id": row["runId"], "head_sha": source}}
+                routes[prefix + f"/git/ref/tags/{tag}"] = {
+                    "ref": f"refs/tags/{tag}", "object": {"sha": tag_sha, "type": "tag"}}
+                routes[prefix + f"/git/tags/{tag_sha}"] = {
+                    "sha": tag_sha, "object": {"sha": source, "type": "commit"}}
+                blobs[prefix + f"/actions/artifacts/{outcome_id}/zip"] = outcome_payload
+                blobs[prefix + f"/releases/assets/{asset_id}"] = publication
             if module in self.languages:
                 data = json.dumps({"schema": "hexalith.ci.v1", "codeql": self.languages[module]}, indent=2).encode()
                 path = f"rendered/{module}/.github/hexalith-ci.json"
@@ -407,7 +450,8 @@ class RunAuthenticationTests(Harness):
         code, report = self.judge(world)
         self.assertEqual(code, 0)
         self.assertEqual([item["name"] for item in report["artifacts"]],
-                         ["hexalith-nightly-nightly-2", "hexalith-nightly-scan-2"])
+                         ["hexalith-nightly-nightly-2", tool.RELEASE_OUTCOME, "hexalith-nightly-scan-2",
+                          tool.RELEASE_OUTCOME, tool.RELEASE_OUTCOME])
 
     def test_usage_errors(self):
         for argv, message in ((["--run", str(RUN), "--module", "Hexalith.Builds"], "Hexalith.Builds"),
@@ -500,6 +544,17 @@ class ModuleVerdictTests(Harness):
         self.assertEqual(code, 0)
         self.assertEqual(report["modules"][MODULES[0]]["release"]["outcome"], "published")
         self.assertEqual(report["modules"][MODULES[1]]["release"]["outcome"], "nothing")
+        self.assertIn("publicationProof", report["modules"][MODULES[0]]["release"])
+        self.assertNotIn("publicationProof", report["modules"][MODULES[1]]["release"])
+        stored = json.loads(tool.receipt(report))
+        self.assertEqual(stored["modules"][MODULES[0]]["publicationProof"],
+                         report["modules"][MODULES[0]]["release"]["publicationProof"])
+        self.assertNotIn("publicationProof", stored["modules"][MODULES[1]])
+        self.assertFalse(any("/compare/" in call for call in self.github_calls))
+        self.assertTrue(any(f"repos/Hexalith/{MODULES[0]}/releases/501" == call for call in self.github_calls))
+        self.assertFalse(any(f"repos/Hexalith/{MODULES[1]}/releases/" in call for call in self.github_calls))
+        self.assertFalse(any(f"repos/Hexalith/{MODULES[1]}/actions/runs/7002/artifacts" in call
+                             for call in self.github_calls))
 
     def test_ready_passes_only_when_published_by_this_run(self):
         for publication, verdict in (("published", "pass"), ("pending", "fail"), ("failed", "fail")):
@@ -509,9 +564,165 @@ class ModuleVerdictTests(Harness):
                 world.rows[MODULES[0]]["publication"] = publication
                 _, report = self.judge(world)
                 self.assertEqual(report["modules"][MODULES[0]]["verdict"], verdict)
-                self.assertFalse(any("/releases/" in call for call in self.github_calls))
-                if verdict == "fail":
+                self.assertFalse(any("/compare/" in call for call in self.github_calls))
+                module_releases = [call for call in self.github_calls
+                                   if f"repos/Hexalith/{MODULES[0]}/releases/" in call]
+                if verdict == "pass":
+                    self.assertTrue(module_releases)
+                    proof = report["modules"][MODULES[0]]["release"]["publicationProof"]
+                    self.assertEqual(proof["source"], head(MODULES[0]))
+                    self.assertEqual(proof["dispatchHead"], head(MODULES[0]))
+                    self.assertEqual(proof["draftId"], 5)
+                    self.assertEqual(json.loads(tool.receipt(report))["modules"][MODULES[0]]["publicationProof"], proof)
+                else:
+                    self.assertEqual(module_releases, [])
+                    self.assertNotIn("publicationProof", report["modules"][MODULES[0]]["release"])
                     self.assertIn("not published by this run", self.reasons(report, MODULES[0]))
+
+    def test_same_sha_published_and_ready_authenticate_proof_without_compare(self):
+        for result, publication, last_tag in (("published", "pending", "v1.2.2"),
+                                              ("published", "pending", ""),
+                                              ("ready", "published", "v1.2.2"),
+                                              ("ready", "published", "")):
+            with self.subTest(outcome=result, last_tag=last_tag):
+                world = World()
+                row = world.rows[MODULES[0]]
+                row["outcome"].update(outcome=result, draftId=5, lastTag=last_tag)
+                row["publication"] = publication
+                code, report = self.judge(world)
+                self.assertEqual(code, 0)
+                proof = report["modules"][MODULES[0]]["release"]["publicationProof"]
+                self.assertEqual(proof["source"], row["dispatchHead"])
+                self.assertEqual(proof["dispatchHead"], row["dispatchHead"])
+                self.assertEqual(proof["draftId"], 5)
+                self.assertEqual(proof["tag"], "v1.2.3")
+                self.assertEqual(proof["completionRun"], row["runId"])
+                self.assertEqual(proof["artifactRun"], row["runId"])
+                self.assertIn(proof["outcomeArtifact"], report["artifacts"])
+                stored = json.loads(tool.receipt(report))
+                self.assertEqual(stored["modules"][MODULES[0]]["publicationProof"], proof)
+                self.assertIn(proof["outcomeArtifact"], stored["artifacts"])
+                self.assertFalse(any("/compare/" in call for call in self.github_calls))
+                self.assertIn(f"repos/Hexalith/{MODULES[0]}/releases/5", self.github_calls)
+
+    def test_same_sha_publication_fails_closed_when_proof_is_missing_or_forged(self):
+        for result in ("published", "ready"):
+            publication = "published" if result == "ready" else "pending"
+            outcome_cases = (
+                ("missing-draft-id", lambda o: o.pop("draftId"), "publication draft identity"),
+                ("missing-last-tag", lambda o: o.pop("lastTag"), "publication draft identity"),
+                ("boolean-draft-id", lambda o: o.update(draftId=True), "publication draft identity"),
+                ("zero-draft-id", lambda o: o.update(draftId=0), "publication draft identity"),
+                ("bad-last-tag", lambda o: o.update(lastTag="1.2.2"), "publication draft identity"),
+                ("extra-outcome-key", lambda o: o.update(extra="x"), "publication draft identity"),
+                ("bad-version", lambda o: o.update(version="v1.2.3"), "publication draft identity"),
+            )
+            for case, mutate, message in outcome_cases:
+                with self.subTest(outcome=result, case=case):
+                    world = World()
+                    row = world.rows[MODULES[0]]
+                    row["outcome"].update(outcome=result)
+                    row["publication"] = publication
+                    mutate(row["outcome"])
+                    code, report = self.judge(world)
+                    self.assertEqual(code, 1)
+                    self.assertIn(message, self.reasons(report, MODULES[0]))
+                    self.assertNotIn("publicationProof", report["modules"][MODULES[0]]["release"])
+                    self.assertEqual(self.verdicts(report), {MODULES[0]: "fail", MODULES[1]: "pass", MODULES[2]: "pass"})
+                    self.assertFalse(any("/compare/" in call for call in self.github_calls))
+            route_cases = (
+                ("missing-run-started-at", "not canonical UTC"),
+                ("outcome-artifact-missing", "outcome artifact"),
+                ("outcome-artifact-attempt", "outcome artifact"),
+                ("conflicting-outcome", "outcome differs"),
+                ("release-missing", "HTTP 404"),
+                ("release-draft", "immutable release"),
+                ("release-mutable", "immutable release"),
+                ("release-author", "immutable release"),
+                ("release-target", "immutable release"),
+                ("marker", "draft markers"),
+                ("producer-workflow", "original producer"),
+                ("artifact-digest", "original build artifact"),
+                ("asset-tampered", "publication asset"),
+                ("tag-mismatch", "peeled version tag"),
+            )
+            for case, message in route_cases:
+                with self.subTest(outcome=result, case=case):
+                    world = World()
+                    row = world.rows[MODULES[0]]
+                    row["outcome"].update(outcome=result)
+                    row["publication"] = publication
+                    github = world.github()
+                    prefix = f"repos/Hexalith/{MODULES[0]}"
+                    if case == "missing-run-started-at":
+                        github.routes[prefix + f"/actions/runs/{row['runId']}"].pop("run_started_at")
+                    elif case == "outcome-artifact-missing":
+                        github.routes[prefix + f"/actions/runs/{row['runId']}/artifacts?per_page=100"].update(
+                            total_count=0, artifacts=[])
+                    elif case == "outcome-artifact-attempt":
+                        github.routes[prefix + f"/actions/runs/{row['runId']}/artifacts?per_page=100"]["artifacts"][0][
+                            "created_at"] = "2026-11-18T08:05:34Z"
+                    elif case == "conflicting-outcome":
+                        payload = zip_bytes({"outcome.json": row["outcome"] | {"draftId": 999}})
+                        github.blobs[prefix + "/actions/artifacts/8001/zip"] = payload
+                        github.routes[prefix + f"/actions/runs/{row['runId']}/artifacts?per_page=100"]["artifacts"][0].update(
+                            size_in_bytes=len(payload), digest="sha256:" + hashlib.sha256(payload).hexdigest())
+                    elif case == "release-missing":
+                        github.routes.pop(prefix + "/releases/501")
+                    elif case == "release-draft":
+                        github.routes[prefix + "/releases/501"]["draft"] = True
+                    elif case == "release-mutable":
+                        github.routes[prefix + "/releases/501"]["immutable"] = False
+                    elif case == "release-author":
+                        github.routes[prefix + "/releases/501"]["author"]["login"] = "octocat"
+                    elif case == "release-target":
+                        github.routes[prefix + "/releases/501"]["target_commitish"] = "f" * 40
+                    elif case == "marker":
+                        github.routes[prefix + "/releases/501"]["body"] += "HEXALITH-RELEASE-RUN: 11\n"
+                    elif case == "producer-workflow":
+                        release = github.routes[prefix + "/releases/501"]
+                        release["body"] = release["body"].replace(f"hexalith-release-run: {row['runId']}",
+                                                                  "hexalith-release-run: 10")
+                        github.routes[prefix + "/actions/runs/10"] = {
+                            "id": 10, "path": ".github/workflows/ci.yml", "event": "workflow_dispatch",
+                            "head_branch": "main", "head_sha": row["dispatchHead"],
+                            "repository": {"full_name": f"Hexalith/{MODULES[0]}"}}
+                    elif case == "artifact-digest":
+                        github.routes[prefix + "/actions/artifacts/8501"]["digest"] = "sha256:" + "0" * 64
+                    elif case == "asset-tampered":
+                        github.blobs[prefix + "/releases/assets/8801"] += b"x"
+                    elif case == "tag-mismatch":
+                        tag_sha = github.routes[prefix + "/git/ref/tags/v1.2.3"]["object"]["sha"]
+                        github.routes[prefix + "/git/tags/" + tag_sha]["object"]["sha"] = "f" * 40
+                    code, report = self.judge(github)
+                    self.assertEqual(code, 1)
+                    self.assertIn(message, self.reasons(report, MODULES[0]))
+                    self.assertNotIn("publicationProof", report["modules"][MODULES[0]]["release"])
+                    self.assertEqual(self.verdicts(report), {MODULES[0]: "fail", MODULES[1]: "pass", MODULES[2]: "pass"})
+                    self.assertFalse(any("/compare/" in call for call in self.github_calls))
+
+    def test_same_sha_rerun_during_publication_proof_does_not_pass(self):
+        world = World()
+        row = world.rows[MODULES[0]]
+        github = world.github()
+        prefix = f"repos/Hexalith/{MODULES[0]}"
+        completion = prefix + f"/actions/runs/{row['runId']}"
+        tag_sha = github.routes[prefix + "/git/ref/tags/v1.2.3"]["object"]["sha"]
+        read = github.json
+
+        def rerun(endpoint):
+            data = read(endpoint)
+            if endpoint == prefix + "/git/tags/" + tag_sha:
+                github.routes[completion].update(run_attempt=2, status="completed", conclusion="success")
+            return data
+
+        github.json = rerun
+        code, report = self.judge(github)
+        self.assertEqual(code, 1)
+        self.assertIn("completion attempt changed", self.reasons(report, MODULES[0]))
+        self.assertNotIn("publicationProof", report["modules"][MODULES[0]]["release"])
+        self.assertEqual(self.verdicts(report), {MODULES[0]: "fail", MODULES[1]: "pass", MODULES[2]: "pass"})
+        self.assertFalse(any("/compare/" in call for call in self.github_calls))
 
     def test_older_ready_and_directly_published_sources_have_complete_mode_proof(self):
         for result in ("ready", "published"):
@@ -534,6 +745,9 @@ class ModuleVerdictTests(Harness):
                     "name": tool.RELEASE_OUTCOME, "id": 42,
                     "digest": "sha256:" + hashlib.sha256(github.blobs[prefix + "/actions/artifacts/42/zip"]).hexdigest()})
                 self.assertEqual(json.loads(tool.receipt(report))["modules"][MODULES[0]]["publicationProof"], proof)
+                self.assertIn(prefix + f"/compare/{'a' * 40}...{row['dispatchHead']}?per_page=1&page=2",
+                              self.github_calls)
+                self.assertFalse(any(f"repos/Hexalith/{MODULES[1]}/compare/" in call for call in self.github_calls))
 
     def test_rerun_during_complete_mode_proof_does_not_pass(self):
         world = World()
@@ -682,8 +896,10 @@ class ModuleVerdictTests(Harness):
                                                        reason="eligibility failed: drift"), "eligibility is failed"),
                  "not adopted": (lambda row: row.update(eligibility="not-adopted", dispatch="skipped", runId=0,
                                                         link="", deliveredSha="", dispatchHead=""), "not-adopted"),
-                 "outcome for another source": (lambda row: row["outcome"].update(sha="f" * 40),
+                 "outcome for another source": (lambda row: row["outcome"].update(outcome="nothing", sha="f" * 40),
                                                 "not the dispatched head"),
+                 "published outcome for another source without proof": (lambda row: row["outcome"].update(sha="f" * 40),
+                                                                        "release source is unproven"),
                  "malformed row": (lambda row: row.update(verdict="green"), "nightly row: verdict is malformed"),
                  "malformed hook allowance": (lambda row: row.update(hookMinutes=361),
                                               "nightly row: hookMinutes is malformed"),
@@ -1068,7 +1284,7 @@ class ReviewedGapTests(Harness):
         self.assertEqual(report["modules"][MODULES[1]]["scan"], {"source": "scan job", "runId": RUN})
         self.assertEqual(value["modules"][MODULES[0]]["reviewedGaps"],
                          {"revision": SOURCE, "blob": blob, "accepted": 2, "unused": 0})
-        self.assertEqual(set(value["modules"][MODULES[1]]), {"verdict", "reasons"})
+        self.assertEqual(set(value["modules"][MODULES[1]]), {"verdict", "reasons", "publicationProof"})
         self.assertEqual(self.github_calls.count(self.endpoint()), 1)
 
     def test_moved_lines_match_by_unchanged_text_and_any_embedded_line(self):
@@ -1558,17 +1774,41 @@ class ReceiptAndTransportTests(Harness):
             code, report = self.judge(world, receipt=receipt)
             self.assertEqual(code, 1)
             data = receipt.read_bytes()
-            self.assertLessEqual(len(data), 16 * 1024)
+            self.assertLessEqual(len(data), tool.MAX_RECEIPT)
             value = json.loads(data)
             self.assertEqual(set(value), {"schema", "run", "artifacts", "modules", "checkpoint"})
             self.assertEqual(value["schema"], "hexalith.nightly-acceptance-receipt.v1")
             self.assertEqual(value["run"], {"id": RUN, "attempt": 1, "event": "workflow_dispatch", "head": SOURCE})
-            self.assertEqual([set(item) for item in value["artifacts"]], [{"name", "id", "digest"}] * 2)
+            self.assertEqual([set(item) for item in value["artifacts"]], [{"name", "id", "digest"}] * 4)
             self.assertEqual(value["artifacts"], report["artifacts"])
-            self.assertEqual({set(item) == {"verdict", "reasons"} for item in value["modules"].values()}, {True})
+            self.assertEqual({name: set(item) for name, item in value["modules"].items()}, {
+                MODULES[0]: {"verdict", "reasons", "publicationProof"},
+                MODULES[1]: {"verdict", "reasons"},
+                MODULES[2]: {"verdict", "reasons", "publicationProof"}})
             self.assertIsNone(value["checkpoint"])
             self.assertTrue(all(len(reason) <= 200 for item in value["modules"].values() for reason in item["reasons"]))
             self.assertEqual([path.name for path in Path(directory).iterdir()], ["receipt.json"])
+
+    def test_full_registry_same_sha_published_receipt_fits_within_limit(self):
+        modules = tuple(f"Hexalith.Module{index:02d}" for index in range(1, 18))
+        world = World(modules)
+        world.pushed()
+        error = located("scripts/start.py", 10, INVOCATION, COMPUTED)
+        world.gap_records[SOURCE] = gap_record(*(gap(module, "scripts/start.py", INVOCATION, COMPUTED)
+                                                 for module in modules))
+        for row in world.scan["modules"]:
+            row.update(result="fail", errors=[error[0]], errorSources=[error[1]],
+                       observations=[{"path": "tests/test_a.py", "line": 3, "reason": "local-script discovery: x"}])
+        world.scan["result"] = "fail"
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = Path(directory) / "receipt.json"
+            code, report = self.judge(world, *modules, checkpoint="pilot", receipt=receipt)
+            self.assertEqual(code, 0)
+            data = receipt.read_bytes()
+            self.assertLessEqual(len(data), tool.MAX_RECEIPT)
+            value = json.loads(data)
+            self.assertEqual(len(value["modules"]), 17)
+            self.assertTrue(all("publicationProof" in item for item in value["modules"].values()))
 
     def test_each_reason_is_capped_at_200_characters(self):
         world = World()
@@ -1590,14 +1830,19 @@ class ReceiptAndTransportTests(Harness):
             self.assertIn("receipt not written", self.stderr)
             self.assertEqual([path.name for path in Path(directory).iterdir()], ["receipt.json"])
 
-    def test_receipt_over_16_kib_is_not_written(self):
+    def test_receipt_over_32_kib_is_not_written(self):
         modules = tuple(f"Hexalith.Module{index:02d}" for index in range(1, 18))
         world = World(modules)
         noise = "n" * 400
         for module, row in world.rows.items():
             row.update(conclusion="failure", outcomeError=noise, outcome=None)
-            world.remote_overrides[module] = {"head_sha": "f" * 40, "run_attempt": 3, "path": noise}
+            world.remote_overrides[module] = {"head_sha": "f" * 40, "run_attempt": 3, "path": noise,
+                                              "event": "push", "head_branch": "other",
+                                              "repository": {"full_name": "Hexalith/Other"}}
             world.release_jobs[module][1].update(conclusion="failure", name="release / Release CodeQL (" + noise + ")")
+            world.release_jobs[module].extend(
+                {"name": f"release / Release CodeQL (extra-{idx}-" + noise + ")", "status": "completed",
+                 "conclusion": "failure"} for idx in range(4))
         for row in world.scan["modules"]:
             row.update(revision="f" * 40, result="fail", errors=[noise])
         world.scan["errors"].append(noise)
@@ -1605,7 +1850,7 @@ class ReceiptAndTransportTests(Harness):
             receipt = Path(directory) / "receipt.json"
             code, _ = self.judge(world, *modules, receipt=receipt)
             self.assertEqual(code, 2)
-            self.assertIn("over the 16 KiB limit", self.stderr)
+            self.assertIn("over the 32 KiB limit", self.stderr)
             self.assertEqual(list(Path(directory).iterdir()), [])
         code, report = self.judge(world, *modules)
         self.assertEqual(code, 1)
@@ -1629,11 +1874,12 @@ class ReceiptAndTransportTests(Harness):
         self.assertGreater(len(observed), 10)
         for argv, options in observed:
             self.assertEqual(argv[:4], ["gh", "api", "--method", "GET"])
-            self.assertEqual(len(argv), 5)
-            self.assertTrue(argv[4].startswith("repos/Hexalith/"))
+            self.assertIn(argv[4:-1], ([], ["-H", "Accept: application/octet-stream"]))
+            self.assertTrue(argv[-1].startswith("repos/Hexalith/"))
             # No env: the caller's unchanged gh environment and profile.
             self.assertNotIn("env", options)
             self.assertIs(options["stdin"], subprocess.DEVNULL)
+        self.assertTrue(any(argv[4:-1] == ["-H", "Accept: application/octet-stream"] for argv, _ in observed))
         # gh's 404 is missing evidence; any other failure is a transport error.
         with self.assertRaises(tool.NotFound):
             github.json("repos/Hexalith/Hexalith.CiCd/actions/runs/1")

@@ -717,7 +717,8 @@ location: tools/nightly_acceptance.py:1081
 source_spec: `tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
 severity: medium
 reason: The controller authenticates publication proof only for an outcome with a different source SHA. The ordinary same-SHA path relies on the successful release run and outcome. The authenticated `v5.0.3` publication asset separately confirmed this release's source and pair.
-status: open
+status: done 2026-12-13
+resolution: `tools/nightly_acceptance.py` now authenticates full `publication_proof()` for both same-SHA and different-SHA `published`/`ready` release outcomes (skipping `/compare/` when `source == dispatchHead` and skipping `/releases/` for `nothing` outcomes), populates `publicationProof` in both report and receipt, and raises `MAX_RECEIPT` to 32 KiB so a full 17-module published receipt retains headroom. Verified with `tools/tests/test_nightly_acceptance.py`, `tools/tests/test_repository_inputs.py`, and `tools/tests/test_scan.py`.
 
 ### DW-58: Bind standalone live execution to the preparation checkout.
 
