@@ -637,6 +637,13 @@ def execution_jobs(config: dict, schema: dict, interfaces: dict | None = None,
     return legacy, ci, qualification
 
 
+def qualification_dispatch(config: dict) -> tuple[bool, list[str]]:
+    """Return whether nightly scheduling applies and the dispatch job choices."""
+    has_nightly = any(options.get("trigger", "ci") == "nightly" for options in config["jobs"].values())
+    manual = sorted(name for name, options in config["jobs"].items() if options.get("trigger", "ci") == "manual")
+    return has_nightly, (["nightly", *manual] if has_nightly else manual)
+
+
 def desired_tree(project: Path, registrations: list[tuple[str, Path]],
                  environment: Environment, contract: Contract) -> dict[str, bytes]:
     result = {}
@@ -683,8 +690,9 @@ def desired_tree(project: Path, registrations: list[tuple[str, Path]],
             document, contract.schemas["ci"], interfaces, published_builds_checkout=checkout)
         context.update(legacy_jobs=legacy, ci_custom_jobs=custom, qualification_jobs=qualification)
         context["ci_arguments"] = shared_ci_call(document, interfaces).get("with", {})
-        context["qualification_choices"] = ["nightly", *sorted(name for name, options in document["jobs"].items()
-                                                              if options.get("trigger", "ci") == "manual")]
+        has_nightly, qualification_choices = qualification_dispatch(document)
+        context["qualification_has_nightly"] = has_nightly
+        context["qualification_choices"] = qualification_choices
         release_declaration = yaml_document((contract.root / ".github/workflows/release.yml").read_bytes(), source)
         context["release_timeouts"] = {}
         for field, argument in (("releaseTimeoutMinutes", "release-timeout-minutes"),

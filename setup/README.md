@@ -189,10 +189,13 @@ supported Python interpreter, and records cgroup limits. Module actions do not
 reimplement this preparation.
 
 `trigger` defaults to `ci`. A `nightly` or `manual` job adds the owned
-`qualification.yml` caller. Its nightly schedule is centrally defined here at
-02:37 UTC, independently of the release scheduler. A main-branch manual dispatch
-selects `nightly` or one named manual job, together with its prerequisites.
-This workflow has no publisher. Successful qualification provides adoption
+`qualification.yml` caller. When at least one `nightly` job is configured, its
+nightly schedule is centrally defined here at 02:37 UTC, independently of the
+release scheduler, and a main-branch manual dispatch selects `nightly` (the
+default) or one named manual job, together with its prerequisites. When only
+`manual` jobs are configured, `qualification.yml` omits `on.schedule` and the
+`nightly` dispatch choice and defaults `inputs.job` to the first sorted manual
+job. This workflow has no publisher. Successful qualification provides adoption
 evidence; it grants no release or publication permission and does not replace CI.
 
 Protected live qualification uses a manual-only private job:

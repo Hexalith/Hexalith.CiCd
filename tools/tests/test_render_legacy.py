@@ -232,6 +232,9 @@ class RenderTests(unittest.TestCase):
             self.assertEqual(45, job["timeout-minutes"])
             self.assertNotIn("env", job)
             self.assertNotIn("secrets", job)
+            self.assertEqual(["workflow_dispatch"], list(qualification["on"]))
+            self.assertEqual(["azure"], qualification["on"]["workflow_dispatch"]["inputs"]["job"]["options"])
+            self.assertEqual("azure", qualification["on"]["workflow_dispatch"]["inputs"]["job"]["default"])
             with renderer.pinned_contract(fixture.root) as contract:
                 global_checks.check_interfaces(fixture.root, "Hexalith.Fixture", contract)
             fixture.cli("--check")
@@ -281,9 +284,12 @@ class RenderTests(unittest.TestCase):
             self.assertEqual(expected_arguments, ci["jobs"]["ci"]["with"])
             self.assertIsNone(ci["on"]["workflow_dispatch"])
             self.assertNotIn("custom-azure", ci["jobs"])
+            self.assertEqual(["workflow_dispatch"], list(workflow["on"]))
+            self.assertNotIn("schedule", workflow["on"])
             dispatch = workflow["on"]["workflow_dispatch"]["inputs"]
-            self.assertEqual(["nightly", "azure"], dispatch["job"]["options"])
-            self.assertEqual("nightly", dispatch["job"]["default"])
+            self.assertEqual(["azure"], dispatch["job"]["options"])
+            self.assertEqual("azure", dispatch["job"]["default"])
+            self.assertEqual("qualification-${{ inputs.job || 'azure' }}", workflow["concurrency"]["group"])
             self.assertEqual("", dispatch["authority-sha256"]["default"])
             green = workflow["jobs"]["qualification-ci"]
             self.assertEqual(expected_arguments, green["with"])
@@ -312,6 +318,18 @@ class RenderTests(unittest.TestCase):
                 self.assertEqual({"registry-pull-username", "registry-pull-password"}, set(caller["secrets"]))
             with renderer.pinned_contract(fixture.root) as contract:
                 global_checks.check_interfaces(fixture.root, "Hexalith.Fixture", contract)
+            fixture.cli("--check")
+            # Adding a nightly job restores on.schedule and the default "nightly" choice.
+            fixture.document({"solution": "Fixture.slnx", "additionalSdkVersion": "11.0.100", "ciTimeoutMinutes": 180,
+                              "jobs": {"azure": MANUAL_JOB,
+                                       "segments": {"runner": "ubuntu-24.04", "trigger": "nightly"}}})
+            fixture.cli()
+            workflow = fixture.yaml(".github/workflows/qualification.yml")
+            self.assertEqual(["schedule", "workflow_dispatch"], list(workflow["on"]))
+            dispatch = workflow["on"]["workflow_dispatch"]["inputs"]
+            self.assertEqual(["nightly", "azure"], dispatch["job"]["options"])
+            self.assertEqual("nightly", dispatch["job"]["default"])
+            self.assertEqual("qualification-${{ inputs.job || 'nightly' }}", workflow["concurrency"]["group"])
             fixture.cli("--check")
 
     def test_old_release_rejects_manual_shape_without_replacing_accepted_render(self):
@@ -673,25 +691,38 @@ def lint_fixtures(*, tag=None) -> None:
             raise ValueError("Expected eight nonempty representative caller paths")
         # Syntax/security fixture for the future execution API. This does not
         # assert that the currently published tag implements that API.
-        execution = RenderTests().execution_config({
-            "segments": {"runner": "ubuntu-24.04", "trigger": "nightly", "timeoutMinutes": 360,
-                         "matrix": {"include": [{"id": "happy-path"}, {"id": "error-handling"}]}},
-            "azure-map": {"runner": {"group": "private-ephemeral", "labels": ["self-hosted", "linux", "x64"]},
-                          "trigger": "manual", "environment": "approval",
-                          "secrets": {"AUTHORITY_JSON": "PAYLOAD_AZURE_AUTHORITY_JSON"}},
-            "azure-array": {"runner": {"group": "private-ephemeral", "labels": ["self-hosted", "linux", "x64"]},
-                            "trigger": "manual", "environment": "approval", "preparation": "build-only",
-                            "timeoutMinutes": 180, "secrets": ["AUTHORITY_JSON"]}})
-        execution["buildsTag"] = contract.tag
-        _, _, jobs = renderer.execution_jobs(execution, {})
-        jobs["qualification-ci"]["permissions"] = renderer.permission_union(renderer.yaml_document(
+        ci_permissions = renderer.permission_union(renderer.yaml_document(
             (contract.root / ".github/workflows/ci.yml").read_bytes(), "selected CI"))
-        relative = "rendered/Hexalith.Fixture-execution/.github/workflows/qualification.yml"
-        destination = fixture.root / relative
-        destination.parent.mkdir(parents=True)
-        destination.write_bytes(renderer.rendered_bytes(renderer.templates(ROOT), renderer.QUALIFICATION, {
-            "qualification_jobs": jobs, "qualification_choices": ["nightly", "azure-array", "azure-map"]}))
-        paths.append(relative)
+        for fixture_name, fixture_jobs in (
+            ("Hexalith.Fixture-execution", {
+                "segments": {"runner": "ubuntu-24.04", "trigger": "nightly", "timeoutMinutes": 360,
+                             "matrix": {"include": [{"id": "happy-path"}, {"id": "error-handling"}]}},
+                "azure-map": {"runner": {"group": "private-ephemeral", "labels": ["self-hosted", "linux", "x64"]},
+                              "trigger": "manual", "environment": "approval",
+                              "secrets": {"AUTHORITY_JSON": "PAYLOAD_AZURE_AUTHORITY_JSON"}},
+                "azure-array": {"runner": {"group": "private-ephemeral", "labels": ["self-hosted", "linux", "x64"]},
+                                "trigger": "manual", "environment": "approval", "preparation": "build-only",
+                                "timeoutMinutes": 180, "secrets": ["AUTHORITY_JSON"]}}),
+            ("Hexalith.Fixture-manual-execution", {
+                "azure-map": {"runner": {"group": "private-ephemeral", "labels": ["self-hosted", "linux", "x64"]},
+                              "trigger": "manual", "environment": "approval",
+                              "secrets": {"AUTHORITY_JSON": "PAYLOAD_AZURE_AUTHORITY_JSON"}},
+                "azure-array": {"runner": {"group": "private-ephemeral", "labels": ["self-hosted", "linux", "x64"]},
+                                "trigger": "manual", "environment": "approval", "preparation": "build-only",
+                                "timeoutMinutes": 180, "secrets": ["AUTHORITY_JSON"]}}),
+        ):
+            execution = RenderTests().execution_config(fixture_jobs)
+            execution["buildsTag"] = contract.tag
+            _, _, jobs = renderer.execution_jobs(execution, {})
+            jobs["qualification-ci"]["permissions"] = ci_permissions
+            has_nightly, choices = renderer.qualification_dispatch(execution)
+            relative = f"rendered/{fixture_name}/.github/workflows/qualification.yml"
+            destination = fixture.root / relative
+            destination.parent.mkdir(parents=True)
+            destination.write_bytes(renderer.rendered_bytes(renderer.templates(ROOT), renderer.QUALIFICATION, {
+                "qualification_jobs": jobs, "qualification_choices": choices,
+                "qualification_has_nightly": has_nightly}))
+            paths.append(relative)
         installer = load_module("_tagged_linter_installer", contract.root / "Tools/ci/lint_workflows.py")
         pins = json.loads((contract.root / "Tools/ci/tools.json").read_bytes())
         # A private per-run cache: no other local user can swap a binary that

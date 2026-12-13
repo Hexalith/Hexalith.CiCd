@@ -1,14 +1,12 @@
 name: Product qualification
 on:
-  schedule:
-    - cron: '37 2 * * *'
   workflow_dispatch:
     inputs:
       job:
-        description: Nightly lanes or one explicitly authorized manual qualification
+        description: One explicitly authorized manual qualification
         type: choice
-        options: ["nightly", "payload-azure"]
-        default: nightly
+        options: ["payload-azure"]
+        default: "payload-azure"
       parameters:
         description: Product qualification parameters as JSON; never credentials
         type: string
@@ -20,7 +18,7 @@ on:
         default: ''
 permissions: {}
 concurrency:
-  group: qualification-${{ inputs.job || 'nightly' }}
+  group: qualification-${{ inputs.job || 'payload-azure' }}
   cancel-in-progress: false
 jobs:
   "custom-payload-azure":
