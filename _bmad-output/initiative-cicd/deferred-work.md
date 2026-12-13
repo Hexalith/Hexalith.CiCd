@@ -393,6 +393,8 @@ resolution: Verified pinned `jscpd 5.4.3`'s eligible-source counting contract ac
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-agent-instructions-and-deny-entries-plan.md`
   summary: Make the restricted module-credential refusal rule explicitly override the shared Git guide's interactive maintainer fallback.
   evidence: Review B2 (medium): hexalith-llm-instructions.md both prohibits switching credentials after module refusals and calls hexalith-git-instructions.md the Git source of truth; the latter permits a maintainer-profile fallback for an explicitly requested interactive push to an uncovered repository. Resolve precedence without broadening module credentials; this instruction-file correction is deferred by the build review workflow.
+  status: done 2026-12-13
+  resolution: Clarified precedence in both `hexalith-llm-instructions.md` and `hexalith-git-instructions.md` in `Hexalith.AI.Tools` `424663db2da45d4bd72a5b4c5f2a1a0a3c3aa472` (`docs(instructions): clarify module-credential refusal precedence over maintainer fallback (L393)`): both guides now explicitly state that the restricted module-credential refusal rule overrides the interactive maintainer-profile fallback on push/write refusals (including HTTP 403) in managed module checkouts without broadening module credentials; verified diff scope (only the two product files touched, CRLF preserved, no CiCd-owned files or ownership blocks modified) and commit-policy validation (`commit_policy.py` passed).
 
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-agent-instructions-and-deny-entries-plan.md`
   summary: Describe package publishing under the shared guide's release flow rather than as a push/PR CI action.
