@@ -660,7 +660,8 @@ location: Hexalith.McpCli scripts/tests/test_product_ci.py, ProductControllerTes
 source_spec: `tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
 severity: medium
 reason: All 21 tests in test_product_ci.py passed in a disposable copy of McpCli 2a3f3fef7c79ef4c5ccc6f9cc2b4c90343d79af2 after removal of the final check_prepared call in package_checks. A focused test that changed staged package bytes during the consumer call distinguished the intact and modified controller. The same controller blob 30222d62882cb31a7201e031add883d00af63867 is present at fcf96397bde436a64b5e652ad8faa85b603dd77e and 2aa5965db15fcfcf3a260356f9c7fe2ff90f8c5b.
-status: open
+status: done 2026-12-13
+resolution: Added `ProductControllerTests.test_controller_refuses_mutated_package_bytes_after_consumer_succeeds` in `Hexalith.McpCli` `4ef60073d62f9d18db5704c1f335595290c83079` (`test(ci): verify post-consumer staged package byte check (DW-48)`): mutates staged `.nupkg` bytes during `smoke_bootstrap_consumer.py` while keeping `prepared.json` intact and asserts `package_checks()` raises `ValueError` matching `Preparation receipt does not bind these package bytes and source.`; sensitivity verified in an isolated `$TMPDIR` copy (removing `scripts/product_ci.py:151` fails only the new test) and full `test_product_ci.py` passed (34/34).
 
 ### DW-49: Refuse malformed duplicate finding endpoints during Nightly acceptance.
 
