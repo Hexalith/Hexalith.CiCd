@@ -804,7 +804,8 @@ location: references/Hexalith.McpCli/scripts/run-paired-platform-tests.py:46
 source_spec: `tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
 severity: medium
 reason: The child suite files contain raw stdout, stderr, and XML. This predates shared CI and runs outside the outer process redactor. Filter unnecessary credentials from the child environment and use the existing redaction routines before artifact retention. No disclosure was established for the reviewed runs.
-status: open
+status: done 2026-12-13
+resolution: Hardened `scripts/run-paired-platform-tests.py` in `Hexalith.McpCli` `c299d27dd45f24c94642ab7d9193cd2b3f67e3a3` (`fix(ci): filter child credentials and redact platform test artifacts (DW-62)`): enforces `require_evidence_credentials(host_env)` before creating output or children, strips `EVENTSTORE_*`/`MCPCLI_*`/`NUGET_*` and `is_credential_variable` keys from child env while preserving `SystemRoot`, stages child XML in a private temp directory outside `output`, redacts stdout/stderr/XML/`command.json`/`suite-outcomes.json` and errors via `sanitized`/`sanitized_xml`/`sanitized_values` before persisting, and fails closed without persisting raw artifacts if redaction fails; verified with 4 new `ProductPlatformTests` suites in `scripts/tests/test_product_ci.py` (38/38 passed in `test_product_ci.py`, 213/213 in `scripts/tests`).
 
 ### DW-63: Update McpCli agent instructions for shared commit validation.
 
