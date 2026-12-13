@@ -29,7 +29,8 @@ location: test/Hexalith.Builds.Module.Tests/AttachAdmissionTests.cs:1859
 source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: medium
 reason: Before the review patch, the full shared unit run passed 2915 Module tests with 3 existing skips. A later final run failed 98/2918 tests with Git metadata/manifest fixture errors. AttachAdmissionTests reproduced failures both with the new stop-on-fail override (12/133) and without it (92/133); individual failing tests passed and 100 fresh reflection validation probes passed. Product files are unchanged; precise test-isolation cause remains unresolved.
-status: open
+status: done 2026-12-13
+resolution: Isolated `PlatformManifestTestWorkspace.Root` in `Hexalith.Builds` `f770736f2de6101274619e6067a24e82e298feaf` (`test(module): isolate manifest test workspace from enclosing git root (DW-1)`): writes a root `Hexalith.Builds.slnx` boundary marker (avoiding an empty `.git` directory that would trip `WorkspaceRootResolver.HasGitMarker` while stopping `ManifestPathValidator.FindRepositoryRoot` from climbing into an enclosing Git repo/worktree above `$TMPDIR`), adds `PlatformManifestTestWorkspace.CreateUnder` and the `WorkspaceIsolatesRepositoryRootFromEnclosingGitAncestor` theory (`directory` and `file` `.git` ancestor cases) in `PlatformManifestValidationTests.cs`; verified 350/350 passed in `PlatformManifestValidationTests` + `AttachAdmissionTests`, 202/202 + 79/79 + 148/148 with `TMPDIR` nested inside a real `git init` repo, and `commitlint` passed.
 
 ### DW-2: Builds' own CI no longer runs Hexalith.Builds.Tooling.IntegrationTests until stage 4 executes integration projects.
 
