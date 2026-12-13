@@ -625,6 +625,8 @@ resolution: Both Nightly observers continue to query Delivery. Evidence runs in 
 - source_spec: `_bmad-output/implementation-artifacts/spec-deferred-catalog-authority.md`
   summary: Honor conditional package inclusion in the C# default catalog lookup when there is no materialized snapshot.
   evidence: The current catalog makes Hexalith.Platform.TestExtension 2.2.5 available only to Hexalith.Platform.EventStoreHost. MSBuild excludes the package in the default view. CompositionDeclarationOptions can still return the item by reading the raw XML without evaluating its enclosing ItemGroup condition.
+  status: done 2026-12-13
+  resolution: Updated `CompositionDeclarationOptions.ReadCatalogPackageVersion` in `Hexalith.Builds` `6f39e33adbd8fcfe4fd1c8ec2c47a227bdd252ad` (`fix(runtime): honor conditional package inclusion in default catalog lookup (L623)`): extracted `HasUnconditionalAncestors` shared with `ReadDefaultCatalogProperty`, scoped unmaterialized `<PackageVersion>` lookup to direct `<Project>/<ItemGroup>/<PackageVersion>` elements, and excluded entries with non-whitespace `Condition` on the element or any ancestor; verified with 11 new unmaterialized catalog cases in `CompositionCatalogPackageViewTests` (72/72 passed across `CompositionCatalogPackageViewTests` + `DirectCatalogDeclarationTests`, `commitlint` passed).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-deferred-builds-invocation-and-attachment.md`
   summary: Use option-safe SDK paths when restoring and building explicitly listed additional test projects.
