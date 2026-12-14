@@ -219,6 +219,6 @@ function visit(node) {
     aliases.clear(); for (const entry of savedAliases) aliases.set(...entry);
   }
 }
-for (const diagnostic of file.parseDiagnostics) error(file, ts.flattenDiagnosticMessageText(diagnostic.messageText, ' '));
+for (const diagnostic of file.parseDiagnostics) error(file, 'invalid JavaScript/TypeScript syntax: ' + ts.flattenDiagnosticMessageText(diagnostic.messageText, ' '));
 visit(file);
 process.stdout.write(JSON.stringify(result));

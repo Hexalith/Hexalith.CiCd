@@ -1,0 +1,69 @@
+{
+  "artifacts": [
+    {
+      "digest": "sha256:2546b0c5c5b1dddab364e8da76cebec2800c274f479f4cc1f3c2b9b076272315",
+      "id": 16758880874,
+      "name": "hexalith-nightly-nightly-1"
+    },
+    {
+      "digest": "sha256:f9a9c418c80310e224fb044e6c718e3db6e88ac1e045c03fa684f7d98364a29e",
+      "id": 16759006861,
+      "name": "hexalith-nightly-bump-push-1"
+    },
+    {
+      "digest": "sha256:d3a40b87ece2f775641c8ce8202e9998940286e0b9d45c77d73307262a4d227e",
+      "id": 16767897755,
+      "name": "hexalith-nightly-delivery-wait-1"
+    },
+    {
+      "digest": "sha256:cdeec8e615a006571fee02078d25d4eea3462635914bc41723bdad7f6134d3b5",
+      "id": 16755503899,
+      "name": "hexalith-release-outcome"
+    },
+    {
+      "digest": "sha256:90fd8eff5d01c6fbfb4757d31882df8853075edfaf3dc8dd6f8fc6e3bb82593f",
+      "id": 16753991711,
+      "name": "hexalith-nightly-scan-1"
+    }
+  ],
+  "checkpoint": null,
+  "modules": {
+    "Hexalith.FrontComposer": {
+      "publicationProof": {
+        "artifactDigest": "sha256:317cfafa9864e45224e3e55dbf82777344ced054293ccc614cb2f8675c3b1238",
+        "artifactId": 16754268024,
+        "artifactRun": 49292551103,
+        "completionAttempt": 1,
+        "completionRun": 49292551103,
+        "dispatchHead": "f5f9a65b8a33cddc482791dbafb45d7ed44d85a3",
+        "draftId": 481674783,
+        "outcomeArtifact": {
+          "digest": "sha256:cdeec8e615a006571fee02078d25d4eea3462635914bc41723bdad7f6134d3b5",
+          "id": 16755503899,
+          "name": "hexalith-release-outcome"
+        },
+        "publicationAsset": {
+          "digest": "sha256:8aa8773d240339525a10f6b9dd4f4e9955cd16aef53789192e85895e60e9c634",
+          "id": 879844403
+        },
+        "source": "f5f9a65b8a33cddc482791dbafb45d7ed44d85a3",
+        "tag": "v6.5.0"
+      },
+      "reasons": [],
+      "reviewedGaps": {
+        "accepted": 670,
+        "blob": "98e37c1a3eb747c2382d5e96f806c505b92c16ff",
+        "revision": "9c3bf3f033ec4b8cfb1577ec0bcdb03284bd273a",
+        "unused": 0
+      },
+      "verdict": "pass"
+    }
+  },
+  "run": {
+    "attempt": 1,
+    "event": "workflow_dispatch",
+    "head": "9c3bf3f033ec4b8cfb1577ec0bcdb03284bd273a",
+    "id": 49292179855
+  },
+  "schema": "hexalith.nightly-acceptance-receipt.v1"
+}

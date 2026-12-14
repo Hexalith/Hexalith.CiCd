@@ -345,7 +345,7 @@ pwsh -Command:"& ./scripts/direct.ps1"
 
     def test_safe_powershell_data_cmdlets_methods_and_member_assignments_pass(self):
         _, errors = self.discover("""
-function Add-Note([string]$Message) { Write-Output $Message }
+function Format-Note([string]$Message) { Write-Output $Message }
 $counts = @{}
 $counts['ok'] = 1
 $name = [string]::IsNullOrWhiteSpace($value)
@@ -353,7 +353,7 @@ $joined = Join-Path $PSScriptRoot ($name + '.txt')
 $exists = Test-Path -LiteralPath $joined
 $items = [System.Collections.Generic.List[string]]::new()
 $items.Add($joined)
-Add-Note ($joined + ':ok')
+Format-Note ($joined + ':ok')
 $items | Where-Object { $_.StartsWith('a') } | ForEach-Object { Write-Output $_ }
 """, {})
         self.assertEqual(errors, [])
@@ -366,12 +366,21 @@ $items | Where-Object { $_.StartsWith('a') } | ForEach-Object { Write-Output $_ 
             "Set-Content env:PYTHONPATH ./evil\n"
             "function Run-It([string]$Cmd) { & $Cmd }\n"
             "Run-It $Target\n"
+            "Set-Content $Target './evil'\n"
+            "New-Item ('env:' + 'PYTHONPATH') -Value './evil'\n"
+            "Set-Item $Target './evil'\n"
+            "Add-Type $Code\n"
+            "if ($false) { function Set-Item {} ; function Add-Type {} }\n"
         )
         for line, diagnostic in (
             (2, "unsupported PowerShell ForEach-Object invocation"),
             (3, "unsupported PowerShell ForEach-Object invocation"),
             (4, "environment assignment"),
             (5, "unresolved computed command"),
+            (7, "unresolved computed operand of unknown command: Set-Content"),
+            (8, "unresolved computed PowerShell command operand: new-item"),
+            (9, "unresolved computed operand of unknown command: Set-Item"),
+            (10, "unresolved computed operand of unknown command: Add-Type"),
         ):
             with self.subTest(line=line, diagnostic=diagnostic):
                 self.assertTrue(any(f"scripts/start.ps1:{line}:" in error and diagnostic in error
@@ -2669,7 +2678,11 @@ class ErrorSourceTests(unittest.TestCase):
                     "a.py:5: local-script discovery: execution literal coverage limit exceeded",
                     "a.py:1: discovery failed: boom", "b.py:1: lone CR", "bad.py:1: no syntax tree",
                     "cr.sh:1: lone CR in shell", "blank.ps1:2: blank line in powershell",
-                    "blank.ps1:1: local-script discovery: invalid PowerShell syntax: bad"]
+                    "blank.ps1:1: local-script discovery: invalid PowerShell syntax: bad",
+                    "blank.ps1:1: local-script discovery: PowerShell parser unavailable: missing",
+                    "blank.ps1:1: local-script discovery: PowerShell parser failed: exit 1",
+                    "blank.ps1:1: local-script discovery: invalid PowerShell parser output",
+                    "d.ts:1: local-script discovery: invalid JavaScript/TypeScript syntax: Expected ';'"]
         non_python_located = ["run.sh:2: embedded Python", "c.yml:1: action step", "d.ts:1: script"]
         unlocated = ["missing.py:1: unselected", "registry failure", "a.py:0: zero line", "e:1: f:1: ambiguous path"]
         sources = sc.error_sources(unproved + non_python_located + unlocated, selected)
@@ -2758,16 +2771,18 @@ class FindingsStatisticsTests(unittest.TestCase):
         root = Path(temporary.name)
         shared_text = block("typescript", "sharedA11y", 18)
         entries = (
-            ("a/0.ts", "Hexalith.Alpha", "references/Hexalith.Builds/Tools/e2e/a11y.ts"),
-            ("b/0.ts", "Hexalith.Beta", "references/Hexalith.Builds/Tools/e2e/a11y.ts"),
-            ("c/0.ts", "Hexalith.Gamma", "tests/e2e/helpers/a11y.ts"),
+            ("a/0.ts", "Hexalith.Alpha", "references/Hexalith.Builds/Tools/e2e/a11y.ts", True),
+            ("b/0.ts", "Hexalith.Beta", "references/Hexalith.Builds/Tools/e2e/a11y.ts", True),
+            ("c/0.ts", "Hexalith.Gamma", "tests/e2e/helpers/a11y.ts", False),
+            ("d/0.ts", "Hexalith.Delta", "references/Hexalith.Builds/Tools/e2e/a11y.ts", False),
         )
         manifest, paths = {}, {}
-        for rel, module, source_path in entries:
+        for rel, module, source_path, builds_runtime in entries:
             target = root / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(shared_text, encoding="utf-8")
-            manifest[str(target)] = {"module": module, "path": source_path, "format": "typescript", "text": shared_text}
+            manifest[str(target)] = {"module": module, "path": source_path, "format": "typescript",
+                                     "text": shared_text, "buildsRuntime": builds_runtime}
             paths[rel] = str(target)
         def dup(first, second):
             return {
@@ -2779,14 +2794,15 @@ class FindingsStatisticsTests(unittest.TestCase):
                                "startLoc": {"line": 1, "column": 1, "position": 0},
                                "endLoc": {"line": 18, "column": 1, "position": len(shared_text)}},
             }
-        stats = {"sources": 3, "clones": 2, "lines": 54, "tokens": 270, "duplicatedLines": 36, "duplicatedTokens": 180}
+        stats = {"sources": 4, "clones": 3, "lines": 72, "tokens": 360, "duplicatedLines": 54, "duplicatedTokens": 270}
         found = sc.findings({
-            "duplicates": [dup("a/0.ts", "b/0.ts"), dup("a/0.ts", "c/0.ts")],
+            "duplicates": [dup("a/0.ts", "b/0.ts"), dup("a/0.ts", "c/0.ts"), dup("a/0.ts", "d/0.ts")],
             "statistics": {"total": dict(stats), "formats": {"typescript": dict(stats)}},
         }, manifest)
-        self.assertEqual(len(found), 1, found)
-        self.assertEqual({found[0]["first"]["module"], found[0]["second"]["module"]},
-                         {"Hexalith.Alpha", "Hexalith.Gamma"})
+        self.assertEqual(len(found), 2, found)
+        self.assertEqual({frozenset((item["first"]["module"], item["second"]["module"])) for item in found},
+                         {frozenset(("Hexalith.Alpha", "Hexalith.Gamma")),
+                          frozenset(("Hexalith.Alpha", "Hexalith.Delta"))})
 
     def test_findings_rejects_per_format_counter_sum_drift(self):
         baseline, manifest = self.sample()
@@ -3001,7 +3017,8 @@ class ScanTests(acceptance_tests.Harness):
         report = self.coverage_case([("bash", 'mkdir -p "$REPORT_DIRECTORY"\npython3 leaf.py', "")], {"leaf.py": COPY})
         self.assert_coverage(report, "leaf.py", None)
         for command in ('mkdir -p "$(python3 hidden.py)"', 'mkdir -p "`python3 hidden.py`"',
-                        'mkdir -p "${DIRECTORY:-$(python3 hidden.py)}"', '$DIRECTORY_TOOL -p "$REPORT_DIRECTORY"'):
+                        'mkdir -p "${DIRECTORY:-$(python3 hidden.py)}"', '$DIRECTORY_TOOL -p "$REPORT_DIRECTORY"',
+                        'sort --compress-program="$PROG" file', 'MKDIR -Z "$REPORT_DIRECTORY"'):
             with self.subTest(command=command):
                 report = self.coverage_case([("bash", command, "")], {"hidden.py": COPY})
                 self.assertEqual(report["result"], "fail", report)
@@ -4682,15 +4699,20 @@ class ScanTests(acceptance_tests.Harness):
         self.assertIn("references/Hexalith.Builds", discovery.pin_probe_errors)
 
         # Authorized relative JS/TS import into references/Hexalith.Builds/Tools/
-        # acquires the committed Builds gitlink via PinnedSources.builds, audits the
-        # Builds helper, and rejects a non-official .gitmodules origin.
-        for label, origin, expect_ok in (
-            ("official-builds-ts", "https://github.com/Hexalith/Hexalith.Builds.git", True),
-            ("foreign-builds-ts", "https://github.com/Other/Hexalith.Builds.git", False),
+        # acquires only the Builds Tools/ subtree via PinnedSources.builds, rejects
+        # non-official .gitmodules origins, and never unlocks Builds paths outside Tools/.
+        for label, origin, command, expect_ok, expect_err in (
+            ("official-builds-ts", "https://github.com/Hexalith/Hexalith.Builds.git",
+             "node --test tests/e2e/helpers/a11y.ts", True, ""),
+            ("foreign-builds-ts", "https://github.com/Other/Hexalith.Builds.git",
+             "node --test tests/e2e/helpers/a11y.ts", False, "origin or path mismatch"),
+            ("builds-outside-tools-blocked", "https://github.com/Hexalith/Hexalith.Builds.git",
+             "node --test tests/e2e/helpers/a11y.ts\npython3 references/Hexalith.Builds/Github/secret.py",
+             False, "invalid module repository identity"),
         ):
             with self.subTest(case=label):
                 ws, _ = self.pinned_workspace(
-                    "node --test tests/e2e/helpers/a11y.ts",
+                    command,
                     configured=False,
                     repository="Hexalith.Builds",
                     declaration=True,
@@ -4699,7 +4721,9 @@ class ScanTests(acceptance_tests.Harness):
                 builds_repo = ws.root / "Hexalith.Builds"
                 (builds_repo / "Tools/e2e").mkdir(parents=True, exist_ok=True)
                 (builds_repo / "Tools/e2e/a11y.ts").write_text("export const ok = 1;\n", encoding="utf-8")
-                git(builds_repo, "add", "Tools/e2e/a11y.ts")
+                (builds_repo / "Github").mkdir(parents=True, exist_ok=True)
+                (builds_repo / "Github/secret.py").write_text("print('hidden')\n", encoding="utf-8")
+                git(builds_repo, "add", "Tools/e2e/a11y.ts", "Github/secret.py")
                 git(builds_repo, "commit", "--quiet", "-m", "add shared e2e helper")
                 builds_sha = git(builds_repo, "rev-parse", "HEAD")
                 mod_repo = ws.paths[alpha]
@@ -4715,7 +4739,8 @@ class ScanTests(acceptance_tests.Harness):
                     self.assertEqual(row.get("pinnedSources", {}).get("references/Hexalith.Builds", {}).get("revision"),
                                      builds_sha)
                 else:
-                    self.assertTrue(any("origin or path mismatch" in err for err in row["errors"]), row)
+                    self.assertTrue(any(expect_err in err for err in row["errors"]), row)
+                    self.assertNotIn("references/Hexalith.Builds/Github/secret.py", [f["path"] for f in row["files"]])
 
         # Authorized submodule failures (.gitmodules missing or transport fetch failure)
         # during a non-executing Rule 1 pathlib probe must still record pin_errors and

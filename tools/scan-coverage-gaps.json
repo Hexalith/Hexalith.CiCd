@@ -934,7 +934,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": ".github/happy-sharding/happy_sharding.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 325: unresolved computed subprocess cwd",
       "line_sha256": "ce2cdb461caed67836b6527d078d4e91304746890e3dbd22ffe37ec0ea26659c",
       "caller_sha256": [
         "16d84d1d5ccb6046f6276da427b73659fb58e04b732fab1182c6c874f0880c87"
@@ -972,10 +972,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": ".github/happy-sharding/happy_sharding.py",
-      "diagnostic": "local-script discovery: unresolved forwarded wrapper options at line N",
+      "diagnostic": "local-script discovery: unresolved forwarded wrapper options at line 100",
       "line_sha256": "ce2cdb461caed67836b6527d078d4e91304746890e3dbd22ffe37ec0ea26659c",
       "caller_sha256": [
-        "5d1df019cddd16128878ab67525f4fcf9ff16e1bea37d5efb69f5e6b7d20d9d3"
+        "98fde0ae2f8f5d1f06fee336ccc5361ade960dd63468a2eb9504d2e754999729"
       ],
       "occurrences": 1,
       "decision": {
@@ -986,10 +986,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": ".github/happy-sharding/happy_sharding.py",
-      "diagnostic": "local-script discovery: unresolved forwarded wrapper options at line N",
+      "diagnostic": "local-script discovery: unresolved forwarded wrapper options at line 77",
       "line_sha256": "ce2cdb461caed67836b6527d078d4e91304746890e3dbd22ffe37ec0ea26659c",
       "caller_sha256": [
-        "98fde0ae2f8f5d1f06fee336ccc5361ade960dd63468a2eb9504d2e754999729"
+        "5d1df019cddd16128878ab67525f4fcf9ff16e1bea37d5efb69f5e6b7d20d9d3"
       ],
       "occurrences": 1,
       "decision": {
@@ -1012,7 +1012,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/adopter_proof.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 256: unresolved computed subprocess cwd",
       "line_sha256": "6e87d8f22f0d99e231f76b213407a156d8a46adcb827751184ef347584bc5594",
       "caller_sha256": [
         "4237ed856da7ea0d6006b4957a86ad738281e6b1c9731f6e98261f911ce02bff"
@@ -1026,7 +1026,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/adopter_proof.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 256: unresolved computed subprocess cwd",
       "line_sha256": "728792b8ac946c27e67431e2d74046bd88871d6886910483b66c7cf79fcde467",
       "caller_sha256": [
         "4237ed856da7ea0d6006b4957a86ad738281e6b1c9731f6e98261f911ce02bff"
@@ -1292,6 +1292,18 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/prepare-mutation-artifacts.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "c16aae597406aac603a818052efea205a1e17925664cbbf27056ea0e616e894f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/prepare-mutation-artifacts.ps1",
       "diagnostic": "local-script discovery: unresolved computed command: (Join-Path $PSScriptRoot \"mutation-artifact-policy.ps1\")",
       "line_sha256": "31096186b90ee127d9070dd6eed4b97145a56d8425bb99aaa0bce8fc225d3367",
       "caller_sha256": [],
@@ -1424,147 +1436,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "175ff2fb4a1374da92ad142432cebffc184e2838db99331cde036f01606e2e70"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "2591fd9bc3ca0d51236f1d99c59f3b776f652ea18f21f84227eed036e0807290"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "27159a53f6cdba1fe23dd05448abadd21375184deb51fb0b2b1ebb583cd02ae6"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "29d6ddf00438a9e99b8f66326af028a91ac4c71667451a9feb36e9157e4c1a3f"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "2c435dc566bec4f8ccbbfb0e921ade26f630389027378eb1aa3454247b8a2208"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "377673cce42a1856c99c8378e7f1bd43b229345e204f229d0e057c303ef5dc7f"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "519f0d5f2b546702317394af1ff4337e7290679900178e3f3de22480d38e8cfa"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "5982b930afcb9cd4c35db60d75a055cf0ab3a1f3ea8140e1d3d2ec150e65684a"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "5c68510f38c698e0d934b40e8da9b67594d4d37cd6a46d4385d3c3bc79a209a8"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "60d71d1db68eba87067e268c120c6dfec14aa946e65f84b119f0b009021e24a4"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1190: unresolved computed subprocess cwd",
       "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
       "caller_sha256": [
         "6620ce160ac36812997ca6971cd99df4659aeee286bdd5f3ffca5f0857ba8ee2"
@@ -1578,63 +1450,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "6f573855680d815b64ab15661e6b56282653f50f6e520fc92b7efb4066d6a0a7"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "740da3dfa90bdc23a77de4f7b5178a47a324b5cb7176f075630ab7151213f870"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "8c175f4e65f6f3c6d0fdc95dd550d486d557826244e353e1b06fa5e0571c1ca5"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "9db6dfcd0d45f4551da5e834546ab9a4ca07bb2bee5a5fe62f3fb212e9d2cce8"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 223: unresolved computed subprocess cwd",
       "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
       "caller_sha256": [
         "a9a34990d55f70a1763ca3d083cb6ab64fd20e1cd7ea57a60a47fca689bb7aac"
@@ -1648,10 +1464,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 227: unresolved computed subprocess cwd",
       "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
       "caller_sha256": [
-        "ac0082dd2eddea519ede775fd669df43c7dde29186b82c542fa57a2bf06dce06"
+        "5982b930afcb9cd4c35db60d75a055cf0ab3a1f3ea8140e1d3d2ec150e65684a"
       ],
       "occurrences": 1,
       "decision": {
@@ -1662,10 +1478,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 233: unresolved computed subprocess cwd",
       "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
       "caller_sha256": [
-        "b528c9106ef848d5caf63f227a24a79a18337e925b6a31c0cc847f4f3b1d2bc4"
+        "5c68510f38c698e0d934b40e8da9b67594d4d37cd6a46d4385d3c3bc79a209a8"
       ],
       "occurrences": 1,
       "decision": {
@@ -1676,10 +1492,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 239: unresolved computed subprocess cwd",
       "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
       "caller_sha256": [
-        "b64447098fe33385f1ac15ef00987d200f802b65b04612acc5920b302acfdd22"
+        "2591fd9bc3ca0d51236f1d99c59f3b776f652ea18f21f84227eed036e0807290"
       ],
       "occurrences": 1,
       "decision": {
@@ -1690,10 +1506,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 250: unresolved computed subprocess cwd",
       "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
       "caller_sha256": [
-        "ba8bd360c4b62fcd389645d14e4fd24c8e4c018b4e4220a4e5712813318a066f"
+        "29d6ddf00438a9e99b8f66326af028a91ac4c71667451a9feb36e9157e4c1a3f"
       ],
       "occurrences": 1,
       "decision": {
@@ -1704,49 +1520,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "bdf2d11028b83226075379f39bf43ed951db06e7296dd263131e8ac022cca3fa"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "ce8d81a9281b5adc70bbb0834ed8cf02d4db22e551bf8df4be0f2072ecafdb15"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
-      "caller_sha256": [
-        "d0ef5cb12489a1a2e7bbfb3cfe84ff7f8a5ab7e5a66ec111332b1dbe1effb0c9"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 276: unresolved computed subprocess cwd",
       "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
       "caller_sha256": [
         "defbc435d6afb09cee11e265521f55c488f5e665d8cb8f704817fd16ed0b7ad7"
@@ -1760,7 +1534,119 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 305: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "6f573855680d815b64ab15661e6b56282653f50f6e520fc92b7efb4066d6a0a7"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 308: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "175ff2fb4a1374da92ad142432cebffc184e2838db99331cde036f01606e2e70"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 320: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "b528c9106ef848d5caf63f227a24a79a18337e925b6a31c0cc847f4f3b1d2bc4"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 333: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "b64447098fe33385f1ac15ef00987d200f802b65b04612acc5920b302acfdd22"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 344: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "519f0d5f2b546702317394af1ff4337e7290679900178e3f3de22480d38e8cfa"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 346: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "bdf2d11028b83226075379f39bf43ed951db06e7296dd263131e8ac022cca3fa"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 351: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "ce8d81a9281b5adc70bbb0834ed8cf02d4db22e551bf8df4be0f2072ecafdb15"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 431: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "f3361ee15518a477a77f639cb540c06e273569193b73ce2c8204043d90a244fe"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 446: unresolved computed subprocess cwd",
       "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
       "caller_sha256": [
         "e3295a9f690d1161c0c9381684c05a41926813bde6fb17bbc006fb5820bd9e0e"
@@ -1774,7 +1660,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 463: unresolved computed subprocess cwd",
       "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
       "caller_sha256": [
         "f166fa970367e93d64ddbcc973c6e84250f5629b537418fae308329e82560815"
@@ -1788,10 +1674,136 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/release_prepublish.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 492: unresolved computed subprocess cwd",
       "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
       "caller_sha256": [
-        "f3361ee15518a477a77f639cb540c06e273569193b73ce2c8204043d90a244fe"
+        "ac0082dd2eddea519ede775fd669df43c7dde29186b82c542fa57a2bf06dce06"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 527: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "740da3dfa90bdc23a77de4f7b5178a47a324b5cb7176f075630ab7151213f870"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 528: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "377673cce42a1856c99c8378e7f1bd43b229345e204f229d0e057c303ef5dc7f"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 533: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "60d71d1db68eba87067e268c120c6dfec14aa946e65f84b119f0b009021e24a4"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 541: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "ba8bd360c4b62fcd389645d14e4fd24c8e4c018b4e4220a4e5712813318a066f"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 566: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "8c175f4e65f6f3c6d0fdc95dd550d486d557826244e353e1b06fa5e0571c1ca5"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 642: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "d0ef5cb12489a1a2e7bbfb3cfe84ff7f8a5ab7e5a66ec111332b1dbe1effb0c9"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 690: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "2c435dc566bec4f8ccbbfb0e921ade26f630389027378eb1aa3454247b8a2208"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 818: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "27159a53f6cdba1fe23dd05448abadd21375184deb51fb0b2b1ebb583cd02ae6"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/release_prepublish.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 840: unresolved computed subprocess cwd",
+      "line_sha256": "8b85df4090c79a54312ae117c0c5543a729996e80d703da2d09edeefb80989df",
+      "caller_sha256": [
+        "9db6dfcd0d45f4551da5e834546ab9a4ca07bb2bee5a5fe62f3fb212e9d2cce8"
       ],
       "occurrences": 1,
       "decision": {
@@ -3541,6 +3553,42 @@
     },
     {
       "module": "Hexalith.FrontComposer",
+      "path": "eng/run-lifecycle-property-suite.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "3f3b0cae6d191f342cd1e46af5955ef084e5344215a15d629e82f9ce1250f0af",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/run-lifecycle-property-suite.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "56aa90f9c56c67f5c0a477ac84812fe4c6f8d48436947a55d99f870bd9476e7c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/run-lifecycle-property-suite.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: New-Item",
+      "line_sha256": "911c8e74f2ed940354346703fab682caa5da00c0f13013cb77f54660d3b9b829",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
       "path": "eng/semantic-release-plan.mjs",
       "diagnostic": "missing or unsafe npm/config input: eng/package-lock.json",
       "line_sha256": "957d07dc76b989bc0a73a2ff53af122e86bbac6a4266d0739d932cab74a57917",
@@ -3566,23 +3614,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/stryker_compat.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "74db645beb19280c2df2c5360ee203d429386e61f4917555f1cc3ebd7d6c5257",
-      "caller_sha256": [
-        "1b55a36194da136dcd85557aa1f5b0b82eef3a6a39e1d604125c439403eecd64",
-        "468b293d271a88e681e358a498ffc87bd84fb98b1fa1b4c76add3e80f7e403a1",
-        "0a6a7e04c468a52c198298fff32983acfe42baa55dbbacb8337b19111efdaf7c"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/stryker_compat.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 490: forwarded wrapper call at line 514: forwarded wrapper call at line 543: unresolved computed subprocess cwd",
       "line_sha256": "74db645beb19280c2df2c5360ee203d429386e61f4917555f1cc3ebd7d6c5257",
       "caller_sha256": [
         "65f006176759c4ce2d08f0e6146c36de34b189470d0697b9eb33746086b3961d",
@@ -3598,14 +3630,13 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/stryker_compat.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 490: forwarded wrapper call at line 547: unresolved computed subprocess cwd",
       "line_sha256": "74db645beb19280c2df2c5360ee203d429386e61f4917555f1cc3ebd7d6c5257",
       "caller_sha256": [
-        "b8a84576ed107d99182e64fd07b5f045b454f1b490bf040139fce098cddce726",
-        "358bfc6c9a6857caf84fd63235c18213fdc33ce6e69caca17060398ea3cd802c",
-        "0a6a7e04c468a52c198298fff32983acfe42baa55dbbacb8337b19111efdaf7c"
+        "65f006176759c4ce2d08f0e6146c36de34b189470d0697b9eb33746086b3961d",
+        "674e7924dff75f441f9f214289a2d2f46de86ac03b2a62a26e690515c1d6ef8f"
       ],
-      "occurrences": 2,
+      "occurrences": 1,
       "decision": {
         "story": "24",
         "date": "2026-12-14"
@@ -3614,7 +3645,69 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/stryker_compat.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 492: forwarded wrapper call at line 514: forwarded wrapper call at line 543: unresolved computed subprocess cwd",
+      "line_sha256": "74db645beb19280c2df2c5360ee203d429386e61f4917555f1cc3ebd7d6c5257",
+      "caller_sha256": [
+        "b8a84576ed107d99182e64fd07b5f045b454f1b490bf040139fce098cddce726",
+        "358bfc6c9a6857caf84fd63235c18213fdc33ce6e69caca17060398ea3cd802c",
+        "0a6a7e04c468a52c198298fff32983acfe42baa55dbbacb8337b19111efdaf7c"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/stryker_compat.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 492: forwarded wrapper call at line 547: unresolved computed subprocess cwd",
+      "line_sha256": "74db645beb19280c2df2c5360ee203d429386e61f4917555f1cc3ebd7d6c5257",
+      "caller_sha256": [
+        "b8a84576ed107d99182e64fd07b5f045b454f1b490bf040139fce098cddce726",
+        "674e7924dff75f441f9f214289a2d2f46de86ac03b2a62a26e690515c1d6ef8f"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/stryker_compat.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 494: forwarded wrapper call at line 514: forwarded wrapper call at line 543: unresolved computed subprocess cwd",
+      "line_sha256": "74db645beb19280c2df2c5360ee203d429386e61f4917555f1cc3ebd7d6c5257",
+      "caller_sha256": [
+        "b8a84576ed107d99182e64fd07b5f045b454f1b490bf040139fce098cddce726",
+        "358bfc6c9a6857caf84fd63235c18213fdc33ce6e69caca17060398ea3cd802c",
+        "0a6a7e04c468a52c198298fff32983acfe42baa55dbbacb8337b19111efdaf7c"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/stryker_compat.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 494: forwarded wrapper call at line 547: unresolved computed subprocess cwd",
+      "line_sha256": "74db645beb19280c2df2c5360ee203d429386e61f4917555f1cc3ebd7d6c5257",
+      "caller_sha256": [
+        "b8a84576ed107d99182e64fd07b5f045b454f1b490bf040139fce098cddce726",
+        "674e7924dff75f441f9f214289a2d2f46de86ac03b2a62a26e690515c1d6ef8f"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/stryker_compat.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 505: forwarded wrapper call at line 513: forwarded wrapper call at line 543: unresolved computed subprocess cwd",
       "line_sha256": "74db645beb19280c2df2c5360ee203d429386e61f4917555f1cc3ebd7d6c5257",
       "caller_sha256": [
         "ff23b1d2fddee8817df80531eac500360335b18c30b8a1b352afe5efd1b0a738",
@@ -3630,10 +3723,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/stryker_compat.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 505: forwarded wrapper call at line 546: unresolved computed subprocess cwd",
       "line_sha256": "74db645beb19280c2df2c5360ee203d429386e61f4917555f1cc3ebd7d6c5257",
       "caller_sha256": [
-        "1b55a36194da136dcd85557aa1f5b0b82eef3a6a39e1d604125c439403eecd64",
+        "ff23b1d2fddee8817df80531eac500360335b18c30b8a1b352afe5efd1b0a738",
         "468b293d271a88e681e358a498ffc87bd84fb98b1fa1b4c76add3e80f7e403a1"
       ],
       "occurrences": 1,
@@ -3645,11 +3738,12 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/stryker_compat.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 508: forwarded wrapper call at line 513: forwarded wrapper call at line 543: unresolved computed subprocess cwd",
       "line_sha256": "74db645beb19280c2df2c5360ee203d429386e61f4917555f1cc3ebd7d6c5257",
       "caller_sha256": [
-        "65f006176759c4ce2d08f0e6146c36de34b189470d0697b9eb33746086b3961d",
-        "674e7924dff75f441f9f214289a2d2f46de86ac03b2a62a26e690515c1d6ef8f"
+        "1b55a36194da136dcd85557aa1f5b0b82eef3a6a39e1d604125c439403eecd64",
+        "468b293d271a88e681e358a498ffc87bd84fb98b1fa1b4c76add3e80f7e403a1",
+        "0a6a7e04c468a52c198298fff32983acfe42baa55dbbacb8337b19111efdaf7c"
       ],
       "occurrences": 1,
       "decision": {
@@ -3660,25 +3754,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/stryker_compat.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 508: forwarded wrapper call at line 546: unresolved computed subprocess cwd",
       "line_sha256": "74db645beb19280c2df2c5360ee203d429386e61f4917555f1cc3ebd7d6c5257",
       "caller_sha256": [
-        "b8a84576ed107d99182e64fd07b5f045b454f1b490bf040139fce098cddce726",
-        "674e7924dff75f441f9f214289a2d2f46de86ac03b2a62a26e690515c1d6ef8f"
-      ],
-      "occurrences": 2,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/stryker_compat.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "74db645beb19280c2df2c5360ee203d429386e61f4917555f1cc3ebd7d6c5257",
-      "caller_sha256": [
-        "ff23b1d2fddee8817df80531eac500360335b18c30b8a1b352afe5efd1b0a738",
+        "1b55a36194da136dcd85557aa1f5b0b82eef3a6a39e1d604125c439403eecd64",
         "468b293d271a88e681e358a498ffc87bd84fb98b1fa1b4c76add3e80f7e403a1"
       ],
       "occurrences": 1,
@@ -3738,7 +3817,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/trace-mutation-run.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed Python script invocation",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 189: unresolved computed Python script invocation",
       "line_sha256": "adbb304b0c9a2ea2a5818735a104c6b26bc8a77ebf01927ff36c642b12eb0aef",
       "caller_sha256": [
         "b580f7566d7a44dd7a8fc5ee50e39c97500f58cbf6905135a2cd3cb2f0266644"
@@ -3752,8 +3831,128 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/validate-contract-artifacts.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "1e305faf65adf7a84320b7db6f9fe2435569e27dc952712fec009a9500d6af3b",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-contract-artifacts.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "7cd11fcbb6341bd31e2accfe453a827d16305b488c5ed28eaca8455f734740ce",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-contract-artifacts.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "82601220855aff720189d07e1ab554f7179177211fc77e315b2fe9eea25e7619",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-contract-artifacts.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "84e96e60dcb72161f8538cad084867bf5d0b5c9151035b2c4a8cf7ec2058b697",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-contract-artifacts.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: New-Item",
+      "line_sha256": "3333c3e53d8362750ff69cbbe081d2ca7c110f13a91062b8dc957fa0f8c4577e",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-contract-artifacts.ps1",
       "diagnostic": "local-script discovery: unsupported expanding heredoc execution",
       "line_sha256": "62752fe39e737b898c6c45f6496d114075886a327883980a444cb805a4f7d6a9",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: copy-item",
+      "line_sha256": "daa17dd118d1478a58f5f0dc22a7abb05148e6c01bbd04533c0c43f3f4ab8c0c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: remove-item",
+      "line_sha256": "d4c83c68d0d70fa1616fca53323a1e4f9055a7d3f19458dadf13995a39d992c4",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "0794b0d5ef64aee9dcd10c24e23641e9e975656dbc39139f0af23931690e8996",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "60484cf4c728c16bd4f969a7a2fb3c95f6ab50398a67841a9afa611d6b122b53",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "bf908583216070b2cba73dabc077aff9215f41eceaa6624a6decaec49fc73eed",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
@@ -3874,6 +4073,198 @@
       "path": "eng/validate-docs.ps1",
       "diagnostic": "local-script discovery: unresolved computed command: $newSection",
       "line_sha256": "277a003bca8fecab2f5f5d81ed071950723b6a68121915f1979de69c7716be58",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Copy-Item",
+      "line_sha256": "08a68fa7d55f8f7b3f4f21457f3cc44bb921400a99e0e04df6650b16efe174bd",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Copy-Item",
+      "line_sha256": "7730433ee475d84469aec4c00292a73037593152652eb1b84eedacbd3e4c8c32",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Copy-Item",
+      "line_sha256": "a763d317c382b861d5eac0c8bd069ec52367a1b442b3aed84adf5240d983f98b",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: New-Item",
+      "line_sha256": "1981dea2db3beeb585a06dd2fa53e326e8f9b10a00a2fcafcffcab4dead8d666",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: New-Item",
+      "line_sha256": "6d03d8241ced52bd8ccec9e27a435321bb643ae4c5fbc2272ae0e76a8445d953",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: New-Item",
+      "line_sha256": "74ea0107aca2c91c443a867427b40f29fa69c1b4348835528aeccecda040154d",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: New-Item",
+      "line_sha256": "84702eae888c9bdd1bec31c3c43fd12a4276fab3305fd3f36dea5fbbbdbbc983",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: New-Item",
+      "line_sha256": "ae711f834a795ee6addd55cbb3c49581691bf3976ac0ef6ebbe75522b3f4ea63",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: New-Item",
+      "line_sha256": "ff42c1c0b1c7fc8b4fb3a319322c4893fad7aadbc49720b5ecf397f37794c34f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Remove-Item",
+      "line_sha256": "0c8b16008a6997fc7f19aaf1dc66985ae3d3a2b77de17cbb5b31556bdf6a5036",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Remove-Item",
+      "line_sha256": "0cd2f633a61ce3a9d28c7358d708f3a52f48c2e15b1564a7857614805ae38070",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Remove-Item",
+      "line_sha256": "156d9b3ceb93cc0cc763c8b445625e75ebebc4bd36252585a41d66f3310650cc",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Remove-Item",
+      "line_sha256": "18c4a01d7b6189451ec0d2a9cc1a2de2fdf132bbb448cf328e946a0b3b5ad01f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Remove-Item",
+      "line_sha256": "531fe91f856440f13d7f227a5823c486d180ae741d8ec03240f4d5b19da136eb",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Remove-Item",
+      "line_sha256": "91796e61aa5cb5b42532b8a13f5d3b9ba3bdba851fa2d5abf2e286177b799feb",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-docs.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Set-Content",
+      "line_sha256": "5b3a8227f61b24d6ed88836aa821f14b21e6660e1f109464a92715940aabe3bb",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
@@ -4568,6 +4959,42 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/validate-property-artifacts.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "688a28e9d48d0030075708ace19a972fdedf007dcb2b4d1eb0c714bef5b41652",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-property-artifacts.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "d44b93187a888be77648677b00d009315d72d72ef2107fc053c01f2d97ba2089",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-property-artifacts.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: New-Item",
+      "line_sha256": "284376c3434d031336da051ae1d1ccfc692ad33795b6fc0c6ffee9d8318cd59b",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-property-artifacts.ps1",
       "diagnostic": "local-script discovery: unsupported expanding heredoc execution",
       "line_sha256": "623a08605fc884e7b7b1babd6e21cdf4d5e144be13701cb6e25a9ff237597fc8",
       "caller_sha256": [],
@@ -4582,6 +5009,18 @@
       "path": "eng/validate-stryker-reports.ps1",
       "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: get-publicationartifacttext",
       "line_sha256": "60bbaedf1a83dea4a2726e78d96024cb85b7d5a3a300d6d923998e208ba60a1b",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-stryker-reports.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: new-item",
+      "line_sha256": "eed26dcb8aedb07dd6bf3dc045e35f419e506deca4cbbbf7002fb45db8778c10",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
@@ -4640,6 +5079,30 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/validate-stryker-reports.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "3d7cbaffc55eb8225a6f5163e210da83a42f87107f07b6de6f3df53adb9b4f36",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-stryker-reports.ps1",
+      "diagnostic": "local-script discovery: unresolved computed PowerShell command operand: set-content",
+      "line_sha256": "da8fdb18ea00239bda3005b0bc45da7c654acd1696ce298311b1458ad79872bf",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-stryker-reports.ps1",
       "diagnostic": "local-script discovery: unresolved computed command: (Join-Path $PSScriptRoot \"mutation-artifact-policy.ps1\")",
       "line_sha256": "31096186b90ee127d9070dd6eed4b97145a56d8425bb99aaa0bce8fc225d3367",
       "caller_sha256": [],
@@ -4654,6 +5117,42 @@
       "path": "eng/validate-stryker-reports.ps1",
       "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Get-PublicationArtifactText",
       "line_sha256": "bf66961db6e430d035b24f3e991c4df6454ba6d5feef4723ce7c308a3f1dc9cc",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-stryker-reports.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Set-Content",
+      "line_sha256": "5ebd8b9f833f25f35564f1cdb8eb73ef35d7f2e4a1b21c31c864b12fe8407a80",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-stryker-reports.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Set-Content",
+      "line_sha256": "a21d56b1638ddd64fa02baea95e1a0bae46878231fef6bb0d9961bbd2d42bc63",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/validate-stryker-reports.ps1",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: Set-Content",
+      "line_sha256": "e5e8508f9c76ae7b7e6e77cafa2b0b1c0f904dfc235bbdd698bc1634454e3d2f",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
@@ -5792,14 +6291,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1001: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "3b8e00d1441f4aa49c9562ab1c723456db22297167f316a0524eae970a34289e",
-        "72cf6bd1cf8ffa989767d61540c7ac8cfa922f47849b5835fd5b96f83c49ef25",
-        "65671bc5d76f67987acc6eb19eafa7a59e40983c317a6c54f763bc7f2eac0724",
-        "8558e0372893875cd398de1f6b5eba21d72227f46bedc006d22f72d93560367d"
+        "8b4752d29889ef894a5d1755a4142560662505acb24b3f6c6a1ae6c7861a9eb3"
       ],
       "occurrences": 1,
       "decision": {
@@ -5810,14 +6305,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1069: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "3b8e00d1441f4aa49c9562ab1c723456db22297167f316a0524eae970a34289e",
-        "72cf6bd1cf8ffa989767d61540c7ac8cfa922f47849b5835fd5b96f83c49ef25",
-        "b2480c116121246deed5b6b9cd0f9f1eaf01247dedb0d01cea9cbb25d69f583d",
-        "720f0a44ab7b383ccc38514e43c1097aa5b0c277fdd2de6ff1ef2c5e6be2b306"
+        "705c6721f29b65798eaf8fb9b6343ae572e27da66b53591d5bbe0b92ebec203b"
       ],
       "occurrences": 1,
       "decision": {
@@ -5828,14 +6319,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1073: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "eb17ab82050bc3c5e5b28fc582c1dd3bbe3d570510b31442d9035b0fadc6adf7",
-        "ab7805b34485c66e684592d256b138a69471366d7c266f31e4ffc98d5fb784e2",
-        "65671bc5d76f67987acc6eb19eafa7a59e40983c317a6c54f763bc7f2eac0724",
-        "8558e0372893875cd398de1f6b5eba21d72227f46bedc006d22f72d93560367d"
+        "0b48ff0b54c6b6c1986883ccfe9a1912280f128e10b2317115c012d2863ddca0"
       ],
       "occurrences": 1,
       "decision": {
@@ -5846,14 +6333,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1076: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "eb17ab82050bc3c5e5b28fc582c1dd3bbe3d570510b31442d9035b0fadc6adf7",
-        "ab7805b34485c66e684592d256b138a69471366d7c266f31e4ffc98d5fb784e2",
-        "b2480c116121246deed5b6b9cd0f9f1eaf01247dedb0d01cea9cbb25d69f583d",
-        "720f0a44ab7b383ccc38514e43c1097aa5b0c277fdd2de6ff1ef2c5e6be2b306"
+        "125798bea70d32672d91c0a719fa62085f9813aafbbccd758db88d08a690de45"
       ],
       "occurrences": 1,
       "decision": {
@@ -5864,13 +6347,11 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1112: forwarded wrapper call at line 1121: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "06eab2c7d375d615d83a825d35fbebe80191413c2aa91ed25549ee36116d2ef2",
-        "65671bc5d76f67987acc6eb19eafa7a59e40983c317a6c54f763bc7f2eac0724",
-        "8558e0372893875cd398de1f6b5eba21d72227f46bedc006d22f72d93560367d"
+        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
+        "15ef500267f4ae44ebf7cf10d458d2a6f3831e9947231faa301bf7cedfbdafdd"
       ],
       "occurrences": 1,
       "decision": {
@@ -5881,13 +6362,11 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1112: forwarded wrapper call at line 1130: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "06eab2c7d375d615d83a825d35fbebe80191413c2aa91ed25549ee36116d2ef2",
-        "b2480c116121246deed5b6b9cd0f9f1eaf01247dedb0d01cea9cbb25d69f583d",
-        "720f0a44ab7b383ccc38514e43c1097aa5b0c277fdd2de6ff1ef2c5e6be2b306"
+        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
+        "855a6e87a491b92d0677ce92e7b34e14447d7dc2aeaaaec5a4b677fa49b35dd7"
       ],
       "occurrences": 1,
       "decision": {
@@ -5898,13 +6377,11 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1112: forwarded wrapper call at line 1148: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "0da2b67dbbe4b03835e9825ad6cacdbe5321ea7ad79bd25671ab0a0d8a7fdda5",
-        "65671bc5d76f67987acc6eb19eafa7a59e40983c317a6c54f763bc7f2eac0724",
-        "8558e0372893875cd398de1f6b5eba21d72227f46bedc006d22f72d93560367d"
+        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
+        "72102474fd333b16696d486777d0f95f2f9dbffc98cee52943dc269aacf9df8f"
       ],
       "occurrences": 1,
       "decision": {
@@ -5915,13 +6392,11 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1112: forwarded wrapper call at line 1156: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "0da2b67dbbe4b03835e9825ad6cacdbe5321ea7ad79bd25671ab0a0d8a7fdda5",
-        "b2480c116121246deed5b6b9cd0f9f1eaf01247dedb0d01cea9cbb25d69f583d",
-        "720f0a44ab7b383ccc38514e43c1097aa5b0c277fdd2de6ff1ef2c5e6be2b306"
+        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
+        "72102474fd333b16696d486777d0f95f2f9dbffc98cee52943dc269aacf9df8f"
       ],
       "occurrences": 1,
       "decision": {
@@ -5932,13 +6407,11 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1112: forwarded wrapper call at line 1161: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "3b8e00d1441f4aa49c9562ab1c723456db22297167f316a0524eae970a34289e",
-        "72cf6bd1cf8ffa989767d61540c7ac8cfa922f47849b5835fd5b96f83c49ef25",
-        "adbce119b9b4ace4fd978377cb4af1783e13bd74c0010961f7048cc88e78b3d6"
+        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
+        "72102474fd333b16696d486777d0f95f2f9dbffc98cee52943dc269aacf9df8f"
       ],
       "occurrences": 1,
       "decision": {
@@ -5949,13 +6422,11 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1112: forwarded wrapper call at line 1167: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "3b8e00d1441f4aa49c9562ab1c723456db22297167f316a0524eae970a34289e",
-        "ccb60fd9863f8e6406d5d4e0e1234c34bbcd382ab53f9280a92cd59fee8029ae",
-        "253749cebe4380122358fb09bf575c973d26cbde0d0d218834bbf03b9a59f643"
+        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
+        "2e35b94a0ad5b672ed3a50e44393782cda0dce793a529d58901eed2800e963a3"
       ],
       "occurrences": 1,
       "decision": {
@@ -5966,13 +6437,11 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1112: forwarded wrapper call at line 1315: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "3b8e00d1441f4aa49c9562ab1c723456db22297167f316a0524eae970a34289e",
-        "ccb60fd9863f8e6406d5d4e0e1234c34bbcd382ab53f9280a92cd59fee8029ae",
-        "705258918d1d69ad90ae2091a1a830afb421a6d49d288290fcdf483e7ac7f8ad"
+        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
+        "f3b70032869af4a42a83f30d209d17206448c7b8f55d5ec8b048aec3b3728a82"
       ],
       "occurrences": 1,
       "decision": {
@@ -5983,13 +6452,11 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1112: forwarded wrapper call at line 367: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "3b8e00d1441f4aa49c9562ab1c723456db22297167f316a0524eae970a34289e",
-        "ccb60fd9863f8e6406d5d4e0e1234c34bbcd382ab53f9280a92cd59fee8029ae",
-        "eed4b5835672efbf476d9673db3c80c67d5dc76ad4072df47a414e21e4b08cf2"
+        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
+        "de577c010a945bea3e94e65571426bde6bda1101cc73cd27800f97fc5be609b8"
       ],
       "occurrences": 1,
       "decision": {
@@ -6000,13 +6467,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1127: unresolved computed subprocess env",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "eb17ab82050bc3c5e5b28fc582c1dd3bbe3d570510b31442d9035b0fadc6adf7",
-        "ab7805b34485c66e684592d256b138a69471366d7c266f31e4ffc98d5fb784e2",
-        "adbce119b9b4ace4fd978377cb4af1783e13bd74c0010961f7048cc88e78b3d6"
+        "9a65a569bce1e180fc5166dfe232c703b40e533578f67128cd8f31e6bcfbe835"
       ],
       "occurrences": 1,
       "decision": {
@@ -6017,12 +6481,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1137: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "0b561b35a9aa69e3de8770da375be6fdad31b386d25660c191ef735bfaa3fa6f",
-        "33db785b129f50d9812839e64ff8b3630341244b561715236719ca3968691575",
-        "705258918d1d69ad90ae2091a1a830afb421a6d49d288290fcdf483e7ac7f8ad"
+        "70010d44d70536471073190192136c87df82e5ecea21fbec2dd079c8d318d373"
       ],
       "occurrences": 1,
       "decision": {
@@ -6033,12 +6495,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1154: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "06eab2c7d375d615d83a825d35fbebe80191413c2aa91ed25549ee36116d2ef2",
-        "77571d2900f0d7b4ca8d2377753a9994cf42e3a58b22e2f59f9584c07e55ec0b"
+        "72f18ae68acba877383b7f5d47c95f208c75bcba495cf965597e1ab40d32a49e"
       ],
       "occurrences": 1,
       "decision": {
@@ -6049,12 +6509,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1165: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "06eab2c7d375d615d83a825d35fbebe80191413c2aa91ed25549ee36116d2ef2",
-        "adbce119b9b4ace4fd978377cb4af1783e13bd74c0010961f7048cc88e78b3d6"
+        "41dd91c46c13a6d74011dfdd3291cbdd4115a9666bcbdd85b6a5ba5090993921"
       ],
       "occurrences": 1,
       "decision": {
@@ -6065,12 +6523,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1192: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "0da2b67dbbe4b03835e9825ad6cacdbe5321ea7ad79bd25671ab0a0d8a7fdda5",
-        "adbce119b9b4ace4fd978377cb4af1783e13bd74c0010961f7048cc88e78b3d6"
+        "b51c9795d42fa420d0778154aa7a3e18d647298e64406eecd9302c9af968c51a"
       ],
       "occurrences": 1,
       "decision": {
@@ -6081,12 +6537,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1201: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "358f1894057590aa17f2a198f6ea7fb4f4ad800338f3cf514967048297c9fcf8",
-        "eed4b5835672efbf476d9673db3c80c67d5dc76ad4072df47a414e21e4b08cf2"
+        "5463c9e1cc5ffe13869b25e92bb721dd5ffd663dd779edd76cca49a3151958ab"
       ],
       "occurrences": 1,
       "decision": {
@@ -6097,12 +6551,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1208: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "37a84a2d2679bf4ad12f0485fefbaeb41eeff2260e03bfbda7f2ed48ff9cfbf5",
-        "77571d2900f0d7b4ca8d2377753a9994cf42e3a58b22e2f59f9584c07e55ec0b"
+        "f4a5e022c1635b956c5345ab2358240503ca4c3871988548446707073da2e132"
       ],
       "occurrences": 1,
       "decision": {
@@ -6113,12 +6565,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1297: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "6182dbe25e53f53af891c8ca5eb09ad28bc0acbd333b56e889425afea5650d0c",
-        "8558e0372893875cd398de1f6b5eba21d72227f46bedc006d22f72d93560367d"
+        "8c1381a313b6ea32000d4d212ecff6533a35f122d3e9864abe4ecda47f1236c5"
       ],
       "occurrences": 1,
       "decision": {
@@ -6129,12 +6579,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1302: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "6d907d5f5e427bed00406b822a55d078bbdaf8ee34037009b0d2481496872e32",
-        "705258918d1d69ad90ae2091a1a830afb421a6d49d288290fcdf483e7ac7f8ad"
+        "0b056370806db34bf3b0783c8c29cdd614d3613cc7a1055c09e0c47a2658f2df"
       ],
       "occurrences": 1,
       "decision": {
@@ -6145,12 +6593,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1307: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "95fb08c853ebefbe178a788c03bc613ea579cb9c5caaafd524eb3b7eb82a5a12",
-        "705258918d1d69ad90ae2091a1a830afb421a6d49d288290fcdf483e7ac7f8ad"
+        "bb5a621ef7bb623e30d2e3e51c81b0637884b8943bab8a9046b3c183cd59556b"
       ],
       "occurrences": 1,
       "decision": {
@@ -6161,7 +6607,49 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 1323: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "170336330d3635005cdd51a709ee258634a94655f225fb5e1b1a9831891523bd"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 173: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "2e934d50e4fefdea1ca3ab0cd9222ae1c75d6e8a979b5329f07f9f5c8e158bc3"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 221: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "b6110c7c6d213c990b034e0f883c1bee529a7262aee2fa1ff90fb9194673cb07"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 1080: forwarded wrapper call at line 1279: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
         "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
@@ -6177,12 +6665,12 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 1082: forwarded wrapper call at line 1279: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
         "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "9b4b7ebdab1c611646b36a2a3162e54a2a8e85ea48cb152a4b00b9f212d1c864",
-        "253749cebe4380122358fb09bf575c973d26cbde0d0d218834bbf03b9a59f643"
+        "6182dbe25e53f53af891c8ca5eb09ad28bc0acbd333b56e889425afea5650d0c",
+        "8558e0372893875cd398de1f6b5eba21d72227f46bedc006d22f72d93560367d"
       ],
       "occurrences": 1,
       "decision": {
@@ -6193,11 +6681,48 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 427: forwarded wrapper call at line 563: forwarded wrapper call at line 1061: forwarded wrapper call at line 1279: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
         "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "a3b4736433e96b2f2a2c8df3bd3ed310ee0e01645d24cdfa0dcdb8ab04dddb5f",
+        "eb17ab82050bc3c5e5b28fc582c1dd3bbe3d570510b31442d9035b0fadc6adf7",
+        "ab7805b34485c66e684592d256b138a69471366d7c266f31e4ffc98d5fb784e2",
+        "65671bc5d76f67987acc6eb19eafa7a59e40983c317a6c54f763bc7f2eac0724",
+        "8558e0372893875cd398de1f6b5eba21d72227f46bedc006d22f72d93560367d"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 427: forwarded wrapper call at line 563: forwarded wrapper call at line 1333: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "eb17ab82050bc3c5e5b28fc582c1dd3bbe3d570510b31442d9035b0fadc6adf7",
+        "ab7805b34485c66e684592d256b138a69471366d7c266f31e4ffc98d5fb784e2",
+        "adbce119b9b4ace4fd978377cb4af1783e13bd74c0010961f7048cc88e78b3d6"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 427: forwarded wrapper call at line 563: forwarded wrapper call at line 628: forwarded wrapper call at line 1286: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "eb17ab82050bc3c5e5b28fc582c1dd3bbe3d570510b31442d9035b0fadc6adf7",
+        "ab7805b34485c66e684592d256b138a69471366d7c266f31e4ffc98d5fb784e2",
+        "b2480c116121246deed5b6b9cd0f9f1eaf01247dedb0d01cea9cbb25d69f583d",
         "720f0a44ab7b383ccc38514e43c1097aa5b0c277fdd2de6ff1ef2c5e6be2b306"
       ],
       "occurrences": 1,
@@ -6209,7 +6734,160 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 467: forwarded wrapper call at line 585: forwarded wrapper call at line 1061: forwarded wrapper call at line 1279: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "3b8e00d1441f4aa49c9562ab1c723456db22297167f316a0524eae970a34289e",
+        "72cf6bd1cf8ffa989767d61540c7ac8cfa922f47849b5835fd5b96f83c49ef25",
+        "65671bc5d76f67987acc6eb19eafa7a59e40983c317a6c54f763bc7f2eac0724",
+        "8558e0372893875cd398de1f6b5eba21d72227f46bedc006d22f72d93560367d"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 467: forwarded wrapper call at line 585: forwarded wrapper call at line 1333: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "3b8e00d1441f4aa49c9562ab1c723456db22297167f316a0524eae970a34289e",
+        "72cf6bd1cf8ffa989767d61540c7ac8cfa922f47849b5835fd5b96f83c49ef25",
+        "adbce119b9b4ace4fd978377cb4af1783e13bd74c0010961f7048cc88e78b3d6"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 467: forwarded wrapper call at line 585: forwarded wrapper call at line 628: forwarded wrapper call at line 1286: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "3b8e00d1441f4aa49c9562ab1c723456db22297167f316a0524eae970a34289e",
+        "72cf6bd1cf8ffa989767d61540c7ac8cfa922f47849b5835fd5b96f83c49ef25",
+        "b2480c116121246deed5b6b9cd0f9f1eaf01247dedb0d01cea9cbb25d69f583d",
+        "720f0a44ab7b383ccc38514e43c1097aa5b0c277fdd2de6ff1ef2c5e6be2b306"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 564: forwarded wrapper call at line 1061: forwarded wrapper call at line 1279: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "06eab2c7d375d615d83a825d35fbebe80191413c2aa91ed25549ee36116d2ef2",
+        "65671bc5d76f67987acc6eb19eafa7a59e40983c317a6c54f763bc7f2eac0724",
+        "8558e0372893875cd398de1f6b5eba21d72227f46bedc006d22f72d93560367d"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 564: forwarded wrapper call at line 1333: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "06eab2c7d375d615d83a825d35fbebe80191413c2aa91ed25549ee36116d2ef2",
+        "adbce119b9b4ace4fd978377cb4af1783e13bd74c0010961f7048cc88e78b3d6"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 564: forwarded wrapper call at line 628: forwarded wrapper call at line 1286: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "06eab2c7d375d615d83a825d35fbebe80191413c2aa91ed25549ee36116d2ef2",
+        "b2480c116121246deed5b6b9cd0f9f1eaf01247dedb0d01cea9cbb25d69f583d",
+        "720f0a44ab7b383ccc38514e43c1097aa5b0c277fdd2de6ff1ef2c5e6be2b306"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 570: forwarded wrapper call at line 1061: forwarded wrapper call at line 1279: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "0da2b67dbbe4b03835e9825ad6cacdbe5321ea7ad79bd25671ab0a0d8a7fdda5",
+        "65671bc5d76f67987acc6eb19eafa7a59e40983c317a6c54f763bc7f2eac0724",
+        "8558e0372893875cd398de1f6b5eba21d72227f46bedc006d22f72d93560367d"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 570: forwarded wrapper call at line 1333: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "0da2b67dbbe4b03835e9825ad6cacdbe5321ea7ad79bd25671ab0a0d8a7fdda5",
+        "adbce119b9b4ace4fd978377cb4af1783e13bd74c0010961f7048cc88e78b3d6"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 570: forwarded wrapper call at line 628: forwarded wrapper call at line 1286: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "0da2b67dbbe4b03835e9825ad6cacdbe5321ea7ad79bd25671ab0a0d8a7fdda5",
+        "b2480c116121246deed5b6b9cd0f9f1eaf01247dedb0d01cea9cbb25d69f583d",
+        "720f0a44ab7b383ccc38514e43c1097aa5b0c277fdd2de6ff1ef2c5e6be2b306"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 631: forwarded wrapper call at line 1286: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
         "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
@@ -6225,11 +6903,62 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 647: forwarded wrapper call at line 1286: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
         "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "ebbe84c645bd91360e66b0cbb2d4d023c57785398fa5b3467c92874a95b610c0",
+        "a3b4736433e96b2f2a2c8df3bd3ed310ee0e01645d24cdfa0dcdb8ab04dddb5f",
+        "720f0a44ab7b383ccc38514e43c1097aa5b0c277fdd2de6ff1ef2c5e6be2b306"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 680: forwarded wrapper call at line 788: forwarded wrapper call at line 1290: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "3b8e00d1441f4aa49c9562ab1c723456db22297167f316a0524eae970a34289e",
+        "ccb60fd9863f8e6406d5d4e0e1234c34bbcd382ab53f9280a92cd59fee8029ae",
+        "705258918d1d69ad90ae2091a1a830afb421a6d49d288290fcdf483e7ac7f8ad"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 680: forwarded wrapper call at line 862: forwarded wrapper call at line 1288: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "3b8e00d1441f4aa49c9562ab1c723456db22297167f316a0524eae970a34289e",
+        "ccb60fd9863f8e6406d5d4e0e1234c34bbcd382ab53f9280a92cd59fee8029ae",
+        "253749cebe4380122358fb09bf575c973d26cbde0d0d218834bbf03b9a59f643"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 680: forwarded wrapper call at line 884: forwarded wrapper call at line 1289: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "3b8e00d1441f4aa49c9562ab1c723456db22297167f316a0524eae970a34289e",
+        "ccb60fd9863f8e6406d5d4e0e1234c34bbcd382ab53f9280a92cd59fee8029ae",
         "eed4b5835672efbf476d9673db3c80c67d5dc76ad4072df47a414e21e4b08cf2"
       ],
       "occurrences": 1,
@@ -6241,7 +6970,87 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 693: forwarded wrapper call at line 1287: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "06eab2c7d375d615d83a825d35fbebe80191413c2aa91ed25549ee36116d2ef2",
+        "77571d2900f0d7b4ca8d2377753a9994cf42e3a58b22e2f59f9584c07e55ec0b"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 694: forwarded wrapper call at line 1287: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "37a84a2d2679bf4ad12f0485fefbaeb41eeff2260e03bfbda7f2ed48ff9cfbf5",
+        "77571d2900f0d7b4ca8d2377753a9994cf42e3a58b22e2f59f9584c07e55ec0b"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 787: forwarded wrapper call at line 1290: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "95fb08c853ebefbe178a788c03bc613ea579cb9c5caaafd524eb3b7eb82a5a12",
+        "705258918d1d69ad90ae2091a1a830afb421a6d49d288290fcdf483e7ac7f8ad"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 807: forwarded wrapper call at line 1290: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "6d907d5f5e427bed00406b822a55d078bbdaf8ee34037009b0d2481496872e32",
+        "705258918d1d69ad90ae2091a1a830afb421a6d49d288290fcdf483e7ac7f8ad"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 871: forwarded wrapper call at line 1288: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "9b4b7ebdab1c611646b36a2a3162e54a2a8e85ea48cb152a4b00b9f212d1c864",
+        "253749cebe4380122358fb09bf575c973d26cbde0d0d218834bbf03b9a59f643"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 892: forwarded wrapper call at line 1289: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
         "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
@@ -6257,7 +7066,167 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 909: forwarded wrapper call at line 1289: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "358f1894057590aa17f2a198f6ea7fb4f4ad800338f3cf514967048297c9fcf8",
+        "eed4b5835672efbf476d9673db3c80c67d5dc76ad4072df47a414e21e4b08cf2"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 914: forwarded wrapper call at line 1289: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "ebbe84c645bd91360e66b0cbb2d4d023c57785398fa5b3467c92874a95b610c0",
+        "eed4b5835672efbf476d9673db3c80c67d5dc76ad4072df47a414e21e4b08cf2"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 924: unresolved forwarded wrapper env: the wrapper changes or passes on its parameter",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "771c866f6074a8562ec8ed196e884da0dfed8fc566f6314ada2e81404c83db3d"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 228: forwarded wrapper call at line 930: unresolved forwarded wrapper env: the wrapper changes or passes on its parameter",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
+        "4073c6f230e75a900a22e68e9fd2a517a4102fe31aa406abe57bbee218e20680"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 371: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "b40530973b31620ddf74a9ef53b3215f323ed5a42266c79e446b3de5ce322486"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 379: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "9da47e05ceba5ecc21109fb47cc048023dd298fbc04480cb75b10e742a557964"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 383: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "fc4a7c93b20ad4cac86b61f974bd9906c93aa807f9b0335272836455f4264e01"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 418: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "c0d89d19c4a1df0323b9ca7d57e4b4ab7ddb0f2f055a32ecc0d8575a64177ba4"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 430: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "3a32600991e2606953ea89ab0b46ba0657983dadbe5b95784d726b688e2215d7"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 448: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "3a32600991e2606953ea89ab0b46ba0657983dadbe5b95784d726b688e2215d7"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 460: unresolved computed subprocess cwd",
+      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
+      "caller_sha256": [
+        "8e23867297876f714629a521409e643ef3471c20b5b6582fe501d91b9bf17fc4"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "24",
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "module": "Hexalith.FrontComposer",
+      "path": "eng/verify-isolated-readiness.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 657: forwarded wrapper call at line 861: forwarded wrapper call at line 1288: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
         "fe13be0a59019c4da2c085e8fa0c8863eaf690d0b197c767813af1a994e89723",
@@ -6273,7 +7242,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 657: forwarded wrapper call at line 883: forwarded wrapper call at line 1289: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
         "fe13be0a59019c4da2c085e8fa0c8863eaf690d0b197c767813af1a994e89723",
@@ -6289,127 +7258,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
-        "15ef500267f4ae44ebf7cf10d458d2a6f3831e9947231faa301bf7cedfbdafdd"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
-        "2e35b94a0ad5b672ed3a50e44393782cda0dce793a529d58901eed2800e963a3"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
-        "72102474fd333b16696d486777d0f95f2f9dbffc98cee52943dc269aacf9df8f"
-      ],
-      "occurrences": 3,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
-        "855a6e87a491b92d0677ce92e7b34e14447d7dc2aeaaaec5a4b677fa49b35dd7"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
-        "de577c010a945bea3e94e65571426bde6bda1101cc73cd27800f97fc5be609b8"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "5501eaf3f246c3e90955eb645b20bb8640e1c9fe71bb24aa0e41355933a556cc",
-        "f3b70032869af4a42a83f30d209d17206448c7b8f55d5ec8b048aec3b3728a82"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved forwarded wrapper env: the wrapper changes or passes on its parameter",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "4073c6f230e75a900a22e68e9fd2a517a4102fe31aa406abe57bbee218e20680"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved forwarded wrapper env: the wrapper changes or passes on its parameter",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "1526b1ab1a88ebe09e818c2f3cd1a1597bf9ac957dbd685983765ff9aca59b5e",
-        "771c866f6074a8562ec8ed196e884da0dfed8fc566f6314ada2e81404c83db3d"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: forwarded wrapper call at line N: unresolved forwarded wrapper env: the wrapper changes or passes on its parameter",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 657: forwarded wrapper call at line 923: unresolved forwarded wrapper env: the wrapper changes or passes on its parameter",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
         "fe13be0a59019c4da2c085e8fa0c8863eaf690d0b197c767813af1a994e89723",
@@ -6424,10 +7273,12 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 777: forwarded wrapper call at line 853: forwarded wrapper call at line 1290: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
-        "0b056370806db34bf3b0783c8c29cdd614d3613cc7a1055c09e0c47a2658f2df"
+        "0b561b35a9aa69e3de8770da375be6fdad31b386d25660c191ef735bfaa3fa6f",
+        "33db785b129f50d9812839e64ff8b3630341244b561715236719ca3968691575",
+        "705258918d1d69ad90ae2091a1a830afb421a6d49d288290fcdf483e7ac7f8ad"
       ],
       "occurrences": 1,
       "decision": {
@@ -6438,49 +7289,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "0b48ff0b54c6b6c1986883ccfe9a1912280f128e10b2317115c012d2863ddca0"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "125798bea70d32672d91c0a719fa62085f9813aafbbccd758db88d08a690de45"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "170336330d3635005cdd51a709ee258634a94655f225fb5e1b1a9831891523bd"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 937: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
         "2167348988e381205e00f53bcec8546194f8f0ad8ad7b5b71f8f99e3e001fd09"
@@ -6494,105 +7303,7 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "2e934d50e4fefdea1ca3ab0cd9222ae1c75d6e8a979b5329f07f9f5c8e158bc3"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "3a32600991e2606953ea89ab0b46ba0657983dadbe5b95784d726b688e2215d7"
-      ],
-      "occurrences": 2,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "41dd91c46c13a6d74011dfdd3291cbdd4115a9666bcbdd85b6a5ba5090993921"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "5463c9e1cc5ffe13869b25e92bb721dd5ffd663dd779edd76cca49a3151958ab"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "70010d44d70536471073190192136c87df82e5ecea21fbec2dd079c8d318d373"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "705c6721f29b65798eaf8fb9b6343ae572e27da66b53591d5bbe0b92ebec203b"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "72f18ae68acba877383b7f5d47c95f208c75bcba495cf965597e1ab40d32a49e"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 948: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
         "83e9ed560bfdeb301ae6d197c39d0de2d100f288ed51eb82314b709fbddb16e6"
@@ -6606,178 +7317,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "8b4752d29889ef894a5d1755a4142560662505acb24b3f6c6a1ae6c7861a9eb3"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "8c1381a313b6ea32000d4d212ecff6533a35f122d3e9864abe4ecda47f1236c5"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "8e23867297876f714629a521409e643ef3471c20b5b6582fe501d91b9bf17fc4"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 991: unresolved computed subprocess cwd",
       "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
       "caller_sha256": [
         "96f4e2b2a45bb09ab0039a3e5959254886dbeec4506127e0a7429cbd761adadf"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "9da47e05ceba5ecc21109fb47cc048023dd298fbc04480cb75b10e742a557964"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "b40530973b31620ddf74a9ef53b3215f323ed5a42266c79e446b3de5ce322486"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "b51c9795d42fa420d0778154aa7a3e18d647298e64406eecd9302c9af968c51a"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "b6110c7c6d213c990b034e0f883c1bee529a7262aee2fa1ff90fb9194673cb07"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "bb5a621ef7bb623e30d2e3e51c81b0637884b8943bab8a9046b3c183cd59556b"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "c0d89d19c4a1df0323b9ca7d57e4b4ab7ddb0f2f055a32ecc0d8575a64177ba4"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "f4a5e022c1635b956c5345ab2358240503ca4c3871988548446707073da2e132"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "fc4a7c93b20ad4cac86b61f974bd9906c93aa807f9b0335272836455f4264e01"
-      ],
-      "occurrences": 1,
-      "decision": {
-        "story": "24",
-        "date": "2026-12-14"
-      }
-    },
-    {
-      "module": "Hexalith.FrontComposer",
-      "path": "eng/verify-isolated-readiness.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess env",
-      "line_sha256": "d6b714bfd9c1904d89695d96604c52aafdd88c91ec180140e5b54caf0d86d33b",
-      "caller_sha256": [
-        "9a65a569bce1e180fc5166dfe232c703b40e533578f67128cd8f31e6bcfbe835"
       ],
       "occurrences": 1,
       "decision": {
@@ -6980,10 +7523,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "scripts/validate-consumer-package-references.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 226: unresolved computed subprocess cwd",
       "line_sha256": "a4188f9ec2d8268b277d39a003144a9a3def6661d75ce637979cc8e8509e93a9",
       "caller_sha256": [
-        "3fb7675bae6266aef28ee2dc1ec90877e5a6d90d7bd6a536b98dbb9e2b4c9864"
+        "a70268edb7cb1ed2225ac0d1ce1eb4a4b2dfef877ba033b5f81d4583fa9c41f5"
       ],
       "occurrences": 1,
       "decision": {
@@ -6994,10 +7537,10 @@
     {
       "module": "Hexalith.FrontComposer",
       "path": "scripts/validate-consumer-package-references.py",
-      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed subprocess cwd",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line 231: unresolved computed subprocess cwd",
       "line_sha256": "a4188f9ec2d8268b277d39a003144a9a3def6661d75ce637979cc8e8509e93a9",
       "caller_sha256": [
-        "a70268edb7cb1ed2225ac0d1ce1eb4a4b2dfef877ba033b5f81d4583fa9c41f5"
+        "3fb7675bae6266aef28ee2dc1ec90877e5a6d90d7bd6a536b98dbb9e2b4c9864"
       ],
       "occurrences": 1,
       "decision": {

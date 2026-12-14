@@ -37,8 +37,15 @@ AMBIGUOUS_BREAK = re.compile("\r(?!\n)|[\x85\u2028\u2029]")
 CALLER_LINE = re.compile(r"\bline ([0-9]+)\b")
 # Diagnostics that stop discovery of a whole file, or of everything past a
 # coverage limit, name no single site and are never located gaps.
-WHOLE_FILE = ("invalid Python source", "discovery failed: ", "invalid action/discovery: ",
-              "local-script discovery: invalid PowerShell syntax")
+WHOLE_FILE = (
+    "invalid Python source",
+    "discovery failed: ",
+    "invalid action/discovery: ",
+    "local-script discovery: invalid PowerShell syntax",
+    "local-script discovery: PowerShell parser ",
+    "local-script discovery: invalid PowerShell parser output",
+    "local-script discovery: invalid JavaScript/TypeScript syntax",
+)
 COMPOUND = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.If, ast.For, ast.AsyncFor, ast.While,
             ast.With, ast.AsyncWith, ast.Try, ast.TryStar, ast.Match)
 
@@ -197,7 +204,7 @@ def findings(value, manifest):
                 or not isinstance(duplicate.get("fragment"), str) or not duplicate["fragment"]
                 or any(type(duplicate.get(k)) is not int or duplicate[k] <= 0 for k in ("lines", "tokens"))):
             raise rt.DeliveryError("invalid detector fragment metadata")
-        endpoints, originals = [], []
+        endpoints, originals, items = [], [], []
         for key in ("firstFile", "secondFile"):
             source = duplicate.get(key)
             if not isinstance(source, dict) or not isinstance(source.get("name"), str):
@@ -221,15 +228,15 @@ def findings(value, manifest):
                     raise rt.DeliveryError("incomplete detector source locations")
             endpoints.append({"module": item["module"], "path": item["path"], "start": start, "end": end})
             originals.append("\n".join(lines[start - 1:end]))
+            items.append(item)
         if endpoints[0]["module"] == endpoints[1]["module"]:
             # Controller policy is authoritative even if the engine changes
             # skipLocal semantics: within-module repetition never fails.
             continue
-        if (endpoints[0]["path"].startswith("references/Hexalith.Builds/")
-                and endpoints[1]["path"].startswith("references/Hexalith.Builds/")):
-            # Shared Builds runtime code referenced by multiple modules is the
-            # R9 target, not duplicated module code. A module copy outside
-            # references/Hexalith.Builds/ still triggers a cross-module finding.
+        if items[0].get("buildsRuntime") is True and items[1].get("buildsRuntime") is True:
+            # Shared Builds Tools/ runtime code authenticated via PinnedSources.builds
+            # is the R9 target, not duplicated module code. Committed files under
+            # references/Hexalith.Builds/ without an authenticated gitlink still fail.
             continue
         ordered = sorted(zip(endpoints, originals), key=lambda row: (row[0]["module"], row[0]["path"], row[0]["start"]))
         identity = json.dumps([row[0] for row in ordered], sort_keys=True)
@@ -496,7 +503,9 @@ def scan(project, directory, *, transport=None, git_factory=rt.Git, detector_fac
                         target = root / (str(len(row["files"])) + extension)
                         target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
                         target.write_text(staged, encoding="utf-8")
-                        manifest[str(target)] = item | {"module": module, "path": path}
+                        builds_runtime = (path.startswith("references/Hexalith.Builds/Tools/")
+                                          and "references/Hexalith.Builds" in pinned.acquired)
+                        manifest[str(target)] = item | {"module": module, "path": path, "buildsRuntime": builds_runtime}
                         row["files"].append({"path": path, "format": item["format"], "sha256": hashlib.sha256(data).hexdigest()})
                     if selected:
                         roots.append(root)

@@ -130,12 +130,31 @@ PYTHON_HEREDOC = re.compile(
 PS_SAFE_DATA_CMDLETS = frozenset({
     "echo", "write-output", "write-host", "write-warning", "write-verbose",
     "write-error", "write-debug", "write-information",
-    "cat", "get-content", "set-content", "add-content", "out-file", "out-null", "out-string",
+    "cat", "get-content", "out-file", "out-null", "out-string",
     "join-path", "split-path", "test-path", "resolve-path", "get-childitem", "get-item",
-    "get-filehash", "new-item", "remove-item", "copy-item", "move-item",
+    "get-filehash",
     "select-object", "sort-object", "group-object", "measure-object", "compare-object",
     "select-string", "convertfrom-json", "convertto-json", "test-json",
     "format-table", "format-list", "get-date", "get-member", "where-object",
+})
+# Built-in PowerShell command-execution, type-loading, module, alias, drive,
+# location, variable, and provider-mutation cmdlets/aliases that a file-local
+# function definition must never shadow and that never qualify as safe data cmdlets.
+PS_UNSHADOWABLE_COMMANDS = frozenset({
+    "invoke-expression", "iex", "eval", "invoke-command", "icm", "invoke-item", "ii",
+    "start-process", "saps", "start", "start-job", "sajb", "start-threadjob",
+    "add-type", "import-module", "ipmo", "import-clixml",
+    "set-alias", "sal", "new-alias", "nal", "import-alias", "ipal", "remove-alias",
+    "new-psdrive", "ndr", "remove-psdrive", "rdr",
+    "set-location", "push-location", "pop-location", "cd", "sl", "chdir", "pushd", "popd",
+    "set-item", "si", "new-item", "ni", "remove-item", "ri", "clear-item", "cli",
+    "copy-item", "cpi", "cp", "copy", "move-item", "mi", "mv", "move", "rename-item", "rni", "ren",
+    "set-content", "sc", "add-content", "ac", "clear-content", "clc",
+    "set-itemproperty", "sp", "new-itemproperty", "remove-itemproperty", "rp",
+    "clear-itemproperty", "clp", "copy-itemproperty", "cpp", "move-itemproperty", "mp",
+    "rename-itemproperty", "rnp",
+    "set-variable", "sv", "new-variable", "nv", "remove-variable", "rv", "clear-variable", "clv",
+    "foreach-object", "%",
 })
 PS_SAFE_STATIC_METHODS = {
     "string": frozenset({"isnullorwhitespace", "isnullorempty", "join", "concat", "equals", "compare", "format"}),
@@ -209,8 +228,8 @@ PS_SAFE_INSTANCE_METHODS = frozenset({
 })
 SHELL_SAFE_DATA_UTILITIES = frozenset({
     "echo", "printf", "cat", "[", "[[", "test",
-    "rm", "mkdir", "rmdir", "cp", "mv", "touch", "chmod", "sleep",
-    "tail", "head", "wc", "cut", "sort", "uniq", "tr", "basename",
+    "rm", "rmdir", "cp", "mv", "touch", "chmod", "sleep",
+    "tail", "head", "wc", "cut", "uniq", "tr", "basename",
     "dirname", "realpath", "readlink", "date", "mktemp", "true", "false",
     "exit", "return", "seq", "stat", "sha256sum", "jq",
 })
@@ -958,6 +977,7 @@ class Discovery:
         self.index_directories(self.items)
         self.pinned_source = pinned_source
         self.pins, self.pin_errors, self.pin_probe_errors = {}, {}, {}
+        self.builds_pin = None
         self.files, self.errors, self.queue, self.visited = {}, [], deque(), set()
         self.headers, self.recipes = {}, {}
         self.total = 0
@@ -1008,9 +1028,9 @@ class Discovery:
             self.directories.update("/".join(parts[:index]) for index in range(1, len(parts)))
 
     def acquire_builds_runtime(self):
-        """Acquire the module's committed references/Hexalith.Builds gitlink for shared Tools/ imports."""
+        """Acquire only the Tools/ subtree of the module's committed references/Hexalith.Builds gitlink."""
         path = "references/Hexalith.Builds"
-        if path in self.pins:
+        if self.builds_pin is not None:
             return
         if path in self.pin_errors:
             raise DeliveryError(self.pin_errors[path])
@@ -1020,11 +1040,16 @@ class Discovery:
                     or (mode, kind) != ("160000", "commit")):
                 raise DeliveryError("unsafe non-directory source path component: " + clean(path))
             source = self.pinned_source.builds(path, revision)
-            entries = {path + "/" + safe_path(item): value for item, value in source.items(revision).items()}
+            entries = {
+                path + "/" + item_path: value
+                for item, value in source.items(revision).items()
+                for item_path in (safe_path(item),)
+                if item_path.startswith("Tools/")
+            }
             self.items.update(entries)
             self.index_directories(entries)
             self.directories.add(path)
-            self.pins[path] = (source, revision)
+            self.builds_pin = (source, revision)
         except (ValueError, UnicodeError) as error:
             self.pin_errors[path] = str(error)
             raise
@@ -1061,6 +1086,9 @@ class Discovery:
         return next((root for root in self.pins if path == root or path.startswith(root + "/")), None)
 
     def blob(self, path):
+        if self.builds_pin is not None and path.startswith("references/Hexalith.Builds/Tools/"):
+            git, revision = self.builds_pin
+            return git.blob(revision, path.removeprefix("references/Hexalith.Builds/"))
         root = self.source_root(path)
         if root is not None:
             git, revision = self.pins[root]
@@ -1145,7 +1173,8 @@ class Discovery:
             value = re.sub(pattern, lambda _: replacement, value)
         return value, anchored
 
-    def resolve(self, value, *, path, cwd, action, allow_root=False, record_pin_error=True):
+    def resolve(self, value, *, path, cwd, action, allow_root=False, record_pin_error=True,
+                allow_builds_tools=False):
         if not isinstance(value, str):
             raise DeliveryError("unresolved local-script target")
         value, anchored = self.expand(value, path, action)
@@ -1157,7 +1186,8 @@ class Discovery:
             if component in {"", "."}:
                 continue
             if component == "..":
-                if not traversed or "/".join(traversed) in self.pins:
+                if (not traversed or "/".join(traversed) in self.pins
+                        or (self.builds_pin is not None and "/".join(traversed) == "references/Hexalith.Builds")):
                     raise DeliveryError("source path escapes module")
                 traversed.pop()
             else:
@@ -1171,7 +1201,12 @@ class Discovery:
                         and prefix.startswith("references/") and prefix.count("/") == 1):
                     if any(item in {"", ".", "..", ".git"} for item in remaining):
                         raise DeliveryError("unsafe source path within pinned source: " + clean(value))
-                    self.acquire(prefix, record_error=record_pin_error)
+                    if (allow_builds_tools and prefix == "references/Hexalith.Builds"
+                            and remaining and remaining[0] == "Tools"
+                            and hasattr(self.pinned_source, "builds")):
+                        self.acquire_builds_runtime()
+                    else:
+                        self.acquire(prefix, record_error=record_pin_error)
                 elif remaining:
                     raise DeliveryError("unsafe non-directory source path component: " + clean(prefix))
         value = posixpath.normpath(joined)
@@ -2083,13 +2118,7 @@ class Discovery:
         local_functions = {
             event["text"].lower() for event in events
             if event["kind"] == "function" and re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", event["text"])
-            and event["text"].lower() not in (
-                set(SHELLS) | set(WRAPPERS) | set(PYTHON_RUNNERS) | {
-                    "invoke-expression", "iex", "eval", "invoke-command", "icm", "start-process",
-                    "set-alias", "sal", "new-alias", "nal", "import-alias", "ipal", "remove-alias",
-                    "new-psdrive", "ndr", "remove-psdrive", "rdr", "set-location", "push-location",
-                    "pop-location", "cd", "sl", "chdir", "pushd", "popd", "import-module", "ipmo",
-                })
+            and event["text"].lower() not in (set(SHELLS) | set(WRAPPERS) | set(PYTHON_RUNNERS) | PS_UNSHADOWABLE_COMMANDS)
         }
         cwds, literals, modules = [cwd], [], []
         for event in events:
@@ -2160,8 +2189,9 @@ class Discovery:
                         raise DeliveryError("unsupported environment assignment affecting script resolution")
                     if name in {"foreach-object", "%"} and not safe_powershell_foreach(event["words"]):
                         raise DeliveryError("unsupported PowerShell ForEach-Object invocation")
-                    is_safe_ps = (name in PS_SAFE_DATA_CMDLETS or name in {"foreach-object", "%"}
-                                  or name in local_functions)
+                    is_safe_ps = (name not in PS_UNSHADOWABLE_COMMANDS
+                                  and (name in PS_SAFE_DATA_CMDLETS or name in local_functions)
+                                  or name in {"foreach-object", "%"})
                     if (not is_safe_ps
                             and any(word["computed"] for word in event["words"][1:])):
                         raise DeliveryError("unresolved computed PowerShell command operand: " + name)
@@ -2892,12 +2922,7 @@ class Discovery:
             try:
                 targets = []
                 if imported.startswith("."):
-                    rel = posixpath.normpath(posixpath.join(parent, imported))
-                    if (rel.startswith("references/Hexalith.Builds/Tools/")
-                            and self.items.get("references/Hexalith.Builds", ("", ""))[:2] == ("160000", "commit")
-                            and hasattr(self.pinned_source, "builds")):
-                        self.acquire_builds_runtime()
-                    targets = [self.resolve(imported, path=path, cwd=parent, action=action)]
+                    targets = [self.resolve(imported, path=path, cwd=parent, action=action, allow_builds_tools=True)]
                 elif imported.startswith(("/", "\\")) or re.match(r"[A-Za-z]:", imported):
                     raise DeliveryError("unsafe JavaScript import path")
                 else:
