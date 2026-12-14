@@ -7,12 +7,13 @@ modules on stdout, for human review. It never writes
 tools/scan-coverage-gaps.json or any other file: a reviewer copies the entries
 that a recorded human decision covers.
 
-Each located error with statement digests becomes one entry; identical errors
-add to its ``occurrences``. Errors that module acceptance can never accept,
-such as whole-file or coverage-limit diagnostics, errors outside Python sources
-and diagnostics too long to record, are listed on stderr, as are run-level
-errors, findings involving the module and an incomplete row. Exit 0 when every error of the named modules is
-a candidate, 1 when any is not, and 2 for a usage error or an unreadable report.
+Each located error with statement or line digests becomes one entry; identical
+errors add to its ``occurrences``. Errors that module acceptance can never
+accept, such as whole-file or coverage-limit diagnostics, errors with ambiguous
+line breaks, and diagnostics too long to record, are listed on stderr, as are
+run-level errors, findings involving the module and an incomplete row. Exit 0
+when every error of the named modules is a candidate, 1 when any is not, and 2
+for a usage error or an unreadable report.
 """
 from __future__ import annotations
 

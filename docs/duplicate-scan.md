@@ -859,8 +859,10 @@ match an entry recorded for that module in
 [`tools/scan-coverage-gaps.json`](../tools/scan-coverage-gaps.json) at the scan's
 controller revision. The scan itself never reads that file.
 
-An entry names the module, path and diagnostic, the reported statement's
-`line_sha256` and the `caller_sha256` of each caller statement in order. It
+An entry names the module, path and diagnostic, the reported statement's or
+line's `line_sha256` and the `caller_sha256` of each caller statement in order.
+Python sources digest the full AST statement span; non-Python sources without
+ambiguous line breaks digest the exact reported LF line. It
 also has `occurrences`, the most matching errors it covers, and its `decision`.
 Line numbers never identify a gap. Embedded numbers are written `line N`, so a
 moved statement with unchanged text still matches. Acceptance fails as before
@@ -956,10 +958,11 @@ The selected workspace must have regular committed `package.json` and
 `package-lock.json` inputs. A tracked `.npmrc` may only contain the exact
 `engine-strict=true` setting. All tracked JavaScript/TypeScript in that workspace
 is selected, including Playwright configuration, global setup and reporters.
-Fixed installed Playwright CLI invocations use this same scope. The scanner
-follows every literal server command in a static conditional configuration and
-supports `node --experimental-strip-types --test` with explicit tracked files.
-It never calls npx or evaluates a module's configuration to determine files.
+Fixed installed Playwright CLI invocations use this same scope. The scanner follows every literal server command in a static conditional
+configuration, supports `node --test` and `node --experimental-strip-types
+--test` with explicit tracked files, and follows `cross-env` with literal
+non-resolution `NAME=VALUE` assignments. It never calls npx or evaluates a
+module's configuration to determine files.
 
 The controller's integrity-locked TypeScript 6.0.3 parser reads source through
 stdin and emits syntax facts. Relative imports, literal tsconfig baseUrl/path

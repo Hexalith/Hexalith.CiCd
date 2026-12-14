@@ -124,6 +124,131 @@ PYTHON_HEREDOC = re.compile(
     r"""[ \t]*python(?:3(?:\.\d+)?)?[ \t]+-"""
     rf"""(?:[ \t]+(?:[A-Za-z0-9_./-]+|"{SIMPLE_SHELL_PARAMETER}"))*"""
     r"""[ \t]+<<[ \t]*(?P<quote>['"])[A-Za-z_]\w*(?P=quote)[ \t]*""")
+# Safe built-in PowerShell data/filesystem/pipeline cmdlets whose operands do
+# not execute commands or change script resolution (inner AST nodes of script
+# blocks and subexpressions are still visited by scan_powershell.ps1).
+PS_SAFE_DATA_CMDLETS = frozenset({
+    "echo", "write-output", "write-host", "write-warning", "write-verbose",
+    "write-error", "write-debug", "write-information",
+    "cat", "get-content", "set-content", "add-content", "out-file", "out-null", "out-string",
+    "join-path", "split-path", "test-path", "resolve-path", "get-childitem", "get-item",
+    "get-filehash", "new-item", "remove-item", "copy-item", "move-item",
+    "select-object", "sort-object", "group-object", "measure-object", "compare-object",
+    "select-string", "convertfrom-json", "convertto-json", "test-json",
+    "format-table", "format-list", "get-date", "get-member", "where-object",
+})
+PS_SAFE_STATIC_METHODS = {
+    "string": frozenset({"isnullorwhitespace", "isnullorempty", "join", "concat", "equals", "compare", "format"}),
+    "system.string": frozenset({"isnullorwhitespace", "isnullorempty", "join", "concat", "equals", "compare", "format"}),
+    "regex": frozenset({"match", "matches", "ismatch", "replace", "escape", "split", "new"}),
+    "system.text.regularexpressions.regex": frozenset({"match", "matches", "ismatch", "replace", "escape", "split", "new"}),
+    "path": frozenset({"getfullpath", "getrelativepath", "combine", "join", "getfilename",
+                       "getfilenamewithoutextension", "getdirectoryname", "getextension",
+                       "changeextension", "ispathrooted"}),
+    "system.io.path": frozenset({"getfullpath", "getrelativepath", "combine", "join", "getfilename",
+                                 "getfilenamewithoutextension", "getdirectoryname", "getextension",
+                                 "changeextension", "ispathrooted"}),
+    "file": frozenset({"readalltext", "readalllines", "readallbytes", "exists"}),
+    "system.io.file": frozenset({"readalltext", "readalllines", "readallbytes", "exists"}),
+    "directory": frozenset({"exists", "getfiles", "getdirectories", "createdirectory"}),
+    "system.io.directory": frozenset({"exists", "getfiles", "getdirectories", "createdirectory"}),
+    "convert": frozenset({"tobase64string", "frombase64string", "toint32", "toint64", "toboolean"}),
+    "system.convert": frozenset({"tobase64string", "frombase64string", "toint32", "toint64", "toboolean"}),
+    "encoding": frozenset({"getbytes", "getstring", "new"}),
+    "system.text.encoding": frozenset({"getbytes", "getstring", "new"}),
+    "utf8encoding": frozenset({"getbytes", "getstring", "new"}),
+    "system.text.utf8encoding": frozenset({"getbytes", "getstring", "new"}),
+    "sha256": frozenset({"hashdata", "create"}),
+    "system.security.cryptography.sha256": frozenset({"hashdata", "create"}),
+    "randomnumbergenerator": frozenset({"fill"}),
+    "system.security.cryptography.randomnumbergenerator": frozenset({"fill"}),
+    "bitconverter": frozenset({"touint64", "toint64", "toint32", "tostring"}),
+    "system.bitconverter": frozenset({"touint64", "toint64", "toint32", "tostring"}),
+    "math": frozenset({"min", "max", "round", "floor", "ceiling", "abs"}),
+    "system.math": frozenset({"min", "max", "round", "floor", "ceiling", "abs"}),
+    "guid": frozenset({"newguid", "parse", "tryparse"}),
+    "system.guid": frozenset({"newguid", "parse", "tryparse"}),
+    "datetime": frozenset({"parse", "tryparse", "utcnow"}),
+    "system.datetime": frozenset({"parse", "tryparse", "utcnow"}),
+    "datetimeoffset": frozenset({"parse", "tryparse", "utcnow"}),
+    "system.datetimeoffset": frozenset({"parse", "tryparse", "utcnow"}),
+    "timespan": frozenset({"fromseconds", "frommilliseconds", "parse", "tryparse"}),
+    "system.timespan": frozenset({"fromseconds", "frommilliseconds", "parse", "tryparse"}),
+    "uri": frozenset({"trycreate", "new"}),
+    "system.uri": frozenset({"trycreate", "new"}),
+    "version": frozenset({"parse", "tryparse", "new"}),
+    "system.version": frozenset({"parse", "tryparse", "new"}),
+    "jsonserializer": frozenset({"serialize", "deserialize"}),
+    "system.text.json.jsonserializer": frozenset({"serialize", "deserialize"}),
+    "jsondocument": frozenset({"parse"}),
+    "system.text.json.jsondocument": frozenset({"parse"}),
+    "char": frozenset({"isletter", "isdigit", "iswhitespace", "iscontrol"}),
+    "system.char": frozenset({"isletter", "isdigit", "iswhitespace", "iscontrol"}),
+    "int": frozenset({"parse", "tryparse"}),
+    "int32": frozenset({"parse", "tryparse"}),
+    "int64": frozenset({"parse", "tryparse"}),
+    "double": frozenset({"parse", "tryparse"}),
+    "decimal": frozenset({"parse", "tryparse"}),
+    "bool": frozenset({"parse", "tryparse"}),
+    "byte[]": frozenset({"new"}),
+}
+PS_SAFE_GENERIC_CTORS = re.compile(
+    r"^(?:system\.collections\.generic\.)?(?:list|hashset|dictionary|sortedset|sorteddictionary)\[[a-z0-9_.,\[\]\s]+\]\Z"
+)
+PS_SAFE_INSTANCE_METHODS = frozenset({
+    "add", "addrange", "remove", "removeall", "clear", "contains", "containskey",
+    "containsvalue", "trygetvalue", "startswith", "endswith", "substring", "trim",
+    "trimstart", "trimend", "replace", "split", "tolower", "tolowerinvariant",
+    "toupper", "toupperinvariant", "indexof", "lastindexof", "padleft", "padright",
+    "tostring", "equals", "compareto", "toarray", "tolist", "sort", "reverse",
+    "count", "any", "getattribute", "trygetproperty", "enumeratearray",
+    "enumerateobject", "getstring", "getint32", "getint64", "getboolean",
+    "getdouble", "getdecimal", "getrawtext", "getvaluekind", "hasproperty",
+    "keys", "values", "append", "appendline", "insert", "getvalue", "dispose",
+    "clone", "copyto",
+})
+SHELL_SAFE_DATA_UTILITIES = frozenset({
+    "echo", "printf", "cat", "[", "[[", "test",
+    "rm", "mkdir", "rmdir", "cp", "mv", "touch", "chmod", "sleep",
+    "tail", "head", "wc", "cut", "sort", "uniq", "tr", "basename",
+    "dirname", "realpath", "readlink", "date", "mktemp", "true", "false",
+    "exit", "return", "seq", "stat", "sha256sum", "jq",
+})
+
+
+def safe_powershell_member(event):
+    """Allow only curated pure/data static and instance .NET methods in PowerShell."""
+    member = event.get("member", "").lower()
+    if not member:
+        return False
+    if event.get("static"):
+        type_name = event.get("type", "").strip().lower()
+        if member in PS_SAFE_STATIC_METHODS.get(type_name, ()):
+            return True
+        return member == "new" and bool(PS_SAFE_GENERIC_CTORS.fullmatch(type_name))
+    return member in PS_SAFE_INSTANCE_METHODS
+
+
+def safe_powershell_foreach(words):
+    """Allow ForEach-Object only with script-block operands, never -MemberName or method names."""
+    index = 1
+    while index < len(words):
+        word = words[index]
+        if word["type"] == "CommandParameterAst":
+            param = word["value"].lower()
+            if param in {"-process", "-begin", "-end"}:
+                index += 1
+                if index >= len(words) or words[index]["type"] != "ScriptBlockExpressionAst":
+                    return False
+                index += 1
+                continue
+            return False
+        if word["type"] != "ScriptBlockExpressionAst":
+            return False
+        index += 1
+    return len(words) > 1
+
+
 # Words that only introduce the next command of a list, condition or block.
 KEYWORDS = {"then", "do", "else", "if", "elif", "while", "until", "!", "&", "{", "}", "try", "catch", "finally"}
 SHELLS = {"bash": "bash", "sh": "bash", "dash": "bash", "zsh": "bash", "ksh": "bash",
@@ -541,7 +666,7 @@ def powershell_ast(text):
         for event in events:
             if (not isinstance(event, dict) or type(event.get("line")) is not int or event["line"] < 1
                     or event.get("kind") not in {"error", "command", "literal", "assignment", "member",
-                                                 "module", "here-expansion", "sequence", "unsupported"}):
+                                                 "function", "module", "here-expansion", "sequence", "unsupported"}):
                 raise ValueError("invalid parser event")
             if event["kind"] == "sequence":
                 if not isinstance(event.get("values"), list) or not all(isinstance(v, str) for v in event["values"]):
@@ -561,10 +686,16 @@ def powershell_ast(text):
                     raise ValueError("invalid command event")
             if event["kind"] == "assignment" and (
                     type(event.get("simple")) is not bool or type(event.get("increment")) is not bool
+                    or event.get("targetKind") not in {"variable", "variable-member", "other"}
                     or not isinstance(event.get("operator"), str)
                     or not isinstance(event.get("variables"), list)
                     or not all(isinstance(v, str) for v in event["variables"])):
                 raise ValueError("invalid assignment event")
+            if event["kind"] == "member" and (
+                    type(event.get("static")) is not bool
+                    or not isinstance(event.get("type"), str)
+                    or not isinstance(event.get("member"), str)):
+                raise ValueError("invalid member event")
         return events
     except (KeyError, ValueError, TypeError):
         raise DeliveryError("invalid PowerShell parser output") from None
@@ -1927,9 +2058,22 @@ class Discovery:
         except DeliveryError as error:
             self.error(path, offset + 1, "local-script discovery: " + clean(error))
             return
+        local_functions = {
+            event["text"].lower() for event in events
+            if event["kind"] == "function" and re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", event["text"])
+            and event["text"].lower() not in (
+                set(SHELLS) | set(WRAPPERS) | set(PYTHON_RUNNERS) | {
+                    "invoke-expression", "iex", "eval", "invoke-command", "icm", "start-process",
+                    "set-alias", "sal", "new-alias", "nal", "import-alias", "ipal", "remove-alias",
+                    "new-psdrive", "ndr", "remove-psdrive", "rdr", "set-location", "push-location",
+                    "pop-location", "cd", "sl", "chdir", "pushd", "popd", "import-module", "ipmo",
+                })
+        }
         cwds, literals, modules = [cwd], [], []
         for event in events:
             number, kind = event["line"] + offset, event["kind"]
+            if kind == "function":
+                continue
             if kind == "literal":
                 words = [event["text"], *shell_words(event["text"], True)]
                 literals.extend((number, word) for word in words)
@@ -1943,7 +2087,9 @@ class Discovery:
                 if kind == "here-expansion":
                     raise DeliveryError("unsupported expanding heredoc execution")
                 if kind == "member":
-                    raise DeliveryError("unsupported PowerShell method invocation: " + event["text"])
+                    if not safe_powershell_member(event):
+                        raise DeliveryError("unsupported PowerShell method invocation: " + event["text"])
+                    continue
                 if kind == "assignment":
                     for variable in event["variables"]:
                         if variable.lower().startswith("env:"):
@@ -1956,7 +2102,7 @@ class Discovery:
                                 or variable.split(":")[-1].upper() in {
                                     "PSDEFAULTPARAMETERVALUES", "PSMODULEAUTOLOADINGPREFERENCE", "EXECUTIONCONTEXT"}):
                             raise DeliveryError("unsupported PowerShell assignment affecting command resolution")
-                    if not event["simple"]:
+                    if event["targetKind"] not in {"variable", "variable-member"}:
                         raise DeliveryError("unsupported PowerShell assignment target")
                     self.environment([], event["text"], True)
                 elif kind == "sequence":
@@ -1987,7 +2133,14 @@ class Discovery:
                     if (mutates_provider
                             and any(re.match(r"(?i)(?:-\w+:)?(?:alias|function):", word) for word in words[1:])):
                         raise DeliveryError("unsupported PowerShell provider mutation affecting command resolution")
-                    if (name not in {"echo", "write-output", "write-host", "cat", "get-content"}
+                    if (mutates_provider and name not in {"set-item", "si"}
+                            and any(re.match(r"(?i)(?:-\w+:)?env:", word) for word in words[1:])):
+                        raise DeliveryError("unsupported environment assignment affecting script resolution")
+                    if name in {"foreach-object", "%"} and not safe_powershell_foreach(event["words"]):
+                        raise DeliveryError("unsupported PowerShell ForEach-Object invocation")
+                    is_safe_ps = (name in PS_SAFE_DATA_CMDLETS or name in {"foreach-object", "%"}
+                                  or name in local_functions)
+                    if (not is_safe_ps
                             and any(word["computed"] for word in event["words"][1:])):
                         raise DeliveryError("unresolved computed PowerShell command operand: " + name)
                     code_words = []
@@ -2004,7 +2157,8 @@ class Discovery:
                     self.environment([words + redirects], event["text"], True)
                     if event["invocation"] == "Dot":
                         words = [".", *words]
-                    cwd = self.segment(words + redirects, path, cwd, action, cwds, number, True, sourced)
+                    cwd = self.segment(words + redirects, path, cwd, action, cwds, number, True, sourced,
+                                       safe_ps=is_safe_ps)
             except (ValueError, RecursionError) as error:
                 self.error(path, number, "local-script discovery: " + clean(error))
         for candidate_cwd in dict.fromkeys(cwds):
@@ -2164,7 +2318,7 @@ class Discovery:
             raise DeliveryError("unresolved timeout duration")
         return words[index + 1:]
 
-    def segment(self, words, path, cwd, action, cwds, number, powershell, sourced, unset=frozenset()):
+    def segment(self, words, path, cwd, action, cwds, number, powershell, sourced, unset=frozenset(), *, safe_ps=False):
         """Discover one simple command; return the working directory after it.
 
         unset holds the workflow command file variables that the caller proved
@@ -2351,15 +2505,29 @@ class Discovery:
             if self.recipe(("package.json",), bases):
                 raise DeliveryError("unsupported task runner with tracked module recipes: " + clean(base))
             raise DeliveryError("unsupported JavaScript task runner execution: " + clean(base))
+        if base == "cross-env":
+            index = 0
+            while index < len(args) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", args[index], re.S):
+                key, _, value = args[index].partition("=")
+                upper = key.upper()
+                if ("$" in value or "`" in value or upper in RESOLUTION or upper == "PATH"
+                        or upper.startswith(("NODE", "NPM_CONFIG_", "GITHUB_", "DOTNET_", "MSBUILD", "NUGET_", "PYTHON", "PS", "POWERSHELL"))):
+                    raise DeliveryError("unsupported cross-env environment override: " + clean(key))
+                index += 1
+            if index >= len(args):
+                raise DeliveryError("unresolved cross-env child command")
+            return self.segment(args[index:], path, cwd, action, cwds, number, powershell, sourced, unset)
         if base in {"node", "nodejs", "tsx", "ts-node"}:
             if args in (["--version"], ["-v"], ["--help"]):
                 return cwd
-            if base in {"node", "nodejs"} and args[:2] == ["--experimental-strip-types", "--test"]:
+            if base in {"node", "nodejs"} and (
+                    args[:2] == ["--experimental-strip-types", "--test"] or args[:1] == ["--test"]):
                 # Only test mode with explicit files. Positional flags, implicit
                 # discovery and eval are not part of this form.
-                if len(args) < 3 or any(target.startswith("-") or re.search(r"[?*\[\]{}]", target) for target in args[2:]):
+                operands = args[2:] if args[:2] == ["--experimental-strip-types", "--test"] else args[1:]
+                if not operands or any(target.startswith("-") or re.search(r"[?*\[\]{}]", target) for target in operands):
                     raise DeliveryError("unsupported JavaScript interpreter options")
-                for operand in args[2:]:
+                for operand in operands:
                     target = self.resolve(operand, path=path, cwd=cwd, action=action)
                     fmt = FORMATS.get(PurePosixPath(target).suffix.lower())
                     if fmt not in {"javascript", "typescript"} or not self.regular(target):
@@ -2483,7 +2651,7 @@ class Discovery:
                     remaining = remaining[:-1]
                 if any(value in remaining for value in ("$", "`", "<(", ">(")):
                     raise DeliveryError(f"unsupported {cmd} shell substitution or computed operand")
-        elif builtin not in {"echo", "printf", "write-output", "write-host", "cat", "get-content", "[", "[[", "test"}:
+        elif not ((powershell and safe_ps) or (not powershell and builtin in SHELL_SAFE_DATA_UTILITIES)):
             # An unknown consumer cannot certify an unresolved operand as
             # nonexecuting data. Follow a visible execution tool through the
             # precise layer; otherwise fail computed operands conservatively.
@@ -2556,9 +2724,22 @@ class Discovery:
         """Validate fixed installed invocation and follow explicit config overrides."""
         if not args or args[0] not in {"test", "install", "show-report"}:
             raise DeliveryError("unsupported Playwright invocation")
-        if any(any(character in argument for character in "$`") for argument in args):
-            raise DeliveryError("unresolved computed Playwright invocation")
         args = list(args[1:])
+        index = 0
+        while index < len(args):
+            argument = args[index]
+            key, equal, operand = argument.partition("=")
+            if key in {"--grep", "-g", "--grep-invert"}:
+                pattern = operand if equal else (args[index + 1] if index + 1 < len(args) else "")
+                if pattern.endswith("$") and not pattern.endswith("$$"):
+                    pattern = pattern[:-1]
+                if any(character in pattern for character in "$`"):
+                    raise DeliveryError("unresolved computed Playwright invocation")
+                index += 1 if equal else 2
+                continue
+            if any(character in argument for character in "$`"):
+                raise DeliveryError("unresolved computed Playwright invocation")
+            index += 1
         while args:
             option = args.pop(0)
             key, equal, operand = option.partition("=")

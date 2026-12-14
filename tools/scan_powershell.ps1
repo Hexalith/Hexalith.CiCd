@@ -66,16 +66,42 @@ foreach ($node in $tree.FindAll({ param($ast) $true }, $true)) {
         $left = if ($increment) { $node.Child } else { $node.Left }
         $target = $left
         while ($left -is [System.Management.Automation.Language.ConvertExpressionAst]) { $left = $left.Child }
+        $targetKind = 'other'
+        if ($left -is [System.Management.Automation.Language.VariableExpressionAst]) {
+            $targetKind = 'variable'
+        }
+        elseif ($left -is [System.Management.Automation.Language.IndexExpressionAst] -or
+                ($left -is [System.Management.Automation.Language.MemberExpressionAst] -and -not $left.Static)) {
+            $base = $left
+            while ($base -is [System.Management.Automation.Language.IndexExpressionAst] -or
+                   ($base -is [System.Management.Automation.Language.MemberExpressionAst] -and -not $base.Static)) {
+                $base = if ($base -is [System.Management.Automation.Language.IndexExpressionAst]) { $base.Target } else { $base.Expression }
+            }
+            if ($base -is [System.Management.Automation.Language.VariableExpressionAst]) {
+                $targetKind = 'variable-member'
+            }
+        }
         $variables = @($target.FindAll({ param($ast)
             $ast -is [System.Management.Automation.Language.VariableExpressionAst]
         }, $true) | ForEach-Object { $_.VariablePath.UserPath })
         $events.Add(@{ kind = 'assignment'; line = $line; text = $node.Extent.Text;
             variables = $variables; increment = $increment;
             operator = $(if ($increment) { $node.TokenKind.ToString() } else { $node.Operator.ToString() });
-            simple = ($left -is [System.Management.Automation.Language.VariableExpressionAst]) })
+            simple = ($left -is [System.Management.Automation.Language.VariableExpressionAst]);
+            targetKind = $targetKind })
     }
     elseif ($node -is [System.Management.Automation.Language.InvokeMemberExpressionAst]) {
-        $events.Add(@{ kind = 'member'; line = $line; text = $node.Extent.Text })
+        $typeName = if ($node.Static -and $node.Expression -is [System.Management.Automation.Language.TypeExpressionAst]) {
+            $node.Expression.TypeName.FullName
+        } else { '' }
+        $memberName = if ($node.Member -is [System.Management.Automation.Language.StringConstantExpressionAst]) {
+            $node.Member.Value
+        } else { '' }
+        $events.Add(@{ kind = 'member'; line = $line; text = $node.Extent.Text;
+            static = [bool]$node.Static; type = $typeName; member = $memberName })
+    }
+    elseif ($node -is [System.Management.Automation.Language.FunctionDefinitionAst]) {
+        $events.Add(@{ kind = 'function'; line = $line; text = $node.Name })
     }
     elseif ($node -is [System.Management.Automation.Language.UsingStatementAst] -and
             $node.UsingStatementKind.ToString() -eq 'Module') {

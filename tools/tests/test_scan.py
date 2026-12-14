@@ -343,6 +343,40 @@ pwsh -Command:"& ./scripts/direct.ps1"
             with self.assertRaisesRegex(rt.DeliveryError, "PowerShell parser unavailable"):
                 discovery.powershell_ast("# parser timeout probe")
 
+    def test_safe_powershell_data_cmdlets_methods_and_member_assignments_pass(self):
+        _, errors = self.discover("""
+function Add-Note([string]$Message) { Write-Output $Message }
+$counts = @{}
+$counts['ok'] = 1
+$name = [string]::IsNullOrWhiteSpace($value)
+$joined = Join-Path $PSScriptRoot ($name + '.txt')
+$exists = Test-Path -LiteralPath $joined
+$items = [System.Collections.Generic.List[string]]::new()
+$items.Add($joined)
+Add-Note ($joined + ':ok')
+$items | Where-Object { $_.StartsWith('a') } | ForEach-Object { Write-Output $_ }
+""", {})
+        self.assertEqual(errors, [])
+
+    def test_unsafe_powershell_foreach_membername_local_body_and_env_provider_still_fail(self):
+        _, errors = self.discover(
+            "param()\n"
+            "$items | ForEach-Object -MemberName Invoke\n"
+            "$items | ForEach-Object Invoke\n"
+            "Set-Content env:PYTHONPATH ./evil\n"
+            "function Run-It([string]$Cmd) { & $Cmd }\n"
+            "Run-It $Target\n"
+        )
+        for line, diagnostic in (
+            (2, "unsupported PowerShell ForEach-Object invocation"),
+            (3, "unsupported PowerShell ForEach-Object invocation"),
+            (4, "environment assignment"),
+            (5, "unresolved computed command"),
+        ):
+            with self.subTest(line=line, diagnostic=diagnostic):
+                self.assertTrue(any(f"scripts/start.ps1:{line}:" in error and diagnostic in error
+                                    for error in errors), errors)
+
     def test_data_array_literal_module_references_are_traversed(self):
         files, errors = self.discover("$arguments = @('python', '-m', 'helper')\n", {"helper.py": "print('helper')\n"})
         self.assertEqual(errors, [])
@@ -2624,6 +2658,8 @@ class ErrorSourceTests(unittest.TestCase):
                     "b.py": {"format": "python", "text": "x = 1\rrun()\n"},
                     "bad.py": {"format": "python", "text": "def (\n"},
                     "run.sh": {"format": "bash", "text": "python3 - <<'EOF'\nimport os\nEOF\n"},
+                    "cr.sh": {"format": "bash", "text": "echo hi\recho bye\n"},
+                    "blank.ps1": {"format": "powershell", "text": "Write-Host ok\n   \n"},
                     "c.yml": {"format": "yaml", "text": "a: 1\n"}, "d.ts": {"format": "typescript", "text": "x\n"},
                     "e": {"format": "python", "text": "x\n"}, "e:1: f": {"format": "python", "text": "y\n"}}
         unproved = ["a.py:14: blank line", "a.py:17: past the final line",
@@ -2632,11 +2668,20 @@ class ErrorSourceTests(unittest.TestCase):
                     "a.py:15: Python alias-resolution limit exceeded",
                     "a.py:5: local-script discovery: execution literal coverage limit exceeded",
                     "a.py:1: discovery failed: boom", "b.py:1: lone CR", "bad.py:1: no syntax tree",
-                    "run.sh:2: embedded Python", "c.yml:1: action step", "d.ts:1: script"]
+                    "cr.sh:1: lone CR in shell", "blank.ps1:2: blank line in powershell",
+                    "blank.ps1:1: local-script discovery: invalid PowerShell syntax: bad"]
+        non_python_located = ["run.sh:2: embedded Python", "c.yml:1: action step", "d.ts:1: script"]
         unlocated = ["missing.py:1: unselected", "registry failure", "a.py:0: zero line", "e:1: f:1: ambiguous path"]
-        sources = sc.error_sources(unproved + unlocated, selected)
-        self.assertEqual([item is None for item in sources], [False] * len(unproved) + [True] * len(unlocated))
+        sources = sc.error_sources(unproved + non_python_located + unlocated, selected)
+        self.assertEqual([item is None for item in sources],
+                         [False] * (len(unproved) + len(non_python_located)) + [True] * len(unlocated))
         self.assertEqual([item["lineSha256"] for item in sources[:len(unproved)]], [None] * len(unproved))
+        self.assertEqual([(item["span"], item["lineSha256"])
+                          for item in sources[len(unproved):len(unproved) + len(non_python_located)]], [
+            ([2, 2], hashlib.sha256(b"import os").hexdigest()),
+            ([1, 1], hashlib.sha256(b"a: 1").hexdigest()),
+            ([1, 1], hashlib.sha256(b"x").hexdigest()),
+        ])
         self.assertEqual(sources[2]["callers"], [{"line": 14, "span": None, "sha256": None}])
         self.assertEqual(sc.error_sources(["a.py:5: incomplete discovery"], selected, complete=False), [None])
 
@@ -2820,6 +2865,8 @@ class ScanTests(acceptance_tests.Harness):
         files = {
             "config-tests/server.test.mjs": "import './fixture.ts';\n",
             "config-tests/fixture.ts": "export {}; declare global { interface Window { observed: boolean } }\n",
+            "package.json": '{"name":"a"}\n',
+            "package-lock.json": '{"lockfileVersion":3,"packages":{"":{}}}\n',
             "playwright.config.ts": (
                 "export default defineConfig({webServer: process.env.EXTERNAL ? void 0 : {"
                 "command: process.env.CI ? 'python3 tools/ci.py' : 'python3 tools/dev.py'}});\n"),
@@ -2828,26 +2875,32 @@ class ScanTests(acceptance_tests.Harness):
         }
         command = (
             "node --experimental-strip-types --test config-tests/server.test.mjs\n"
-            "node playwright.config.ts"
+            "node --test config-tests/server.test.mjs\n"
+            "cross-env CI=true node playwright.config.ts\n"
+            'playwright test --grep "^suite matches end$"'
         )
         report = self.coverage_case([("bash", command, "")], files, modules=("Hexalith.Alpha",))
         row = report["modules"][0]
         self.assertEqual(row["errors"], [], row)
-        self.assertTrue(set(files) <= {item["path"] for item in row["files"]})
+        self.assertTrue(set(files) - {"package.json", "package-lock.json"} <= {item["path"] for item in row["files"]})
 
         report = self.coverage_case(
-            [("bash", command.replace("--test config-tests/server.test.mjs", "--test --eval exit"), "")],
+            [("bash",
+              "node --experimental-strip-types --test --eval exit\n"
+              "cross-env NODE_OPTIONS=--require=x node playwright.config.ts", "")],
+            {**files, "playwright.config.ts": files["playwright.config.ts"].replace("'python3 tools/dev.py'", "run")},
+            modules=("Hexalith.Alpha",))
+        errors = report["modules"][0]["errors"]
+        self.assertTrue(any("unsupported JavaScript interpreter options" in error for error in errors), errors)
+        self.assertTrue(any("unsupported cross-env environment override" in error for error in errors), errors)
+
+        report = self.coverage_case(
+            [("bash", "node --experimental-strip-types --test 'config-tests/*.test.mjs'\nnode playwright.config.ts", "")],
             {**files, "playwright.config.ts": files["playwright.config.ts"].replace("'python3 tools/dev.py'", "run")},
             modules=("Hexalith.Alpha",))
         errors = report["modules"][0]["errors"]
         self.assertTrue(any("unsupported JavaScript interpreter options" in error for error in errors), errors)
         self.assertTrue(any("unresolved computed JavaScript webServer command" in error for error in errors), errors)
-
-        report = self.coverage_case(
-            [("bash", "node --experimental-strip-types --test 'config-tests/*.test.mjs'", "")],
-            files, modules=("Hexalith.Alpha",))
-        errors = report["modules"][0]["errors"]
-        self.assertTrue(any("unsupported JavaScript interpreter options" in error for error in errors), errors)
 
     def test_javascript_computed_import_process_and_config_fail_closed(self):
         for source, diagnostic in (

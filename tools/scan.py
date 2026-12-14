@@ -29,15 +29,16 @@ MAX_EXPORT = 128 * 1024 * 1024
 MAX_FINDINGS = 1000
 VERSION = "5.4.3"
 TYPESCRIPT_VERSION = "6.0.3"
-# A located discovery error is "path:line: diagnostic". Only Python sources get
-# statement digests: other files can hold embedded code whose line numbers use
-# another split, and these separators make Python line numbering ambiguous.
+# A located discovery error is "path:line: diagnostic". Python sources get AST
+# statement digests; non-Python sources get exact LF line digests when line
+# breaks are unambiguous. These separators make line numbering ambiguous.
 LOCATED = re.compile(r"([1-9][0-9]*): (.*)\Z", re.S)
 AMBIGUOUS_BREAK = re.compile("\r(?!\n)|[\x85\u2028\u2029]")
 CALLER_LINE = re.compile(r"\bline ([0-9]+)\b")
 # Diagnostics that stop discovery of a whole file, or of everything past a
 # coverage limit, name no single site and are never located gaps.
-WHOLE_FILE = ("invalid Python source", "discovery failed: ", "invalid action/discovery: ")
+WHOLE_FILE = ("invalid Python source", "discovery failed: ", "invalid action/discovery: ",
+              "local-script discovery: invalid PowerShell syntax")
 COMPOUND = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.If, ast.For, ast.AsyncFor, ast.While,
             ast.With, ast.AsyncWith, ast.Try, ast.TryStar, ast.Match)
 
@@ -266,16 +267,19 @@ def statement_span(nodes, line):
 
 
 def error_sources(errors, selected, *, complete=True):
-    """Each error's selected source location and statement digests, in error order.
+    """Each error's selected source location and statement/line digests, in error order.
 
     An entry is None unless the error names exactly one selected source as
     ``path:line: diagnostic``; an incomplete discovery has no located errors.
-    ``span`` is the reported statement's first and last line, and ``lineSha256``
-    the SHA-256 of those LF-split lines' exact UTF-8 bytes, joined by LF. Each
-    ``line N`` the diagnostic names is a caller in the same source, with its
-    own statement span and digest. ``lineSha256`` is None outside Python
-    sources, for a whole-file or coverage-limit diagnostic, and when a statement
-    is unknown. Module acceptance compares these with recorded coverage gaps.
+    For Python sources, ``span`` is the reported statement's first and last
+    line and ``lineSha256`` the SHA-256 of those LF-split lines' exact UTF-8
+    bytes joined by LF. For non-Python sources without ambiguous line breaks,
+    ``span`` is ``[line, line]`` and ``lineSha256`` is the SHA-256 of that
+    exact non-empty LF-split line. Each ``line N`` the diagnostic names is a
+    caller in the same source, with its own span and digest. ``lineSha256`` is
+    None for a whole-file or coverage-limit diagnostic, ambiguous line breaks,
+    blank/out-of-range lines, and when a Python statement is unknown. Module
+    acceptance compares these with recorded coverage gaps.
     """
     result, parsed = [], {}
     for error in errors:
@@ -289,8 +293,16 @@ def error_sources(errors, selected, *, complete=True):
                 parsed[path] = statements(item)
             # A final LF ends the last line; it does not start another one.
             lines = item["text"].removesuffix("\n").split("\n")
+            ambiguous = bool(AMBIGUOUS_BREAK.search(item["text"]))
             def site(number):
-                span = statement_span(parsed[path], number) if number <= len(lines) else None
+                if ambiguous or not 1 <= number <= len(lines):
+                    return None, None
+                if item["format"] == "python":
+                    span = statement_span(parsed[path], number)
+                elif lines[number - 1].strip():
+                    span = (number, number)
+                else:
+                    span = None
                 if span is None:
                     return None, None
                 return list(span), hashlib.sha256("\n".join(lines[span[0] - 1:span[1]]).encode()).hexdigest()
