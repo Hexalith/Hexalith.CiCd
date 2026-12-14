@@ -174,3 +174,14 @@ release-tag alignment, registration, App delivery, and nightly acceptance still
 pending.
 
 The Builds `v6.17.6` (`EventStore 6.0.0` cohort) + Platform `v2.22.0` (`22ba1944e0840bd6ebaa5a986b7fd218d471e34f`) final preparation commit is published in Parties commit `425ae050f743012c858038cb70e596c57540d183` (tree `26ea4c537147a715d877233ca577d5705ac50bfa`) via `gh-module-agent`, verified with all 16 unit suites, `.github/actions/after-unit-tests` (including Playwright), regular integration suites, all 3 live native profiles (`platform-package`, `lifecycle-package`, and real `attached-lifecycle-package` attachment with empty cleanup), and `release_build.py` (11 NuGet packages + 3 dual-RID Alpine OCI archives with frozen timestamp). AD-21 Pass 1 preconditions were provisioned and confirmed; `Hexalith.Parties` is now registered in `setup/Hexalith.Parties.yml` on Builds `v6.17.6` to trigger App adoption. See [2026-12-14 preparation publication](../../../../specs/spec-cicd/evidence/21/preparation-push-2026-12-14.md) and [AD-21 Pass 1 verification](../../../../specs/spec-cicd/evidence/21/ad21-pass1-2026-12-14.md); status stays `in-progress` pending App delivery, green hosted CI, normal `check.py`, AD-21 Pass 2, legacy retirement, and nightly acceptance.
+
+## Hosted AD-21 cleanup and release attempt
+
+The GitHub, NuGet and Zot publishing settings were corrected and read back.
+The exact Parties main passed hosted CI and the normal standalone checker.
+Nightly dispatched Parties release run 49343253779 at
+`1321dece3d5432d94911df7142e432ba2dd53507`. The two release CodeQL jobs
+failed on the same four open high-severity alerts and publication was skipped.
+The independent scan also reported 88 local-script discovery errors on the
+dispatched revision. CAP-13 and CAP-16 remain open. See
+[hosted attempt evidence](../../../../specs/spec-cicd/evidence/21/hosted-attempt-2026-12-14.md).
