@@ -19,7 +19,7 @@ The proposal applies to Projects
 `1d25dfb8bd60040d5365f0da34b14c513e4d835a` with base tree
 `94729e0169c01e14093402059809377a576e88a3` and result tree
 `d5649301215f673efa2e83814674996521eb152c`. Its patch SHA-256 is
-`f71040e601bdfba7991f0c641ec4794ea9acdfb1507a6d5f7dfe748b73b21b7b`.
+`3acf2a315b60ad056e6c28949d75ad8fcf355e88a8d6f2f7a0bff6addf1a0815`.
 
 On the proposed tree, `bash -n tools/qualification/install_g6_mapper.sh` and
 `actionlint .github/workflows/ci.yml .github/workflows/release.yml` passed.

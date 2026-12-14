@@ -308,7 +308,7 @@ diff --git a/tools/qualification/run_g6_current.py b/tools/qualification/run_g6_
 index 6ba69f3ba6b64cb28fd33c3efe3a3c2a4176ef70..1fe4c8f7ecc6527f8eed3240605cbacb3e346715 100644
 --- a/tools/qualification/run_g6_current.py
 +++ b/tools/qualification/run_g6_current.py
-@@ -39,7 +39,7 @@ AUDITOR = BUILDS / "Tools/g6_current.py"
+@@ -39,6 +39,6 @@ AUDITOR = BUILDS / "Tools/g6_current.py"
  DEFAULT_OUTPUT = ROOT / ".g6-current-evidence/current"
  CURRENT_API = historical.module("g6_compact_validator", AUDITOR)
  CONVERSATIONS_PREFIX = "references/Hexalith.Conversations/"
@@ -316,7 +316,6 @@ index 6ba69f3ba6b64cb28fd33c3efe3a3c2a4176ef70..1fe4c8f7ecc6527f8eed3240605cbacb
 +G6_MAPPER_INSTALLER = ROOT / "tools/qualification/install_g6_mapper.sh"
  # The live fixture writes observations.json; this runner projects the two test documents.
  CAPTURE_FILES = ("observations.json", "test-results.json", "deterministic-support.json")
- P1R_RECORD = "_bmad-output/implementation-artifacts/6-1-p1r-acceptance.json"
 @@ -69,14 +69,13 @@ def conversations_source_mapping(run: historical.Qualification, scratch: Path) -
      other selected project keeps Conversations on packages.
      """
