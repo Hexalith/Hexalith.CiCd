@@ -22,6 +22,8 @@
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-maintainer-preconditions-and-remaining-checks-plan.md`
   summary: Memories' `Hexalith.Memories.Web.csproj:10` and `Hexalith.Memories.Web.Tests.csproj:7` build FrontComposer from source whenever `references/Hexalith.FrontComposer` is populated, even with `UseHexalithProjectReferences=false`. So a local check (story 6) with populated references diverges from CI package mode.
   evidence: The default is `Exists(...)` and doesn't check `UseHexalithProjectReferences`, unlike `Directory.Build.props:50`. CI is unaffected, because the `Hexalith.FrontComposer.*` packages are on nuget.org (4.7.6) and CI checks out no FrontComposer (review EC-3).
+  status: done 2026-12-14
+  resolution: Already resolved on `Hexalith.Memories` `main` (`c9b3ec0628754a36a630d851a0db77a63b16beef`) since `19b78985a587ff8675d469fb42bc8538091f39f8` (`build!: target the current .NET 11 package closure`): both `src/Hexalith.Memories.Web/Hexalith.Memories.Web.csproj` and `tests/Hexalith.Memories.Web.Tests/Hexalith.Memories.Web.Tests.csproj` now gate `HexalithFrontComposerFromSource` on `'$(UseHexalithProjectReferences)' == 'true'` in addition to `Exists(...)`, keeping package-mode builds (`UseHexalithProjectReferences=false`) isolated from populated `references/Hexalith.FrontComposer`.
 
 ### DW-1: Existing Module tests intermittently fail temporary Git-workspace and manifest validation in local runs.
 origin: spec-deferred 82da96cbdca1
@@ -55,7 +57,8 @@ location: references/Hexalith.ChatBot/global.json
 source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: low
 reason: ChatBot's global.json (SDK 10.0.403) selects no test runner, so the shared pipeline uses positional VSTest as AD-13 requires. Its 14 test projects reference plain xunit.v3 (Builds catalog 4.0.3), xunit.runner.visualstudio and Microsoft.NET.Test.Sdk. A reviewer reproduced that setup: `dotnet test --no-build` fails with "Testing with VSTest target is no longer supported by Microsoft.Testing.Platform on .NET 10 SDK". This is preexisting module configuration, and ChatBot's own CI already fails. At adoption, select Microsoft.Testing.Platform in global.json or use xunit.v3.mtp-off.
-status: open
+status: done 2026-12-14
+resolution: Already resolved on `Hexalith.ChatBot` `main` (`a0a1f6d5ce9cf15e89bfc049a94021e1d9e610d1`) in `bf0f44ff395d89c5565a423b424e389d2f80d0f6` (`build: prepare ChatBot for shared CI migration`): `global.json` now selects .NET SDK `11.0.100` (`rollForward: latestPatch`) and `"test": { "runner": "Microsoft.Testing.Platform" }`.
 
 ### DW-5: Builds releases also stop exercising Hexalith.Builds.Tooling.IntegrationTests until stage 4 runs integration projects.
 
@@ -506,6 +509,8 @@ resolution: Verified pinned `jscpd 5.4.3`'s eligible-source counting contract ac
     - Decision: the human then approved two changes. Story 21 qualifies 5.3.x early, and story 18 pushes Projects without waiting for story 11.
     - Conversations: main CI is green on `734b92d1585d467ea7d8b686392c76135c036d5f`, but release run 44517857028 failed on Builds v6.3.4 with HXW006 on a retained fixture ProjectReference. The human then chose Builds v6.4.2 (`8ad2c2285e2d0cec0a173882b3a3a926d555fe48`) for ChatBot's Builds gitlink and tool.
     - See `_bmad-output/specs/spec-cicd/evidence/19/latest-dependencies/main-readback-20261119.json`.
+  status: done 2026-12-14
+  resolution: Already resolved across all three sibling repositories: `Hexalith.Parties` `origin/main` `858f8e44b7c9b5dccc4137acae7bf85f1df81a08` (via `b10d902a2709ee3887a3871491755d4a60d56863` and `496df9d0569c612b6815b8fae60ef658c3d4aee7`) updated `Directory.Build.targets` to support EventStore `5.3.0` through `6.0.0` plus `$(HexalithCatalogEventStoreVersion)`; `Hexalith.Conversations` (`18ac36857725d746d9c9a00be2ac65dd25d27dc5`) released through `v2.5.1`; and `Hexalith.Projects` `origin/main` `0d60fb6cc198ed30f9fbaca00087ee1db2bb4bb6` (via `d4c5d47a7d9850e4f83a2b53f91ac28c68a30556` and `v2.2.0` at `78718eb986195774975e1c1badb3377d21abd40b`) compiled and released against the updated Conversations/EventStore cohort.
 
 - source_spec: `_bmad-output/initiative-cicd/archive-v6/implementation-artifacts/spec-11-pilot-migration-commons-and-polymorphicserializations.md`
   summary: Update the Commons and PolymorphicSerializations references that story 11 left behind when it deleted the tool-only npm toolchain. The foreign AGENTS.md, CLAUDE.md and copilot-instructions text still requires the repository-pinned commitlint CLI, `commitlint.config.*` and the commit hook. Poly's `.slnx` (line 5, `package.json`) and README (lines 145-146, semantic-release override) are also stale.
@@ -788,7 +793,8 @@ location: references/Hexalith.McpCli/tools/live-topology/ci.py:1755
 source_spec: `tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
 severity: medium
 reason: The standalone lane retains pre-migration behavior and loads preparation with source binding disabled. The split hosted lane validates the exact clean checkout. Bind the standalone receipt to the current source on entry and before accepting execution.
-status: open
+status: done 2026-12-14
+resolution: Already resolved on `Hexalith.McpCli` `main` in `afd5d1246639e42bd2d262e3ea7cc00f2e867608` (`fix(ci): close story 5.25 fail-fast review findings`, building on `14b2ffb43ab04f69528a4f5d1e82d9a93f0925e7`): standalone `run()` in `tools/live-topology/ci.py` now loads preparation via `load_prepared_context(evidence)`, which unconditionally enforces `require_prepared_source(prepared.get('source_sha'))` on entry.
 
 ### DW-59: Clean standalone native scratch after execution and failure.
 
@@ -836,7 +842,8 @@ location: references/Hexalith.McpCli/AGENTS.md:108
 source_spec: `tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
 severity: low
 reason: The synchronized AGENTS.md, CLAUDE.md, and Copilot guidance reference the removed root npm manifest and commitlint workflow. Update the foreign guidance without touching the delivered ownership blocks.
-status: open
+status: done 2026-12-14
+resolution: Already resolved on `Hexalith.McpCli` `main` in `b1575612480f1641ec664dd39cd201882a7d4dc8` (`fix: context`): refreshed the synchronized `AGENTS.md`, `CLAUDE.md`, and `.github/copilot-instructions.md` (`<!-- bmad:context -->`) to remove the stale `npm ci` / `npx commitlint` / root `package.json` guidance without touching the delivered `<!-- hexalith-cicd:begin/end -->` ownership blocks.
 
 ### DW-64: Qualify repeated cancellation during product subprocess cleanup.
 
@@ -862,9 +869,13 @@ status: open
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
   summary: Publish only successfully sanitized live test XML and other live diagnostics.
   evidence: The original live runners write test XML into the directory uploaded by the diagnostics step even if later redaction fails. No credential disclosure was established.
+  status: done 2026-12-14
+  resolution: Already resolved on `Hexalith.McpCli` `main` in `ae2efc660caba0180802a5b13841317addd0d1be` (`fix(ci): stage live diagnostics privately until redaction succeeds`, following `de98db958f603764f62c4b74ab9cda395c42286e`): `tools/live-topology/ci.py` now stages raw live test XML and diagnostics in a private staging generation outside the upload tree and publishes only successfully redacted artifacts.
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
   summary: Preserve live test failure details when terminal report publication fails.
   evidence: Terminal report replacement is a separate filesystem operation in both split phases. A replacement failure during exception unwinding becomes the visible error and can leave the persisted report at running.
+  status: done 2026-12-14
+  resolution: Already resolved on `Hexalith.McpCli` `main` in `7d4c1037c10f691d19200a17e061e558d869e84b` (`fix(ci): preserve primary live failures during report publication`): `tools/live-topology/ci.py` now invokes `publish_final_live_report(evidence, report, active_failure=sys.exception())` so report replacement errors during exception unwinding do not mask the primary live failure.
 
 ## Deferred from: code review of spec-18-migrate-projects.md (2026-12-02)
 
