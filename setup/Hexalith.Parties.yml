@@ -1,0 +1,32 @@
+solution: Hexalith.Parties.Standalone.slnx
+moduleManifest: module/hexalith.module-manifest.v2.json
+nativeBuildReuse: true
+nativeAttachedProfiles:
+  attached-lifecycle-package: lifecycle-package
+dapr: true
+aspire: true
+browsers: true
+dotnetTools: true
+registry: true
+ciTimeoutMinutes: 90
+prerequisites:
+  nodeVersion: '26.13.1'
+  npmVersion: '11.20.0'
+codeql:
+- csharp
+- python
+npmWorkspaces:
+- tests/e2e
+hooks:
+- after-unit-tests
+tests:
+  integration:
+  - tests/Hexalith.Parties.Platform.LifecycleTests/Hexalith.Parties.Platform.LifecycleTests.csproj
+  - tests/Hexalith.Parties.Platform.AttachedLifecycleTests/Hexalith.Parties.Platform.AttachedLifecycleQualification.Tests.csproj
+submodules:
+- references/Hexalith.Platform
+- references/Hexalith.EventStore
+- references/Hexalith.Tenants
+- references/Hexalith.Memories
+- references/Hexalith.McpCli
+- references/Hexalith.Commons
