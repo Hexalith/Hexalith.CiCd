@@ -633,6 +633,8 @@ resolution: Both Nightly observers continue to query Delivery. Evidence runs in 
 - source_spec: `_bmad-output/implementation-artifacts/spec-deferred-builds-invocation-and-attachment.md`
   summary: Use option-safe SDK paths when restoring and building explicitly listed additional test projects.
   evidence: Builds `Github/lib/ci_pipeline.py` passes `tests.additional` project paths directly to restore and build. A root filename starting with a dash is accepted by the path validation and can be interpreted as an SDK option. The solution-path repair in DW-7 uses a contained absolute path for both commands.
+  status: done 2026-12-14
+  resolution: Updated `restore_and_build` in `Github/lib/ci_pipeline.py` in `Hexalith.Builds` `2a42c05bc861ff82170bbb2a0284c84c05d89e75` (`fix(ci): pass contained absolute paths for additional test projects (L631)`): resolves each non-member `tests.additional` project via `sdk_project = contained_path(prepared.root, project, kind="additional test project")`, preserves the missing-file `PipelineError`, and passes `str(sdk_project)` to both `dotnet restore` and `dotnet build` while keeping `discover_test_projects` and `seal_native_build` relative; added leading-dash (`-extra.csproj`) and missing-project tests in `Github/lib/tests/test_ci_pipeline.py` (`test_ci_pipeline.py`: 66/66 passed, `commitlint` passed).
 
 - source_spec: `/home/administrator/projects/hexalith/cicd/_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-eventstore-plan.md`
   summary: Omit `on.schedule` and the `nightly` dispatch choice in `templates/.github/workflows/qualification.yml.j2` when a module defines only manual qualification jobs.
