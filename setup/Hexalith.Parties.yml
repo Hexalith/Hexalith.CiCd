@@ -12,6 +12,7 @@ ciTimeoutMinutes: 90
 prerequisites:
   nodeVersion: '26.13.1'
   npmVersion: '11.20.0'
+  tlsTrust: true
 codeql:
 - csharp
 - python
