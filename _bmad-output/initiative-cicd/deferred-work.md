@@ -864,6 +864,8 @@ status: open
 - source_plan: none
   summary: Repair Works Platform parity and resolve the blocking CodeQL findings independently of the Conversations compatibility repair.
   evidence: [Works CI](https://github.com/Hexalith/Hexalith.Works/actions/runs/47547381616) refused a Builds tag/gitlink mismatch, and [Works Release](https://github.com/Hexalith/Hexalith.Works/actions/runs/47543916355) reported two blocking CodeQL alerts.
+  status: done 2026-12-14
+  resolution: Fixed both `py/redos` `SEMVER` regex backtracking findings in `_bmad/scripts/bmod_utils.py` and `.agents/skills/bmad/scripts/bmod_utils.py` in `Hexalith.Works` `8a31607f228145a0f901b90626cea106d29bcb99` (`fix(security): eliminate exponential backtracking in bmod_utils semver regex (L864)`, matching `Hexalith.Builds` `d4d4ba5d13d1e5c1ab6a5450930a24913f98e091`, blob `858aa34c`, byte-identical across both copies); verified linear-time evaluation of `'0.0.0-0.' + '--.' * 30` (`0.0109 ms` and `0.0124 ms`, both `<10 ms`, returning `None`), 64/64 valid/invalid semver equivalence cases, and `commitlint` clean (Builds tag/gitlink parity already restored by prior CiCd delivery on `main`).
 
 - source_plan: `/home/administrator/projects/hexalith/cicd/_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-eventstore-plan.md`
   summary: Reconcile pre-existing EventStore `Hexalith.EventStore.PublishedCompatibility.Tests` exclusion (`after-integration-tests` never runs it, acting as a plain skip under AD-13) and omitted `tools/folded-snapshot-compatibility/run.py` coverage.
