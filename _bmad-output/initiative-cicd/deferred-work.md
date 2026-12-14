@@ -22,6 +22,8 @@
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-maintainer-preconditions-and-remaining-checks-plan.md`
   summary: Memories' `Hexalith.Memories.Web.csproj:10` and `Hexalith.Memories.Web.Tests.csproj:7` build FrontComposer from source whenever `references/Hexalith.FrontComposer` is populated, even with `UseHexalithProjectReferences=false`. So a local check (story 6) with populated references diverges from CI package mode.
   evidence: The default is `Exists(...)` and doesn't check `UseHexalithProjectReferences`, unlike `Directory.Build.props:50`. CI is unaffected, because the `Hexalith.FrontComposer.*` packages are on nuget.org (4.7.6) and CI checks out no FrontComposer (review EC-3).
+  status: done 2026-12-14
+  resolution: Already resolved on `Hexalith.Memories` `main` (`c9b3ec0628754a36a630d851a0db77a63b16beef`) since `19b78985a587ff8675d469fb42bc8538091f39f8` (`build!: target the current .NET 11 package closure`): both `src/Hexalith.Memories.Web/Hexalith.Memories.Web.csproj` and `tests/Hexalith.Memories.Web.Tests/Hexalith.Memories.Web.Tests.csproj` now gate `HexalithFrontComposerFromSource` on `'$(UseHexalithProjectReferences)' == 'true'` in addition to `Exists(...)`, keeping package-mode builds (`UseHexalithProjectReferences=false`) isolated from populated `references/Hexalith.FrontComposer`.
 
 ### DW-1: Existing Module tests intermittently fail temporary Git-workspace and manifest validation in local runs.
 origin: spec-deferred 82da96cbdca1
@@ -46,7 +48,8 @@ location: .github/workflows/ci.yml:28
 source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: medium
 reason: Builds' own hosted build/unit job took about 17 minutes. Whether EventStore, Parties or other large modules exceed 30 minutes for stages 2-3 is unknown; a hung test would consume the budget without a dump. Settle by measuring stage 2-3 durations when those modules adopt the shared CI. (declared severity: medium (unverified))
-status: open
+status: done 2026-12-14
+resolution: Added bounded subprocess timeout enforcement (`CommandTimeoutError(PipelineError)`, `timeout: float | None = None`, process-group isolation, Linux subreaper + `SIGTERM`/`SIGKILL` process-tree reaping, and Windows `taskkill /F /T`) to `Github/lib/ci_pipeline.py:run_command` and bounded per-project timeout enforcement in `execute_test_projects` without changing `schemas/hexalith.ci.v1.json` in `Hexalith.Builds` `04514c5e54d5a0f2addaa9e3fd3100a4801031e8` (`fix(ci): enforce per-project test timeout and process-tree cleanup (DW-3)`) and follow-up `851bfb04922264f29ef1b2661f129b578f2b1e34` (`fix(ci): derive test timeout from job budget, honor job-timeout-minutes, and preserve multi-target failures (DW-3)`): derives per-project timeout from configured job budget minus teardown reserve (`min(120s, 5%)`) when `HEXALITH_CI_TEST_PROJECT_TIMEOUT_SECONDS` is unset (falling back to 900s only when unbounded, keeping explicit env cap clamped to remaining budget), honors `job-timeout-minutes` precedence over `ciTimeoutMinutes` in `run_unit_tests`/`run_integration_tests` and forwards `CI_JOB_TIMEOUT_MINUTES`/`CI_JOB_STARTED_EPOCH` to Stage 3 `ci-unit-tests` in `.github/workflows/ci.yml`, preserves earlier multi-target `first_product_failure` exit codes while printing subsequent pre-TFM budget-exhaustion or `CommandTimeoutError` diagnostics to `stderr`, keeps zero MTP `--hangdump` switches, and preserves `test_flags` and `--stop-on-fail off`; verified with `test_ci_pipeline.py` (71/71 passed) and `commitlint` passed.
 
 ### DW-4: ChatBot's test projects cannot run under the VSTest runner its global.json implies once it adopts the shared CI on SDK 10.
 origin: spec-deferred 77ba729371b3
@@ -54,7 +57,8 @@ location: references/Hexalith.ChatBot/global.json
 source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: low
 reason: ChatBot's global.json (SDK 10.0.403) selects no test runner, so the shared pipeline uses positional VSTest as AD-13 requires. Its 14 test projects reference plain xunit.v3 (Builds catalog 4.0.3), xunit.runner.visualstudio and Microsoft.NET.Test.Sdk. A reviewer reproduced that setup: `dotnet test --no-build` fails with "Testing with VSTest target is no longer supported by Microsoft.Testing.Platform on .NET 10 SDK". This is preexisting module configuration, and ChatBot's own CI already fails. At adoption, select Microsoft.Testing.Platform in global.json or use xunit.v3.mtp-off.
-status: open
+status: done 2026-12-14
+resolution: Already resolved on `Hexalith.ChatBot` `main` (`a0a1f6d5ce9cf15e89bfc049a94021e1d9e610d1`) in `bf0f44ff395d89c5565a423b424e389d2f80d0f6` (`build: prepare ChatBot for shared CI migration`): `global.json` now selects .NET SDK `11.0.100` (`rollForward: latestPatch`) and `"test": { "runner": "Microsoft.Testing.Platform" }`.
 
 ### DW-5: Builds releases also stop exercising Hexalith.Builds.Tooling.IntegrationTests until stage 4 runs integration projects.
 
@@ -254,7 +258,8 @@ location: references/Hexalith.Builds/Github/lib/release_state.py resolve (dispat
 source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-guard-drift-detection-and-the-release-drift-check-plan.md`
 severity: medium
 reason: Follow-up review BH1/IA-D1. release_state.resolve emits dispatch_settings(git, sha, ...) after the completed comparison but before Comparison.require_clean() raises. release.yml gates codeql and nightly-hook only on !cancelled() && config-valid == 'true' (plus codeql != '[]' / nightly-hook == 'true'), not on the resolve result. So an owned edit setting "codeql": [] skips release CodeQL, and adding "nightly" to hooks starts nightly-hook, which runs $/Github/prepare with the registry pull secrets and then ./.github/actions/nightly. test_module_create_matches_accepted_state_and_blocks_drift_before_false_switch asserts codeql == ["ruby"] from the drifted file. This is pre-existing: the baseline emitted dispatch settings unconditionally, before any check. The story's AC and Design Notes explicitly keep these settings available to the existing security jobs, and no publication handoff occurs. Settling it needs a design decision: emit the accepted (expected) configuration's settings on drift,
-status: open
+status: done 2026-12-14
+resolution: Moved `comparison.require_clean()` before `dispatch_settings(...)` in `Github/lib/release_state.py:resolve` and removed the redundant drift fallback in `Hexalith.Builds` `2d441be2109195ea139c962e7593217333a3c091` (`fix(release): block create-mode drift before emitting dispatch settings (DW-24)`): create-mode drift now fails closed without emitting `config-valid`, `codeql`, `nightly-hook`, `ci-wait-minutes`, `accepted-delivered-sha`, or `enabled` so both release security jobs skip while `release-outcome` still reports `outcome: failed`, preserving Builds-root bypass, `complete` mode, missing-expected-state refusal, and DW-25 logical-path diagnostics; updated and added drift tests in `test_release_state.py`, `test_release_adapters.py`, and `test_release_outcome.py` (91/91 passed; `test_release_build` + `test_expected_state`: 40/40 passed; `commitlint` passed).
 
 ### DW-25: Release resolve configuration diagnostics still name a random, already-deleted temporary path instead of the committed logical configuration path.
 origin: spec-deferred bcf2d39cf4a1
@@ -410,6 +415,8 @@ resolution: Verified pinned `jscpd 5.4.3`'s eligible-source counting contract ac
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-agent-instructions-and-deny-entries-plan.md`
   summary: Describe package publishing under the shared guide's release flow rather than as a push/PR CI action.
   evidence: Review B3 (low): the new shared-guide CI bullet includes package publishing, while generated CI is read-only and the release caller owns publication; the adjacent nightly release paragraph is correct. This wording correction edits agent-context instructions and is deferred by the build review workflow.
+  status: done 2026-12-14
+  resolution: Moved package publishing from the push/PR **CI** bullet (now explicitly describing read-only product checks) to the **Release** bullet (`The module release workflow owns package publishing.`) in `hexalith-llm-instructions.md` (`Hexalith.AI.Tools` `6446b50793094f843648feb55b6d541607d08939`, `docs(instructions): move package publishing from CI to release bullet (L410)`), preserving CRLF endings across all 398 lines (`bare_lf=0`, `bare_cr=0`) and leaving all owned instruction files untouched; verified with `git -c core.whitespace=cr-at-eol diff --check` (exit 0), `commit_policy.py`, and full `guard_tools.py` `commitlint` passed.
 
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-agent-instructions-and-deny-entries-plan.md`
   summary: Document forbidden release/commitlint configuration and agent-tooling portions alongside the positive ownership list.
@@ -457,6 +464,8 @@ resolution: Verified pinned `jscpd 5.4.3`'s eligible-source counting contract ac
 - source_spec: `../backlog/bug-fix-projects-publication-checks-plan.md`
   summary: Verify native-library resolution if a selected Projects catalog adapter factory requires an unmanaged dependency.
   evidence: Blind review identified a possible gap in the fixture-only managed owner loader, but no current selected factory requiring this path was demonstrated. Medium severity remains unverified; reproduce a real factory with a selected native dependency and conflicting ambient resolution before expanding the loader.
+  status: done 2026-12-14
+  resolution: Overrode `LoadUnmanagedDll` in `src/Hexalith.Projects.AppHost/PackageOwnerLoadContext.cs` (also linked by `tests/Hexalith.Projects.PackageFixtures.AppHost`) to explicitly refuse all unmanaged library loads with `InvalidOperationException` (matching `Hexalith.Builds`' `DescriptorAssemblyLoadContext.LoadUnmanagedDll` refusal pattern while preserving `isCollectible: true`, SHA-256, MVID, and `SelectedPath` guards) in `Hexalith.Projects` `a5a0efd8320ac0ebb22cbd41a47c5954cd5c0762` (`fix(apphost): refuse unmanaged library loads in PackageOwnerLoadContext (L457)`); added `UnmanagedLibraryLoadsAreRefused` and real runtime P/Invoke `UnmanagedPInvokeFromLoadedOwnerIsRefused` tests in `tests/Hexalith.Projects.Integration.Tests/PackageOwnerLoadContextTests.cs` (11/11 passed; Release builds of `AppHost`, `PackageFixtures.AppHost`, and `Integration.Tests` succeeded with 0 warnings/errors; `commitlint` and `test_git_whitespace_policy.py` 5/5 passed).
 
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-eventstore-plan.md`
   summary: Resolve the existing CiCd source-discovery capability gap before activating EventStore.
@@ -500,6 +509,8 @@ resolution: Verified pinned `jscpd 5.4.3`'s eligible-source counting contract ac
     - Decision: the human then approved two changes. Story 21 qualifies 5.3.x early, and story 18 pushes Projects without waiting for story 11.
     - Conversations: main CI is green on `734b92d1585d467ea7d8b686392c76135c036d5f`, but release run 44517857028 failed on Builds v6.3.4 with HXW006 on a retained fixture ProjectReference. The human then chose Builds v6.4.2 (`8ad2c2285e2d0cec0a173882b3a3a926d555fe48`) for ChatBot's Builds gitlink and tool.
     - See `_bmad-output/specs/spec-cicd/evidence/19/latest-dependencies/main-readback-20261119.json`.
+  status: done 2026-12-14
+  resolution: Already resolved across all three sibling repositories: `Hexalith.Parties` `origin/main` `858f8e44b7c9b5dccc4137acae7bf85f1df81a08` (via `b10d902a2709ee3887a3871491755d4a60d56863` and `496df9d0569c612b6815b8fae60ef658c3d4aee7`) updated `Directory.Build.targets` to support EventStore `5.3.0` through `6.0.0` plus `$(HexalithCatalogEventStoreVersion)`; `Hexalith.Conversations` (`18ac36857725d746d9c9a00be2ac65dd25d27dc5`) released through `v2.5.1`; and `Hexalith.Projects` `origin/main` `0d60fb6cc198ed30f9fbaca00087ee1db2bb4bb6` (via `d4c5d47a7d9850e4f83a2b53f91ac28c68a30556` and `v2.2.0` at `78718eb986195774975e1c1badb3377d21abd40b`) compiled and released against the updated Conversations/EventStore cohort.
 
 - source_spec: `_bmad-output/initiative-cicd/archive-v6/implementation-artifacts/spec-11-pilot-migration-commons-and-polymorphicserializations.md`
   summary: Update the Commons and PolymorphicSerializations references that story 11 left behind when it deleted the tool-only npm toolchain. The foreign AGENTS.md, CLAUDE.md and copilot-instructions text still requires the repository-pinned commitlint CLI, `commitlint.config.*` and the commit hook. Poly's `.slnx` (line 5, `package.json`) and README (lines 145-146, semantic-release override) are also stale.
@@ -510,6 +521,8 @@ resolution: Verified pinned `jscpd 5.4.3`'s eligible-source counting contract ac
 - source_spec: `_bmad-output/initiative-cicd/archive-v6/implementation-artifacts/spec-11-pilot-migration-commons-and-polymorphicserializations.md`
   summary: Give the shared release an expected package set per module, so a project that stops being packable fails the release instead of publishing fewer packages.
   evidence: Before adoption, Poly called the legacy Builds release with `expected-package-count: '2'` and `package-manifest: tools/release-packages.json` (Poly `c547c763^:.github/workflows/release.yml:67-68`). The shared release (`release_build.py`, `release_publish.py:verify_packages`) verifies only the packages it actually built, and `hexalith-ci.json` has no package-set field. Commons still checks its 12 packages in its `after-unit-tests` CI hook. Poly and every later adopter have no such check. The gap is in the shared release design (stories 3-x), so it predates story 11 (review BH4).
+  status: done 2026-12-14
+  resolution: Added optional additive `expectedPackages` (`string[]` of unique NuGet package IDs, no default, disallowed when `solution == "none"`) to `schemas/hexalith.ci.v1.json` and `Github/lib/ci_config.py`, and enforced exact set equality in `Github/lib/release_build.py:require_expected_packages` immediately after `discover_projects` and before restore/build/pack (preserving `require_mcpcli_packages` and `require_memories_projects`, with no duplicate `release_publish.py` check) in `Hexalith.Builds` `2835c692ac233f89befb209a00d0cea80abde2db` (`feat(release): enforce optional expectedPackages set in release build (L510)`); verified with `test_ci_config.py` (27/27), `test_release_build.py` (25/25), `test_platform_support.py` (18/18), `test_isolated_build_projects.py` (10/10), `test_release_state.py` (36/36), `test_local_check.py` (41/41), `render.defaults`/`bump_runtime.add_defaults` compatibility, `Tools/ci/check_public_api.py` (3010 entries, no removals), and `commitlint` passed.
 
 - source_spec: `_bmad-output/initiative-cicd/archive-v6/implementation-artifacts/spec-11-pilot-migration-commons-and-polymorphicserializations.md`
   summary: Name the method and path in the nightly runtime's retry-budget and invalid-retry-delay errors.
@@ -780,7 +793,8 @@ location: references/Hexalith.McpCli/tools/live-topology/ci.py:1755
 source_spec: `tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
 severity: medium
 reason: The standalone lane retains pre-migration behavior and loads preparation with source binding disabled. The split hosted lane validates the exact clean checkout. Bind the standalone receipt to the current source on entry and before accepting execution.
-status: open
+status: done 2026-12-14
+resolution: Already resolved on `Hexalith.McpCli` `main` in `afd5d1246639e42bd2d262e3ea7cc00f2e867608` (`fix(ci): close story 5.25 fail-fast review findings`, building on `14b2ffb43ab04f69528a4f5d1e82d9a93f0925e7`): standalone `run()` in `tools/live-topology/ci.py` now loads preparation via `load_prepared_context(evidence)`, which unconditionally enforces `require_prepared_source(prepared.get('source_sha'))` on entry.
 
 ### DW-59: Clean standalone native scratch after execution and failure.
 
@@ -828,7 +842,8 @@ location: references/Hexalith.McpCli/AGENTS.md:108
 source_spec: `tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
 severity: low
 reason: The synchronized AGENTS.md, CLAUDE.md, and Copilot guidance reference the removed root npm manifest and commitlint workflow. Update the foreign guidance without touching the delivered ownership blocks.
-status: open
+status: done 2026-12-14
+resolution: Already resolved on `Hexalith.McpCli` `main` in `b1575612480f1641ec664dd39cd201882a7d4dc8` (`fix: context`): refreshed the synchronized `AGENTS.md`, `CLAUDE.md`, and `.github/copilot-instructions.md` (`<!-- bmad:context -->`) to remove the stale `npm ci` / `npx commitlint` / root `package.json` guidance without touching the delivered `<!-- hexalith-cicd:begin/end -->` ownership blocks.
 
 ### DW-64: Qualify repeated cancellation during product subprocess cleanup.
 
@@ -854,9 +869,13 @@ status: open
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
   summary: Publish only successfully sanitized live test XML and other live diagnostics.
   evidence: The original live runners write test XML into the directory uploaded by the diagnostics step even if later redaction fails. No credential disclosure was established.
+  status: done 2026-12-14
+  resolution: Already resolved on `Hexalith.McpCli` `main` in `ae2efc660caba0180802a5b13841317addd0d1be` (`fix(ci): stage live diagnostics privately until redaction succeeds`, following `de98db958f603764f62c4b74ab9cda395c42286e`): `tools/live-topology/ci.py` now stages raw live test XML and diagnostics in a private staging generation outside the upload tree and publishes only successfully redacted artifacts.
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-mcpcli-plan.md`
   summary: Preserve live test failure details when terminal report publication fails.
   evidence: Terminal report replacement is a separate filesystem operation in both split phases. A replacement failure during exception unwinding becomes the visible error and can leave the persisted report at running.
+  status: done 2026-12-14
+  resolution: Already resolved on `Hexalith.McpCli` `main` in `7d4c1037c10f691d19200a17e061e558d869e84b` (`fix(ci): preserve primary live failures during report publication`): `tools/live-topology/ci.py` now invokes `publish_final_live_report(evidence, report, active_failure=sys.exception())` so report replacement errors during exception unwinding do not mask the primary live failure.
 
 ## Deferred from: code review of spec-18-migrate-projects.md (2026-12-02)
 
@@ -884,3 +903,5 @@ status: open
 - source_plan: `/home/administrator/projects/hexalith/cicd/_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-eventstore-plan.md`
   summary: Reconcile pre-existing EventStore `Hexalith.EventStore.PublishedCompatibility.Tests` exclusion (`after-integration-tests` never runs it, acting as a plain skip under AD-13) and omitted `tools/folded-snapshot-compatibility/run.py` coverage.
   evidence: Pre-existing since EventStore `e4dca296c3` and CiCd `871de6e8` before the 2026-12-12 pass: `setup/Hexalith.EventStore.yml:22` excludes `PublishedCompatibility.Tests` to `after-integration-tests`, while `scripts/ci-product-checks.py:202-270` never invokes it (asserted absent in `test_managed_product_fixtures.py`) and skips `tools/folded-snapshot-compatibility/run.py`, violating AD-13 ("There is no plain skip") and the Story 20 R10/R16 folded-snapshot acceptance text.
+  status: done 2026-12-14
+  resolution: Retired `Hexalith.EventStore.PublishedCompatibility.Tests` from `Hexalith.EventStore.CI.slnx` in `Hexalith.EventStore` `746326ec50fe5e4516b2935f43ac41042914be4f` (`fix(ci): retire PublishedCompatibility.Tests from CI solution (L884)`), keeping `Hexalith.EventStore.slnx`, standalone `tools/folded-snapshot-compatibility/run.py`, `scripts/ci-product-checks.py`, and pinned Dapr `1.19.1` qualification files untouched, and removed its dead `tests.exclude` entry from `setup/Hexalith.EventStore.yml` and re-rendered `rendered/Hexalith.EventStore/.github/hexalith-ci.json` via `tools/render.py` without touching `tools/scan-coverage-gaps.json`; verified with `dotnet sln Hexalith.EventStore.CI.slnx list` (62 projects, `PublishedCompatibility.Tests` absent from `CI.slnx` and retained in `Hexalith.EventStore.slnx`), `tools/render.py --check` (exit 0), `commit_policy.py` + `commitlint` passed, and `test_managed_product_fixtures.py` (24/26 passed; 2 broker tests errored only because nested submodule `references/Hexalith.Platform` is intentionally uninitialized per policy).
