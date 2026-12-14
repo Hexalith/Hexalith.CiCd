@@ -412,6 +412,8 @@ resolution: Verified pinned `jscpd 5.4.3`'s eligible-source counting contract ac
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-agent-instructions-and-deny-entries-plan.md`
   summary: Describe package publishing under the shared guide's release flow rather than as a push/PR CI action.
   evidence: Review B3 (low): the new shared-guide CI bullet includes package publishing, while generated CI is read-only and the release caller owns publication; the adjacent nightly release paragraph is correct. This wording correction edits agent-context instructions and is deferred by the build review workflow.
+  status: done 2026-12-14
+  resolution: Moved package publishing from the push/PR **CI** bullet (now explicitly describing read-only product checks) to the **Release** bullet (`The module release workflow owns package publishing.`) in `hexalith-llm-instructions.md` (`Hexalith.AI.Tools` `6446b50793094f843648feb55b6d541607d08939`, `docs(instructions): move package publishing from CI to release bullet (L410)`), preserving CRLF endings across all 398 lines (`bare_lf=0`, `bare_cr=0`) and leaving all owned instruction files untouched; verified with `git -c core.whitespace=cr-at-eol diff --check` (exit 0), `commit_policy.py`, and full `guard_tools.py` `commitlint` passed.
 
 - source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-agent-instructions-and-deny-entries-plan.md`
   summary: Document forbidden release/commitlint configuration and agent-tooling portions alongside the positive ownership list.
