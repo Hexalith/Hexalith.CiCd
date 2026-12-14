@@ -1007,6 +1007,28 @@ class Discovery:
             parts = item.split("/")
             self.directories.update("/".join(parts[:index]) for index in range(1, len(parts)))
 
+    def acquire_builds_runtime(self):
+        """Acquire the module's committed references/Hexalith.Builds gitlink for shared Tools/ imports."""
+        path = "references/Hexalith.Builds"
+        if path in self.pins:
+            return
+        if path in self.pin_errors:
+            raise DeliveryError(self.pin_errors[path])
+        try:
+            mode, kind, revision = self.items[path]
+            if (self.pinned_source is None or not hasattr(self.pinned_source, "builds")
+                    or (mode, kind) != ("160000", "commit")):
+                raise DeliveryError("unsafe non-directory source path component: " + clean(path))
+            source = self.pinned_source.builds(path, revision)
+            entries = {path + "/" + safe_path(item): value for item, value in source.items(revision).items()}
+            self.items.update(entries)
+            self.index_directories(entries)
+            self.directories.add(path)
+            self.pins[path] = (source, revision)
+        except (ValueError, UnicodeError) as error:
+            self.pin_errors[path] = str(error)
+            raise
+
     def acquire(self, path, *, record_error=True):
         if path in self.pins:
             return
@@ -2870,6 +2892,11 @@ class Discovery:
             try:
                 targets = []
                 if imported.startswith("."):
+                    rel = posixpath.normpath(posixpath.join(parent, imported))
+                    if (rel.startswith("references/Hexalith.Builds/Tools/")
+                            and self.items.get("references/Hexalith.Builds", ("", ""))[:2] == ("160000", "commit")
+                            and hasattr(self.pinned_source, "builds")):
+                        self.acquire_builds_runtime()
                     targets = [self.resolve(imported, path=path, cwd=parent, action=action)]
                 elif imported.startswith(("/", "\\")) or re.match(r"[A-Za-z]:", imported):
                     raise DeliveryError("unsafe JavaScript import path")

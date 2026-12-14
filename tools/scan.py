@@ -47,7 +47,7 @@ class ScanTransport(rt.Transport):
     """Fetch committed dependencies for static scanning."""
 
     def pinned_source(self, git, repository, revision):
-        repository, revision = rt.name(repository), rt.sha(revision)
+        repository, revision = rt.name(repository, module=False), rt.sha(revision)
         self.configure(git, repository)
         git.run("fetch", "--depth=1", "--filter=blob:none", "--no-tags", "--no-recurse-submodules",
                 self.remote(repository), revision)
@@ -225,6 +225,12 @@ def findings(value, manifest):
             # Controller policy is authoritative even if the engine changes
             # skipLocal semantics: within-module repetition never fails.
             continue
+        if (endpoints[0]["path"].startswith("references/Hexalith.Builds/")
+                and endpoints[1]["path"].startswith("references/Hexalith.Builds/")):
+            # Shared Builds runtime code referenced by multiple modules is the
+            # R9 target, not duplicated module code. A module copy outside
+            # references/Hexalith.Builds/ still triggers a cross-module finding.
+            continue
         ordered = sorted(zip(endpoints, originals), key=lambda row: (row[0]["module"], row[0]["path"], row[0]["start"]))
         identity = json.dumps([row[0] for row in ordered], sort_keys=True)
         if identity in seen:
@@ -374,23 +380,7 @@ class PinnedSources:
         self.scratch, self.transport, self.git_factory = scratch, transport, git_factory
         self.acquired = {}
 
-    def __call__(self, path, revision):
-        parts = path.split("/")
-        if len(parts) != 2 or parts[0] != "references":
-            raise UnauthorizedPinnedSourceError("unsupported pinned source root: " + rt.clean(path))
-        try:
-            repository = rt.name(parts[1])
-        except rt.DeliveryError as error:
-            raise UnauthorizedPinnedSourceError(str(error)) from None
-        setup_path = "setup/" + self.module + ".yml"
-        try:
-            setup = yaml.load(self.trusted.blob(self.controller, setup_path), Loader=ActionLoader)
-        except (yaml.YAMLError, UnicodeError, RecursionError) as error:
-            raise rt.DeliveryError("invalid pinned source setup: " + rt.clean(error)) from None
-        allowed = setup.get("submodules") if isinstance(setup, dict) else None
-        if not isinstance(allowed, list) or allowed.count(path) != 1:
-            raise UnauthorizedPinnedSourceError("pinned source not authorized by committed setup: " + rt.clean(path))
-
+    def _acquire(self, path, repository, revision):
         item = self.git.items(self.revision, ".gitmodules").get(".gitmodules")
         if item is None or item[:2] not in (("100644", "blob"), ("100755", "blob")):
             raise rt.DeliveryError("missing regular committed .gitmodules declaration")
@@ -416,6 +406,30 @@ class PinnedSources:
             raise rt.DeliveryError("pinned source revision mismatch")
         self.acquired[path] = {"repository": repository, "revision": source}
         return git
+
+    def builds(self, path, revision):
+        """Acquire the module's committed Hexalith.Builds runtime gitlink for shared Tools/ imports."""
+        if path != "references/" + rt.BUILDS:
+            raise UnauthorizedPinnedSourceError("unsupported Builds runtime root: " + rt.clean(path))
+        return self._acquire(path, rt.BUILDS, revision)
+
+    def __call__(self, path, revision):
+        parts = path.split("/")
+        if len(parts) != 2 or parts[0] != "references":
+            raise UnauthorizedPinnedSourceError("unsupported pinned source root: " + rt.clean(path))
+        try:
+            repository = rt.name(parts[1])
+        except rt.DeliveryError as error:
+            raise UnauthorizedPinnedSourceError(str(error)) from None
+        setup_path = "setup/" + self.module + ".yml"
+        try:
+            setup = yaml.load(self.trusted.blob(self.controller, setup_path), Loader=ActionLoader)
+        except (yaml.YAMLError, UnicodeError, RecursionError) as error:
+            raise rt.DeliveryError("invalid pinned source setup: " + rt.clean(error)) from None
+        allowed = setup.get("submodules") if isinstance(setup, dict) else None
+        if not isinstance(allowed, list) or allowed.count(path) != 1:
+            raise UnauthorizedPinnedSourceError("pinned source not authorized by committed setup: " + rt.clean(path))
+        return self._acquire(path, repository, revision)
 
 
 def scan(project, directory, *, transport=None, git_factory=rt.Git, detector_factory=Detector):

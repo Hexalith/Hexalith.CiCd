@@ -2752,6 +2752,42 @@ class FindingsStatisticsTests(unittest.TestCase):
             sc.findings(unstaged, manifest)
         self.assertIn("format source statistics", str(raised.exception))
 
+    def test_findings_exempts_shared_builds_pair_but_catches_module_copy(self):
+        temporary = tempfile.TemporaryDirectory(prefix="findings-builds-")
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        shared_text = block("typescript", "sharedA11y", 18)
+        entries = (
+            ("a/0.ts", "Hexalith.Alpha", "references/Hexalith.Builds/Tools/e2e/a11y.ts"),
+            ("b/0.ts", "Hexalith.Beta", "references/Hexalith.Builds/Tools/e2e/a11y.ts"),
+            ("c/0.ts", "Hexalith.Gamma", "tests/e2e/helpers/a11y.ts"),
+        )
+        manifest, paths = {}, {}
+        for rel, module, source_path in entries:
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(shared_text, encoding="utf-8")
+            manifest[str(target)] = {"module": module, "path": source_path, "format": "typescript", "text": shared_text}
+            paths[rel] = str(target)
+        def dup(first, second):
+            return {
+                "format": "typescript", "lines": 18, "tokens": 90, "fragment": shared_text,
+                "firstFile": {"name": paths[first], "start": 1, "end": 18,
+                              "startLoc": {"line": 1, "column": 1, "position": 0},
+                              "endLoc": {"line": 18, "column": 1, "position": len(shared_text)}},
+                "secondFile": {"name": paths[second], "start": 1, "end": 18,
+                               "startLoc": {"line": 1, "column": 1, "position": 0},
+                               "endLoc": {"line": 18, "column": 1, "position": len(shared_text)}},
+            }
+        stats = {"sources": 3, "clones": 2, "lines": 54, "tokens": 270, "duplicatedLines": 36, "duplicatedTokens": 180}
+        found = sc.findings({
+            "duplicates": [dup("a/0.ts", "b/0.ts"), dup("a/0.ts", "c/0.ts")],
+            "statistics": {"total": dict(stats), "formats": {"typescript": dict(stats)}},
+        }, manifest)
+        self.assertEqual(len(found), 1, found)
+        self.assertEqual({found[0]["first"]["module"], found[0]["second"]["module"]},
+                         {"Hexalith.Alpha", "Hexalith.Gamma"})
+
     def test_findings_rejects_per_format_counter_sum_drift(self):
         baseline, manifest = self.sample()
         self.assertEqual(len(sc.findings(baseline, manifest)), 1)
@@ -4644,6 +4680,42 @@ class ScanTests(acceptance_tests.Harness):
         self.assertEqual(calls, ["references/Hexalith.Builds"])
         self.assertEqual(discovery.pin_errors, {})
         self.assertIn("references/Hexalith.Builds", discovery.pin_probe_errors)
+
+        # Authorized relative JS/TS import into references/Hexalith.Builds/Tools/
+        # acquires the committed Builds gitlink via PinnedSources.builds, audits the
+        # Builds helper, and rejects a non-official .gitmodules origin.
+        for label, origin, expect_ok in (
+            ("official-builds-ts", "https://github.com/Hexalith/Hexalith.Builds.git", True),
+            ("foreign-builds-ts", "https://github.com/Other/Hexalith.Builds.git", False),
+        ):
+            with self.subTest(case=label):
+                ws, _ = self.pinned_workspace(
+                    "node --test tests/e2e/helpers/a11y.ts",
+                    configured=False,
+                    repository="Hexalith.Builds",
+                    declaration=True,
+                    origin=origin,
+                )
+                builds_repo = ws.root / "Hexalith.Builds"
+                (builds_repo / "Tools/e2e").mkdir(parents=True, exist_ok=True)
+                (builds_repo / "Tools/e2e/a11y.ts").write_text("export const ok = 1;\n", encoding="utf-8")
+                git(builds_repo, "add", "Tools/e2e/a11y.ts")
+                git(builds_repo, "commit", "--quiet", "-m", "add shared e2e helper")
+                builds_sha = git(builds_repo, "rev-parse", "HEAD")
+                mod_repo = ws.paths[alpha]
+                git(mod_repo, "update-index", "--cacheinfo", f"160000,{builds_sha},references/Hexalith.Builds")
+                ws.write(alpha, "tests/e2e/helpers/a11y.ts",
+                         "import { ok } from '../../../references/Hexalith.Builds/Tools/e2e/a11y';\nexport const v = ok;\n")
+                git(mod_repo, "add", "tests/e2e/helpers/a11y.ts")
+                git(mod_repo, "commit", "--quiet", "-m", "import shared Builds e2e helper")
+                row = ws.scan(self.factory)["modules"][0]
+                if expect_ok:
+                    self.assertEqual(row["errors"], [], row)
+                    self.assertIn("references/Hexalith.Builds/Tools/e2e/a11y.ts", [f["path"] for f in row["files"]])
+                    self.assertEqual(row.get("pinnedSources", {}).get("references/Hexalith.Builds", {}).get("revision"),
+                                     builds_sha)
+                else:
+                    self.assertTrue(any("origin or path mismatch" in err for err in row["errors"]), row)
 
         # Authorized submodule failures (.gitmodules missing or transport fetch failure)
         # during a non-executing Rule 1 pathlib probe must still record pin_errors and

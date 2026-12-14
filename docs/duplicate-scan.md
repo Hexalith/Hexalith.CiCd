@@ -965,9 +965,13 @@ non-resolution `NAME=VALUE` assignments. It never calls npx or evaluates a
 module's configuration to determine files.
 
 The controller's integrity-locked TypeScript 6.0.3 parser reads source through
-stdin and emits syntax facts. Relative imports, literal tsconfig baseUrl/path
-aliases and supported cross-language process literals extend closure beyond the
-workspace. Bare package imports must be in its lock; Node builtins are external.
+stdin and emits syntax facts. Relative imports (including verified relative
+imports into `references/Hexalith.Builds/Tools/` via the module's committed
+`.gitmodules` Builds gitlink, which are audited as shared runtime code without
+creating cross-module duplicates between modules that both reference Builds),
+literal tsconfig baseUrl/path aliases and supported cross-language process
+literals extend closure beyond the workspace. Bare package imports must be in
+its lock; Node builtins are external.
 Computed imports, process commands, process resolution changes, indirect
 TypeScript configuration and computed setup/configuration paths fail with source
 diagnostics. A conservative whole-workspace selection does not excuse an unsafe
