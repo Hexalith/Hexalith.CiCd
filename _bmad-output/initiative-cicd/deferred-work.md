@@ -46,7 +46,8 @@ location: .github/workflows/ci.yml:28
 source_spec: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fail-fast-ci-build-and-unit-tests-plan.md`
 severity: medium
 reason: Builds' own hosted build/unit job took about 17 minutes. Whether EventStore, Parties or other large modules exceed 30 minutes for stages 2-3 is unknown; a hung test would consume the budget without a dump. Settle by measuring stage 2-3 durations when those modules adopt the shared CI. (declared severity: medium (unverified))
-status: open
+status: done 2026-12-14
+resolution: Added bounded subprocess timeout enforcement (`CommandTimeoutError(PipelineError)`, `timeout: float | None = None`, process-group isolation, Linux subreaper + `SIGTERM`/`SIGKILL` process-tree reaping, and Windows `taskkill /F /T`) to `Github/lib/ci_pipeline.py:run_command` and per-project timeout clamping (900s default, `HEXALITH_CI_TEST_PROJECT_TIMEOUT_SECONDS` env override, clamped to remaining `CI_JOB_TIMEOUT_MINUTES`/`ciTimeoutMinutes` budget, fail-closed on exhausted budget, zero MTP `--hangdump` switches, preserving `test_flags` and `--stop-on-fail off`) in `execute_test_projects` without changing `schemas/hexalith.ci.v1.json` in `Hexalith.Builds` `04514c5e54d5a0f2addaa9e3fd3100a4801031e8` (`fix(ci): enforce per-project test timeout and process-tree cleanup (DW-3)`); verified with 4 new hung-project/descendant-reap/budget-clamp tests in `test_ci_pipeline.py` (70/70 passed), `test_local_check.py` (41/41 passed), `test_product_validation.py` (56/56 passed), and `commitlint` passed.
 
 ### DW-4: ChatBot's test projects cannot run under the VSTest runner its global.json implies once it adopts the shared CI on SDK 10.
 origin: spec-deferred 77ba729371b3
