@@ -909,3 +909,7 @@ status: open
 - source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
   summary: Finish the hosted verification for the Parties CodeQL fixes once the candidate is published.
   evidence: The release at `1321dece3d5432d94911df7142e432ba2dd53507` failed both security gates on the four original alerts. Story 1.313 requires passing main CI and fresh results from both release CodeQL jobs at the dispatched fix SHA.
+
+- source_plan: `/home/administrator/projects/hexalith/cicd/_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-tenants-plan.md`
+  summary: Update `references/Hexalith.Tenants/AGENTS.md:97` to remove the stale `(package.json)` Node version pointer after root `package.json` retirement.
+  evidence: Verified in `references/Hexalith.Tenants/AGENTS.md:97` (outside the CiCd-owned block): states `Node ^22.14.0 || >=24.10.0 (package.json)` after commit `adece8aaab54b19e870e0be330b60b3efcd65742` deleted the tool-only root `package.json`; `.github/hexalith-ci.json` pins `prerequisites.nodeVersion: "24.10.0"`.
