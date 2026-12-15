@@ -102,6 +102,23 @@ DOCKER_DATA_OPERATIONS = (
     ("docker", "rm", None),
 )
 SIMPLE_SHELL_PARAMETER = r"\$(?:\{[A-Za-z_]\w*\}|[A-Za-z_]\w*)"
+BASH_STRING_OPERAND = (
+    rf'''(?:[A-Za-z0-9_./*?+-]+|'[^']*'|"(?:[^"\\$`]|{SIMPLE_SHELL_PARAMETER})*")'''
+)
+BASH_STRING_COMPARISON = (
+    rf"(?:![ \t]+)?(?:-(?:n|z)[ \t]+{BASH_STRING_OPERAND}|"
+    rf"{BASH_STRING_OPERAND}[ \t]+(?:==|!=|=)[ \t]+{BASH_STRING_OPERAND})"
+)
+BASH_STRING_TEST = re.compile(
+    r"[ \t]*(?:(?:if|elif|then|do|else|while|until|!)[ \t]+)*\[\[[ \t]+"
+    rf"{BASH_STRING_COMPARISON}(?:[ \t]+(?:&&|\|\|)[ \t]+{BASH_STRING_COMPARISON})*"
+    r"[ \t]+\]\]"
+)
+# A pipe or ampersand immediately after a redirection operator is not a
+# command boundary. Do not retry at a later character of the same operator.
+BASH_LIST_OPERATORS = re.compile(r"(?<![<>&|;])[;&|]+")
+BASH_TEST_END = re.compile(r"[ \t]*(?:[;&|]|\Z)")
+BASH_SHEBANG = re.compile(r"#![ \t]*(?:/(?:usr/)?bin/bash|/usr/bin/env[ \t]+(?:-S[ \t]+)?bash)(?:[ \t]|\Z)")
 BASH_ENUM_ARGUMENT_GUARD = (
     r'(?P<option>[a-z][a-z0-9_]*)="\$\{1-[A-Za-z0-9_-]+\}"\n'
     r'if \(\( \$# > 1 \)\) \|\| \[\[ "\$(?P=option)" != [A-Za-z0-9_-]+'
@@ -665,6 +682,39 @@ def shell_words(text, powershell):
         return [word.strip("'\"") for word in text.split()]
 
 
+def bash_segments(line, structure, *, string_tests):
+    """Split Bash lists, keeping proved string tests as one data command."""
+    def ordinary(text):
+        lex = shlex.shlex(text, posix=True, punctuation_chars=";&|()")
+        lex.whitespace_split, lex.commenters = True, ""
+        words = []
+        for word in lex:
+            if word and set(word) <= set(";&|()"):
+                if words:
+                    yield words
+                    words = []
+            else:
+                words.append(word)
+        if words:
+            yield words
+
+    if not string_tests:
+        yield from ordinary(line)
+        return
+    start = ordinary_start = 0
+    while True:
+        condition = BASH_STRING_TEST.match(line, start, min(len(line), start + MAX_LITERAL))
+        if condition and BASH_TEST_END.match(line, condition.end()):
+            yield from ordinary(line[ordinary_start:start])
+            yield shlex.split(condition[0])
+            start = ordinary_start = condition.end()
+        separator = BASH_LIST_OPERATORS.search(structure, start)
+        if separator is None:
+            yield from ordinary(line[ordinary_start:])
+            return
+        start = separator.end()
+
+
 @lru_cache(maxsize=128)
 def powershell_ast(text):
     """Use the language parser, with source only on stdin, never as code."""
@@ -1118,7 +1168,8 @@ class Discovery:
             return FORMATS.get(suffix)
         return self.header(path)
 
-    def add(self, path, fmt=None, cwd=".", action=None, *, python_roots=None, sourced=False, origin=None):
+    def add(self, path, fmt=None, cwd=".", action=None, *, python_roots=None, sourced=False, origin=None,
+            bash_syntax=None):
         path = safe_path(path)
         if not self.regular(path):
             raise DeliveryError("missing or unsafe regular script/action: " + clean(path))
@@ -1146,7 +1197,10 @@ class Discovery:
         # A unittest selection, a static import by a named source, or any other path.
         self.origins.setdefault(path, set()).add(
             origin or (("import", self.importer) if self.importer is not None else ("product",)))
-        key = (path, cwd, action, python_roots, sourced)
+        if fmt == "bash" and bash_syntax is None:
+            header = self.files[path]["text"].partition("\n")[0]
+            bash_syntax = not header.startswith("#!") or bool(BASH_SHEBANG.match(header))
+        key = (path, cwd, action, python_roots, sourced, bash_syntax)
         if key not in self.visited:
             self.visited.add(key)
             if len(self.visited) > 4 * MAX_FILES:
@@ -1847,7 +1901,7 @@ class Discovery:
                         if shell == "bash":
                             command = self.native_python_command(command, path, cwd, steps, index)
                         self.commands(path, command, cwd, parent, offset=run - 1,
-                                      powershell=interpreter in {"pwsh", "powershell"})
+                                      powershell=interpreter in {"pwsh", "powershell"}, bash_syntax=interpreter == "bash")
                     else:
                         raise DeliveryError("unsupported action shell: " + clean(shell))
                 else:
@@ -2002,7 +2056,8 @@ class Discovery:
             self.error(path, lines[-1][0], "local-script discovery: " + clean(error))
         return True
 
-    def commands(self, path, text, cwd, action, *, offset=0, powershell=False, sourced=False, unset=frozenset()):
+    def commands(self, path, text, cwd, action, *, offset=0, powershell=False, sourced=False, unset=frozenset(),
+                 bash_syntax=False):
         # Recognized calls carry the literal working directory. Literal words
         # naming tracked scripts are included afterwards from every base.
         # unset applies to the first simple command only: the argv a Python
@@ -2080,23 +2135,11 @@ class Discovery:
                 if ("(" in structure or ")" in structure
                         or re.search(r"(?:^|[;&|])\s*\{|(?:^|[;&|])\s*function\b", structure)):
                     raise DeliveryError("unsupported shell compound/subshell execution")
-                lex = shlex.shlex(line[:cut], posix=True, punctuation_chars=";&|()")
-                if powershell:
-                    lex.escape = ""
-                lex.whitespace_split, lex.commenters = True, ""
-                segments, words = [], []
-                for word in lex:
-                    if word and set(word) <= set(";&|()"):
-                        if words:
-                            segments.append(words)
-                            words = []
-                    else:
-                        words.append(word)
-                if words:
-                    segments.append(words)
+                segments = list(bash_segments(line[:cut], structure, string_tests=bash_syntax))
                 self.environment(segments, line[:cut], powershell)
                 for words in segments:
-                    cwd = self.segment(words, path, cwd, action, cwds, number, powershell, sourced, unset)
+                    cwd = self.segment(words, path, cwd, action, cwds, number, powershell, sourced, unset,
+                                       bash_syntax=bash_syntax)
                     unset = frozenset()
             except (ValueError, RecursionError) as error:
                 self.error(path, number, "local-script discovery: " + clean(error))
@@ -2370,7 +2413,8 @@ class Discovery:
             raise DeliveryError("unresolved timeout duration")
         return words[index + 1:]
 
-    def segment(self, words, path, cwd, action, cwds, number, powershell, sourced, unset=frozenset(), *, safe_ps=False):
+    def segment(self, words, path, cwd, action, cwds, number, powershell, sourced, unset=frozenset(), *, safe_ps=False,
+                bash_syntax=False):
         """Discover one simple command; return the working directory after it.
 
         unset holds the workflow command file variables that the caller proved
@@ -2500,13 +2544,14 @@ class Discovery:
                 raise DeliveryError("unresolved computed command: missing execution text or pipeline-fed evaluation")
             # Evaluated text runs in this shell, so a directory change inside
             # it fails rather than leaving a stale caller cwd.
-            self.commands(path, " ".join(args), cwd, action, offset=number - 1, powershell=powershell, sourced=True)
+            self.commands(path, " ".join(args), cwd, action, offset=number - 1, powershell=powershell, sourced=True,
+                          bash_syntax=bash_syntax)
             return cwd
         if builtin == "trap" and not powershell:
             if args[:1] == ["--"]:
                 args = args[1:]
             if args and args[0] != "-" and not args[0].startswith("-"):
-                self.commands(path, args[0], cwd, action, offset=number - 1, sourced=True)
+                self.commands(path, args[0], cwd, action, offset=number - 1, sourced=True, bash_syntax=bash_syntax)
             return cwd
         if builtin == "find":
             for index, argument in enumerate(args):
@@ -2568,7 +2613,8 @@ class Discovery:
                 index += 1
             if index >= len(args):
                 raise DeliveryError("unresolved cross-env child command")
-            return self.segment(args[index:], path, cwd, action, cwds, number, powershell, sourced, unset)
+            return self.segment(args[index:], path, cwd, action, cwds, number, powershell, sourced, unset,
+                                bash_syntax=bash_syntax)
         if base in {"node", "nodejs", "tsx", "ts-node"}:
             if args in (["--version"], ["-v"], ["--help"]):
                 return cwd
@@ -2657,7 +2703,8 @@ class Discovery:
                     raise DeliveryError("unsupported stdin-fed interpreter; coverage unsupported")
                 if len(inline) > MAX_LITERAL:
                     raise DeliveryError("execution literal coverage limit exceeded")
-                self.commands(path, inline, cwd, action, offset=number - 1, powershell=fmt == "powershell")
+                self.commands(path, inline, cwd, action, offset=number - 1, powershell=fmt == "powershell",
+                              bash_syntax=base == "bash")
                 return cwd
             target = remaining[0] if remaining and mode != "stdin" else None
             if target in {None, "-"}:
@@ -2711,7 +2758,8 @@ class Discovery:
                 name = PurePosixPath(word).name.lower().removesuffix(".exe")
                 if (name in SHELLS or name in WRAPPERS or name in PYTHON_RUNNERS or name in {"source", "."}
                         or re.fullmatch(r"(?:python|pypy)(?:\d+(?:\.\d+)*)?|py", name)):
-                    self.segment(args[index:], path, cwd, action, cwds, number, powershell, sourced)
+                    self.segment(args[index:], path, cwd, action, cwds, number, powershell, sourced,
+                                 bash_syntax=bash_syntax)
                     return cwd
             for word in args:
                 expanded, _ = self.expand(word, path, action)
@@ -2720,7 +2768,13 @@ class Discovery:
         if target is not None:
             for resolved in self.targets(target, path=path, cwd=cwd, action=action, bases=bases):
                 self.language(resolved, fmt)
-                self.add(resolved, fmt, cwd=cwd, action=action, sourced=cmd in {".", "source"})
+                is_source = cmd in {".", "source"}
+                child_bash = None
+                if fmt == "bash":
+                    child_bash = bash_syntax if is_source else base == "bash"
+                elif fmt is None and self.script_format(resolved) == "bash" and self.header(resolved) is None:
+                    child_bash = bash_syntax
+                self.add(resolved, fmt, cwd=cwd, action=action, sourced=is_source, bash_syntax=child_bash)
         elif cmd in {".", "source"}:
             raise DeliveryError("unresolved sourced script")
         return cwd
@@ -6812,7 +6866,7 @@ class Discovery:
                 except (ValueError, UnicodeError) as error:
                     self.error(path, 1, str(error))
         while self.queue:
-            path, cwd, action, python_roots, sourced = self.queue.popleft()
+            path, cwd, action, python_roots, sourced, bash_syntax = self.queue.popleft()
             try:
                 item = self.files[path]
                 if PurePosixPath(path).name in {"action.yml", "action.yaml"}:
@@ -6822,7 +6876,8 @@ class Discovery:
                 elif item["format"] in {"javascript", "typescript"}:
                     self.javascript(path, item["text"], cwd, action)
                 elif item["format"] in {"bash", "powershell"}:
-                    self.commands(path, item["text"], cwd, action, powershell=item["format"] == "powershell", sourced=sourced)
+                    self.commands(path, item["text"], cwd, action, powershell=item["format"] == "powershell", sourced=sourced,
+                                  bash_syntax=bash_syntax)
             except (ValueError, UnicodeError, RecursionError) as error:
                 self.error(path, 1, "discovery failed: " + clean(error))
                 if self.files.get(path, {}).get("format") == "python":

@@ -683,6 +683,47 @@ python3 -m check
                 self.assertTrue(errors)
                 self.assertIn("tools/next.py", selected)
 
+    def test_bash_string_tests_keep_literal_references_and_following_commands(self):
+        command = (
+            'if [[ -n "$value" && "$value" != /* || "tools/probe.py" = "&&" ]]; then '
+            'python tools/next.py; fi\n'
+            'true && [[ -z "${value}" || ! "$value" == missing ]] && python tools/other.py'
+        )
+        files = {f"tools/{name}.py": "pass\n" for name in ("probe", "next", "other")}
+        selected, errors, _ = self.discover([("bash", command, "")], files)
+        self.assertEqual(errors, [])
+        self.assertTrue(files.keys() <= selected.keys(), selected)
+
+    def test_bash_string_test_proof_keeps_unmodeled_execution_errors(self):
+        condition = '[[ -n "$value" && "$value" != /* ]]'
+        for command, diagnostic in (
+            (condition + ' && "$COMMAND"', "unresolved computed command"),
+            (condition + ' && python "$TARGET"', "unresolved local-script target: $TARGET"),
+            (condition.replace('"$value"', '"$(python tools/probe.py)"', 1), "shell command substitution"),
+            (condition.replace('"$value"', '"`python tools/probe.py`"', 1), "shell command substitution"),
+            (condition.replace('"$value"', '<(python tools/probe.py)', 1), "shell compound/subshell"),
+            (condition.replace('-n "$value"', '-v "items[$index]"'), "unresolved computed command"),
+            ("echo '[[' -n value && \"$COMMAND\" != /* ']]'", "unresolved computed command"),
+            ('echo redirected >& [[ -n value && "$COMMAND" == value ]]', "unresolved computed command"),
+            ('echo redirected >| [[ -n value && "$COMMAND" == value ]]', "unresolved computed command"),
+        ):
+            with self.subTest(command=command):
+                _, errors, _ = self.discover([("bash", command, "")], {"tools/probe.py": "pass\n"})
+                self.assertTrue(any(diagnostic in error for error in errors), errors)
+
+    def test_string_tests_do_not_hide_execution_in_other_shells(self):
+        condition = '[[ -n value && "$COMMAND" == value ]]'
+        for shell, command, files in (
+            ("sh", condition, {}),
+            ("bash", f"sh -c '{condition}'", {}),
+            ("bash", "sh tools/check.sh", {"tools/check.sh": "#!/usr/bin/env bash\n" + condition}),
+            ("sh", ". tools/check.sh", {"tools/check.sh": "#!/usr/bin/env bash\n" + condition}),
+            ("bash", "./tools/check.sh", {"tools/check.sh": "#!/bin/sh\n" + condition}),
+        ):
+            with self.subTest(shell=shell, command=command):
+                _, errors, _ = self.discover([(shell, command, "")], files)
+                self.assertTrue(any("unresolved computed command" in error for error in errors), errors)
+
     def test_grep_literal_pattern_and_simple_path_remain_data(self):
         command = """if ! grep -Eq '^[[:space:]]*1 Warning\\(s\\)$' "$directory/build.log"; then
   grep -q found tools/probe.py
