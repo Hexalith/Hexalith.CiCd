@@ -89,6 +89,13 @@ Recognized forms supply the exact working directory, import roots and language:
   Plain indexed array assignments containing only literal words are read
   as data, including multiline lists. Each literal script reference in the
   array remains in scope.
+- A bounded Bash `[[ ... ]]` string test keeps its inner `&&` and `||`
+  operators inside the condition. Supported comparisons use `-n`, `-z`,
+  `=`, `==` or `!=`, with optional `!` and literal words or quoted simple
+  parameter expansions as operands. Literal references in the condition
+  stay in scope. Substitution and compound execution checks still apply,
+  and commands after the closing `]]` are discovered independently. Other
+  shell interpreters keep ordinary list splitting.
 - The `env`, `exec`, `command`, `builtin`, `coproc`, `time`, `nohup`, `nice`,
   `sudo`, `doas`, `setsid`, `stdbuf`, `ionice`, `unbuffer` and `xargs` wrappers,
   plus `timeout DURATION`, `flock FILE` and `chrt PRIORITY`, also when called by
