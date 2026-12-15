@@ -2062,6 +2062,7 @@ class Discovery:
         # naming tracked scripts are included afterwards from every base.
         # unset applies to the first simple command only: the argv a Python
         # process call starts with a proved environment.
+        physical_lines = text.split("\n")
         text = text.removeprefix("\ufeff")
         # Replace spaced Actions expressions before shell tokenization.
         text = re.sub(r"\$\{\{\s*github\.(workspace|action_path)\s*\}\}",
@@ -2069,6 +2070,7 @@ class Discovery:
         if powershell:
             self.powershell(path, text, cwd, action, offset=offset, sourced=sourced)
             return
+        string_tests = bash_syntax and text.count("\n") + 1 == len(physical_lines)
         prologue, first, guard_lines = None, None, range(0)
         if not sourced and not offset and self.files.get(path, {}).get("text") == text:
             if self.source_relative_launcher(path, text, cwd, action):
@@ -2135,7 +2137,9 @@ class Discovery:
                 if ("(" in structure or ")" in structure
                         or re.search(r"(?:^|[;&|])\s*\{|(?:^|[;&|])\s*function\b", structure)):
                     raise DeliveryError("unsupported shell compound/subshell execution")
-                segments = list(bash_segments(line[:cut], structure, string_tests=bash_syntax))
+                # Continuation joining can create a word boundary Bash never saw.
+                string_test = string_tests and "\r" not in line and line == physical_lines[number - offset - 1]
+                segments = list(bash_segments(line[:cut], structure, string_tests=string_test))
                 self.environment(segments, line[:cut], powershell)
                 for words in segments:
                     cwd = self.segment(words, path, cwd, action, cwds, number, powershell, sourced, unset,

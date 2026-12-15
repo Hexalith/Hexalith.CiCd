@@ -89,8 +89,9 @@ Recognized forms supply the exact working directory, import roots and language:
   Plain indexed array assignments containing only literal words are read
   as data, including multiline lists. Each literal script reference in the
   array remains in scope.
-- A bounded Bash `[[ ... ]]` string test keeps its inner `&&` and `||`
-  operators inside the condition. Supported comparisons use `-n`, `-z`,
+- A bounded Bash `[[ ... ]]` string test on one unchanged physical line
+  without carriage returns keeps its inner `&&` and `||` operators inside
+  the condition. Supported comparisons use `-n`, `-z`,
   `=`, `==` or `!=`, with optional `!` and literal words or quoted simple
   parameter expansions as operands. Literal references in the condition
   stay in scope. Substitution and compound execution checks still apply,

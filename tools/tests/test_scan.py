@@ -711,6 +711,13 @@ python3 -m check
                 _, errors, _ = self.discover([("bash", command, "")], {"tools/probe.py": "pass\n"})
                 self.assertTrue(any(diagnostic in error for error in errors), errors)
 
+    def test_string_tests_require_an_unmodified_physical_line(self):
+        condition = '[[ -n value && "$COMMAND" == value ]]'
+        for source in ("!\\\n" + condition + "\n", condition + "\r\n"):
+            with self.subTest(source=source):
+                _, errors, _ = self.discover([("bash", "bash tools/check.sh", "")], {"tools/check.sh": source})
+                self.assertTrue(any("unresolved computed command" in error for error in errors), errors)
+
     def test_string_tests_do_not_hide_execution_in_other_shells(self):
         condition = '[[ -n value && "$COMMAND" == value ]]'
         for shell, command, files in (
