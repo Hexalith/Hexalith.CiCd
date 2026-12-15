@@ -2,7 +2,7 @@
 title: '22: Migrate Memories'
 type: "chore"
 created: '2026-11-16'
-status: "built"
+status: done
 route: 'dispatch'
 review: quick
 review_source: pinned
@@ -140,3 +140,7 @@ Footprint spans Memories product preparation/container enrollment (`b9f19c9f..94
 - Before pushes require the approved procedure; after adoption require `python3 references/Hexalith.Builds/check.py` from the module root.
 - Run `uv run --locked --script tools/render.py --check`, then committed-candidate `tools/validate.py`; require global and Memories verdicts, including schema/lint/perimeter/live-action checks.
 - Authenticate hosted execution of retained checks, cleanup and Memories' own CAP-13/CAP-16 nightly outcome from a central `nightly.yml` run started after adoption on `main` (scheduled or authorized `workflow_dispatch` with `qualify-bump` false).
+
+## Acceptance Review — 2026-12-15
+
+**Decision.** Accept Migrate Memories for R10 and R16. The recorded evidence confirms product-only gate routing, green hosted CI on the adopted revision, AD-21 cleanup, both release CodeQL jobs passing, and the qualifying exact-source scan. The Memories release workflow published immutable `v4.2.0` with ten NuGet packages and five dual-platform containers. [Hosted acceptance](../../../../specs/spec-cicd/evidence/22/hosted-acceptance-20261207.md) · [AD-21 readback](../../../../specs/spec-cicd/evidence/22/ad21-post-adoption-readback-20261207.md) · [Nightly receipt](../../../../specs/spec-cicd/evidence/22/nightly-acceptance-receipt-20261207.json)
