@@ -1,0 +1,124 @@
+{
+  "aspire": true,
+  "browsers": true,
+  "buildProjects": [],
+  "buildsTag": "v6.18.1",
+  "ciTimeoutMinutes": 120,
+  "codeql": [
+    "csharp",
+    "python",
+    "javascript-typescript"
+  ],
+  "dapr": true,
+  "docs": "warn",
+  "dotnetTools": false,
+  "hooks": [
+    "after-unit-tests",
+    "after-integration-tests",
+    "nightly"
+  ],
+  "jobs": {
+    "authenticated-routes": {
+      "matrix": {
+        "include": [
+          {
+            "id": "rest"
+          },
+          {
+            "id": "persisted"
+          },
+          {
+            "id": "anonymous-ui"
+          },
+          {
+            "id": "authenticated-ui"
+          },
+          {
+            "id": "catalog-owner"
+          }
+        ]
+      },
+      "maxParallel": 5,
+      "runner": "ubuntu-latest",
+      "setup": {
+        "aspire": true,
+        "browsers": true,
+        "dapr": true,
+        "dotnetTools": false,
+        "npmWorkspaces": [
+          "tests/performance/tenant-audit"
+        ],
+        "prerequisites": {
+          "apt": true,
+          "nodeVersion": "24.10.0",
+          "npmVersion": "11.6.1",
+          "tlsTrust": true
+        }
+      },
+      "timeoutMinutes": 45
+    }
+  },
+  "moduleManifest": null,
+  "nativeBuildReuse": false,
+  "nightlyTimeoutMinutes": 120,
+  "npmWorkspaces": [
+    "tests/performance/tenant-audit"
+  ],
+  "prerequisites": {
+    "apt": true,
+    "nodeVersion": "24.10.0",
+    "npmVersion": "11.6.1",
+    "tlsTrust": true
+  },
+  "publishedBuilds": null,
+  "registry": false,
+  "releaseTimeoutMinutes": 60,
+  "schema": "hexalith.ci.v1",
+  "solution": "Hexalith.Tenants.slnx",
+  "submodules": [
+    "references/Hexalith.Platform",
+    "references/Hexalith.EventStore",
+    "references/Hexalith.FrontComposer",
+    "references/Hexalith.Memories"
+  ],
+  "tests": {
+    "exclude": {
+      "tests/Hexalith.Tenants.IntegrationTests/Hexalith.Tenants.IntegrationTests.csproj": "after-integration-tests"
+    },
+    "failSkips": true,
+    "integration": [
+      "tests/Hexalith.Tenants.AppHost.Tests/Hexalith.Tenants.AppHost.Tests.csproj",
+      "tests/Hexalith.Tenants.Server.Tests/Hexalith.Tenants.Server.Tests.csproj"
+    ],
+    "minimumExpectedTests": {},
+    "reports": {
+      "coverage": {
+        "branchTargets": [
+          "src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs",
+          "src/Hexalith.Tenants.Server/Aggregates/GlobalAdministratorsAggregate.cs",
+          "src/Hexalith.Tenants.Server/Projections/TenantAuditOwnership.cs"
+        ],
+        "lineComparison": "greater-than",
+        "lineScope": [
+          "src/Hexalith.Tenants.Contracts/",
+          "src/Hexalith.Tenants.Client/",
+          "src/Hexalith.Tenants.Server/",
+          "src/Hexalith.Tenants.Testing/"
+        ],
+        "minimumBranch": 100,
+        "minimumLine": 80,
+        "projects": [
+          "samples/Hexalith.Tenants.Sample.Tests/Hexalith.Tenants.Sample.Tests.csproj",
+          "tests/Hexalith.Tenants.AppHost.Tests/Hexalith.Tenants.AppHost.Tests.csproj",
+          "tests/Hexalith.Tenants.Client.Tests/Hexalith.Tenants.Client.Tests.csproj",
+          "tests/Hexalith.Tenants.Contracts.Tests/Hexalith.Tenants.Contracts.Tests.csproj",
+          "tests/Hexalith.Tenants.Server.Tests/Hexalith.Tenants.Server.Tests.csproj",
+          "tests/Hexalith.Tenants.Testing.Tests/Hexalith.Tenants.Testing.Tests.csproj",
+          "tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj"
+        ]
+      },
+      "trx": true
+    }
+  },
+  "windowsCheckout": null
+}

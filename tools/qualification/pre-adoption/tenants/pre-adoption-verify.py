@@ -32,14 +32,10 @@ PREPARATION_PATHS = frozenset({
     ".github/actions/authenticated-routes/action.yml",
     ".github/actions/nightly/action.yml",
     "docs/deployment-readiness.md",
-    "package-lock.json",
-    "package.json",
     "references/Hexalith.EventStore",
     "scripts/run-dapr-retry-qualification.py",
     "scripts/run-product-integration.py",
     "scripts/tests/test_product_integration.py",
-    "scripts/validate-changed-story-gitlinks.py",
-    "scripts/validate-story-gitlinks.py",
     "src/Hexalith.Tenants.AppHost/Program.cs",
     "src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs",
     "src/Hexalith.Tenants.Server/Aggregates/TenantFoldedSnapshotQualification.cs",
@@ -52,8 +48,39 @@ PREPARATION_PATHS = frozenset({
     "tests/Hexalith.Tenants.IntegrationTests/Fixtures/TenantsDaprTestFixture.cs",
     "tests/Hexalith.Tenants.IntegrationTests/SnapshotPerformanceTests.cs",
     "tests/Hexalith.Tenants.Server.Tests/Aggregates/TenantFoldedSnapshotQualificationTests.cs",
+})
+# Restore only the five legacy inputs deleted by the premature publication.
+# The recovery must reproduce the complete independently reviewed product tree.
+PREMATURE_TENANTS_MAIN = "e5af8467069640b47e55295145453be38c8e55fb"
+REVIEWED_TENANTS_HEAD = "7d5d5e9f04f2dd5f9323e654de2e94d5a0522d81"
+LEGACY_RESTORE_PATHS = frozenset({
+    "package.json",
+    "package-lock.json",
+    "scripts/validate-story-gitlinks.py",
+    "scripts/validate-changed-story-gitlinks.py",
     "tests/scripts/test_validate_changed_story_gitlinks.py",
 })
+
+
+def verified_legacy_restorations(git, repository, base, head):
+    if base != PREMATURE_TENANTS_MAIN:
+        return frozenset()
+    if git(repository, "show", "-s", "--format=%P", head) != base:
+        return frozenset()
+    if git(repository, "rev-parse", head + "^{tree}") != git(
+        repository, "rev-parse", REVIEWED_TENANTS_HEAD + "^{tree}",
+    ):
+        return frozenset()
+    original_base = git(repository, "rev-parse", REVIEWED_TENANTS_HEAD + "^")
+    git(repository, "merge-base", "--is-ancestor", original_base, base)
+    for name in sorted(LEGACY_RESTORE_PATHS):
+        original = git(repository, "ls-tree", original_base, "--", name)
+        if (not original or git(repository, "ls-tree", base, "--", name)
+                or git(repository, "ls-tree", head, "--", name) != original):
+            raise ValueError("Legacy recovery path is not a byte-for-byte restoration: " + name)
+    return LEGACY_RESTORE_PATHS
+
+
 OWNED_PROTECTED_PREFIXES = (
     ".github/workflows/",
     ".github/hexalith-ci.json",
@@ -67,6 +94,24 @@ OWNED_PROTECTED_PREFIXES = (
     ".releaserc.json",
     "commitlint.config.mjs",
 )
+PRODUCT_SCRIPT_TEST_SUITES = (
+    "tests/scripts/test_bootstrap_handoff.py",
+    "tests/scripts/test_catalog_artifact_guards.py",
+    "tests/scripts/test_catalog_package_consumer.py",
+    "tests/scripts/test_create_synthetic_tenant.py",
+    "tests/scripts/test_dapr_read_policy_evidence.py",
+    "tests/scripts/test_eventstore_cohort_compilation.py",
+    "tests/scripts/test_hosted_package_profile.py",
+    "tests/scripts/test_release_validation_context.py",
+    "tests/scripts/test_tenant_audit_source_provenance.py",
+)
+FOUR_ISOLATION_AUTH_TARGETS = (
+    "src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs",
+    "src/Hexalith.Tenants.Server/Aggregates/GlobalAdministratorsAggregate.cs",
+    "src/Hexalith.Tenants.Server/Validators/ChangeUserRoleValidator.cs",
+    "src/Hexalith.Tenants.Server/Projections/TenantAuditOwnership.cs",
+)
+PACK_PACKAGES = ("Contracts", "Client", "Server", "Testing", "Aspire")
 SHA = re.compile(r"[0-9a-f]{40}")
 EXPECTED_CI_ACCOUNT = {"login": "jpiquot"}
 MAIN_FETCH_REFSPEC = "+refs/heads/main:refs/remotes/origin/main"
@@ -103,7 +148,7 @@ def require_preparation_paths(paths):
         raise ValueError("Preparation changed protected paths: " + ", ".join(protected))
 
 
-def verify_preparation_history(git, repository, base, head):
+def verify_preparation_history(git, repository, base, head, *, restorations=frozenset()):
     edges = []
     for row in git(repository, "rev-list", "--reverse", "--parents", base + ".." + head).splitlines():
         commit, *parents = row.split()
@@ -111,7 +156,10 @@ def verify_preparation_history(git, repository, base, head):
             raise ValueError("Preparation history contains a parentless introduced commit")
         for parent in parents:
             changed = [name for name in git(repository, "diff", "--name-only", "-z", parent, commit).split("\0") if name]
-            require_preparation_paths(changed)
+            if parent == base and commit == head:
+                require_preparation_paths(set(changed) - restorations)
+            else:
+                require_preparation_paths(changed)
             edges.append({"parent": parent, "commit": commit, "changed_paths": changed})
     return edges
 
@@ -151,11 +199,17 @@ def require_unadopted(command):
         raise ValueError("Adoption absence is unverified; authentication and other failures never establish absence")
 
 
-def verify_backend_receipt_absent(workspace: Path) -> None:
-    """Refuse private material provisioning if a stale, malformed, or mismatched receipt exists."""
-    receipt = workspace / "tenants-catalog-active.json"
-    if receipt.exists() or receipt.is_symlink():
-        raise ValueError("Backend receipt retained in workspace; refusing private material provisioning")
+def verify_backend_receipt_absent(*roots: Path) -> None:
+    """Refuse private material provisioning if a stale, malformed, or symlinked receipt exists."""
+    seen: set[Path] = set()
+    for root in roots:
+        resolved = root.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        receipt = resolved / "tenants-catalog-active.json"
+        if receipt.exists() or receipt.is_symlink():
+            raise ValueError(f"Backend receipt retained in {resolved}; refusing private material provisioning")
 
 
 def preparation_stage_configuration(plan, builds_tag):
@@ -181,7 +235,7 @@ def main(argv=None) -> int:
     parser.add_argument("--head", required=True, help="Exact 40-hex candidate commit in --repo.")
     parser.add_argument("--builds-repo", type=Path, default=ROOT / "references/Hexalith.Builds",
                         help="Path to local Hexalith.Builds repository containing --builds-tag.")
-    parser.add_argument("--builds-tag", required=True, help="Exact stable released Builds tag (e.g. v6.18.0).")
+    parser.add_argument("--builds-tag", required=True, help="Exact stable released Builds tag (e.g. v6.18.1).")
     parser.add_argument("--builds-sha", default=None, help="Optional exact 40-hex Builds commit to assert against --builds-tag.")
     parser.add_argument("--references-root", type=Path, default=None,
                         help="Directory containing initialized direct Hexalith.* repositories (defaults to --builds-repo parent).")
@@ -202,9 +256,12 @@ def main(argv=None) -> int:
         "operations": [],
     }
     args.report = args.report.resolve()
-    args.report.parent.mkdir(parents=True, exist_ok=True)
+    report_writable = False
 
     def save():
+        if not report_writable:
+            return
+        args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
     def command(arguments, cwd=ROOT, *, profile=None, module_auth=False, check=True, timeout=180):
@@ -275,6 +332,13 @@ def main(argv=None) -> int:
         archive.unlink()
 
     try:
+        # Validate TMPDIR and report location BEFORE creating directories or writing any report.
+        require("TMPDIR" in os.environ and bool(os.environ["TMPDIR"]),
+                "Run under run-with-temp so private TMPDIR is supplied")
+        scratch = Path(os.environ["TMPDIR"]).resolve()
+        require(not args.report.is_relative_to(scratch), "Save the report outside disposable TMPDIR")
+        report_writable = True
+
         require(SHA.fullmatch(args.base) is not None and SHA.fullmatch(args.head) is not None,
                 "Exact lowercase 40-hex base and head commit identities are required")
         if args.builds_sha is not None:
@@ -283,14 +347,17 @@ def main(argv=None) -> int:
                 "An exact stable Builds release tag is required")
         require(not any(key in os.environ for key in ("GH_TOKEN", "GITHUB_TOKEN")),
                 "Remove inherited token overrides; use the designated profiles")
-        require("TMPDIR" in os.environ and bool(os.environ["TMPDIR"]),
-                "Run under run-with-temp so private TMPDIR is supplied")
-        scratch = Path(os.environ["TMPDIR"]).resolve()
-        require(not args.report.is_relative_to(scratch), "Save the report outside disposable TMPDIR")
 
         args.repo = args.repo.resolve()
         args.builds_repo = args.builds_repo.resolve()
         references_root = (args.references_root or args.builds_repo.parent).resolve()
+
+        # Refuse provisioning before workspace creation if a stale/symlinked backend receipt exists.
+        receipt_roots = [scratch, args.repo]
+        runner_temp = os.environ.get("RUNNER_TEMP", "").strip()
+        if runner_temp:
+            receipt_roots.append(Path(runner_temp).resolve())
+        verify_backend_receipt_absent(*receipt_roots)
 
         require(git(args.repo, "rev-parse", "HEAD") == args.head, "Tenants HEAD differs from candidate")
         require(not git(args.repo, "status", "--porcelain", "--ignore-submodules=all"),
@@ -327,7 +394,6 @@ def main(argv=None) -> int:
 
         workspace = scratch / "tenants-preparation"
         workspace.mkdir()
-        verify_backend_receipt_absent(workspace)
         trusted = workspace / "shared-builds"
         export(args.builds_repo, builds_sha, trusted)
 
@@ -349,8 +415,14 @@ def main(argv=None) -> int:
         changed = sorted(path for path in before.items.keys() | candidate.items.keys()
                          if before.items.get(path) != candidate.items.get(path))
         require(bool(changed), "The preparation candidate has no product changes")
-        require_preparation_paths(changed)
-        report["preparation_history_edges"] = verify_preparation_history(git, args.repo, args.base, args.head)
+        restorations = verified_legacy_restorations(git, args.repo, args.base, args.head)
+        require_preparation_paths(set(changed) - restorations)
+        report["preparation_history_edges"] = verify_preparation_history(
+            git, args.repo, args.base, args.head, restorations=restorations,
+        )
+        if restorations:
+            report["verified_legacy_restorations"] = sorted(restorations)
+            report["reviewed_recovery_tree_source"] = REVIEWED_TENANTS_HEAD
 
         unchanged_hasher = hashlib.sha256()
         unchanged_count = 0
@@ -397,7 +469,8 @@ def main(argv=None) -> int:
             frozen_head=args.head,
             commit_range=(args.base, args.head),
         )
-        lock = json.loads(before.read("package-lock.json"))
+        lock_source = candidate if "package-lock.json" in restorations else before
+        lock = json.loads(lock_source.read("package-lock.json"))
         for package in ("@commitlint/cli", "@commitlint/config-conventional"):
             require(
                 lock["packages"]["node_modules/" + package]["version"] == "21.2.4",
@@ -490,7 +563,8 @@ def main(argv=None) -> int:
         save()
 
         # Execute the classified Integration stage (AppHost.Tests + Server.Tests, including folded-snapshot
-        # qualification tests) and enforce the exact shared Builds coverage gate (>80% line, 100% named branches).
+        # qualification and cohosted DI resolution tests) and enforce BOTH native Builds coverage AND the
+        # four-file validate-coverage.py gate (preserving ChangeUserRoleValidator.cs).
         runner = ci_pipeline.test_runner(prepared.root)
         ci_pipeline.execute_test_projects(
             prepared.root,
@@ -509,7 +583,36 @@ def main(argv=None) -> int:
         )
         report["coverage_gate"] = coverage
 
-        # Run offline Python scripts/tests and Node browser-unit suites on the prepared checkout.
+        coverage_args = [
+            sys.executable,
+            "scripts/validate-coverage.py",
+            "--coverage-root",
+            "TestResults/shared-ci",
+            "--minimum-line-coverage",
+            "80",
+            "--required-branch-coverage",
+            "100",
+            "--line-scope",
+            "src/Hexalith.Tenants.Contracts/",
+            "--line-scope",
+            "src/Hexalith.Tenants.Client/",
+            "--line-scope",
+            "src/Hexalith.Tenants.Server/",
+            "--line-scope",
+            "src/Hexalith.Tenants.Testing/",
+            "--summary-file",
+            str(workspace / "four-file-coverage-summary.md"),
+        ]
+        for target in FOUR_ISOLATION_AUTH_TARGETS:
+            coverage_args.extend(["--isolation-auth-target", target])
+        command(coverage_args, cwd=module, timeout=180)
+        report["four_file_coverage_gate"] = "passed"
+        save()
+
+        # Run ALL 9 product tests/scripts/ suites, scripts/tests, and all 4 Node browser-unit suites.
+        for suite in PRODUCT_SCRIPT_TEST_SUITES:
+            command([sys.executable, "-B", suite], cwd=module, timeout=1200)
+        report["product_script_test_suites"] = list(PRODUCT_SCRIPT_TEST_SUITES)
         command([sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests", "-p", "test_*.py", "-v"],
                 cwd=module, timeout=300)
         os.environ["npm_config_cache"] = str(workspace / "npm-cache")
@@ -521,6 +624,56 @@ def main(argv=None) -> int:
             "tests/Hexalith.Tenants.UI.Tests/Browser/published-frontcomposer-evidence.test.mjs",
             "tests/Hexalith.Tenants.UI.Tests/Browser/workspace-focus-host-identity.test.mjs",
         ], cwd=module, timeout=180)
+
+        # Pack all 5 Release NuGet packages and run NuGet, catalog-consumer, and consumer-reference validators.
+        package_directory = workspace / "tenants-product-packages"
+        package_directory.mkdir()
+        for package in PACK_PACKAGES:
+            command(
+                [
+                    "dotnet",
+                    "pack",
+                    f"src/Hexalith.Tenants.{package}/Hexalith.Tenants.{package}.csproj",
+                    "--configuration",
+                    "Release",
+                    "--no-build",
+                    "--no-restore",
+                    "--output",
+                    str(package_directory),
+                    "-p:Version=0.0.0-ci.0",
+                    f"-p:RepositoryCommit={args.head}",
+                    "-p:UseHexalithProjectReferences=false",
+                    "-p:UseNuGetDeps=true",
+                ],
+                cwd=module,
+                timeout=300,
+            )
+        command([sys.executable, "scripts/validate-nuget-packages.py", str(package_directory)], cwd=module, timeout=300)
+        command(
+            [
+                sys.executable,
+                "scripts/verify-catalog-package-consumer.py",
+                str(package_directory),
+                "--expected-source-sha",
+                args.head,
+                "--output",
+                str(workspace / "tenants-product-catalog-consumer.json"),
+            ],
+            cwd=module,
+            timeout=600,
+        )
+        command(
+            [
+                sys.executable,
+                "scripts/validate-consumer-package-references.py",
+                str(package_directory),
+                "--work-directory",
+                str(workspace / "tenants-product-package-consumers"),
+            ],
+            cwd=module,
+            timeout=600,
+        )
+        report["package_and_consumer_validation"] = "passed"
         report["ordinary_build_unit_integration_coverage_checks"] = "passed"
 
         fresh()

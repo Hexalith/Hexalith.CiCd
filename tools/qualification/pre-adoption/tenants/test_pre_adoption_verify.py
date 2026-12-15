@@ -5,10 +5,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 
 HERE = Path(__file__).resolve().parent
@@ -26,7 +28,7 @@ class FakeResult:
 
 
 class TenantsPreAdoptionVerifyTests(unittest.TestCase):
-    def test_rejects_protected_owned_paths_and_unrelated_paths(self):
+    def test_rejects_protected_owned_paths_legacy_deferred_paths_and_unrelated_paths(self):
         for forbidden in (
             ".github/workflows/ci.yml",
             ".github/workflows/story-guards.yml",
@@ -41,6 +43,11 @@ class TenantsPreAdoptionVerifyTests(unittest.TestCase):
             ".releaserc.json",
             "commitlint.config.mjs",
             "Directory.Build.props",
+            "package.json",
+            "package-lock.json",
+            "scripts/validate-story-gitlinks.py",
+            "scripts/validate-changed-story-gitlinks.py",
+            "tests/scripts/test_validate_changed_story_gitlinks.py",
         ):
             with self.subTest(path=forbidden):
                 with self.assertRaisesRegex(ValueError, "protected"):
@@ -51,10 +58,8 @@ class TenantsPreAdoptionVerifyTests(unittest.TestCase):
             ".github/actions/after-integration-tests/action.yml",
             ".github/actions/authenticated-routes/action.yml",
             "references/Hexalith.EventStore",
-            "package.json",
-            "package-lock.json",
-            "scripts/validate-story-gitlinks.py",
             "scripts/run-product-integration.py",
+            "scripts/run-dapr-retry-qualification.py",
             "src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs",
             "src/Hexalith.Tenants.Server/Aggregates/TenantFoldedSnapshotQualification.cs",
         ])
@@ -98,6 +103,37 @@ class TenantsPreAdoptionVerifyTests(unittest.TestCase):
 
             with self.assertRaisesRegex(ValueError, r"\.github/workflows/ci\.yml"):
                 MOD.verify_preparation_history(git_helper, repo, base, head)
+
+    def test_legacy_recovery_requires_reviewed_tree_and_unchanged_legacy_blobs(self):
+        repository = Path("tenants")
+        base = MOD.PREMATURE_TENANTS_MAIN
+        head = "a" * 40
+        reviewed_tree = "b" * 40
+        reviewed_base = "c" * 40
+        legacy_entries = {name: f"100644 blob {'d' * 40}\t{name}" for name in MOD.LEGACY_RESTORE_PATHS}
+        calls = {
+            ("show", "-s", "--format=%P", head): base,
+            ("rev-parse", head + "^{tree}"): reviewed_tree,
+            ("rev-parse", MOD.REVIEWED_TENANTS_HEAD + "^{tree}"): reviewed_tree,
+            ("rev-parse", MOD.REVIEWED_TENANTS_HEAD + "^"): reviewed_base,
+            ("merge-base", "--is-ancestor", reviewed_base, base): "",
+        }
+        for name, entry in legacy_entries.items():
+            calls["ls-tree", reviewed_base, "--", name] = entry
+            calls["ls-tree", base, "--", name] = ""
+            calls["ls-tree", head, "--", name] = entry
+
+        def git(_, *arguments):
+            return calls[arguments]
+
+        self.assertEqual(MOD.verified_legacy_restorations(git, repository, base, head), MOD.LEGACY_RESTORE_PATHS)
+        self.assertFalse(MOD.verified_legacy_restorations(git, repository, "e" * 40, head))
+        calls["rev-parse", head + "^{tree}"] = "f" * 40
+        self.assertFalse(MOD.verified_legacy_restorations(git, repository, base, head))
+        calls["rev-parse", head + "^{tree}"] = reviewed_tree
+        calls["ls-tree", head, "--", "package-lock.json"] = "different entry"
+        with self.assertRaisesRegex(ValueError, "byte-for-byte restoration"):
+            MOD.verified_legacy_restorations(git, repository, base, head)
 
     def test_require_unadopted_fails_closed_on_auth_refusal_403_and_existing_adoption(self):
         def base_ok(args):
@@ -157,47 +193,90 @@ class TenantsPreAdoptionVerifyTests(unittest.TestCase):
 
         MOD.require_unadopted(unadopted_command)
 
-    def test_backend_receipt_retained_or_symlinked_refuses_provisioning(self):
+    def test_backend_receipt_retained_or_symlinked_refuses_provisioning_across_all_roots(self):
         with tempfile.TemporaryDirectory(prefix="tenants-receipt-test-") as tmp:
-            workspace = Path(tmp)
-            MOD.verify_backend_receipt_absent(workspace)
+            root = Path(tmp)
+            scratch = root / "scratch"
+            runner_temp = root / "runner-temp"
+            repo = root / "repo"
+            for directory in (scratch, runner_temp, repo):
+                directory.mkdir()
 
-            receipt = workspace / "tenants-catalog-active.json"
-            receipt.write_text("{malformed", encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "Backend receipt retained"):
-                MOD.verify_backend_receipt_absent(workspace)
+            MOD.verify_backend_receipt_absent(scratch, runner_temp, repo)
 
-            receipt.unlink()
-            receipt.symlink_to(workspace / "missing-target")
-            with self.assertRaisesRegex(ValueError, "Backend receipt retained"):
-                MOD.verify_backend_receipt_absent(workspace)
+            for target_dir in (scratch, runner_temp, repo):
+                receipt = target_dir / "tenants-catalog-active.json"
+                receipt.write_text("{malformed", encoding="utf-8")
+                with self.subTest(kind="file", root=target_dir.name):
+                    with self.assertRaisesRegex(ValueError, "Backend receipt retained"):
+                        MOD.verify_backend_receipt_absent(scratch, runner_temp, repo)
+                receipt.unlink()
 
-    def test_main_rejects_bad_shas_bad_tag_and_report_inside_tmpdir(self):
+                receipt.symlink_to(target_dir / "missing-target")
+                with self.subTest(kind="symlink", root=target_dir.name):
+                    with self.assertRaisesRegex(ValueError, "Backend receipt retained"):
+                        MOD.verify_backend_receipt_absent(scratch, runner_temp, repo)
+                receipt.unlink()
+
+    def test_main_rejects_bad_shas_bad_tag_and_report_inside_tmpdir_without_writing(self):
         with tempfile.TemporaryDirectory(prefix="tenants-cli-test-") as tmp:
             tmp_path = Path(tmp)
+            scratch = tmp_path / "scratch"
+            scratch.mkdir()
             outside = tmp_path / "outside-report.json"
-            inside = tmp_path / "scratch/inside-report.json"
-            (tmp_path / "scratch").mkdir()
+            inside = scratch / "nested" / "inside-report.json"
 
-            exit_bad_sha = MOD.main([
-                "--repo", str(tmp_path),
-                "--base", "not-a-sha",
-                "--head", "a" * 40,
-                "--builds-tag", "v6.18.0",
-                "--report", str(outside),
-            ])
-            self.assertEqual(exit_bad_sha, 1)
-            self.assertIn("Exact lowercase 40-hex", json.loads(outside.read_text(encoding="utf-8"))["failure"])
+            clean_env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "RUNNER_TEMP")}
+            clean_env["TMPDIR"] = str(scratch)
+            with mock.patch.dict(os.environ, clean_env, clear=True):
+                exit_inside = MOD.main([
+                    "--repo", str(tmp_path),
+                    "--base", "a" * 40,
+                    "--head", "b" * 40,
+                    "--builds-tag", "v6.18.1",
+                    "--report", str(inside),
+                ])
+                self.assertEqual(exit_inside, 1)
+                self.assertFalse(inside.exists())
+                self.assertFalse(inside.parent.exists())
 
-            exit_bad_tag = MOD.main([
-                "--repo", str(tmp_path),
-                "--base", "a" * 40,
-                "--head", "b" * 40,
-                "--builds-tag", "v6.18.0-preview.1",
-                "--report", str(outside),
-            ])
-            self.assertEqual(exit_bad_tag, 1)
-            self.assertIn("exact stable Builds release tag", json.loads(outside.read_text(encoding="utf-8"))["failure"])
+                exit_bad_sha = MOD.main([
+                    "--repo", str(tmp_path),
+                    "--base", "not-a-sha",
+                    "--head", "a" * 40,
+                    "--builds-tag", "v6.18.1",
+                    "--report", str(outside),
+                ])
+                self.assertEqual(exit_bad_sha, 1)
+                self.assertIn("Exact lowercase 40-hex", json.loads(outside.read_text(encoding="utf-8"))["failure"])
+
+                exit_bad_tag = MOD.main([
+                    "--repo", str(tmp_path),
+                    "--base", "a" * 40,
+                    "--head", "b" * 40,
+                    "--builds-tag", "v6.18.1-preview.1",
+                    "--report", str(outside),
+                ])
+                self.assertEqual(exit_bad_tag, 1)
+                self.assertIn("exact stable Builds release tag", json.loads(outside.read_text(encoding="utf-8"))["failure"])
+
+                # Retained receipt in TMPDIR refuses before any git/GitHub provisioning runs.
+                (scratch / "tenants-catalog-active.json").write_text("{stale", encoding="utf-8")
+                exit_receipt = MOD.main([
+                    "--repo", str(tmp_path),
+                    "--base", "a" * 40,
+                    "--head", "b" * 40,
+                    "--builds-tag", "v6.18.1",
+                    "--report", str(outside),
+                ])
+                self.assertEqual(exit_receipt, 1)
+                self.assertIn("Backend receipt retained", json.loads(outside.read_text(encoding="utf-8"))["failure"])
+
+    def test_verifier_inventories_nine_product_script_suites_four_branch_targets_and_five_packages(self):
+        self.assertEqual(len(MOD.PRODUCT_SCRIPT_TEST_SUITES), 9)
+        self.assertEqual(len(MOD.FOUR_ISOLATION_AUTH_TARGETS), 4)
+        self.assertIn("src/Hexalith.Tenants.Server/Validators/ChangeUserRoleValidator.cs", MOD.FOUR_ISOLATION_AUTH_TARGETS)
+        self.assertEqual(MOD.PACK_PACKAGES, ("Contracts", "Client", "Server", "Testing", "Aspire"))
 
     def test_planned_configuration_fixture_preserves_tenants_contract(self):
         plan = json.loads((HERE / "fixtures/planned-configuration.json").read_text(encoding="utf-8"))

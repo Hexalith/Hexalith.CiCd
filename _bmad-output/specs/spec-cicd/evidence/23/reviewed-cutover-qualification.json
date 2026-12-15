@@ -1,0 +1,83 @@
+{
+  "approval": "Story 23 Tenants pre-adoption verification substitute (human decision 2026-11-16)",
+  "module": "Hexalith.Tenants",
+  "base": "e5af8467069640b47e55295145453be38c8e55fb",
+  "base_tree": "638812ab82b82998faa4371cc2753baa89e4ab2c",
+  "head": "8927c9bee823fc4b555f77744f2723897a1fb9eb",
+  "head_tree": "b3e8170e36154ab4a29e81e2200184af457afa2f",
+  "builds_tag": "v6.18.1",
+  "builds_sha": "acefd8f54695ad722e0a339881a90906c9dc173d",
+  "result": "passed",
+  "reviewed_recovery_tree_source": "7d5d5e9f04f2dd5f9323e654de2e94d5a0522d81",
+  "verified_legacy_restorations": [
+    "package-lock.json",
+    "package.json",
+    "scripts/validate-changed-story-gitlinks.py",
+    "scripts/validate-story-gitlinks.py",
+    "tests/scripts/test_validate_changed_story_gitlinks.py"
+  ],
+  "candidate_gitlinks": {
+    "references/Hexalith.AI.Tools": "592c4e12b91e014676a06290f3c426a29196a743",
+    "references/Hexalith.Builds": "e4c75d97deb0a22ea277dcffe4712f65ba62aad0",
+    "references/Hexalith.CiCd": "e48c9e9337389de4e0c1be5215b2d90353adf443",
+    "references/Hexalith.Commons": "69948bfd6b1efbd2a1a06d797cd03c9ea80a98dd",
+    "references/Hexalith.EventStore": "c1faa0bf14cf189b24453d50611c8613e58be545",
+    "references/Hexalith.FrontComposer": "90bd0f62c12412184299abade0dd91f18d8301fb",
+    "references/Hexalith.McpCli": "ba23f791efefcb4a9a82a73330f6dfad583e5a86",
+    "references/Hexalith.Memories": "16c1d6274dc69f6a85093ab1e582ab283641b795",
+    "references/Hexalith.Platform": "f64f8d92d9badafbb4834d916e697b789507e0f8",
+    "references/Hexalith.PolymorphicSerializations": "2cfe7aafde70afc1594f6b741556621e15b3d212"
+  },
+  "unchanged_inventory_sha256": "f423dc58d8cb55bf36b906e3f3038af8de89f13e7d359ab1987c76346505e129",
+  "policy_and_commit_validation": "passed",
+  "coverage_gate": {
+    "linesCovered": 1903,
+    "linesValid": 1935,
+    "branchesCovered": 194,
+    "branchesValid": 194,
+    "linePercent": 98.34625322997417,
+    "branchPercent": 100.0
+  },
+  "four_file_coverage_gate": "passed",
+  "product_script_test_suites": [
+    "tests/scripts/test_bootstrap_handoff.py",
+    "tests/scripts/test_catalog_artifact_guards.py",
+    "tests/scripts/test_catalog_package_consumer.py",
+    "tests/scripts/test_create_synthetic_tenant.py",
+    "tests/scripts/test_dapr_read_policy_evidence.py",
+    "tests/scripts/test_eventstore_cohort_compilation.py",
+    "tests/scripts/test_hosted_package_profile.py",
+    "tests/scripts/test_release_validation_context.py",
+    "tests/scripts/test_tenant_audit_source_provenance.py"
+  ],
+  "package_and_consumer_validation": "passed",
+  "ordinary_build_unit_integration_coverage_checks": "passed",
+  "qualification_sha256": "9a20fd0fe3344cbb84340560e2af4017682e2440c521595579a0e90297906b99",
+  "verifier_sha256": "a6d3a9492b693d4bdadfa575847f102d77685b4b2cda45530b98511af55ca812",
+  "reviewed_verifier_tests": "10 passed",
+  "cutover_preflight": {
+    "publish_enabled": false,
+    "ruleset_bypass_entries": {
+      "27407790": 0,
+      "27407792": 0
+    },
+    "codex_connector": "Maintainer directed retaining all repositories for this cutover.",
+    "cursor_and_nuget_policy_27252": "Maintainer confirmed during cutover.",
+    "authorized_legacy_codeql_cleanup": {
+      "configuration": ".github/workflows/codeql.yml:analyze",
+      "deleted_count": 96,
+      "legacy_alert_readback": [
+        {
+          "number": 1,
+          "state": "open",
+          "url": "https://github.com/Hexalith/Hexalith.Tenants/security/code-scanning/1",
+          "rule": "cs/sensitive-data-transmission",
+          "severity": "medium",
+          "revision": "e5af8467069640b47e55295145453be38c8e55fb",
+          "path": "tests/Hexalith.Tenants.Server.Tests/Bootstrap/TenantBootstrapHostedServiceTests.cs",
+          "line": 1216
+        }
+      ]
+    }
+  }
+}
