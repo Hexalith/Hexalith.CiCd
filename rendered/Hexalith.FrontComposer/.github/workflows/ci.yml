@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   ci:
-    uses: "Hexalith/Hexalith.Builds/.github/workflows/ci.yml@v6.18.1"
+    uses: "Hexalith/Hexalith.Builds/.github/workflows/ci.yml@v6.19.0"
     permissions: {"actions": "write", "contents": "write"}
     with:
       additional-sdk-version: "10.0.404"
@@ -26,7 +26,7 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     steps:
-    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.18.1
+    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.19.0
       with:
         additional-sdk-version: 10.0.404
         job-name: browser-regressions
@@ -54,7 +54,7 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     steps:
-    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.18.1
+    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.19.0
       with:
         additional-sdk-version: 10.0.404
         job-name: epic9-live-acceptance
@@ -72,7 +72,7 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     steps:
-    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.18.1
+    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.19.0
       with:
         additional-sdk-version: 10.0.404
         job-name: test-source-router
