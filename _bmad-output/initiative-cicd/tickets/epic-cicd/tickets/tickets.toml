@@ -689,14 +689,38 @@ references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/s
 plan_checkpoint = true
 
 [[entry]]
+id = 313
+type = "story"
+title = "Resolve Parties release CodeQL alerts"
+description = "Triage all four alerts from the blocked Parties release so the next Nightly can qualify Parties with both release CodeQL gates enforced. The maintainer reviews any proposed false positive."
+verify = "Account for alerts #1–#4 with targeted fix results or documented maintainer decisions. Verify the candidate with the normal pre-push check and green hosted CI before the fresh Nightly."
+covers = ["R13", "R14"]
+after = []
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 314
+type = "story"
+title = "Restore Parties duplicate-scan discovery"
+description = "Account for all 88 Parties discovery errors, route fixes to the owner of the failing boundary, and obtain a clean independent scan of the dispatched revision with the existing product coverage intact."
+verify = "Account for the 88 diagnostics and prove zero Parties discovery errors, zero findings involving Parties and zero run-level errors in the preflight. Compare product coverage with the adoption baseline."
+covers = ["R9", "R13", "R16"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
 id = 21
 v6_key = "21"
 type = "story"
 title = "Migrate Parties"
 description = "Move Parties off domain-ci v2, deleting rc-gate, the startup diagnostics, and the story-named jobs, and classifying its two CI-owner gates (R10, R16). It has 11 YAML-asserting tests to delete.\n\nOriginal v6 acceptance and handoff (story 21)\n\nWait for story 31-1 (prerequisite-21-native-build-reuse.md) to ship in an acceptable Builds release before enabling package-mode native hooks, registering or adopting Parties. Check the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Parties with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
-verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+verify = "Retain the original product and adoption evidence from the plan, using the completed AD-21 cleanup receipt at evidence commit 023d64ab. Verify both follow-up fixes before a fresh authorized main Nightly with qualify-bump=false and an independent scan covering the exact Parties dispatch commit. Close only when Parties passes CAP-13 and CAP-16 under the epic replan decision."
 covers = ["R10", "R16"]
-after = [311]
+after = [311, 313, 314]
 hitl = true
 risk = "high"
 references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-parties-plan.md"]

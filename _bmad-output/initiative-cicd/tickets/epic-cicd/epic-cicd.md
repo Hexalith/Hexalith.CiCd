@@ -153,14 +153,14 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 | R6 | 7, 82, 281, 285 |
 | R7 | 1, 101, 303 |
 | R8 | 41, 51, 53, 7 |
-| R9 | 52, 9, 287 |
+| R9 | 52, 9, 287, 314 |
 | R10 | 11, 13, 14, 15, 17, 18, 19, 20, 311, 21, 312, 22, 24, 23 |
 | R11 | 102 |
 | R12 | 31, 32, 33, 34, 35, 36 |
-| R13 | 34, 81, 82, 11, 291, 293, 20, 292 |
-| R14 | 32, 33, 52 |
+| R13 | 34, 81, 82, 11, 291, 293, 20, 292, 313, 314 |
+| R14 | 32, 33, 52, 313 |
 | R15 | 2, 3, 10, 36, 37, 41, 81 |
-| R16 | 1, 11, 291, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 23, 25, 26, 271, 272 |
+| R16 | 1, 11, 291, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 23, 25, 26, 271, 272, 314 |
 
 ## Constraints
 
@@ -244,6 +244,9 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 - The numeric targets, such as main CI success ≥ 95% in every repository and p90 ≤ 10 min, are in `baseline-and-targets.md`, measured the same way as the 2026-11-07 baseline.
 
 ## Notes
+
+- Decision (2026-12-14) — AD-21 cleanup for Story 1.21 (Migrate Parties) is complete at evidence commit `023d64ab00eafad7b84bc03022f9b4f986cd0e9a`. Keep the migration in progress. Start story 1.313 first because both release security gates blocked publication. Story 1.314 can begin diagnosis independently. Both follow-ups are required for migration closure. [1.313 Resolve Parties release CodeQL alerts](tickets/story-resolve-parties-release-codeql-alerts.md), [1.314 Restore Parties duplicate-scan discovery](tickets/story-restore-parties-duplicate-scan-discovery.md), [hosted evidence](../../../specs/spec-cicd/evidence/21/hosted-attempt-2026-12-14.md)
+- Decision (2026-12-14) — After verifying the follow-up fixes, confirm green hosted CI on Parties `main`, accepted delivery and idle Nightly and Delivery queues. The maintainer or an authorized interactive CiCd session starts a **fresh** `nightly.yml` on CiCd `main` with `qualify-bump=false`. Start independent `scan.yml` on CiCd `main` after that attempt begins while Parties `main` matches the dispatch SHA. The first qualifying scan row for that exact SHA decides scan acceptance. Run `python3 tools/nightly_acceptance.py --run <id> --module Hexalith.Parties --receipt <path>`. Record the Nightly and release run attempts, accepted delivery, dispatched SHA, and deciding scan run, attempt, artifact name, ID and SHA-256. Close Story 1.21 only after both CAP-13 and CAP-16 pass for Parties, including both release CodeQL gates and a successful release or validated nothing-to-release outcome. [Nightly acceptance reader](../../../../docs/nightly.md#testing-on-demand), [duplicate scan runbook](../../../../docs/duplicate-scan.md)
 
 - Decision (2026-12-06): Gated `1.271` (Delete legacy Builds CI/CD) behind all 17 module migrations (`11`, `12`, `13`, `14`, `15`, `16`, `17`, `18`, `19`, `20`, `21`, `22`, `24`, `23`, `25`, `26`) per AD-20 and R16, and gated `1.272` (Rewrite the standard and re-measure) behind those same 17 module migrations plus `271` per `module-inventory.md` (`ci-cd-standards.md` is rewritten once legacy files are deleted).
 
