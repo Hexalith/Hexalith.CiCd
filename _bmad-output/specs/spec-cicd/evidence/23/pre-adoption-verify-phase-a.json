@@ -1,0 +1,2083 @@
+{
+  "approval": "Story 23 Tenants pre-adoption verification substitute (human decision 2026-11-16)",
+  "module": "Hexalith.Tenants",
+  "base": "5436c44ce79f65ca20eef29b08fef2d90b3cbf7c",
+  "head": "d2aac81683ff3e6fde0df5d22a7de6aba01599bc",
+  "builds_tag": "v6.18.0",
+  "builds_sha": "e3f218e6a9b61b805c00aa1cdaf8c0572d6b067e",
+  "result": "passed",
+  "started_at": "2026-12-14T17:41:15.247549+00:00",
+  "push_performed": false,
+  "nested_submodule_initialization": false,
+  "operations": [
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "47245b5b67b0a374773471fab456164e7f466b014112916955f9c39ccfc80e59",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain",
+        "--ignore-submodules=all"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "--is-shallow-repository"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "config",
+        "--get",
+        "remote.origin.url"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "ecbf93fc4f8e67b354734bfd2dc5e697a98811cf0112423f0f88c1b7f7929e54",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "merge-base",
+        "--is-ancestor",
+        "5436c44ce79f65ca20eef29b08fef2d90b3cbf7c",
+        "d2aac81683ff3e6fde0df5d22a7de6aba01599bc"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "gh",
+        "api",
+        "user"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": "/home/administrator/.config/gh-cicd-agent",
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "a3972b93ac066cd89d0f620480944f73864a887a4aaf60402b3bd1d52dffd6df",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "gh",
+        "api",
+        "repos/Hexalith/Hexalith.CiCd"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": "/home/administrator/.config/gh-cicd-agent",
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "ab4ceea84331547d25077f7a6944192ea4b04edd2ef3c5585e2e1c5da6e13c1b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "gh",
+        "api",
+        "repos/Hexalith/Hexalith.CiCd/git/ref/heads/main"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": "/home/administrator/.config/gh-cicd-agent",
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "a84aa51da8877381dce58b9eff3f1d7054c1a088988756f9e3e911fce9706082",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "gh",
+        "api",
+        "repos/Hexalith/Hexalith.CiCd/git/ref/heads/delivered/Hexalith.Tenants"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": "/home/administrator/.config/gh-cicd-agent",
+      "module_agent_process_token": false,
+      "exit": 1,
+      "stdout_sha256": "e2e3c64edab172132f77ce89a0e8c190db1cd30936a096344f45893bd5b75f8a",
+      "stderr_sha256": "d2c8985c89b29a842ac4946d13bdbc297709f44f20bb968faf9682664b211db6",
+      "stderr_tail": "gh: Not Found (HTTP 404)"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "fetch",
+        "--no-recurse-submodules",
+        "origin",
+        "+refs/heads/main:refs/remotes/origin/main"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": true,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "origin/main"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "f29dbe98bae054becf441a1a1e0c1a0f49a97f3d7e12b9832da8a9383443d59b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "47245b5b67b0a374773471fab456164e7f466b014112916955f9c39ccfc80e59",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain",
+        "--ignore-submodules=all"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "gh",
+        "api",
+        "repos/Hexalith/Hexalith.Builds/releases/tags/v6.18.0"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": "/home/administrator/.config/gh-cicd-agent",
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "833d775cb7736848cfa83017207aea8cc59c5fd0811a478265dd530c26e7e200",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "fetch",
+        "--no-recurse-submodules",
+        "origin",
+        "tag",
+        "v6.18.0"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Builds",
+      "profile": "/home/administrator/.config/gh-cicd-agent",
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "v6.18.0^{commit}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Builds",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "8c9c5c5dadc52928ed6c90d8472f32bd6e5ce95fb488be81357eb0f24eb9152d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "fetch",
+        "--no-recurse-submodules",
+        "origin",
+        "+refs/heads/main:refs/remotes/origin/main"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Builds",
+      "profile": "/home/administrator/.config/gh-cicd-agent",
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "merge-base",
+        "--is-ancestor",
+        "e3f218e6a9b61b805c00aa1cdaf8c0572d6b067e",
+        "origin/main"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Builds",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "5436c44ce79f65ca20eef29b08fef2d90b3cbf7c^{tree}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "b99d40d0a50e1902d694feee5e0c43aa17bc301e060bb840f05c70dd6726370f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "d2aac81683ff3e6fde0df5d22a7de6aba01599bc^{tree}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "d7e4c4655faa2c7c7a5c93c48c8de64417a008fc346707a6158de4f8025ff15b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-list",
+        "--reverse",
+        "--parents",
+        "5436c44ce79f65ca20eef29b08fef2d90b3cbf7c..d2aac81683ff3e6fde0df5d22a7de6aba01599bc"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "3dff8a595413e2e1fb655c655397e4078ab9ed5d16bbee8712dbb2865821d1ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "diff",
+        "--name-only",
+        "-z",
+        "5436c44ce79f65ca20eef29b08fef2d90b3cbf7c",
+        "d2aac81683ff3e6fde0df5d22a7de6aba01599bc"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "f9d287d6d9cb2e87d4ea149a2ef8fa1e42027d4372dbf0190dd653e55dab824f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-list",
+        "--reverse",
+        "5436c44ce79f65ca20eef29b08fef2d90b3cbf7c..d2aac81683ff3e6fde0df5d22a7de6aba01599bc"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "47245b5b67b0a374773471fab456164e7f466b014112916955f9c39ccfc80e59",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "clone",
+        "--shared",
+        "--no-checkout",
+        "--no-recurse-submodules",
+        "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+        "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "0023b98c25c91e88a425e8f7433db882c29a378e7aeeafc2b15e31ce0985d7f0",
+      "stderr_tail": "done."
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "checkout",
+        "--detach",
+        "d2aac81683ff3e6fde0df5d22a7de6aba01599bc"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "1221cb6af148b56e542718d19fa9640be0e7c87c97af07e13e6807fd25099ff1",
+      "stderr_tail": "HEAD is now at d2aac816 feat(snapshots): enroll folded snapshot qualification and split matrix lanes"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "config",
+        "--get",
+        "remote.origin.url"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "ecbf93fc4f8e67b354734bfd2dc5e697a98811cf0112423f0f88c1b7f7929e54",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "remote",
+        "set-url",
+        "origin",
+        "https://github.com/Hexalith/Hexalith.Tenants.git"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.AI.Tools",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "635cb5027e7bff7bfca2d4aa2de734c8fc8899c29ea4836e8168d3283ad956a9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "config",
+        "--get",
+        "remote.origin.url"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.AI.Tools",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "9215e6af3054ee4476902b690d5a3bae70f891e369fae0d441d43b97bf0f18b3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "cat-file",
+        "-e",
+        "592c4e12b91e014676a06290f3c426a29196a743^{commit}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.AI.Tools",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "clone",
+        "--shared",
+        "--no-checkout",
+        "--no-recurse-submodules",
+        "/home/administrator/projects/hexalith/cicd/references/Hexalith.AI.Tools",
+        "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.AI.Tools"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "1e4e000172cf4c35e0e796500fbf1f8a4337a4354fcb114f20a16fec6d9da9f9",
+      "stderr_tail": "done."
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "checkout",
+        "--detach",
+        "592c4e12b91e014676a06290f3c426a29196a743"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.AI.Tools",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "70b9893ab9666d7fa7eec3aa90776ca2b9f1fb136c62fadd1a85307c5ad6b6fa",
+      "stderr_tail": "HEAD is now at 592c4e1 build(cicd): apply 5e6a1635b090a8b420db9879a8f59601d330435e from Hexalith.CiCd"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "remote",
+        "set-url",
+        "origin",
+        "https://github.com/Hexalith/Hexalith.AI.Tools.git"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.AI.Tools",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.AI.Tools",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Builds",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "888996acf0552f5c9edf0fba02dea3eeffe5143dfce81e761064e1226fd39bf6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "config",
+        "--get",
+        "remote.origin.url"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Builds",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "7a06d4e44280f4b936796879de808930bfccd4f63da78d1b4a64a2e7ffaf8290",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "cat-file",
+        "-e",
+        "e3f218e6a9b61b805c00aa1cdaf8c0572d6b067e^{commit}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Builds",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "clone",
+        "--shared",
+        "--no-checkout",
+        "--no-recurse-submodules",
+        "/home/administrator/projects/hexalith/cicd/references/Hexalith.Builds",
+        "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Builds"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "4561169c94b72c1c0e5fd38ddd3f41ed1a5f06909b8655dd99b7ad010ed5bf65",
+      "stderr_tail": "done."
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "checkout",
+        "--detach",
+        "e3f218e6a9b61b805c00aa1cdaf8c0572d6b067e"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Builds",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "b024ca53f78d7455c2204dd7028d74cd9fd6e3f508430ebad61200efe5171048",
+      "stderr_tail": "HEAD is now at e3f218e6 feat(e2e): add shared Playwright axe-core accessibility helper"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "remote",
+        "set-url",
+        "origin",
+        "https://github.com/Hexalith/Hexalith.Builds.git"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Builds",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Builds",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "6c6aff6efe90066a283f172864eeee0a9f6677a78dd6ce104924f2d0000a0209",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "config",
+        "--get",
+        "remote.origin.url"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "b9338ee7b559f103df03d5ae9cc763da782f6917d2ef28a65c68d083c415b120",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "cat-file",
+        "-e",
+        "e48c9e9337389de4e0c1be5215b2d90353adf443^{commit}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "clone",
+        "--shared",
+        "--no-checkout",
+        "--no-recurse-submodules",
+        "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+        "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.CiCd"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "3f3f86bd5264f4f41346a880f2228ebbe9d4a8c695b9a42e6696b0c18e95b563",
+      "stderr_tail": "done."
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "checkout",
+        "--detach",
+        "e48c9e9337389de4e0c1be5215b2d90353adf443"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.CiCd",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "83f0de1546cc47e9a94a79ef646bd659a8a84dae530342467ad4af851576c2b6",
+      "stderr_tail": "HEAD is now at e48c9e93 build: merge refs/remotes/origin/build/builds-v6.14.0-story-1-312 into main via /pushall"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "remote",
+        "set-url",
+        "origin",
+        "https://github.com/Hexalith/Hexalith.CiCd.git"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.CiCd",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.CiCd",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Commons",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "8f3599db0dd4b7062fc31c7e94e200e1fd43395b34933514ffd9062c2066b1b4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "config",
+        "--get",
+        "remote.origin.url"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Commons",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "c3fb450039773696e58541a6e7e4e736185b878d6ceec558c21b40a2fc0d7ded",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "cat-file",
+        "-e",
+        "69948bfd6b1efbd2a1a06d797cd03c9ea80a98dd^{commit}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Commons",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "clone",
+        "--shared",
+        "--no-checkout",
+        "--no-recurse-submodules",
+        "/home/administrator/projects/hexalith/cicd/references/Hexalith.Commons",
+        "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Commons"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "5cddc93e9a113c4116c315cec95761938fc33eb7a91828a207e35305fdcd7cc3",
+      "stderr_tail": "done."
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "checkout",
+        "--detach",
+        "69948bfd6b1efbd2a1a06d797cd03c9ea80a98dd"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Commons",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "2f58d0c37ac007852c18ffc78c6aa5ec00807a0d17bf0313d6a41ad2c8872b8f",
+      "stderr_tail": "HEAD is now at 69948bf build(cicd): apply 5e6a1635b090a8b420db9879a8f59601d330435e from Hexalith.CiCd"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "remote",
+        "set-url",
+        "origin",
+        "https://github.com/Hexalith/Hexalith.Commons.git"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Commons",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Commons",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.EventStore",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "4592b8fbe552b707f611278435ccb37c29b0143a3b159e6be3a046c6959d5ee3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "config",
+        "--get",
+        "remote.origin.url"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.EventStore",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "971b947e1d54f325a73b6af3e73c9a84d63a6bef0a7f864948a4da504c441380",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "cat-file",
+        "-e",
+        "c1faa0bf14cf189b24453d50611c8613e58be545^{commit}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.EventStore",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "clone",
+        "--shared",
+        "--no-checkout",
+        "--no-recurse-submodules",
+        "/home/administrator/projects/hexalith/cicd/references/Hexalith.EventStore",
+        "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.EventStore"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "3a1952e26f2eab83b656b825d0f1344b37746e31775183b95b20f128642f8d49",
+      "stderr_tail": "done."
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "checkout",
+        "--detach",
+        "c1faa0bf14cf189b24453d50611c8613e58be545"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.EventStore",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "614e2e7aa8895728fa79f0a53d0c2d08f793f3765d235b522ebbd56c81c26c68",
+      "stderr_tail": "HEAD is now at c1faa0bf1 fix(projections): validate notifier tenant and provenance (#420)"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "remote",
+        "set-url",
+        "origin",
+        "https://github.com/Hexalith/Hexalith.EventStore.git"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.EventStore",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.EventStore",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.FrontComposer",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e115b6fd1aa21c5fb49478895de9b11889735c681e04685a45d112c39cfbd3a9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "config",
+        "--get",
+        "remote.origin.url"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.FrontComposer",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "f65293d69aa26094d6554528eb9c02ad825119e6da7e7c2bf120655323d737eb",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "cat-file",
+        "-e",
+        "90bd0f62c12412184299abade0dd91f18d8301fb^{commit}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.FrontComposer",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "clone",
+        "--shared",
+        "--no-checkout",
+        "--no-recurse-submodules",
+        "/home/administrator/projects/hexalith/cicd/references/Hexalith.FrontComposer",
+        "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.FrontComposer"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "7b8840401c9068ea01e6737537182e608a399fdb57929e82a6df4becb63b7d2d",
+      "stderr_tail": "done."
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "checkout",
+        "--detach",
+        "90bd0f62c12412184299abade0dd91f18d8301fb"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.FrontComposer",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "0c5e51ac6bf2db81950cdf1c965eb5c98521351fc9cfd59e357056f32a71d258",
+      "stderr_tail": "HEAD is now at 90bd0f62 fix: story 17.2"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "remote",
+        "set-url",
+        "origin",
+        "https://github.com/Hexalith/Hexalith.FrontComposer.git"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.FrontComposer",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.FrontComposer",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.McpCli",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "68b85ef499c3da87608feacd68c953f45f472cc128ac4f2a49cda403f98e9dcd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "config",
+        "--get",
+        "remote.origin.url"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.McpCli",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "254a47b83ae702434f8f6857bf5f857260a8dd0eb358fd38300ee47f190d5b6f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "cat-file",
+        "-e",
+        "ba23f791efefcb4a9a82a73330f6dfad583e5a86^{commit}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.McpCli",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "clone",
+        "--shared",
+        "--no-checkout",
+        "--no-recurse-submodules",
+        "/home/administrator/projects/hexalith/cicd/references/Hexalith.McpCli",
+        "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.McpCli"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "d9daf80709a1b9cda53042d38da11a1e93d715b62b8041a733fdafe03f69b700",
+      "stderr_tail": "done."
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "checkout",
+        "--detach",
+        "ba23f791efefcb4a9a82a73330f6dfad583e5a86"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.McpCli",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "9e3ba3e22da1f3df133147f8a088f1bd8c487ca9cf5f46cda574de0cc2acca8f",
+      "stderr_tail": "HEAD is now at ba23f791 build: merge refs/heads/backup/pre-sync-4d467f39 into main via /pushall"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "remote",
+        "set-url",
+        "origin",
+        "https://github.com/Hexalith/Hexalith.McpCli.git"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.McpCli",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.McpCli",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Memories",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "d192e50c6e18c08cab1d53cc7136fd1878d07f10410e5dc958be96fd5f40e76c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "config",
+        "--get",
+        "remote.origin.url"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Memories",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "9c9b67821d67f33957d8e5b0014d9dc4b58880a14c7b31f2e5ab7f84bf074690",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "cat-file",
+        "-e",
+        "16c1d6274dc69f6a85093ab1e582ab283641b795^{commit}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Memories",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "clone",
+        "--shared",
+        "--no-checkout",
+        "--no-recurse-submodules",
+        "/home/administrator/projects/hexalith/cicd/references/Hexalith.Memories",
+        "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Memories"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e61f94cf552bc3d70905eca47f84b64982452da1a991a5124e4ac15ca48ca8df",
+      "stderr_tail": "done."
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "checkout",
+        "--detach",
+        "16c1d6274dc69f6a85093ab1e582ab283641b795"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Memories",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "00345a906a909ea78ecc576ed7de9fc60289bb960d05d6ca76d9303de1b0fcd2",
+      "stderr_tail": "HEAD is now at 16c1d627 build: sync local changes via /pushall"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "remote",
+        "set-url",
+        "origin",
+        "https://github.com/Hexalith/Hexalith.Memories.git"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Memories",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Memories",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Platform",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "11243863da95f272c5df6e64641ededdfb26d6ac1d7cea715749e7316102d534",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "config",
+        "--get",
+        "remote.origin.url"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Platform",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "42d71fc82ce67761ef736bf3055d0361046f4427d3934cc646007998fe635627",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "cat-file",
+        "-e",
+        "f64f8d92d9badafbb4834d916e697b789507e0f8^{commit}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.Platform",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "clone",
+        "--shared",
+        "--no-checkout",
+        "--no-recurse-submodules",
+        "/home/administrator/projects/hexalith/cicd/references/Hexalith.Platform",
+        "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Platform"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "0f6700c8fb70f83811e35f9765ddd16249b7076e4d6bd4aa2e2c2addba2ed5e0",
+      "stderr_tail": "done."
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "checkout",
+        "--detach",
+        "f64f8d92d9badafbb4834d916e697b789507e0f8"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Platform",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "0b2d1c42b62615a40fbe1493d5e942b5fd24a0cb0d25bccb25773f96cb691149",
+      "stderr_tail": "HEAD is now at f64f8d92 build: sync local changes via /pushall"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "remote",
+        "set-url",
+        "origin",
+        "https://github.com/Hexalith/Hexalith.Platform.git"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Platform",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.Platform",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.PolymorphicSerializations",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "8b8b3162fae159c17a6f043e5d817f11b0ea1490b66e4fe3a151f9df3eceed74",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "config",
+        "--get",
+        "remote.origin.url"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.PolymorphicSerializations",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "861674315764c10c1f11633af3bcf29d32ed91eb937727b0159efe23f8545462",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "cat-file",
+        "-e",
+        "2cfe7aafde70afc1594f6b741556621e15b3d212^{commit}"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd/references/Hexalith.PolymorphicSerializations",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "clone",
+        "--shared",
+        "--no-checkout",
+        "--no-recurse-submodules",
+        "/home/administrator/projects/hexalith/cicd/references/Hexalith.PolymorphicSerializations",
+        "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.PolymorphicSerializations"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "48fc2867a4e2e2135216a659edaf51d8fcd7c4936c4e1c6d3afc5a912de64d73",
+      "stderr_tail": "done."
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "checkout",
+        "--detach",
+        "2cfe7aafde70afc1594f6b741556621e15b3d212"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.PolymorphicSerializations",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "d6572693317f983b8cd17fbdd31f01541ac3fcdddbe507a6ffc4c53f363da288",
+      "stderr_tail": "HEAD is now at 2cfe7aa build(cicd): apply 5e6a1635b090a8b420db9879a8f59601d330435e from Hexalith.CiCd"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "remote",
+        "set-url",
+        "origin",
+        "https://github.com/Hexalith/Hexalith.PolymorphicSerializations.git"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.PolymorphicSerializations",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/references/Hexalith.PolymorphicSerializations",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "14fc3c0005b49f9fcf4d567168e7d42a187b0e83844ada9ac1c20c1bffefe60c",
+      "stderr_sha256": "463270916cd3c11b2251a7078462e8a7fb529a2b064e77394cfe7613c172e9ba",
+      "stderr_tail": "OK"
+    },
+    {
+      "command": [
+        "npm",
+        "ci",
+        "--ignore-scripts"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants/tests/performance/tenant-audit",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "bdf482642fa1f2fda55f066810ce42a619e93fce94a289d6cd65f72d3b55e20a",
+      "stderr_sha256": "095036197b522f8b1f4d25622934d14746d5df114d37d9dafaf5f233cb07ab12",
+      "stderr_tail": "npm notice"
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "tests/Hexalith.Tenants.UI.Tests/Browser/authenticated-live-route-waits.test.mjs",
+        "tests/Hexalith.Tenants.UI.Tests/Browser/authenticated-live-route-evidence.test.mjs",
+        "tests/Hexalith.Tenants.UI.Tests/Browser/published-frontcomposer-evidence.test.mjs",
+        "tests/Hexalith.Tenants.UI.Tests/Browser/workspace-focus-host-identity.test.mjs"
+      ],
+      "cwd": "/tmp/hexalith-job.rud72uYM/tenants-preparation/Hexalith.Tenants",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "2827435b9aa1bbac882ac42b6bd150a882b6336619a79e1f0716e310ad6c5825",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "gh",
+        "api",
+        "user"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": "/home/administrator/.config/gh-cicd-agent",
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "a3972b93ac066cd89d0f620480944f73864a887a4aaf60402b3bd1d52dffd6df",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "gh",
+        "api",
+        "repos/Hexalith/Hexalith.CiCd"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": "/home/administrator/.config/gh-cicd-agent",
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "ab4ceea84331547d25077f7a6944192ea4b04edd2ef3c5585e2e1c5da6e13c1b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "gh",
+        "api",
+        "repos/Hexalith/Hexalith.CiCd/git/ref/heads/main"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": "/home/administrator/.config/gh-cicd-agent",
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "a84aa51da8877381dce58b9eff3f1d7054c1a088988756f9e3e911fce9706082",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "gh",
+        "api",
+        "repos/Hexalith/Hexalith.CiCd/git/ref/heads/delivered/Hexalith.Tenants"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/cicd-story-23-phase-a",
+      "profile": "/home/administrator/.config/gh-cicd-agent",
+      "module_agent_process_token": false,
+      "exit": 1,
+      "stdout_sha256": "e2e3c64edab172132f77ce89a0e8c190db1cd30936a096344f45893bd5b75f8a",
+      "stderr_sha256": "d2c8985c89b29a842ac4946d13bdbc297709f44f20bb968faf9682664b211db6",
+      "stderr_tail": "gh: Not Found (HTTP 404)"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "fetch",
+        "--no-recurse-submodules",
+        "origin",
+        "+refs/heads/main:refs/remotes/origin/main"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": true,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "origin/main"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "f29dbe98bae054becf441a1a1e0c1a0f49a97f3d7e12b9832da8a9383443d59b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "47245b5b67b0a374773471fab456164e7f466b014112916955f9c39ccfc80e59",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "submodule.recurse=false",
+        "status",
+        "--porcelain",
+        "--ignore-submodules=all"
+      ],
+      "cwd": "/home/administrator/projects/hexalith/tenants-story-23-phase-a",
+      "profile": null,
+      "module_agent_process_token": false,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_tail": ""
+    }
+  ],
+  "base_tree": "9227ff3ef917e18dbda804616f50bca011a389ab",
+  "head_tree": "638812ab82b82998faa4371cc2753baa89e4ab2c",
+  "preparation_history_edges": [
+    {
+      "parent": "5436c44ce79f65ca20eef29b08fef2d90b3cbf7c",
+      "commit": "d2aac81683ff3e6fde0df5d22a7de6aba01599bc",
+      "changed_paths": [
+        ".github/actions/after-integration-tests/action.yml",
+        ".github/actions/authenticated-routes/action.yml",
+        "docs/deployment-readiness.md",
+        "package-lock.json",
+        "package.json",
+        "references/Hexalith.EventStore",
+        "scripts/run-dapr-retry-qualification.py",
+        "scripts/run-product-integration.py",
+        "scripts/tests/test_product_integration.py",
+        "scripts/validate-changed-story-gitlinks.py",
+        "scripts/validate-story-gitlinks.py",
+        "src/Hexalith.Tenants.AppHost/Program.cs",
+        "src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs",
+        "src/Hexalith.Tenants.Server/Aggregates/TenantFoldedSnapshotQualification.cs",
+        "src/Hexalith.Tenants.Server/Aggregates/TenantState.cs",
+        "src/Hexalith.Tenants.Server/Hexalith.Tenants.Server.csproj",
+        "src/Hexalith.Tenants/Configuration/TenantFoldedSnapshotServiceCollectionExtensions.cs",
+        "src/Hexalith.Tenants/Program.cs",
+        "tests/Hexalith.Tenants.AppHost.Tests/FoldedSnapshotEnrollmentTests.cs",
+        "tests/Hexalith.Tenants.IntegrationTests/Fixtures/SnapshotPerformanceProgress.cs",
+        "tests/Hexalith.Tenants.IntegrationTests/Fixtures/TenantsDaprTestFixture.cs",
+        "tests/Hexalith.Tenants.IntegrationTests/SnapshotPerformanceTests.cs",
+        "tests/Hexalith.Tenants.Server.Tests/Aggregates/TenantFoldedSnapshotQualificationTests.cs",
+        "tests/scripts/test_validate_changed_story_gitlinks.py"
+      ]
+    }
+  ],
+  "changed_paths": [
+    ".github/actions/after-integration-tests/action.yml",
+    ".github/actions/authenticated-routes/action.yml",
+    "docs/deployment-readiness.md",
+    "package-lock.json",
+    "package.json",
+    "references/Hexalith.EventStore",
+    "scripts/run-dapr-retry-qualification.py",
+    "scripts/run-product-integration.py",
+    "scripts/tests/test_product_integration.py",
+    "scripts/validate-changed-story-gitlinks.py",
+    "scripts/validate-story-gitlinks.py",
+    "src/Hexalith.Tenants.AppHost/Program.cs",
+    "src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs",
+    "src/Hexalith.Tenants.Server/Aggregates/TenantFoldedSnapshotQualification.cs",
+    "src/Hexalith.Tenants.Server/Aggregates/TenantState.cs",
+    "src/Hexalith.Tenants.Server/Hexalith.Tenants.Server.csproj",
+    "src/Hexalith.Tenants/Configuration/TenantFoldedSnapshotServiceCollectionExtensions.cs",
+    "src/Hexalith.Tenants/Program.cs",
+    "tests/Hexalith.Tenants.AppHost.Tests/FoldedSnapshotEnrollmentTests.cs",
+    "tests/Hexalith.Tenants.IntegrationTests/Fixtures/SnapshotPerformanceProgress.cs",
+    "tests/Hexalith.Tenants.IntegrationTests/Fixtures/TenantsDaprTestFixture.cs",
+    "tests/Hexalith.Tenants.IntegrationTests/SnapshotPerformanceTests.cs",
+    "tests/Hexalith.Tenants.Server.Tests/Aggregates/TenantFoldedSnapshotQualificationTests.cs",
+    "tests/scripts/test_validate_changed_story_gitlinks.py"
+  ],
+  "unchanged_entry_count": 5980,
+  "unchanged_inventory_sha256": "8fde593acd2427dd386f9799a798d71a3fe3a872ee2244fdf8321f1c8cbd5529",
+  "owned_preserved_records": [
+    {
+      "path": ".claude/settings.json",
+      "mode": "100644",
+      "oid": "46967a5aa152da8fa268bf969a04b71207334449",
+      "sha256": "5532988af14d8ae6b0b0ed160f8fa9827613162c3f0b00c86ded238f82b25150"
+    },
+    {
+      "path": ".github/copilot-instructions.md",
+      "mode": "100644",
+      "oid": "11953ed2436e4a1d163ca13ecae4377e423455b7",
+      "sha256": "76a34812920a4874f9f772fb3d2b2e6b30381f1e5776681e35dc7672ca6cfcf2"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "mode": "100644",
+      "oid": "67caebec2f39b687061e6c55c16bb70d9fd215df",
+      "sha256": "03c96e8927c30ac4d6fb275aec6f466d9d2202cc6d97760ac364f409e2788350"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "oid": "ec64b6a917ff36e9687530fcf4cefa5398e8497f",
+      "sha256": "d6104a93484d4ea56bacd5f581a39caff49b3d04b3c6e2bacc2c5df665bfdce7"
+    },
+    {
+      "path": ".github/workflows/codeql.yml",
+      "mode": "100644",
+      "oid": "3161aa6a7f977d246345cf47484c0f7506562a4b",
+      "sha256": "f451cc47ba1cad3ee337056a72a3a6e38c73e697117d53bc29ad9a2e6f4b34c1"
+    },
+    {
+      "path": ".github/workflows/commitlint.yml",
+      "mode": "100644",
+      "oid": "5f4996de931c44ffb1255121b6a7b8a1c34de1cb",
+      "sha256": "f3f0f1d2d00210d15cf21499fc00b2e6a2673576f39c319d206da7a2c802e27d"
+    },
+    {
+      "path": ".github/workflows/dependency-review.yml",
+      "mode": "100644",
+      "oid": "ef050ccf5605744e7ae0fcb42ac36f5ad75e4ebb",
+      "sha256": "1b6c55df46a3c23409a693dcb067ddcac3963e5221e712428fa9a3db0e8e00cc"
+    },
+    {
+      "path": ".github/workflows/recover-partial-release.yml",
+      "mode": "100644",
+      "oid": "42a2ee3161d14f3245c0ee79195b5bf94917d1c1",
+      "sha256": "fa8f220dedb52494ebf4e44cc910e2920d9b4a98a7e5e3064426e3d68875d3c4"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "mode": "100644",
+      "oid": "dbf97b1fe63f5ec9f3fb8d2b2b0abecc83fc657d",
+      "sha256": "8e631fcfcc4d3ab7f7a6c27a4ab744a49d4bb5ba2f7d84ddf627266e44532f58"
+    },
+    {
+      "path": ".github/workflows/runner-network-probe.yml",
+      "mode": "100644",
+      "oid": "5a972f5f1b21940fc3a2293af00301a6da904adf",
+      "sha256": "bed74243e611e25f96b4bd1b3f387adc4eee536e3945d660a3fd3efb9cc48288"
+    },
+    {
+      "path": ".github/workflows/source-reference.yml",
+      "mode": "100644",
+      "oid": "09b2c1b1c5b5060b5f021d80b1bab01ec44a1bf2",
+      "sha256": "173ddebfe319c3dd91a2eadf1304c2c647ea8d8494680fa87dacbb769355a688"
+    },
+    {
+      "path": ".github/workflows/story-guards.yml",
+      "mode": "100644",
+      "oid": "dcddd5f3aa00025fe2a107fa5a374592f5f8a14a",
+      "sha256": "962525d360acf0cdeeada9eb65323068ba047408f8a22eef1a5ebf3d641db0f7"
+    },
+    {
+      "path": ".gitmodules",
+      "mode": "100644",
+      "oid": "47f306a4715799b30a4722646137e53d9270fa5f",
+      "sha256": "df3136fe2ed2a4414b2028e3bc444852936e801cd8a7f94e7e01e04f96112da7"
+    },
+    {
+      "path": ".releaserc.json",
+      "mode": "100644",
+      "oid": "cd7a15808c2e99671b9980f11ebbfcabb7bdc59b",
+      "sha256": "a6764076e0fe97e60e133d8efd3a8f401e0db1dcc6c14169507f94b1c59d3e31"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "oid": "e874fba86a41df636303eee4da1c1b797a956d15",
+      "sha256": "9948dcd61dc2dca05a7af9b3844cbd00f5caa22b9aeb870a7efc43e9f2be4839"
+    },
+    {
+      "path": "CLAUDE.md",
+      "mode": "100644",
+      "oid": "43c994c2d3617f947bcb5adf1933e21dabe46bb5",
+      "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+    },
+    {
+      "path": "commitlint.config.mjs",
+      "mode": "100644",
+      "oid": "54f4183016342019111e900172d8d04266e1113d",
+      "sha256": "6319f56bd36eaeba94e785d6bb66942f81b477b3c910f91226c9240659673b89"
+    },
+    {
+      "path": "references/Hexalith.Builds",
+      "mode": "160000",
+      "oid": "e4c75d97deb0a22ea277dcffe4712f65ba62aad0",
+      "sha256": ""
+    }
+  ],
+  "candidate_gitlinks": {
+    "references/Hexalith.AI.Tools": "592c4e12b91e014676a06290f3c426a29196a743",
+    "references/Hexalith.Builds": "e4c75d97deb0a22ea277dcffe4712f65ba62aad0",
+    "references/Hexalith.CiCd": "e48c9e9337389de4e0c1be5215b2d90353adf443",
+    "references/Hexalith.Commons": "69948bfd6b1efbd2a1a06d797cd03c9ea80a98dd",
+    "references/Hexalith.EventStore": "c1faa0bf14cf189b24453d50611c8613e58be545",
+    "references/Hexalith.FrontComposer": "90bd0f62c12412184299abade0dd91f18d8301fb",
+    "references/Hexalith.McpCli": "ba23f791efefcb4a9a82a73330f6dfad583e5a86",
+    "references/Hexalith.Memories": "16c1d6274dc69f6a85093ab1e582ab283641b795",
+    "references/Hexalith.Platform": "f64f8d92d9badafbb4834d916e697b789507e0f8",
+    "references/Hexalith.PolymorphicSerializations": "2cfe7aafde70afc1594f6b741556621e15b3d212"
+  },
+  "policy_and_commit_validation": "passed",
+  "preparation_stage_projection": {
+    "scope": "Tenants-only pre-adoption local verification; not an adoption configuration",
+    "trusted_builds_tag": "v6.18.0",
+    "trusted_builds_sha": "e3f218e6a9b61b805c00aa1cdaf8c0572d6b067e",
+    "solution": "Hexalith.Tenants.slnx"
+  },
+  "builds_product_preview": {
+    "source_candidate_gitlink": "e4c75d97deb0a22ea277dcffe4712f65ba62aad0",
+    "selected_release_tag": "v6.18.0",
+    "selected_release_sha": "e3f218e6a9b61b805c00aa1cdaf8c0572d6b067e",
+    "disposable_export_revision": "e3f218e6a9b61b805c00aa1cdaf8c0572d6b067e",
+    "source_gitlink_unchanged": true
+  },
+  "private_nuget_caches": true,
+  "unit_projects": [
+    "samples/Hexalith.Tenants.Sample.Tests/Hexalith.Tenants.Sample.Tests.csproj",
+    "tests/Hexalith.Tenants.Client.Tests/Hexalith.Tenants.Client.Tests.csproj",
+    "tests/Hexalith.Tenants.Contracts.Tests/Hexalith.Tenants.Contracts.Tests.csproj",
+    "tests/Hexalith.Tenants.Testing.Tests/Hexalith.Tenants.Testing.Tests.csproj",
+    "tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj"
+  ],
+  "integration_projects": [
+    "tests/Hexalith.Tenants.AppHost.Tests/Hexalith.Tenants.AppHost.Tests.csproj",
+    "tests/Hexalith.Tenants.Server.Tests/Hexalith.Tenants.Server.Tests.csproj"
+  ],
+  "excluded_projects": [
+    "tests/Hexalith.Tenants.IntegrationTests/Hexalith.Tenants.IntegrationTests.csproj"
+  ],
+  "coverage_gate": {
+    "linesCovered": 1902,
+    "linesValid": 1934,
+    "branchesCovered": 194,
+    "branchesValid": 194,
+    "linePercent": 98.3453981385729,
+    "branchPercent": 100.0
+  },
+  "ordinary_build_unit_integration_coverage_checks": "passed",
+  "completed_at": "2026-12-14T17:52:09.858337+00:00",
+  "push_condition": "Repeat fresh base/head/adoption checks immediately before the separately authorized module-agent push"
+}
