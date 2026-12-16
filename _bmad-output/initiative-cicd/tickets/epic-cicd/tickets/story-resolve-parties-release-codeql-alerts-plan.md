@@ -80,6 +80,8 @@ Paths below are relative to the Parties repository unless marked as BMAD upstrea
 
 ## Plan Change Log
 
+- 2026-12-16 — [Parties PR #82](https://github.com/Hexalith/Hexalith.Parties/pull/82) reapplies the exact reviewed diff from `8e85e5cf3949b187fd723c47cf13770fddcdf33d` on freshly fetched `main` at `592428d19e89a236cc3b43cec85557b95ab44fb3`. GitHub confirmed PR head `8cbce43157fa5c3f01a5308580834c8e273b6664`, tree `029f7dbb00910c36bd2dc0c98c21e025c297437c`. The standalone Builds check passed with Builds `v6.19.1` at `bfa7787108f7abf82c518681b70740e893147e99`. The Release build and all 16 unit-test projects passed with 6,595 successes, one skip and zero failures. Verification log SHA-256 `872ced015ea0d2677d52a4e17e1a4d0cf7172416e7a7b59040b13cc281f7c1dc`. Story 1.313 remains in review pending the Python and C# CodeQL gates in a fresh Nightly run.
+
 ## Review Triage Log
 
 Quick review found 1 high, 1 medium and 1 low item.
