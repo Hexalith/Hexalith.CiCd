@@ -197,6 +197,8 @@ The stock release-declaration generator and its check aligned the embedded snaps
 
 The refreshed draft PR head is `f27a045b4748c86f40f3a8fb86bce3aa45a9fd03`. On that exact tree, the Platform catalog builder passed, all 22 owner-package reader cases passed using fresh NuGet package storage, and all 355 MSBuild SDK gate evaluations passed. Log SHA-256 values are `7317385315d74e788281f175711a31129bad36c570bd2df1ba752fae6164085f`, `f58188f7a421d73ba3f2ea6d95b7b0de4aceb1554fb211dcd29b9c58087d82a4`, and `6f36fc63d8dfa4453aead00a4422dc1701df86976895e87d2b02c917acc409f9`. The expanded PR includes those results and the remaining state-store blocker. The historical Parties replay repeated the companion refusal with fresh NuGet package storage, log SHA-256 `a662e283ed556197d72f8a6bd6b0f2c97f91cfbf6630e86022af83b57ec5e6dd`. [Updated Platform PR #87](https://github.com/Hexalith/Hexalith.Platform/pull/87)
 
+The refreshed draft passed hosted `resolve-sources` at `f27a045b4748c86f40f3a8fb86bce3aa45a9fd03`. Host evidence, tuple execution, and refreshed catalog consumer binding started. [Hosted source binding](https://github.com/Hexalith/Hexalith.Platform/actions/runs/50024035237/job/154204513904)
+
 ## Code Review
 
 ### 2026-12-16
