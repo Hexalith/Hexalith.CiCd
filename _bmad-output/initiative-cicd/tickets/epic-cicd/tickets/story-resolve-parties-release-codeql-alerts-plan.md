@@ -61,7 +61,8 @@ Paths below are relative to the Parties repository unless marked as BMAD upstrea
 - [x] `skills/core-tools/bmad/scripts/bmod_utils.py` and the two Parties copies — Fix confirmed parser findings first in a local canonical checkout at the locked revision, test upstream callers, then sync the materialized files. Record canonical provenance and identical copy digests.
 - [x] `inventory-runtime.py` and `test_inventory_runtime.py` — Provision Redis credentials via stdin and resolve them in Dapr through a prefixed fixture child environment secret store. Keep the ACL scenario and qualify it against the current `net11.0` SDK test binary.
 - [x] `release_artifact_cases.py`, `verify-release-publication.py` and `ReleaseArtifactVerificationTests.cs` — Set a TLS 1.2 floor on the fixture server, bind trust to the fixture client and exercise positive and negative certificate cases through the downloader.
-- [ ] [Parties PR #82](https://github.com/Hexalith/Hexalith.Parties/pull/82) — Confirm green hosted CI after the Builds native-sealing blocker is fixed and hand off the qualified head to the maintainer for merge.
+- [x] [Parties PR #82](https://github.com/Hexalith/Hexalith.Parties/pull/82) — Record the maintainer merge and verify its tree matches the locally qualified candidate.
+- [ ] [Parties main CI](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50012550624) — Confirm green hosted CI for the merged remediation.
 - [ ] `docs/nightly.md` — Follow the release runbook once targeted checks, required maintainer dispositions, pre-push check and hosted CI pass. Record the exact fix revision, dispatch SHA, analysis categories, run attempts and outcomes in the story evidence.
 
 **Acceptance Criteria**
@@ -156,6 +157,14 @@ A disposable standalone checkout ran the same managed Release build with native 
 A disposable probe at `1f46e2567136fd220e6c2ae945aa71dd1e69a32b`, tree `9e269bd9bdade8d7a7789b4fd765fc66ccae8a21`, selected the earlier signed Platform `v2.22.0` pin `22ba1944e0840bd6ebaa5a986b7fd218d471e34f`. It also failed `HXW013`, with the specific diagnostic that the Platform companion could not produce the audited reader and owner closure. Log SHA-256 `bfe593281f93d94f258b517d20d35777031c39401b3b6abb7e0d5f84a837aab0`. PR #82 retains the `v2.23.0` candidate.
 
 The local first-chance exception trace on the PR head identifies `InvalidOperationException` in the published Builds `PlatformManifestCommand.BuildModelAsync` output check at line 119. That check requires a successful Platform model sub-build and its output assembly before the native receipt can be sealed. The failing child build's specific diagnostic remains unverified. Trace log SHA-256 `9a876d6fa0989532ecdb67cec301a2e4ebdbf456e29bc7036f0a5c3b2b5fb4b5`. [Pinned Builds model preparation source](https://github.com/Hexalith/Hexalith.Builds/blob/bfa7787108f7abf82c518681b70740e893147e99/src/libraries/Hexalith.Builds.Tooling/Runtime/PlatformManifestCommand.cs#L110-L121)
+
+### Merge and post-merge verification
+
+The maintainer merged PR #82 at 08:41:07 UTC on 2026-12-17. Parties `main` advanced to `f8a4508c09ee55561f71b8a96ef53634154522c5`, parent `fe40c935b69efd80be8118670a398c54bde671d7`, with the same qualified tree `a702b21c6664f8ca5618b1921f2d78a34f9adf67` as PR head `9c1d40fc02fbab98e6991f7185764a400fa5c60e`. [Merged PR](https://github.com/Hexalith/Hexalith.Parties/pull/82) · [Main CI](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50012550624)
+
+Scheduled Nightly `50010177235` attempt 1 dispatched Parties before the merge. Its dispatch artifact `17095019640`, SHA-256 `b52018f5b71491dd6c539de760a78f76a122de5cbe47e3eeaec9a3010fcccc36`, binds Parties release run `50010563459` attempt 1 to `fe40c935b69efd80be8118670a398c54bde671d7`. The post-merge Nightly verification remains open. [Dispatch artifact](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50010177235/artifacts/17095019640) · [Pre-merge release run](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50010563459)
+
+Parties main CI `50012550624` attempt 1 ran at the merged SHA `f8a4508c09ee55561f71b8a96ef53634154522c5`. The ownership guard, managed preparation and Release compilation passed. The shared Builds `prepare-native-build` step failed with `HXW013` before the unit and integration gates. Job log SHA-256 `67c55b2e7fd4a5be0b33de7773e1092de8aed777e91f1f30df01080bef56a7a1`. Green main CI and fresh Python and C# release CodeQL verdicts at the dispatch SHA remain open. [Main CI failure](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50012550624/job/154165533624)
 
 ## Code Review
 

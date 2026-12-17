@@ -915,8 +915,8 @@ status: open
   evidence: The canonical local series ends at `d981e82fb88b3d6fdace1a38c1d4d8ef28f25df8`, following `6a14d73beddb6a39cb2df8f709c760771f328f98`. Both Parties copies use canonical blob `35497c411f5bf4b53733f7cc9ce6c04e9cd7b692`. Upstream publication and a released installer refresh are pending.
 
 - source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
-  summary: Resolve the shared Builds native receipt failure that blocks hosted CI for Parties PR #82.
-  evidence: The guard, managed preparation and Release compilation pass on `9c1d40fc02fbab98e6991f7185764a400fa5c60e` with Builds `v6.19.1` and Platform `v2.23.0`. `prepare-native-build` then returns `HXW013`. The exact local replay reaches the Platform model output check in Builds, and the earlier tagged Platform probe also fails receipt preparation. [Hosted failure](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50009032902/job/154153645856)
+  summary: Resolve the shared Builds native receipt failure that blocks Parties main CI after PR #82.
+  evidence: The guard, managed preparation and Release compilation pass with Builds `v6.19.1` and Platform `v2.23.0`. `prepare-native-build` returns `HXW013` on both PR head `9c1d40fc02fbab98e6991f7185764a400fa5c60e` and merged main `f8a4508c09ee55561f71b8a96ef53634154522c5`. The exact local replay reaches the Platform model output check in Builds, and the earlier tagged Platform probe also fails receipt preparation. [PR CI failure](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50009032902/job/154153645856) · [Main CI failure](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50012550624/job/154165533624)
 
 - source_plan: `/home/administrator/projects/hexalith/cicd/_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-tenants-plan.md`
   summary: Update `references/Hexalith.Tenants/AGENTS.md:97` to remove the stale `(package.json)` Node version pointer after root `package.json` retirement.
