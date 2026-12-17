@@ -102,3 +102,44 @@ Validate SemVer with delimiter splitting and ASCII identifier checks. Preserve t
 - Run `python3 -B -m unittest discover -s tests/core-tools/bmad` in the canonical checkout. Run the same grammar, ordering and bounded validation cases against each Parties copy and exercise runtime `setup_check.py` through `_bmad/scripts/render_skill.py`.
 - Run the `download-https-downgrade`, `download-uppercase-https` and new identity cases in `release_artifact_cases.py` with the exact Builds checkout. Require genuine TLS verification failures in the negative cases.
 - Run `run-with-temp python3 -B references/Hexalith.Builds/check.py` from standalone Parties. Match hosted CI and both release gate logs to the dispatched commit and retain links and evidence digests.
+
+## Code Review
+
+### 2026-12-16
+
+> **Code review complete.** 4 `decision-needed` resolved (3 `patch`, 1 rejected), 25 `patch`, 0 `defer`, 6 rejected.
+
+- [ ] [Review][Patch] Pass `daprApiToken` to `PartyMemoryPersistenceRuntimeTests.cs` via child environment variable instead of writing it in cleartext to `private.json` [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:149, 200-204]
+- [ ] [Review][Patch] Align `hexalith.builds.module.cli` to `6.19.1` to unblock Parties PR #82 hosted CI (`HXW009`), merge PR #82 once green, and verify Python + C# CodeQL clearance in a fresh Nightly run [Hexalith.Parties PR #82]
+- [ ] [Review][Patch] Fail fast on `ssl.SSLCertVerificationError` in `Downloader.get` with `PublicationError("TLS certificate verification failed")` and update `release_artifact_cases.py:674-678` [scripts/verify-release-publication.py:268-290]
+- [ ] [Review][Patch] `client_tls` SSLContext omits `minimum_version = ssl.TLSVersion.TLSv1_2`, risking re-triggering CodeQL Alert #4 (`py/insecure-protocol`) [tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py:625]
+- [ ] [Review][Patch] `Downloader._connect` can overwrite `SSLCertVerificationError` with a later address's `OSError` on multi-address hosts [scripts/verify-release-publication.py:157-166]
+- [ ] [Review][Patch] `parse_orderable_semver` and `compare_prerelease` raise unhandled `ValueError` on >4300-digit numeric SemVer segments [skills/core-tools/bmad/scripts/bmod_utils.py:574-582, 619-620]
+- [ ] [Review][Patch] `qualify()` crashes with `TypeError`/`KeyError` when Docker inspect returns `None` or missing `6379/tcp` port bindings [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:127-131]
+- [ ] [Review][Patch] `execute_tests()` opens `inventory-runtime-tests.log` with default umask before `chmod(0o600)` and follows symlinks [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:77-79]
+- [ ] [Review][Patch] No test verifies the TLS 1.2 protocol floor (`server_tls.minimum_version`) that fixes Alert #4 (`py/insecure-protocol`) [tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py:622-624]
+- [ ] [Review][Patch] Canonical BMAD SemVer fix (`6a14d73b`) is local-only and untracked in `deferred-work.md` [_bmad-output/initiative-cicd/deferred-work.md:909-911]
+- [ ] [Review][Patch] CiCd evidence records cite inconsistent fix commits (`8e85e5cf` vs PR #82 `8cbce431`) and stale publication status [_bmad-output/specs/spec-cicd/evidence/21/parties-codeql-triage.md:16, 22]
+- [ ] [Review][Patch] `run_owned()` stdin `input` delivery is mocked away in `test_inventory_runtime.py` [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:52-56]
+- [ ] [Review][Patch] `set_acl()` rejection of non-`"OK"` Redis replies has no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:101-102]
+- [ ] [Review][Patch] `finalize()` verification of temporary private-configuration removal has no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:230-234]
+- [ ] [Review][Patch] `qualify()` rejection of non-loopback Redis bindings has no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:127-130]
+- [ ] [Review][Patch] `qualify()` rejection when the SDK test omits ACL repair has no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:205-207]
+- [ ] [Review][Patch] `qualify()` Dapr secret-environment isolation and credential-redaction wiring to `execute_tests()` have no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:150-160, 205]
+- [ ] [Review][Patch] `execute_tests()` redaction loop lacks `if credential:` guard against empty strings [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:87-89]
+- [ ] [Review][Patch] `set_acl()` does not enforce its documented whitespace/quote/backslash-free precondition [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:95-102]
+- [ ] [Review][Patch] `run_owned()` silently discards `input` if caller omits `stdin=subprocess.PIPE` [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:52-56]
+- [ ] [Review][Patch] `finalize()` omits `privateConfigurationRemoved` when `TemporaryDirectory.cleanup()` raises `OSError` [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:230-236]
+- [ ] [Review][Patch] `exercise_download()` creates and starts sockets/threads before entering `try ... finally` [tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py:628-646]
+- [ ] [Review][Patch] `download-https-untrusted-certificate` uses an empty trust store instead of a separate ephemeral CA [tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py:625-627]
+- [ ] [Review][Patch] Upstream `test_bmod_utils.py` omits parsed-field assertions, standalone `"1.2.3-00"`/`"1.2.3-0"`, and hyphen-heavy ReDoS witness inputs [tests/core-tools/bmad/test_bmod_utils.py:15-86]
+- [ ] [Review][Patch] `test_long_malformed_semver_finishes_within_deadline` fails under `PYTHONSAFEPATH=1` [tests/core-tools/bmad/test_bmod_utils.py:81-86]
+
+#### Rejected
+
+- **Removing `SEMVER` breaks callers / diverges from Builds & Works** (`false`): Grep across `../bmad-method-story-1-313` and `../parties-story-1-313` confirms zero remaining `SEMVER` references, and Story 1.313 explicitly mandates deterministic linear-time validation.
+- **Redirecting `daprd` stdout/stderr to `DEVNULL` removes startup diagnostics** (`low`): Intentionally avoids persisting sidecar logs on disk; safe in-memory capture with redaction adds complexity beyond a direct correction for a rarely seen developer diagnostic path.
+- **`Downloader` default `https_context=None` unexercised / production script scope** (`false`): `http.client.HTTPSConnection(..., context=None)` uses Python stdlib's default TLS 1.2+ verifying context, and adding optional `https_context` was required to remove global `SSL_CERT_FILE` mutation.
+- **No committed Parties CI tests for `.agents/skills/bmad` and `_bmad` SemVer copies** (`false`): Epic R10 (product-only gates) forbids module CI gates that test agent tooling; BMAD tests belong in the canonical BMAD repository.
+- **`_bmad/scripts/` only modified `bmod_utils.py`** (`false`): `_bmad/scripts/` does not contain `setup.py` or `validate_manifests.py`.
+- **`test_inventory_runtime.py` is never run by Parties CI or `dotnet test`** (human decision — rejected): Preserves Epic R10 product-only gates by not wiring `_bmad-output/` story evidence into Parties CI; kept as a manual qualification check.
