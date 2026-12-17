@@ -199,6 +199,10 @@ The refreshed draft PR head is `f27a045b4748c86f40f3a8fb86bce3aa45a9fd03`. On th
 
 The refreshed draft passed hosted `resolve-sources` at `f27a045b4748c86f40f3a8fb86bce3aa45a9fd03`. Host evidence, tuple execution, and refreshed catalog consumer binding started. [Hosted source binding](https://github.com/Hexalith/Hexalith.Platform/actions/runs/50024035237/job/154204513904)
 
+CiCd delivery `50019925867` succeeded and applied Builds `v6.20.0` to Parties `main` at `e1075523efcd37982fb3930de88a4326179f3285`. This Parties commit still selects Platform `v2.23.0` and the module CLI `6.19.1`. Its main CI failed in Stage 2 before receipt preparation. The Parties private native EventStore Admin UI qualification refused the catalog's `7.1.0` SDK because its qualified versions end at `7.0.1`. Attempt 1 log SHA-256 `e0eebf0f718727a172e734402b0b5d30a0fef511449127aa809c7313e6253581`. The most recent Parties release run still belongs to the pre-merge Nightly dispatch. [CiCd delivery](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50019925867) · [Parties main CI](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50024528452/job/154206199085)
+
+The refreshed draft also passed hosted catalog consumer binding at `f27a045b4748c86f40f3a8fb86bce3aa45a9fd03`. [Hosted catalog check](https://github.com/Hexalith/Hexalith.Platform/actions/runs/50024035626/job/154204514893)
+
 ## Code Review
 
 ### 2026-12-16
