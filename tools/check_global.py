@@ -131,7 +131,8 @@ def check_committed_render(project: Path) -> None:
 def check_committed_inputs(project: Path) -> None:
     """The inputs that explain the render must belong to the candidate HEAD."""
     template_paths = {f"templates/{path}" for path in
-                      (*renderer.TEMPLATES.values(), renderer.QUALIFICATION, renderer.PERIMETER, *renderer.PARTIALS)}
+                      (*renderer.TEMPLATES.values(), renderer.QUALIFICATION, renderer.CONTAINER_BACKFILL,
+                       renderer.PERIMETER, *renderer.PARTIALS)}
     paths = {"builds-version", *template_paths,
              *(path.relative_to(project).as_posix() for _, path in renderer.registry(project))}
     committed = {}
@@ -203,9 +204,16 @@ def check_interfaces(project: Path, repository: str, contract) -> None:
     for path in (".github/workflows/ci.yml", ".github/workflows/release.yml",
                  "Github/prepare/action.yml", "Github/publish/action.yml"):
         manifests[path] = renderer.yaml_document((contract.root / path).read_bytes(), f"Builds {contract.tag}/{path}")
+    for optional_path in (".github/workflows/container-backfill.yml",
+                          "Github/publish-container-backfill/action.yml"):
+        if (contract.root / optional_path).is_file():
+            manifests[optional_path] = renderer.yaml_document(
+                (contract.root / optional_path).read_bytes(), f"Builds {contract.tag}/{optional_path}")
     filenames = ["ci.yml", "release.yml"]
     if (project / "rendered" / repository / ".github/workflows/qualification.yml").is_file():
         filenames.append("qualification.yml")
+    if (project / "rendered" / repository / ".github/workflows/container-backfill.yml").is_file():
+        filenames.append("container-backfill.yml")
     for filename in filenames:
         source = f"rendered/{repository}/.github/workflows/{filename}"
         path = renderer.safe_path(project, source)

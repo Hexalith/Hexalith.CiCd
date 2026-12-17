@@ -47,10 +47,13 @@ TEMPLATES = {
 }
 PERIMETER = "perimeter.json.j2"
 QUALIFICATION = ".github/workflows/qualification.yml.j2"
+CONTAINER_BACKFILL = ".github/workflows/container-backfill.yml.j2"
 PARTIALS = ("partials/ownership-block.txt.j2", "partials/deny-entries.json.j2")
 EXPORT_PATHS = (
     "schemas", "Github/lib", ".github/workflows/ci.yml", ".github/workflows/release.yml",
+    ".github/workflows/container-backfill.yml",
     "Github/prepare/action.yml", "Github/prepare/prepare_linux.py", "Github/publish/action.yml",
+    "Github/publish-container-backfill/action.yml",
     "Tools/ci/lint_workflows.py", "Tools/ci/tools.json",
 )
 
@@ -349,7 +352,7 @@ def registry(project: Path) -> list[tuple[str, Path]]:
 
 def templates(project: Path) -> Environment:
     sources = {}
-    for name in (*TEMPLATES.values(), QUALIFICATION, PERIMETER, *PARTIALS):
+    for name in (*TEMPLATES.values(), QUALIFICATION, CONTAINER_BACKFILL, PERIMETER, *PARTIALS):
         path = safe_path(project, f"templates/{name}")
         try:
             sources[name] = path.read_text(encoding="utf-8")
@@ -700,6 +703,8 @@ def desired_tree(project: Path, registrations: list[tuple[str, Path]],
             "release_workflow": f"Hexalith/Hexalith.Builds/.github/workflows/release.yml@{contract.tag}",
             "prepare_action": f"Hexalith/Hexalith.Builds/Github/prepare@{contract.tag}",
             "publish_action": f"Hexalith/Hexalith.Builds/Github/publish@{contract.tag}",
+            "container_backfill_workflow": f"Hexalith/Hexalith.Builds/.github/workflows/container-backfill.yml@{contract.tag}",
+            "publish_container_backfill_action": f"Hexalith/Hexalith.Builds/Github/publish-container-backfill@{contract.tag}",
         }
         # First serialize and validate the actual CI JSON; only validated values
         # may participate in job structure or other templates.
@@ -749,6 +754,13 @@ def desired_tree(project: Path, registrations: list[tuple[str, Path]],
             data = rendered_bytes(environment, QUALIFICATION, context)
             yaml_document(data, f"{path} -> qualification.yml")
             result[f"{repository}/.github/workflows/qualification.yml"] = data
+        if context["config"].get("containerBackfill"):
+            if (not (contract.root / ".github/workflows/container-backfill.yml").is_file()
+                    or not (contract.root / "Github/publish-container-backfill/action.yml").is_file()):
+                raise RenderError(f"Builds {contract.tag}: containerBackfill requires container-backfill workflow and publisher action")
+            data = rendered_bytes(environment, CONTAINER_BACKFILL, context)
+            yaml_document(data, f"{path} -> container-backfill.yml")
+            result[f"{repository}/.github/workflows/container-backfill.yml"] = data
         perimeter = rendered_bytes(environment, PERIMETER, context)
         contract.validate("perimeter", perimeter, f"{path} -> perimeter.json")
         result[f"{repository}.perimeter.json"] = perimeter

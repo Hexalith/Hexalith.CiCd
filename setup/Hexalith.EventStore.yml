@@ -7,6 +7,7 @@ dapr: true
 aspire: true
 browsers: true
 registry: false
+containerBackfill: true
 codeql:
 - csharp
 - python
