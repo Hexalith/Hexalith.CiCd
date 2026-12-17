@@ -910,6 +910,14 @@ status: open
   summary: Finish the hosted verification for the Parties CodeQL fixes once the candidate is published.
   evidence: The release at `1321dece3d5432d94911df7142e432ba2dd53507` failed both security gates on the four original alerts. Story 1.313 requires passing main CI and fresh results from both release CodeQL jobs at the dispatched fix SHA.
 
+- source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
+  summary: Submit the canonical SemVer fix to BMAD upstream and verify subsequent Parties installations include it.
+  evidence: The canonical local series ends at `d981e82fb88b3d6fdace1a38c1d4d8ef28f25df8`, following `6a14d73beddb6a39cb2df8f709c760771f328f98`. Both Parties copies use canonical blob `35497c411f5bf4b53733f7cc9ce6c04e9cd7b692`. Upstream publication and a released installer refresh are pending.
+
+- source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
+  summary: Resolve the shared Builds native receipt failure that blocks hosted CI for Parties PR #82.
+  evidence: The guard, managed preparation and Release compilation pass on `9c1d40fc02fbab98e6991f7185764a400fa5c60e` with Builds `v6.19.1` and Platform `v2.23.0`. `prepare-native-build` then returns `HXW013`. The exact local replay reaches the Platform model output check in Builds, and the earlier tagged Platform probe also fails receipt preparation. [Hosted failure](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50009032902/job/154153645856)
+
 - source_plan: `/home/administrator/projects/hexalith/cicd/_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-tenants-plan.md`
   summary: Update `references/Hexalith.Tenants/AGENTS.md:97` to remove the stale `(package.json)` Node version pointer after root `package.json` retirement.
   evidence: Verified in `references/Hexalith.Tenants/AGENTS.md:97` (outside the CiCd-owned block): states `Node ^22.14.0 || >=24.10.0 (package.json)` after commit `adece8aaab54b19e870e0be330b60b3efcd65742` deleted the tool-only root `package.json`; `.github/hexalith-ci.json` pins `prerequisites.nodeVersion: "24.10.0"`.

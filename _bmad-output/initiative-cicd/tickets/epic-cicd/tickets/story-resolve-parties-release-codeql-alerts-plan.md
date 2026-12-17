@@ -3,7 +3,7 @@ title: Resolve Parties release CodeQL alerts
 type: bugfix
 ticket: 313
 created: '2026-12-15'
-status: built
+status: in-review
 baseline_revision: '519c0d1df12ca8f4b2a074df11ea564b5a472657'
 route: full
 route_source: auto
@@ -61,6 +61,7 @@ Paths below are relative to the Parties repository unless marked as BMAD upstrea
 - [x] `skills/core-tools/bmad/scripts/bmod_utils.py` and the two Parties copies — Fix confirmed parser findings first in a local canonical checkout at the locked revision, test upstream callers, then sync the materialized files. Record canonical provenance and identical copy digests.
 - [x] `inventory-runtime.py` and `test_inventory_runtime.py` — Provision Redis credentials via stdin and resolve them in Dapr through a prefixed fixture child environment secret store. Keep the ACL scenario and qualify it against the current `net11.0` SDK test binary.
 - [x] `release_artifact_cases.py`, `verify-release-publication.py` and `ReleaseArtifactVerificationTests.cs` — Set a TLS 1.2 floor on the fixture server, bind trust to the fixture client and exercise positive and negative certificate cases through the downloader.
+- [ ] [Parties PR #82](https://github.com/Hexalith/Hexalith.Parties/pull/82) — Confirm green hosted CI after the Builds native-sealing blocker is fixed and hand off the qualified head to the maintainer for merge.
 - [ ] `docs/nightly.md` — Follow the release runbook once targeted checks, required maintainer dispositions, pre-push check and hosted CI pass. Record the exact fix revision, dispatch SHA, analysis categories, run attempts and outcomes in the story evidence.
 
 **Acceptance Criteria**
@@ -82,6 +83,12 @@ Paths below are relative to the Parties repository unless marked as BMAD upstrea
 
 - 2026-12-16 — [Parties PR #82](https://github.com/Hexalith/Hexalith.Parties/pull/82) reapplies the exact reviewed diff from `8e85e5cf3949b187fd723c47cf13770fddcdf33d` on freshly fetched `main` at `592428d19e89a236cc3b43cec85557b95ab44fb3`. GitHub confirmed PR head `8cbce43157fa5c3f01a5308580834c8e273b6664`, tree `029f7dbb00910c36bd2dc0c98c21e025c297437c`. The standalone Builds check passed with Builds `v6.19.1` at `bfa7787108f7abf82c518681b70740e893147e99`. The Release build and all 16 unit-test projects passed with 6,595 successes, one skip and zero failures. Verification log SHA-256 `872ced015ea0d2677d52a4e17e1a4d0cf7172416e7a7b59040b13cc281f7c1dc`. Story 1.313 remains in review pending the Python and C# CodeQL gates in a fresh Nightly run.
 
+- 2026-12-17 — Hosted CI attempt 1 failed with `HXW009` at PR head `8cbce43157fa5c3f01a5308580834c8e273b6664`. Its authority recorded producer pin `6.18.1` and Builds `v6.19.1` at `bfa7787108f7abf82c518681b70740e893147e99`. The job reported that the executing Builds Tooling version/source differed from the owned producer. Job log SHA-256 `9271ca3f693847d88550d8d9f03046ea665996e7f3bef4aa25bbe4e7c0ae03cb`. [Failed CI job](https://github.com/Hexalith/Hexalith.Parties/actions/runs/49832728657/job/153544792984)
+- 2026-12-17 — Parties review candidate `681155e9df8a3ec19d9bcd9522ce8a5aa9d90340`, tree `9e3feeb27d4174dde60318ff28f1c1e57458aae8`, updates the CLI manifest and addresses the fixture, SemVer and evidence patches. The restored runtime reports `6.19.1+bfa7787108f7abf82c518681b70740e893147e99`. The canonical BMAD follow-up is local commit `d981e82fb88b3d6fdace1a38c1d4d8ef28f25df8`, tree `57a504f9d53b73cf6e42554228e9f3154dbd42ab`. Both Parties parsers match canonical blob `35497c411f5bf4b53733f7cc9ce6c04e9cd7b692`, SHA-256 `0ad6613027ab8d0d783dc6045929c3f47c580e38ed81ab98dc033e0b88aad06e`.
+
+- 2026-12-17 — Hosted CI attempt 1 for `681155e9df8a3ec19d9bcd9522ce8a5aa9d90340` checked out merge revision `d9a02c9ba38135ebc5b2a34577285e768fedc58c`, tree `f3161540e6ca5c6703f381aef8bbc6c2be843b96`. The owned guard passed. Setup failed on the untagged Platform gitlink `30c21c8211580bb3ee81666b1e04e90a6364203c` inherited from live Parties `main` at `fe40c935b69efd80be8118670a398c54bde671d7`. The job reported `Platform identity has no local release tag; fetch its identity tags before checking`. Log SHA-256 `065d845939d644661e2b99afd6956f4e57060e902c479c2e8bdde22dff4f3914`. [Failed merge-checkout job](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50006793032/job/154146169982)
+- 2026-12-17 — The operator authorized qualifying a released Platform pin in PR #82. Candidate `9c1d40fc02fbab98e6991f7185764a400fa5c60e`, tree `a702b21c6664f8ca5618b1921f2d78a34f9adf67`, includes fresh Parties `main` `fe40c935b69efd80be8118670a398c54bde671d7` and the previous PR head `681155e9df8a3ec19d9bcd9522ce8a5aa9d90340` as parents. Compared with the tested merge tree, it changes only the Platform gitlink and its sign-off. Platform `v2.23.0` resolves to `aff39bef5ae5c3834bb93f4ffe0eddccc6457bae`, the closest published release on the inherited Platform revision's history, with Builds catalog gitlink `b29ee6fa6279d52e9b873a539eea546121ec9fc1`. The Parties caller still selects Builds `v6.19.1` at `bfa7787108f7abf82c518681b70740e893147e99`. [Platform release](https://github.com/Hexalith/Hexalith.Platform/releases/tag/v2.23.0)
+
 ## Review Triage Log
 
 Quick review found 1 high, 1 medium and 1 low item.
@@ -91,6 +98,13 @@ Quick review found 1 high, 1 medium and 1 low item.
 | An SDK launch failure could retain an earlier run's log. | Medium | Patch | The previous code opened the log after the child returned. Log creation now precedes startup, and the reused-directory timeout regression passed. |
 | The canonical BMAD structural pre-pass was missing. | Low | Patch | Ran the separate pre-pass on the candidate and locked baseline. The findings match. Candidate SHA-256 `82dd70441d1134a5b836bd79f0b2245726ecfcaa67ee2c5f855474c15e45249d`, baseline SHA-256 `9be7cf05bacb4d53d1193c07bd5d8f45d6120ca4f67510e6d20a0ddb3473fd39`. |
 | Hosted CI and both release gate verdicts are outstanding. | High | Defer | Both gates failed at the original SHA. The candidate requires publication, green main CI and a fresh Nightly run before the release acceptance criteria can be judged. |
+| The SemVer ordering patch changed the type of the legacy parsed core values. | Medium | Patch | The installer re-exports the function. Its integer tuple is preserved, including long numeric identifiers. Comparison orders validated decimal strings by length and value. |
+| Python optimization disabled the parser deadline assertions. | Medium | Patch | The child now checks both parser results with an explicit failure, and its import path works with Python safe-path mode. |
+| Dapr readiness could send the per-run token through a proxy or redirect. | High | Patch | The fixture uses a direct HTTP connection to its owned listener on 127.0.0.1 and closes the connection after each readiness probe. |
+| A stalled TLS handshake could hold the listener during teardown. | Medium | Patch | The HTTPS listener accepts before the handshake so it runs in the request thread. The trusted TLS 1.2 case exercises a second connection while an earlier handshake is still pending. |
+| Redis or Dapr startup failure could leave a previous SDK log next to a fresh failure receipt. | Medium | Patch | The runner clears its previous log before provisioning. The reused-directory failure check exercises the early failure path. |
+| The Parties setup guide reported the previous CLI version. | Low | Patch | The README and setup guide now match the `6.19.1` manifest pin. |
+| The local canonical BMAD change needed an upstream work item. | Medium | Patch | The deferred-work ledger tracks upstream publication and syncing future materializations. |
 
 ## Design Notes
 
@@ -103,37 +117,77 @@ Validate SemVer with delimiter splitting and ASCII identifier checks. Preserve t
 - Run the `download-https-downgrade`, `download-uppercase-https` and new identity cases in `release_artifact_cases.py` with the exact Builds checkout. Require genuine TLS verification failures in the negative cases.
 - Run `run-with-temp python3 -B references/Hexalith.Builds/check.py` from standalone Parties. Match hosted CI and both release gate logs to the dispatched commit and retain links and evidence digests.
 
+### 2026-12-17 initial candidate verification
+
+| Check | Result | Log SHA-256 |
+|---|---|---|
+| Restore and execute `hexalith-module --version` | `6.19.1` with the delivered Builds source commit | `be10b1cdb40562c9cee17732685af2ed92759b3fb53ad5937350c6918b951ac9` |
+| Inventory Redis fixture unit suite | 16 passed, including child stdin and environment, ACL refusals, private log handling and cleanup | `a99c13acc5ad46b4ba93591d77dfe3be5917d0564aa55a5bf982dd928d40cd14` |
+| Targeted HTTPS downloader cases | Five passed, including TLS 1.2, distinct CA, hostname mismatch and immediate rejection with multiple addresses | `332645409f627343f36567e0a60cb0dd8d076892f32acfe7d43ce05528128608` |
+| Canonical BMAD unit suite | 384 passed | `5e27d48515405400c8700d5209dc53bd9561fd9880bf036770d802d49acdb895` |
+| Canonical BMAD quality and help freshness | Both passed. Help freshness ran separately against fetched `origin/dev`. | `1b406a4dc13db7fdc4e08ae7db2e4b7d4fa65987ab18a46cdaadbfb5e72ebc87`, `5d2848e482430db35d2b670d06d215c1a87d2e3f5d8af09a0cee46bf88520460` |
+| Canonical BMAD structural pre-pass | Same findings as locked baseline | `b8788088f68474b5f2f1dbdfdeb6d64978ef6e737a701c5a241bef6b8b3a9961` |
+| Bounded SemVer test with safe path and optimization | Passed with `PYTHONSAFEPATH=1` and `PYTHONOPTIMIZE=1` | `84fe24983e6e7aa6ea43e6cf38c0352f78d1873a5b40a44b77d855e53d1b57d6` |
+| Installed parser copies and runtime renderer | Four parser checks per copy passed. The renderer reported the outdated dependency and accepted the matching `-next` dependency. | `ab8da9827f093d925b7a4e3e3baa700c55771ee4c6b1d619d475d85e677ace90`, `bc2ee3f50c2bd0558919e3c3841f93c9a4a6f8563a13ce67d0311ac9cd8bfabe` |
+| Parties commitlint | Passed | `0b5b9620118e4bd72737fda2fd2313b2661b1d1002974afa5556a8f0bbf96d9e` |
+| Standalone Parties Builds pre-push check | Guard and Release build passed. All 16 unit projects passed with 6,595 successes, one skip and zero failures. | `2ba19fb2b94f1428dd90b1848df84196f11490a67a204d75820bd55369525520` |
+| Live Redis 7.4.12 and Dapr 1.19.3 qualification | The SDK test passed with ACL denial and recovery, a loopback listener, sentinel absence and removal of Redis, Dapr and private configuration. | Sanitized receipt `4cbda9b9a4157103098fbe45a08e71e39f05df7e3e45fe64b0123882f8b48156`, SDK log `fa70ad457cec5cdb993e184d44c723b99540ab691085c70fda57659bb4c5425b` |
+
+The restricted module credential fast-forwarded [Parties PR #82](https://github.com/Hexalith/Hexalith.Parties/pull/82) to `681155e9df8a3ec19d9bcd9522ce8a5aa9d90340` after the standalone check passed. The maintainer owns the merge and the subsequent release acceptance remains open.
+
+### 2026-12-17 released Platform candidate verification
+
+The retired `scripts/gitlink-rc-gate.sh` is absent from the adopted repository. Qualification checks the live release, exact tag, Platform gitlink and matching committed sign-off together with the normal standalone Builds guard and tests.
+
+| Check | Result | Log SHA-256 |
+|---|---|---|
+| Released gitlink and CLI identity | The sign-off matches Platform `v2.23.0` and its gitlink. The restored CLI matches the delivered Builds source. Both parser blobs match the canonical source, and the renderer accepted the matching `-next` dependency. | `e63251065b6c3c1a4e0737b6af3af40e396278f6776f8e4504e249f3bc85ee93` |
+| Focused Redis and HTTPS fixtures | 16 inventory runner tests and five HTTPS cases passed at the Platform candidate. | `183c109d3686be841ac4c0ddc4947f1ca4820d007ab49eb7037b03d9479e29bc` |
+| Platform pin commitlint | Passed | `04bae6a884ced2291aed334245957ff9c9ad31b051199a3d7a4646502b6864a0` |
+| Standalone Parties Builds pre-push check | Warning-override check, owned guard, managed preparation, Release build and all 16 unit projects passed with 6,595 successes, one skip and zero failures. | `75ccb6acefa3928754e99aab926a6060ed94bce1e45dd39ec935740c5196d2b6` |
+| Live Redis 7.4.12 and Dapr 1.19.3 qualification | The candidate's Release SDK test passed with ACL denial and recovery, a loopback listener, sentinel absence and removal of Redis, Dapr and private configuration. | Sanitized receipt `4cbda9b9a4157103098fbe45a08e71e39f05df7e3e45fe64b0123882f8b48156`, SDK log `202d38ec25cc06666342866afd432547edd0c1db3bf9261233e7ea3a6595e639` |
+
+The restricted module credential fast-forwarded [Parties PR #82](https://github.com/Hexalith/Hexalith.Parties/pull/82) to `9c1d40fc02fbab98e6991f7185764a400fa5c60e` after the standalone check passed.
+
+Hosted CI attempt 1 checked out `eff6ec14ff4a9a54ebce14257c45287892f4ede8` with the qualified candidate tree `a702b21c6664f8ca5618b1921f2d78a34f9adf67`. The owned guard, managed preparation with Platform `v2.23.0`, and Release compilation passed. The shared Builds `prepare-native-build` receipt step failed with `HXW013` and reported `Prepared native build receipt or output metadata could not be read.` Hosted unit and integration gates did not start. Job log SHA-256 `d9909d9936e169a2ad53cc3ec54f39e4d321244b8ec9a2735e013d3ee4bff562`. [Hosted attempt 1](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50009032902/job/154153645856)
+
+A disposable standalone checkout ran the same managed Release build with native sealing enabled on `9c1d40fc02fbab98e6991f7185764a400fa5c60e`. Compilation passed and the published Builds CLI reproduced `HXW013` in `prepare-native-build` with exit code 2. Log SHA-256 `2ea726c85a8d9192eec044d883be944a71ac7367f10ef45371157c19e6ced75e`.
+
+A disposable probe at `1f46e2567136fd220e6c2ae945aa71dd1e69a32b`, tree `9e269bd9bdade8d7a7789b4fd765fc66ccae8a21`, selected the earlier signed Platform `v2.22.0` pin `22ba1944e0840bd6ebaa5a986b7fd218d471e34f`. It also failed `HXW013`, with the specific diagnostic that the Platform companion could not produce the audited reader and owner closure. Log SHA-256 `bfe593281f93d94f258b517d20d35777031c39401b3b6abb7e0d5f84a837aab0`. PR #82 retains the `v2.23.0` candidate.
+
+The local first-chance exception trace on the PR head identifies `InvalidOperationException` in the published Builds `PlatformManifestCommand.BuildModelAsync` output check at line 119. That check requires a successful Platform model sub-build and its output assembly before the native receipt can be sealed. The failing child build's specific diagnostic remains unverified. Trace log SHA-256 `9a876d6fa0989532ecdb67cec301a2e4ebdbf456e29bc7036f0a5c3b2b5fb4b5`. [Pinned Builds model preparation source](https://github.com/Hexalith/Hexalith.Builds/blob/bfa7787108f7abf82c518681b70740e893147e99/src/libraries/Hexalith.Builds.Tooling/Runtime/PlatformManifestCommand.cs#L110-L121)
+
 ## Code Review
 
 ### 2026-12-16
 
 > **Code review complete.** 4 `decision-needed` resolved (3 `patch`, 1 rejected), 25 `patch`, 0 `defer`, 6 rejected.
 
-- [ ] [Review][Patch] Pass `daprApiToken` to `PartyMemoryPersistenceRuntimeTests.cs` via child environment variable instead of writing it in cleartext to `private.json` [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:149, 200-204]
-- [ ] [Review][Patch] Align `hexalith.builds.module.cli` to `6.19.1` to unblock Parties PR #82 hosted CI (`HXW009`), merge PR #82 once green, and verify Python + C# CodeQL clearance in a fresh Nightly run [Hexalith.Parties PR #82]
-- [ ] [Review][Patch] Fail fast on `ssl.SSLCertVerificationError` in `Downloader.get` with `PublicationError("TLS certificate verification failed")` and update `release_artifact_cases.py:674-678` [scripts/verify-release-publication.py:268-290]
-- [ ] [Review][Patch] `client_tls` SSLContext omits `minimum_version = ssl.TLSVersion.TLSv1_2`, risking re-triggering CodeQL Alert #4 (`py/insecure-protocol`) [tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py:625]
-- [ ] [Review][Patch] `Downloader._connect` can overwrite `SSLCertVerificationError` with a later address's `OSError` on multi-address hosts [scripts/verify-release-publication.py:157-166]
-- [ ] [Review][Patch] `parse_orderable_semver` and `compare_prerelease` raise unhandled `ValueError` on >4300-digit numeric SemVer segments [skills/core-tools/bmad/scripts/bmod_utils.py:574-582, 619-620]
-- [ ] [Review][Patch] `qualify()` crashes with `TypeError`/`KeyError` when Docker inspect returns `None` or missing `6379/tcp` port bindings [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:127-131]
-- [ ] [Review][Patch] `execute_tests()` opens `inventory-runtime-tests.log` with default umask before `chmod(0o600)` and follows symlinks [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:77-79]
-- [ ] [Review][Patch] No test verifies the TLS 1.2 protocol floor (`server_tls.minimum_version`) that fixes Alert #4 (`py/insecure-protocol`) [tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py:622-624]
-- [ ] [Review][Patch] Canonical BMAD SemVer fix (`6a14d73b`) is local-only and untracked in `deferred-work.md` [_bmad-output/initiative-cicd/deferred-work.md:909-911]
-- [ ] [Review][Patch] CiCd evidence records cite inconsistent fix commits (`8e85e5cf` vs PR #82 `8cbce431`) and stale publication status [_bmad-output/specs/spec-cicd/evidence/21/parties-codeql-triage.md:16, 22]
-- [ ] [Review][Patch] `run_owned()` stdin `input` delivery is mocked away in `test_inventory_runtime.py` [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:52-56]
-- [ ] [Review][Patch] `set_acl()` rejection of non-`"OK"` Redis replies has no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:101-102]
-- [ ] [Review][Patch] `finalize()` verification of temporary private-configuration removal has no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:230-234]
-- [ ] [Review][Patch] `qualify()` rejection of non-loopback Redis bindings has no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:127-130]
-- [ ] [Review][Patch] `qualify()` rejection when the SDK test omits ACL repair has no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:205-207]
-- [ ] [Review][Patch] `qualify()` Dapr secret-environment isolation and credential-redaction wiring to `execute_tests()` have no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:150-160, 205]
-- [ ] [Review][Patch] `execute_tests()` redaction loop lacks `if credential:` guard against empty strings [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:87-89]
-- [ ] [Review][Patch] `set_acl()` does not enforce its documented whitespace/quote/backslash-free precondition [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:95-102]
-- [ ] [Review][Patch] `run_owned()` silently discards `input` if caller omits `stdin=subprocess.PIPE` [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:52-56]
-- [ ] [Review][Patch] `finalize()` omits `privateConfigurationRemoved` when `TemporaryDirectory.cleanup()` raises `OSError` [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:230-236]
-- [ ] [Review][Patch] `exercise_download()` creates and starts sockets/threads before entering `try ... finally` [tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py:628-646]
-- [ ] [Review][Patch] `download-https-untrusted-certificate` uses an empty trust store instead of a separate ephemeral CA [tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py:625-627]
-- [ ] [Review][Patch] Upstream `test_bmod_utils.py` omits parsed-field assertions, standalone `"1.2.3-00"`/`"1.2.3-0"`, and hyphen-heavy ReDoS witness inputs [tests/core-tools/bmad/test_bmod_utils.py:15-86]
-- [ ] [Review][Patch] `test_long_malformed_semver_finishes_within_deadline` fails under `PYTHONSAFEPATH=1` [tests/core-tools/bmad/test_bmod_utils.py:81-86]
+- [x] [Review][Patch] Pass `daprApiToken` to `PartyMemoryPersistenceRuntimeTests.cs` via child environment variable instead of writing it in cleartext to `private.json` [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:149, 200-204]
+- [x] [Review][Patch] Align `hexalith.builds.module.cli` to `6.19.1` and verify managed preparation clears the prior `HXW009` failure [Hexalith.Parties PR #82]. Merge handoff and the fresh Nightly gate checks are tracked in Tasks & Acceptance.
+- [x] [Review][Patch] Fail fast on `ssl.SSLCertVerificationError` in `Downloader.get` with `PublicationError("TLS certificate verification failed")` and update `release_artifact_cases.py:674-678` [scripts/verify-release-publication.py:268-290]
+- [x] [Review][Patch] `client_tls` SSLContext omits `minimum_version = ssl.TLSVersion.TLSv1_2`, risking re-triggering CodeQL Alert #4 (`py/insecure-protocol`) [tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py:625]
+- [x] [Review][Patch] `Downloader._connect` can overwrite `SSLCertVerificationError` with a later address's `OSError` on multi-address hosts [scripts/verify-release-publication.py:157-166]
+- [x] [Review][Patch] `parse_orderable_semver` and `compare_prerelease` raise unhandled `ValueError` on >4300-digit numeric SemVer segments [skills/core-tools/bmad/scripts/bmod_utils.py:574-582, 619-620]
+- [x] [Review][Patch] `qualify()` crashes with `TypeError`/`KeyError` when Docker inspect returns `None` or missing `6379/tcp` port bindings [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:127-131]
+- [x] [Review][Patch] `execute_tests()` opens `inventory-runtime-tests.log` with default umask before `chmod(0o600)` and follows symlinks [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:77-79]
+- [x] [Review][Patch] No test verifies the TLS 1.2 protocol floor (`server_tls.minimum_version`) that fixes Alert #4 (`py/insecure-protocol`) [tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py:622-624]
+- [x] [Review][Patch] Canonical BMAD SemVer fix (`6a14d73b`) is local-only and untracked in `deferred-work.md` [_bmad-output/initiative-cicd/deferred-work.md:909-911]
+- [x] [Review][Patch] CiCd evidence records cite inconsistent fix commits (`8e85e5cf` vs PR #82 `8cbce431`) and stale publication status [_bmad-output/specs/spec-cicd/evidence/21/parties-codeql-triage.md:16, 22]
+- [x] [Review][Patch] `run_owned()` stdin `input` delivery is mocked away in `test_inventory_runtime.py` [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:52-56]
+- [x] [Review][Patch] `set_acl()` rejection of non-`"OK"` Redis replies has no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:101-102]
+- [x] [Review][Patch] `finalize()` verification of temporary private-configuration removal has no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:230-234]
+- [x] [Review][Patch] `qualify()` rejection of non-loopback Redis bindings has no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:127-130]
+- [x] [Review][Patch] `qualify()` rejection when the SDK test omits ACL repair has no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:205-207]
+- [x] [Review][Patch] `qualify()` Dapr secret-environment isolation and credential-redaction wiring to `execute_tests()` have no unit test [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:150-160, 205]
+- [x] [Review][Patch] `execute_tests()` redaction loop lacks `if credential:` guard against empty strings [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:87-89]
+- [x] [Review][Patch] `set_acl()` does not enforce its documented whitespace/quote/backslash-free precondition [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:95-102]
+- [x] [Review][Patch] `run_owned()` silently discards `input` if caller omits `stdin=subprocess.PIPE` [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:52-56]
+- [x] [Review][Patch] `finalize()` omits `privateConfigurationRemoved` when `TemporaryDirectory.cleanup()` raises `OSError` [_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py:230-236]
+- [x] [Review][Patch] `exercise_download()` creates and starts sockets/threads before entering `try ... finally` [tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py:628-646]
+- [x] [Review][Patch] `download-https-untrusted-certificate` uses an empty trust store instead of a separate ephemeral CA [tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py:625-627]
+- [x] [Review][Patch] Upstream `test_bmod_utils.py` omits parsed-field assertions, standalone `"1.2.3-00"`/`"1.2.3-0"`, and hyphen-heavy ReDoS witness inputs [tests/core-tools/bmad/test_bmod_utils.py:15-86]
+- [x] [Review][Patch] `test_long_malformed_semver_finishes_within_deadline` fails under `PYTHONSAFEPATH=1` [tests/core-tools/bmad/test_bmod_utils.py:81-86]
 
 #### Rejected
 
