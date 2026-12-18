@@ -925,3 +925,7 @@ status: open
 - source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
   summary: Close the earlier Parties HXW013 receipt task as resolved on Platform v2.24.0.
   evidence: [PR #83 CI](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50125041859/job/154557027967) passed receipt sealing. The later HXW009 producer mismatch cleared in the Stage 2 replay at `0b76c06a486361fcc43b898702d78469b4162719`. [Hosted verification remains open](tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md#2026-12-18-release-verification-checkpoint).
+
+- source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
+  summary: Make Parties Redis fixture cleanup complete when the repair listener thread fails to start.
+  evidence: The [runner on Parties main](https://github.com/Hexalith/Hexalith.Parties/blob/f8d9783d536d0404488c3d1a518e43e6c2b2045a/_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py#L217-L249) registers the controller before starting the thread. BaseServer.shutdown waits for serve_forever to finish even if it never started. Verify a forced startup failure closes the listener, stops Dapr, removes temporary configuration and Redis, and writes the failure receipt.
