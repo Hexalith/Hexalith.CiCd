@@ -921,3 +921,7 @@ status: open
 - source_plan: `/home/administrator/projects/hexalith/cicd/_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-tenants-plan.md`
   summary: Update `references/Hexalith.Tenants/AGENTS.md:97` to remove the stale `(package.json)` Node version pointer after root `package.json` retirement.
   evidence: Verified in `references/Hexalith.Tenants/AGENTS.md:97` (outside the CiCd-owned block): states `Node ^22.14.0 || >=24.10.0 (package.json)` after commit `adece8aaab54b19e870e0be330b60b3efcd65742` deleted the tool-only root `package.json`; `.github/hexalith-ci.json` pins `prerequisites.nodeVersion: "24.10.0"`.
+
+- source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
+  summary: Close the earlier Parties HXW013 receipt task as resolved on Platform v2.24.0.
+  evidence: [PR #83 CI](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50125041859/job/154557027967) passed receipt sealing. The later HXW009 producer mismatch cleared in the Stage 2 replay at `0b76c06a486361fcc43b898702d78469b4162719`. [Hosted verification remains open](tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md#2026-12-18-release-verification-checkpoint).

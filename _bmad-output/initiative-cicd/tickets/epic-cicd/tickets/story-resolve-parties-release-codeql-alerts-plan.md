@@ -72,7 +72,10 @@ Paths below are relative to the Parties repository unless marked as BMAD upstrea
 - [x] Parties product branch `fix/parties-story-1-313-published-platform` — Verify the rebuilt candidate and provide its exact commit to the maintainer.
 - [x] [Parties PR #83](https://github.com/Hexalith/Hexalith.Parties/pull/83) — Publish the verified branch and open its PR under the explicitly approved Parties maintainer profile.
 - [x] [Parties PR #84](https://github.com/Hexalith/Hexalith.Parties/pull/84) — Verify and publish the hosted runtime and SDK fixture fixes from fresh main.
-- [ ] Parties hosted runtime follow-up — Merge after hosted CI passes, then verify CI at the resulting main SHA.
+- [x] [Parties PR #84 main CI](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50266108548) — Confirm the operator merge and reproduce the Stage 2 CLI mismatch on main.
+- [x] Parties `.config/dotnet-tools.json`, `README.md` and `docs/getting-started.md` — Match Builds `v6.21.0` on the merged base and verify receipt sealing and the standalone pre-push check.
+- [ ] Parties CLI follow-up — Publish the verified fix, check hosted CI before merge and confirm the resulting main run.
+- [ ] [Release alert #5](https://github.com/Hexalith/Hexalith.Parties/security/code-scanning/5) — Obtain the authenticated rule, instance and trace for the remaining blocker and apply the story's source-fix or maintainer review requirements.
 - [x] Builds `Github/lib/ci_pipeline.py` — Replay audited receipt sealing with published Platform `v2.24.0` and delivered Builds `v6.20.1`, retaining the product manifests, restore audit and receipt validation. Earlier historical replays retain the v6.19.1 failure evidence below.
 - [x] Platform `eng/tuple-source-preparation.md` — Authenticate the rollout tuple and publish the exact Platform source with Builds v6.20.1 through normal source qualification.
 - [ ] CiCd `docs/nightly.md` — Confirm Parties consumes the qualified release and bind green Parties main CI and fresh Nightly dispatch to the same Parties commit.
@@ -136,6 +139,14 @@ Quick review found 1 high, 1 medium and 1 low item.
 | The R13 task pointed to the historical failed Parties run. | Low | Patch | The task now requires the exact successful main run for the remediated branch. Run `50012550624` remains in the historical failure record. |
 | The new candidate's pre-push check, native receipt and release gates were outstanding during review. | False | Reject | These checks are explicit open execution tasks. The review occurred before the exact-candidate checks completed, and the previous candidate's verification was recorded against its own source. |
 | The SDK fixture tried to read source-mode assembly metadata in package mode. | High | Patch | The metadata requires source mapping. The Contracts test project now copies the repository's exact SDK policy to `Fixtures/global.json` in its output so both modes use the same policy with the original worker assertions. |
+
+### Builds v6.21.0 follow-up
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| R13 still needs successful hosted main CI. | High | Defer | Carried. PR #84 and its merge failed on the old pin. Local receipt sealing and the standalone check passed on the corrected commit. |
+| R14 still needs both processed-alert gates to pass. | High | Defer | Carried. The scheduled [December 18 release](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50255515227) analyzed the PR #82 fixes and blocked on #5. It predates the CLI correction. |
+| The earlier deferred receipt task still points to `HXW013`. | Low | Patch | The ledger now records that Platform v2.24.0 cleared that failure. The later producer mismatch has its own check above. |
 
 ## Design Notes
 
@@ -323,6 +334,16 @@ At `618a7d6b7ef54caf8020c73e923dcc402dcb2536`, the restored CLI reported `6.21.0
 The exact follow-up passed the Builds ownership guard, Release build and all 16 unit-test projects with SDK `11.0.101`. The run reported 6,598 passing tests, one existing compatibility skip and zero failures. Pre-push log SHA-256 `2eb2dc56d74180616a9e7ffa2ad40802214136fab3c250736f6d9cd290c992e0`. Verification confirmed the follow-up differs from the previous hosted merge tree only in the CLI manifest and two setup documents. A fresh fetch confirmed the same Parties main SHA. The operator received a request for exact follow-up publication and conditional merge authorization.
 
 The operator merged PR #84 at `9732f99ec580e4c6c1e1a409613a170381d2193e`, tree `04a09c9da20f1c89fe56edcacb2876a409e30eea`, matching the tested synthetic merge tree. Its main run is examining the original `6.20.1` CLI pin against delivered Builds `v6.21.0`. Fresh branch `fix/parties-align-delivered-builds-6-21` reapplies only the CLI alignment as `0b76c06a486361fcc43b898702d78469b4162719`. Its tree `498197b882ab002393d564163ad87ec862a096a9` matches the previous local follow-up that sealed the native receipt. Exact-source checks are running before any push. [PR #84](https://github.com/Hexalith/Hexalith.Parties/pull/84) · [Main CI](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50266108548)
+
+CI on merged `9732f99ec580e4c6c1e1a409613a170381d2193e` reproduced `HXW009` in Stage 2. Hosted job log SHA-256 `1758c6816275da3a0508f4cc42a05fc68600099cff3fdc393acd9db624ae91eb`. The exact CLI-only follow-up `0b76c06a486361fcc43b898702d78469b4162719` restored the released `6.21.0` tool, passed the audited Release build with zero warnings and errors, and sealed the native receipt. The producer's and independent SHA-256 digests match at `ae9c77cf5db2ceffa114f767fc05791344ad97fdbba7abb3ee1aea5fe0a8442f`. [Failed main job](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50266108548/job/155036416427)
+
+### 2026-12-18 release verification checkpoint
+
+The [scheduled Nightly and gate evidence](../../../../specs/spec-cicd/evidence/21/parties-codeql-triage.md#2026-12-18-scheduled-verification-before-pr-84-merged) shows that neither gate listed #1–#4. Both blocked on #5. The affected source files from PR #82 are unchanged on the CLI candidate. The delivered release caller matches CiCd blob `115ad7aeb0b1e884e8bf1ad2ddf230a1fb83343f`.
+
+The exact pre-push run at `0b76c06a486361fcc43b898702d78469b4162719` passed the guard, Release build and all 16 unit projects with SDK 11.0.101. It reported 6,598 passes, one existing skip and zero failures. Pre-push log SHA-256 `e2f2554efac1879e0865f77743e2f596332beac932c91f570e392b652d587f20`. Native receipt replay log SHA-256 `cc11f0544296c84868a86b47a38854d54b83e1b09ae07a69417f4106c085e292`. The warning override check and pinned commitlint passed.
+
+After green Parties main CI and alert triage, confirm accepted delivery and idle Nightly and Delivery queues. Dispatch `nightly.yml` on CiCd main with `qualify-bump=false`. Start `scan.yml` after the attempt starts while Parties main still matches. Verify the correlated release and scan with the [Nightly acceptance reader](../../../../../docs/nightly.md#testing-on-demand).
 
 ## Code Review
 
