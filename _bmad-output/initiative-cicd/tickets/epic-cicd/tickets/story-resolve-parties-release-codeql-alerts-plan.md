@@ -322,6 +322,8 @@ At `618a7d6b7ef54caf8020c73e923dcc402dcb2536`, the restored CLI reported `6.21.0
 
 The exact follow-up passed the Builds ownership guard, Release build and all 16 unit-test projects with SDK `11.0.101`. The run reported 6,598 passing tests, one existing compatibility skip and zero failures. Pre-push log SHA-256 `2eb2dc56d74180616a9e7ffa2ad40802214136fab3c250736f6d9cd290c992e0`. Verification confirmed the follow-up differs from the previous hosted merge tree only in the CLI manifest and two setup documents. A fresh fetch confirmed the same Parties main SHA. The operator received a request for exact follow-up publication and conditional merge authorization.
 
+The operator merged PR #84 at `9732f99ec580e4c6c1e1a409613a170381d2193e`, tree `04a09c9da20f1c89fe56edcacb2876a409e30eea`, matching the tested synthetic merge tree. Its main run is examining the original `6.20.1` CLI pin against delivered Builds `v6.21.0`. Fresh branch `fix/parties-align-delivered-builds-6-21` reapplies only the CLI alignment as `0b76c06a486361fcc43b898702d78469b4162719`. Its tree `498197b882ab002393d564163ad87ec862a096a9` matches the previous local follow-up that sealed the native receipt. Exact-source checks are running before any push. [PR #84](https://github.com/Hexalith/Hexalith.Parties/pull/84) · [Main CI](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50266108548)
+
 ## Code Review
 
 ### 2026-12-16
