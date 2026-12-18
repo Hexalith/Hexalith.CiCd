@@ -21,10 +21,6 @@ jobs:
     runner: windows-latest
     timeoutMinutes: 60
     needs: [linux-packages]
-  macos-product:
-    runner: macos-latest
-    timeoutMinutes: 60
-    needs: [linux-packages]
 tests:
   exclude:
     tests/Hexalith.McpCli.Integration.Tests/Hexalith.McpCli.Integration.Tests.csproj: linux-live
