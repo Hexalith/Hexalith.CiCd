@@ -356,6 +356,14 @@ With official packages in a private cache, the exact `b9b1b78647c9100a5bd2516c5f
 
 A separate clean-cache replay at the same head sealed and verified native receipt SHA-256 `427b7c10bbceed7221930f37857c743c7c7f8ae49015015b8e0af47665ebb7a6`. The prepared profile timed out earlier in startup with `HXR021` after 600 seconds. EventStore and the Memories graph were unhealthy. Cleanup confirmed removal of the run's processes, containers and network. Log SHA-256 `3b11ee4fa4518e2ffea8def6e1db94712c1ec870c80b49466e86971045b51491`.
 
+### Synthetic tenant preparation
+
+A disposable diagnostic based on PR #85 recorded HTTP 202 for `bootstrap-global-admin` and HTTP 500 for `create-synthetic-tenant` in Platform's `SubmitBoundAsync`. The profile failed with `HXR027` and explicit cleanup left no resources. These status codes come from the local diagnostic, since the hosted receipt records only the exception type and stage. Diagnostic Parties tree `09f43a592e785c5a08e0abc39f3e368e513e33b0`, Platform revision `7b1cc16e9b5fe426af0edd0b6116f8fadcb5dab1`, log SHA-256 `e7a75e8099131c0e6d0c32202661326737cd214f2f264928cc8f96bc42179c48`.
+
+The local Tenants images identify release `793d805d7220fc0e40f8d4bedcd371bd480e9927` (v8.1.3). Its [proof payload](https://github.com/Hexalith/Hexalith.Tenants/blob/793d805d7220fc0e40f8d4bedcd371bd480e9927/src/Hexalith.Tenants/Authorization/ProofPayload.cs) omits the purpose required by the [EventStore 7.1.0 verifier](https://github.com/Hexalith/Hexalith.EventStore/blob/dd6675c3b4fb612bd29273fde91205a95ca1d435/src/Hexalith.EventStore.Client/Gateway/BoundStreamReadProof.cs). The payload and gateway source blobs are identical on Tenants `1f86b41240fee9170d4f99e9e815b5966c1c4cf6`. Two of four targeted tests failed against SDK 7.1.0. All four passed with the SDK proof issuer. Regression log SHA-256 `1b5f5d3ce0236d7832048d2b81e438a907e2e22fb0ba9ac6f5035769bc56cd50`.
+
+The local Tenants fix is `87146c86d9dd2703d0bbda51d4d65639f0498558`, tree `137e1be47b651fa4c71c8e7ea23f4010422184ec`. The targeted tests confirm an upstream compatibility defect. Verify whether correcting it resolves the HTTP 500 by repeating the full package profile with a qualified Tenants release and Platform selection. Keep the existing proof validation, package locks and release gates in force.
+
 ### 2026-12-18 release verification checkpoint
 
 The [scheduled Nightly and gate evidence](../../../../specs/spec-cicd/evidence/21/parties-codeql-triage.md#2026-12-18-scheduled-verification-before-pr-84-merged) shows that neither gate listed #1–#4. Both blocked on #5. The affected source files from PR #82 are unchanged on the CLI candidate. The delivered release caller matches CiCd blob `115ad7aeb0b1e884e8bf1ad2ddf230a1fb83343f`.
