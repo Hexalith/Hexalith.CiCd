@@ -42,6 +42,16 @@ never guesses a latest run or retries an uncertain dispatch. Modules receive
 their pinned `delivered-sha`; their release workflow decides its own kill
 switch, green CI, security gates and release content.
 
+A module with the `nightly` hook enabled in `setup/` can partition its
+product checks when the delivered Builds release supports
+`.github/actions/nightly/shards.json`. The module owns this file alongside
+its product action. For EventStore, deliver the action and its complete
+single-runner fallback before advancing the shared Builds pin through the
+normal release and delivery process. The controller still observes a single
+release run. Each shard gets the configured hook timeout, and all shards
+must pass before draft creation or publication. Check runner capacity when
+enabling multiple shards across modules.
+
 Wait polls those exact repository, caller, main and workflow-dispatch
 identities every 60 seconds. The first wait job starts one aggregate deadline,
 which includes every polling slice and mint overhead in both wait jobs:
