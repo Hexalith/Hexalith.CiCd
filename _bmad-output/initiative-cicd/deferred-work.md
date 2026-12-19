@@ -929,3 +929,11 @@ status: open
 - source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
   summary: Make Parties Redis fixture cleanup complete when the repair listener thread fails to start.
   evidence: The [runner on Parties main](https://github.com/Hexalith/Hexalith.Parties/blob/f8d9783d536d0404488c3d1a518e43e6c2b2045a/_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py#L217-L249) registers the controller before starting the thread. BaseServer.shutdown waits for serve_forever to finish even if it never started. Verify a forced startup failure closes the listener, stops Dapr, removes temporary configuration and Redis, and writes the failure receipt.
+
+- source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
+  summary: Align the Parties module CLI with the delivered Builds producer and confirm native receipt sealing.
+  evidence: At Parties `1768e86c88298d2dc1a46ca51f38f28bb8b6fa05`, the tool manifest selects 6.21.0 while Builds 6.22.0 requires the exact producer version and source in ConsumerBuildsIdentity.cs.
+
+- source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
+  summary: Qualify the Parties private Admin UI against the delivered EventStore SDK and matching owner source.
+  evidence: [Stage 2](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50339620760/job/155288379466) refused 7.2.0 because the qualified list ends at 7.1.0.

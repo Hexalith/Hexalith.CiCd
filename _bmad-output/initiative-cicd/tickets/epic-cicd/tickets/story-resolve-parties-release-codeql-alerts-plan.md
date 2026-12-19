@@ -81,7 +81,19 @@ Paths below are relative to the Parties repository unless marked as BMAD upstrea
 - [x] [Tenants PR #88](https://github.com/Hexalith/Hexalith.Tenants/pull/88) — Publish the exact locally verified proof and Commons changes on the original branch.
 - [x] Tenants — Verify the PR merge tree and record the external integration before CI finished. The requested green-CI squash did not occur.
 - [x] Tenants `tests/scripts/test_catalog_artifact_guards.py` — Correct the expected EventStore default and verify the full local pack suite and standalone Builds check.
-- [ ] Tenants — Require green hosted CI on the follow-up, verify the tested tree before merge, then verify main CI, AD-21 readiness and the normal immutable release.
+- [x] Tenants `tests/scripts/test_catalog_artifact_guards.py` — Compare the default EventStore selection with the delivered Builds catalog. Keep the independent McpCli pin and compatibility, rejection and stale-package checks.
+- [x] Tenants `scripts/verify-catalog-package-consumer.py` — Qualify the exact delivered SDK with McpCli 6.0.0 on net11. Preserve historical and retained packages, dependency and archive checks. Verify with `tests/scripts/test_catalog_package_consumer.py` and packaged consumers.
+- [x] Tenants Stage 4 — Match the EventStore host to the package source. Exercise the signed boolean bootstrap grant, workload actor binding and tenant claim projections against the delivered SDK with independent denial checks.
+- [x] Tenants — Verify the externally updated permission contract on the current main base and pass the ordinary integration suite with additional denials.
+- [x] Tenants — Publish the verified follow-up on a fresh branch and compare its GitHub merge tree with the local candidate.
+- [x] Tenants — Reproduce cold profile runtime discovery and verify explicit Docker selection with the shutdown gate intact.
+- [x] Tenants — Confirm the old Admin UI credential is refused and qualify a read-only cold profile credential against the delivered issuer and bearer policy.
+- [x] Tenants — Require green hosted CI including all five route profiles.
+- [x] Tenants — Confirm PR #90 merged externally with the tested tree.
+- [x] Tenants — Verify the external fast-forward of PR #91 to the tested tree.
+- [x] Tenants — Verify green main CI at the integrated revision `bf31a7ef`.
+- [ ] Tenants — Obtain a green run on the subsequent release candidate after the hosted port conflict. Resolve the duplicate administrator P1 before release.
+- [ ] Tenants — Verify AD-21 readiness and the normal immutable release.
 - [ ] Builds and Platform — Select the qualified Tenants release in the Builds catalog. Deliver the released Builds pin and follow Platform `eng/tuple-source-preparation.md` through hosted source publication.
 - [ ] Parties `platform-package` — Resolve the owner preparation failure and verify the native tests run successfully on main.
 - [x] [Release alert #5](https://github.com/Hexalith/Hexalith.Parties/security/code-scanning/5) — Verify the authenticated trace, clarify the fixture prefix and test credential isolation. The separate release tasks below cover both gate outcomes.
@@ -169,6 +181,29 @@ Quick review found 1 high, 1 medium and 1 low item.
 ## Design Notes
 
 Validate SemVer with delimiter splitting and ASCII identifier checks. Preserve the difference between syntactic validity and release orderability, including build metadata and the special `-dev` behavior. Use a single canonical patch for both installed copies. The upstream checkout is local because the configured account has read access to upstream.
+
+### Builds 6.22.0 review
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| Parties CLI still selects 6.21.0. | High | Defer | At Parties `1768e86c88298d2dc1a46ca51f38f28bb8b6fa05`, `.config/dotnet-tools.json` predates the 6.22.0 delivery. Builds `ConsumerBuildsIdentity.cs` requires the exact producer version and source. The current build stopped before receipt sealing. |
+| Private Admin UI rejects the selected SDK. | High | Defer | [Parties Stage 2](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50339620760/job/155288379466) failed on 7.2.0. Qualify the new SDK with its owner input before changing the supported set. Log SHA-256 `345dd8af77710af67388ed325fc64921390f8c2445d3e850b091b419e811f853`. |
+| Earlier Tenants verification covers 7.1.0. | Low | Reject | Historical evidence only. The new candidate requires independent verification below. |
+| R13/R14 release acceptance remains open. | High | Defer | Carried. [Release attempt 1](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50314687558/attempts/1) passed both security jobs but release identity failed on red main. |
+| Redis repair listener cleanup can wait on an unstarted thread. | Medium | Defer | Carried. The runner still registers the server before thread startup and calls shutdown unconditionally. |
+| An independently advanced sibling Builds checkout could qualify another SDK. | False for publication | Reject | Local development follows the existing MSBuild fallback. Standalone publication requires a clean direct checkout matching both gitlink and tag under `Github/lib/local_check.py`. A conflicting sibling at 7.3.0 was refused before restore when the direct catalog selected 7.2.0. |
+| Unsigned administrator hints no longer exercise owner verification. | High | Patch | Sign the SDK tenant, domain and actor bindings for asserted callbacks. Check missing and mismatched actors are denied before owner lookup. |
+| Invalid grants now fail during bearer validation. | High | Patch | Check the exact 401 challenge and reason for malformed or reserved grants. Retain 403 for valid identities outside scope and verify zero dispatch in both cases. |
+| The slim Dapr harness lacked a verified actor for administrator callbacks. | High | Patch | Use the SDK issuer and operation policy, bind the caller to the shared sidecar identity and reject a direct administrator envelope with 401. |
+| Identical direct permissions normalize to one exact permission. | High | Approved | The operator approved deduplication with explicit denial tests. Main commit `9c72fef28ab0b825b3575b8d2ba3c21be5d23c01` already requires one dispatch after deduplication. Retain the main assertions and add zero-dispatch checks for malformed and excessive permissions. |
+
+## File List
+
+Tenants PR #89 and the local Stage 4 investigation use module baseline `b4d0b6aa312ab666b9cfabffa3e1cc2b9fd41060`.
+
+- `references/Hexalith.EventStore`
+
+The local investigation matched the integration host to the delivered package source. Main independently adopted the same revision in `608690695ed2b9c5c67705ce88fa21a48ec38c69`. `references/Hexalith.EventStore` — `a4790079368b969986f846cf5bb7742aa775b676` → `946688d8e2aa177e9117d54c9eef52fb5dbe836a` in the Tenants repository.
 
 ## Verification
 
@@ -420,6 +455,184 @@ The [Builds catalog](https://github.com/Hexalith/Hexalith.Builds/blob/3dd0b29704
 Local branch `test/tenants-catalog-default-1-313` at `9b7b72688eaf0afae2399aa6aaada06b9085ab18`, tree `fbcc968a241f85323c438187f2d4546880b0b6a9`, starts at the fetched Tenants main `d4d727f049c5fb007fa16636327dbf17a622091d`. Only the expected EventStore default changes. MSBuild reported 7.1.0 for both the selected and catalog versions and 6.0.0 for McpCli. The explicit 6.0.0 compatibility pair, negative cases and stale-package checks remain intact. Test blob `0f7a824b89877c5e52901f9018b87888912cc77d`.
 
 Pinned commitlint passed. On SDK 11.0.100 all four catalog artifact tests passed, log SHA-256 `fff53fcf58c9d0b34a984397c56abb2a05dda6a5dd2112816991a3c3307d70fa`. The standalone Builds check passed the guard, Release build and all five unit projects with 9,395 successes, zero skips and zero failures, log SHA-256 `2be736f23c025088bf2a31afe30912683c7d6b31ab7ed27d69dff0057c090edf`. Hosted checks remain required. The maintainer authorization covered only the original head and PR. No new release, catalog delivery, Platform publication, Parties update or acceptance dispatch was made.
+
+### Tenants catalog and release checkpoint on December 18
+
+[Main CI attempt 1](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50339718846/job/155288709375) failed at `b4d0b6aa312ab666b9cfabffa3e1cc2b9fd41060` after delivery from CiCd `8bfe7833fc32108c68dc4441bc362bda9b6949d9`. The assertion in blob `0f7a824b89877c5e52901f9018b87888912cc77d` expected EventStore 7.1.0. Builds v6.22.0 at `b3f1e2a9c67a0c974a022697707aab8cfb7a3247` supplied 7.2.0 in catalog blob `b93ec90ecfcb371630c9de382629232f5e5dd163`. Job log SHA-256 `a62fe671c3e7422fdb2bbeab7aa6bb8644791396b5864c9a12ec749a798346a1`.
+
+[Earlier main CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50335845434/job/155275293416) reached package consumption at `9b7b72688eaf0afae2399aa6aaada06b9085ab18` and refused the SDK. Job log SHA-256 `92f188337eebf50f4326cdc85c8785495f63e5c4e35dbbc1720afa3cd1f9bc37`. The new regression reproduced this failure before the consumer correction.
+
+Branch `fix/tenants-delivered-eventstore-default` starts at the freshly fetched delivery. Commit `eadff24e842a19291cd93e09ee18733cb2c1a93b` compares the effective default with the one canonical SDK declaration in the copied catalog. Tenants independently selects McpCli 6.0.0. The explicit 6.0.0 pair, negative cases and stale-byte refusals remain intact. Guard test blob `f7400cd646e89cc96556f99b96ac898f3daf5add`.
+
+Commit `a7158db231785041d2a22237f70790a93f4ac378`, tree `a9529be55eaab3d351adf9c673465ccc279c6a68`, also admits the exact delivered SDK with McpCli 6.0.0 for net11 package consumption. Historical pairs and retained net10 behavior are unchanged. Consumer blob `78483d831d51685cf8e1dd210e195a33efcd6380`, regression blob `1d7d35d7d191dd3c648cef2349acc9d9defc753b`. No owned files or gitlinks changed.
+
+| Local verification | Result | Log SHA-256 |
+|---|---|---|
+| Pinned commitlint on both messages | Passed | `0d0fb5c68227b9b7ece60158940ce0a36ec068c5d429f63cedc74d13cd9f22dc`, `dc53c335e409c0e2eea0b872412ebd036499434baef33468b2ccd435fa7a0237` |
+| Catalog artifact guards on the first commit, unchanged inputs at head | 4 passed using SDK 11.0.100 | `9384a6b6661b61c8637a5258e8479bc6844bf22085e3d2d3d37d0e81dfc4e84f` |
+| Package consumer metadata suite at head | 24 passed, including catalog changes and rejected inputs | `e72904bf861ac52d9589422751fddbebe86cc767b303bc43e4b1aa163c31c4b5` |
+| Standalone `python3 references/Hexalith.Builds/check.py` at head | Guard, Release build and all five unit projects passed, 9,395 successes, zero skips or failures | `43d919a84a6c7ffa9c1c75eb157bc7cedb5094d1a760523829c1dd57127ecb3f` |
+| Release packages and consumers at head | Five archives validated. EventStore 7.2.0 discovery returned 25 routes, 25 operations and 14 adapters. Package-only build and Testing consumer passed. | `3687531c7d6292e705d446682f0cc52b7f956c01ca8efc37106977f457243e8e` |
+
+The restricted module credential published [Tenants PR #89](https://github.com/Hexalith/Hexalith.Tenants/pull/89). GitHub merge ref `7401b606d97c7b5f5ac06b3018b7de1e0be0ec59` joins the delivery base and candidate above and has the identical tested tree. The gitlink check found no pointer changes from the Tenants base.
+
+[PR CI attempt 1](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50355928034/job/155345118953) passed the guard, build, unit tests and after-unit hook including both catalog fixes. Stage 4 reported 69 server failures in claim projection, administrator verification and bootstrap. The authenticated routes did not run. Job log SHA-256 `d0d65b558aa40a47faa5dfab6bccf60ebf80d2d55bdb2ed100831ae7c6956757`.
+
+The operator approved [EventStore 7.2.0 alias semantics](https://github.com/Hexalith/Hexalith.EventStore/blob/946688d8e2aa177e9117d54c9eef52fb5dbe836a/docs/guides/security-model.md) for PR #89. Repeated `tenants` aliases grant the single canonical tenant. Deny unrelated tenants, duplicate direct grants, malformed values and reserved tenants. Keep the authenticated human subject, exact permission, bound actor and proof requirements.
+
+### Local Stage 4 investigation on the original Tenants base
+
+The following three local commits were superseded by a separate main push. None were pushed as part of PR #89.
+
+Tenants commit `0b461657a7e0cd64781397ff685200bd6af30a0b`, tree `8244063bb8911ddabd225714d572f0f0bfaaf8a4`, aligns the product host with the repository commit in Hexalith.EventStore.Aspire 7.2.0 and [v7.2.0](https://github.com/Hexalith/Hexalith.EventStore/releases/tag/v7.2.0). The source profile checks this exact revision. Builds remains unchanged. Pinned commitlint log SHA-256 `0f02313d07acb4bdcea664a6cd2a2b6e9003585183585b041968b72fdf16e210`.
+
+Tenants commit `09293712361547b404475583613d327f355be79f`, tree `34789411602d4f2aefc72d9185d66aa8ab5119f6`, issues the development bootstrap grant as a native boolean (blob `7fb83df326dcbaff3efadc9e32ee7adc661ac5d1`). Tests exercise the signed workload actor and owner decision, including missing and mismatched actors, and reject a string administrator hint. Claim contract blob `850250d2c7e794ae0818290ad5a6babfac5004fe`, gateway test blob `15f1e2e89c5fed4e01550f9e0807236e34750254`. Pinned commitlint passed, SHA-256 `81b3b7c42e5cfbfbc4672ed14e63a4352683e412f0a0c0950b4b0687f34c508f`. The module story gitlink check with the Tenants baseline passed, SHA-256 `2c27ff3504d99fe4ea71da5ca9a15832d61c9b02a8bdef98feccde8cdb3473af`.
+
+| Local Stage 4 verification | Result | SHA-256 |
+|---|---|---|
+| Server | 2,012 passed with zero skips on rerun after one bootstrap timeout. No timeout change. | `5c20b5c8ab1b41375369ee1612682c18e5eee4a3b9f7c33f87dfdf509b4db683` |
+| AppHost | 88 passed with zero skips | `af627a8a0d33b50bb96a80676910bf47022dfd6a73b764adc4ad2af1034f9838` |
+| Shipping runtime evidence | Package provenance and host revision matched | `432cc2614b24b218cfb39e1eadfe8b48f31d1968c399dc28344b052cb56238ea` |
+| Gateway before adding malformed and excessive permission cases | 199 passed. Two identical-permission cases received 202 while expecting 403. | `d92827d5be8ab094f7297ebb389a6590839c8123d5578299a830244f53f41672` |
+
+The ordinary run at the first Stage 4 correction passed 767 of 788. In addition to the two permission cases, 19 Dapr cases failed while creating a tenant, log SHA-256 `098eb782629d06a03f0cc11778005223827bfe0221f048ea97471ef613eeda80`. Commit `f9d31d57af3f49faf84626e7dac102237ccd82b6`, tree `6d4e8e7916eeb797bd0b0e4357b7211459df3071`, uses the SDK workload policy on the fixture process endpoint. Both ends use its one Dapr application identity and a per-run channel credential. Harness blob `f006b35ba15e4eea337d8ee1b819fb93f6992813`, direct denial test blob `05fa2c0719b16c910fa10fec76cbb0901849ffa6`.
+
+| Tenants follow-up | Result | Log SHA-256 |
+|---|---|---|
+| Pinned commitlint | Passed | `5908764ec3822ec28601f457499dfb192576f9dc52baaa0a9fc2ae62694c3cd1` |
+| Story gitlink declaration with Tenants baseline | Only the intended EventStore revision changed | `5c99a7ebd2f0a76fde0ef80e82a24b09d7bc94d918774ecaf2b5e617f7811d8f` |
+| Dapr end-to-end, stateless restart and graceful degradation | 24 passed, zero skips | `e4bd992c3786472e6a0a70124c8202f77b2bdaa1b06e1da8d5ddb21d7826bf55` |
+| Package consumer metadata | 24 passed | `c6fe47c8af28b8ce3b35c07357a1e3f13092b7c6eb59ebb2171c6422d7cd7caa` |
+| Ordinary integration after Dapr correction | 787 of 789 passed, zero skips. Only the two repeated permissions differed from this base. | `f2aadd7dad596604d12a402f7071bc8212c8c45234f184ab66e9062688e38a3e` |
+
+### Tenants follow-up after external integration
+
+At 19:12:25 UTC GitHub recorded an external [PR #89 merge](https://github.com/Hexalith/Hexalith.Tenants/pull/89) at `a7158db231785041d2a22237f70790a93f4ac378` with red CI. [Main CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50368776474/job/155389822473) selected `cf889023be4944ce036faf2a725e4fba4aaac559`, tree `0b99ba8baab36c70fc2f905e8885f70d00783de9`. This includes the catalog fixes and additional work by the other publisher. The five catalog guards, 24 package metadata checks and both coverage gates passed. The ordinary suite failed on exactly the same 19 Dapr scenarios as the local reproduction. Job log SHA-256 `7f1537caea387a06eb56e991cd5f7f8f60e1c06636de168d3a148046cf0725ba`. Current guard blob `daf7c28694b2443b25211a838289eab701292ec5`, package verifier blob `54756ec0d58927d1c255c18c3df3e75b8163599d`. Main already asserts exactly one dispatch for a repeated exact permission. The operator separately approved this SDK behavior with denial tests. Repetition adds no authority. Missing, unrelated, wrong-case, malformed and excessive permissions must not dispatch a command.
+
+Fresh branch `fix/tenants-authenticated-dapr-callbacks` starts at that main revision. Commit `47338a3e9bfa3667cc58d701ad7508368e388e2a`, tree `677c6ec93768544c20052fe43378706d0fbf8692`, carries the tested Dapr harness and direct rejection above. Gateway blob `0ac3fe4a0857c6fac131f6c4f8c0fd50f6ee4d03` adds a live repeated-alias projection and rejects malformed or excessive permissions before dispatch. No production code, policy or gitlink changes relative to this base.
+
+| Follow-up verification | Result | Log SHA-256 |
+|---|---|---|
+| Pinned commitlint | Passed | `2f2a799f42cfaf1e432b258e777e8f6a75696b5c52b635a3b742f51b05eb5902` |
+| Story gitlink declaration with the new module baseline | Passed, no changes | `8c663f9c4933095b7e835dad35a4cfe5a9b6f47678768d03589154ec7b4cef7e` |
+| Package consumer metadata | 24 passed | `e072e157cce6d50352e2df08f2081fed054b93c5d35ddc0cc353a0a092a18ea7` |
+| Catalog pack and defaults | All five passed, including normal and Release package modes and the independent CLI pin | `33bb3c47d24c55cff37b73e2f6f4cc65096cc08da46b9c0b3e8cea3906043b55` |
+| Standalone Builds check | Guard, Release build and all 9,395 unit tests passed | `30c3fb19c6993a8cfcc57a2eadfed81a38b33ce80385e74355699279e29357f5` |
+| Packages and consumers | Five packages, 25 routes, 25 operations, 14 adapters and package-only consumers passed | `745a07a11d12a907d3d64e4f98ccacaa28734300106d91f5a791f45f64419cf7` |
+| Server | 2,013 passed with zero skips | `f79053ce7010a2eadc38cc767795f05d74fbc5fa80dceb81cc0be3e6ad1e9ef4` |
+| AppHost | 88 passed with zero skips | `8e710f47a3470384223f2b8ae728d7fc9afc8b487cef3ef9a6a52b681cff4812` |
+| Ordinary integration | 789 passed with zero skips. Runtime provenance SHA-256 `3d587809106372e6466094cf0e5ed5b186a7a5ff731e08c0446fadda3a742e1c` | `88a7fd5a02abb60c0460f7539aef695e232b25197ed18169478b028346c7d96b` |
+
+The restricted module credential published [PR #90](https://github.com/Hexalith/Hexalith.Tenants/pull/90) after the standalone check. GitHub merge ref `a751886563c61ffd645a12546cc253101d99ff49` joins `cf889023` and `47338a3e` with the identical verified tree. [Hosted build and tests](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915/job/155399448082) passed, including all 789 ordinary cases and coverage of 98.35% lines and 100% named branches. Job log SHA-256 `b1d5f6874739ea923728474e06683de3a1d4cc28c704a8cb621a2cc75e7ec598`.
+
+GitHub recorded the external PR #90 merge at 19:51:59 UTC before CI finished. Main `fde3d34450f3cda02516f186d109f3132ab4c137` has the same parents and tree as the verified merge ref. [Main CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50375854534/job/155414475606) rejected the generated merge subject with `subject-empty` and `type-empty`. Job log SHA-256 `fd4fd2d5a850fc0845e5de705c3b9c201d4028d71289eb58d171f721f808c1d0`. Builds guard selector blob `e8d109fc7bc8b1ddbe086a465f77e0b11e465f05` checks the pushed commit range. Preserve history and commitlint. The next product push needs a conventional message on every new commit, including any merge.
+
+[REST](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915/job/155419071935) and [catalog owner](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915/job/155419072083) encountered GitHub connection resets and incomplete Git packs during checkout, before product execution. Log SHA-256 `5293d1b62e39c0b499bd89f273754d88e4c35b783fb6d79d78cd79671d14d37e` and `7974f36e130f6bf5a58f5518529f741019cef6ce614530c52bbba2d8b4e7ce1a`.
+
+[Anonymous UI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915/job/155419071963) also failed during checkout. Log SHA-256 `36f805b0dcde3812c9514c8349c072680dd80202f2560d50a9d69632939ba4b6`. The module credential received HTTP 403 requesting a failed-job rerun. No credential change.
+
+### Cold profile shutdown
+
+The [persisted job](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915/job/155419072003) and [authenticated UI job](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915/job/155419071889) failed at the natural shutdown deadline despite recording shutdown. Log SHA-256 `4df3d614256277b5bb4a640d20945d1318af389daf8ceccbced3d3094f75babc` and `4654ea1694e2c14125bfde16284941837e6fe8c75a5574b409f5857ff3499182`. Each reported a process with the profile TMPDIR and the name fingerprint of `catatonit`, SHA-256 `ee0a37592142125489db4f55f600c9464b239ca4345996d470f7480c6417272e`.
+
+Verified [persisted results](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915/artifacts/17261329643) passed 7 of 7 tests, archive SHA-256 `c8ba48c78634015063b3e81a67e4686893edea462b0275dcd44cd784353c08ea`. Verified [authenticated UI results](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915/artifacts/17262538821) passed 3 of 3 tests and both browser checks, archive SHA-256 `979475596d56693ad472ae406cc013d9484d3561c2d7179a4190a313f9238469`. Neither result satisfies the shutdown gate.
+
+Aspire 17.0.1 DCP binary SHA-256 `6c32c4f5335c61079b1aa282eb64a5dd4ad41fb3ae4430821beca0031cd422f1`. Its default runtime discovery invoked a disposable Podman probe once. Explicit Docker selection made zero calls, log SHA-256 `839f6968358e63eb0c95f958cdce389318fe85ab34660d10fc072fb98da01cd2`. Use the Docker backend verified at provisioning for the profile process. Preserve the private workspace, 60-second natural exit deadline, process and container inventory, component hashes, proof checks and failure cleanup.
+
+Local candidate `02845d3ee5c968d117f12231d33f9ff27237bf1a`, tree `2b2ab854c3af3197cebb69905c22e772a0592aee`, starts at fresh main `fde3d344`. Profile runner blob `23b09992fa9885707748ef903423ad650186ae32`, test blob `b5df1fd854102c644f788874595d8e76e01c4815`. The inherited Podman case failed before the fix and all 14 tests passed afterward. Log SHA-256 `c498f45dce1dfb7b0b232bcdf53d0ab0056809958c8f2029c818465e5b9542be` and `78b702283e4059f868f24449f7a081868083b6887aaa6e955d8836b78f3c51dd`. Pinned commitlint passed, SHA-256 `657121a907ee81e79fc68a8b09c9898cf43718f89dbab219e466b5d3164c82d8`. Gitlink check passed with no changes, SHA-256 `bb06714118f0a4521c962abda868233d929a2887f4de570e40f8e3bc55190604`.
+
+Standalone Builds validation of the local candidate passed with 9,395 unit tests, log SHA-256 `25541800f9e42ebf27e99f25bc92bed9bc48809a8bcf983f48ecf605b52256cb`. During verification another publisher advanced main with the same executable runner change at `bd23399421ba539b1ab125e5271558672a0df177`. The runner differed only in comments. Leave the local variant unpublished.
+
+### Tenants main after Docker selection
+
+[Main run 50381557454](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50381557454/attempts/1) selected `43ea7cbefa12a8c8dc7102037147b6d1b2c65791`, tree `0c9b8690b424b4f4c0672e74383a6fe3dffaf4b5`. Profile runner blob `6f830b57ab53d25ec729ee418ceeaa51057ff17c`, test blob `903956ddc2a51933a2125299a3177e0e7978237c`. Both catalog guard and consumer blobs are unchanged from the PR #90 base.
+
+| Exact main verification | Result | Log SHA-256 |
+|---|---|---|
+| Local profile tests | 14 passed | `556266bbe616688281dc35e63bf0466b54e3929254dd71160c1a0b7eeacdd3ab` |
+| Local package consumer metadata | 24 passed | `b2e99a53a05ee971aa68350e75bdbc916301b36950743c91ca6f940f33bfd3ad` |
+| Local artifact guards | 5 passed | `74fd20587291ea0ccb8904b1d2df0382e6f1d0148aaf5a9c32e8844c6cae6574` |
+| Local ordinary integration | 790 passed with zero skips | `dff17ef4792cbf4375a901e37aee590e7eb7e2bd2bf55e757d22f0812d58041f` |
+| Local server | 2,014 passed with zero skips | `6b4ff14522a5e517e81a0f467eb6233630138c55ff9ca268092a3d1de6d7b812` |
+| Local AppHost | 88 passed with zero skips | `6bdf25df151398de8233e0b15cefc3b38b4284155e9e15c93a392bfe6a5a5395` |
+| [Hosted build and tests](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50381557454/job/155435397665) | 9,395 unit, 2,014 server, 88 AppHost and 790 ordinary integration tests passed. Five packages validated. 98.35% lines and 100% named branches. | `de2047563bad2f34ccb683074acc9b34190e2577e65dc4ff0d4bfc371434f21b` |
+
+### Admin UI read-only credential
+
+Persisted, REST, anonymous and authenticated UI jobs passed including natural shutdown. Only [catalog owner](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50381557454/job/155456870125) failed after the owner activation and REST reads. The [verified result](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50381557454/artifacts/17267189413) showed the real Admin UI lacked `statestore`. Archive SHA-256 `3e015a5c7e4f2d2cb47a4439ca32cf00f67f8843aef883ce9edcdb2f0163d947`. Job log SHA-256 `e180fd34f9999f421b25ee860ddb768e83551ce7be8871b9f387c2246ac6881a`.
+
+Fresh branch `fix/tenants-catalog-owner-read-grant` starts at `43ea7cbe`. Commit `d33ea9a8dff7dbddda96925bb54eb88219d786ac`, tree `aadb4a59afb331da309a366f865973e852cb2ef0`, supplies one ordinary tenant and exact `admin:read` to the development Admin UI issuer. Remove reserved `system`, legacy submission and query permissions and global administrator authority from this credential. Preserve bootstrap, real inventory, refusal, stream, storage, topic and shutdown checks. Provisioning blob `3e17a99fe512352c9c6188dc70411ce85b98944b`, test blob `7a41cfbec246ab6bf7cb8ce02fdb9bcd54603302`.
+
+| Local verification | Result | Log SHA-256 |
+|---|---|---|
+| Provisioning regression | Failed before correction. All eight tests passed afterward. | `b9d4d47181dcf34010a0680a84929554a488f10dbfe1787f807422f5f3b19d5a`, `e76bedd886a2ef34dbd7a48128b82263bff5e8f86d2eb4554f352db411133739` |
+| Admin UI token issuer from v7.2.0 with the published ServiceDefaults 7.2.0 normalization and role policy | Old bearer denied, corrected bearer accepted as ReadOnly | `37d82760e56df55ace6be660d7eec651c3a44fa56a490dbaa97c8e9f0618131e` |
+| Pinned commitlint and story gitlink check | Passed, no gitlink changes | `6cfb68bcf02021254c7b5e2e257949be5504236b4cd2aa41643ffda3f02ad1ac`, `4351c223e37d187d992d4f2923d2881b23613aa11c2459a6dfc4f0f59b26fa83` |
+| Standalone Builds check | Guard, Release build and all 9,395 unit tests passed | `299f57063a6aa8136734a16a534b167772e3c44c1864c9435e5ae23de6e923ce` |
+| Profile, provisioning and package metadata suites at head | 14, 8 and 24 passed respectively | `fd3b0536ab8757eb2f3cc77904042dbdb397c38d5b785b8b25f050eb34239917`, `a9fc8eb4dfb8e72608054494f95533bb67cc50e67292a51eb84a0f7bba12d2eb`, `90a75159f399609b371aa7c709741da81f7324fdd94c3bf4f574e3cce6093772` |
+
+The restricted module credential published [PR #91](https://github.com/Hexalith/Hexalith.Tenants/pull/91) after the standalone check. GitHub merge ref `f86e8150e65087c03f16450fd1a3d88b18b48335` joins `43ea7cbe` and `d33ea9a8`. Its tree equals the verified local candidate.
+
+### Green Tenants PR and integration
+
+[PR #91 CI attempt 1](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/attempts/1) passed. [Build and tests](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/job/155471129652) recorded 9,395 unit tests, five catalog guards, 24 package metadata checks, five validated packages, 88 AppHost, 2,014 server and 790 ordinary integration tests. Coverage reached 98.35% lines and 100% named branches. Job log SHA-256 `3d1949837b68db17ea1fe8b3e84981f8be0f1c4d4c1c09e3b140890544d6ac34`.
+
+Each isolated profile passed with the published 7.2.0 SDK source, fresh backend and shutdown checks. The owner receipt recorded 25 operations, seven REST reads, real Admin UI readback, public system and descendant denials, retained storage and topic evidence, and zero leases. Catalog root `19eb5034db7aa25cfc376de6d59a26d2c209917ae1ad7378753584e579414cf3`, activation binding `14e98062e01eb981d9548f1ea5f482cfdd3b747811698215457a12bb2290d31a`.
+
+At 22:13:42 UTC GitHub recorded an external fast-forward to the exact candidate `d33ea9a8dff7dbddda96925bb54eb88219d786ac`. Fetched main has the verified tree and the conventional subject.
+
+| Verified archive | Result | SHA-256 |
+|---|---|---|
+| [authenticated-ui](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/artifacts/17272281260) | 3 passed | `e3a87c1a56d402971f5b0d71d6838d6a4ed35aedf8544f5a8439712b5224bfd4` |
+| [rest](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/artifacts/17271870611) | 9 passed | `c1085f3526ce8f06258d1e3fa7cc87031e2ca8eefb447d3495749ee713543606` |
+| [hexalith-ci-results](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/artifacts/17271521306) | Verified | `13657273ccadc51673a81150c88a99ebbb393c771512147d6943819985b761ec` |
+| [catalog-owner](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/artifacts/17271308310) | 1 passed | `8f61c7dfca079573b50707f63e5f81a2608e70df2602ec3cd3e7c60b029137e2` |
+| [persisted](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/artifacts/17271037073) | 7 passed | `8ce5a814f9f5ecda9e601e8fc3f5e91665aab42175bec0a4c8e9ec82c3d4ca12` |
+| [tenants-product-integration](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/artifacts/17269959117) | Verified | `91e394a7aa57c1064849b4aa531ceee77e66836644e1884619bd98bfdf1c2b7c` |
+| [anonymous-ui](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/artifacts/17269849362) | 6 passed | `9f51e4c07bcb4866f9129f78e1506ca81e82df14157f9a22dc3b551d27e6e61a` |
+
+### Main CI after PR #91
+
+[Main attempt 1](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50399478167/job/155497907645) on `d33ea9a8dff7dbddda96925bb54eb88219d786ac` passed the catalog and package gates. Of 790 ordinary integration tests, 789 passed. The duplicate SetGlobalAdministrator request returned HTTP 500 instead of the required 409. The gateway reported a redacted NullReferenceException before the pipeline entry log. A separate Dapr configuration warning also occurred in successful tests. The hosted log does not establish a causal link. Job log SHA-256 `222929356eaa1c5fadec8aa8226f757b1b7f3c8593daa9d77531fccd82808294`. GitHub CLI declined the module agent's failed-job rerun. No change to credentials, error redaction, assertions or workflow.
+
+Independent local verification used isolated Release workspaces, SDK 11.0.100 and the published EventStore 7.2.0 gateway. The separate Tenants candidate `761de34ecffe8bd9aec9275bfa389b5489187140`, tree `9f87ce66f5d2043a4e4cad19edbabcb770064047`, supplied an empty Dapr rate-limit configuration in test host blob `c81e3e40b05022a0f23db512a432b20ec73dc3cf`. Both revisions passed all 790 ordinary integration tests and five consecutive runs of all 203 command API tests, zero skips. Each run covered the 409 response and denials. The configuration warning count dropped from 118 to zero in each corresponding run. The 500 did not reproduce. Its cause remains open.
+
+| Revision | Ordinary log SHA-256 | Five command API logs concatenated in run order, SHA-256 |
+|---|---|---|
+| `d33ea9a8` | `832418f402d235c67bbea8bbc31a47f87cb175ce8bc48b0bda56871ad564cf31` | `3c9027cfb31c5a8e303d78cae534cfbed7d37a83742724c7aba5ff379716f1a8` |
+| `761de34e` | `2fec2e867aeaf25c253f229189409cb9be9fc5a983f87393198076ed45efada1` | `2cd2987b7842212d4fd8e807f6e155554e489daa8c41af3f8edcf738ac107048` |
+
+### Green Tenants main CI on December 19
+
+[Main CI attempt 1](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50408951029/attempts/1) passed at `bf31a7efac8991f7169dd1b263eae1cb1a3b42b3`, tree `136d66b36fcbc85cb4fb079e93cf9f49f3fadf25`. Only two backlog documents changed after the fixture verification. [Build and tests](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50408951029/job/155530221003) passed 9,395 unit tests, five catalog guards, 24 package metadata checks, five package validations, 88 AppHost tests, 2,014 server tests and 790 ordinary integration tests. Line coverage reached 98.35% and isolation and authorization branch coverage reached 100%. Log SHA-256 `2f7151057654bf1315f77179f4c37c2bc01c15354c22aa9aaa9a1d4787b0c72c`.
+
+Verified the seven archive digests and all 26 isolated tests. The five profile receipts bind this run to fresh backends and SDK 7.2.0 source `946688d8e2aa177e9117d54c9eef52fb5dbe836a`. The catalog owner confirmed 25 operations, seven REST reads, real Admin UI readback, public system and descendant denials, retained storage and topic checks and zero leases. Catalog root `19eb5034db7aa25cfc376de6d59a26d2c209917ae1ad7378753584e579414cf3`, activation binding `6b367b2f5a17cb82bec24f1eb407a4df5789f46b5dc33c670aaf956860d1edbd`.
+
+The [Tenants P1](https://github.com/Hexalith/Hexalith.Tenants/blob/bf31a7efac8991f7169dd1b263eae1cb1a3b42b3/_bmad-output/backlog/bug-duplicate-administrator-grant-intermittently-returns-500.md) still requires a cause and regression proof or documented independent evidence before release.
+
+| Verified archive | Result | SHA-256 |
+|---|---|---|
+| [anonymous-ui](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50408951029/artifacts/17279501310) | 6 passed | `018d4949389b6721b7ee474dea88af0adf882f528a6053897930209a97be9d2c` |
+| [authenticated-ui](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50408951029/artifacts/17278712635) | 3 passed | `f16f28dc8e8a3dbecb4d081785b1e2adf49368c94bf77ccb88577657f7a687a9` |
+| [persisted](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50408951029/artifacts/17278572208) | 7 passed | `29c76b4c6cee1989ba99297eec51dc486df43e489dc74b01709f6a34ddc4df2c` |
+| [catalog-owner](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50408951029/artifacts/17278047480) | 1 passed | `3aa52990520b9a3e5ed6646f55901488cdd6c1ae192713ba0dc776c3e7bd971a` |
+| [rest](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50408951029/artifacts/17277679748) | 9 passed | `963d7fe59a377d18ca2b65f277cb266a8c3e237461896731c88ec43cf300db12` |
+| [tenants-product-integration](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50408951029/artifacts/17277519113) | Verified | `a7a76441a2012c08bc483217f150c32e598a38a16cd1693ef7547b4809079cb9` |
+| [hexalith-ci-results](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50408951029/artifacts/17277503956) | Verified | `b1ff6eae5de156539d5826dd09027cd78a4c29a659de5a42ee712b0bfa7680b7` |
+
+### Subsequent Tenants dependency changes
+
+The external [pointer sync](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50414944618/job/155550439021) at `4c49516425d043fd413633690e23f191d9e08e11`, tree `8e103f1f2618df43690d7c10a32114fa7e3ea979`, changed four gitlinks. Its integration hook failed during preparation. Log SHA-256 `b2bc023ed0e4f561dd1a6e57db33903def2d964684fa9f74317e5a700791d381`. In an isolated Release restore the package producer check rejected EventStore `1885c4e842523c390e8601175673470e316ffc6f` and accepted only the exact 7.2.0 producer `946688d8e2aa177e9117d54c9eef52fb5dbe836a` of the two inputs. Restore and check log SHA-256 values were `5b7e9fddc76a9f8b0c03d53425238cecd0d6ea78528a2dbe7b77ca2fc4566783` and `c2d2a5009891d5df0fdb90bafa41e0fdd09d6a7e19b5cb28e20b412c465ae704`.
+
+The external correction `4a4c17f34b1894664590b6b868c54574237e4687`, tree `d1770da5b87244421c914374c3ce741bfcced2bd`, restored that producer while retaining the other three updates. [Attempt 1](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50416715969/job/155556482664) passed all 9,395 unit tests. [Builds environment setup](https://github.com/Hexalith/Hexalith.Builds/blob/b3f1e2a9c67a0c974a022697707aab8cfb7a3247/Github/lib/ci_environment.py#L496-L517) refused to proceed after Dapr port 50006 stayed occupied for 60 seconds. Job log SHA-256 `ad26cbb54cd72f32627fbecfc283c17bf86187efee721bcd59b48365177c2a5a`. GitHub denied the module agent's failed-job rerun with HTTP 403. An authorized maintainer can rerun the job on a fresh runner. The green result above applies to its recorded SHA only.
+
+### Remaining release gates
+
+[Nightly attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50314205085/attempts/1) created no Tenants release run. The [dispatch artifact](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50314205085/artifacts/17233273647), verified SHA-256 `e241abe1b797de9b41c0e43471b29944b7128a40e20f2266dd8f96168f19ace5`, could not confirm immutable releases. The CiCd agent received HTTP 403 reading that setting and the publish switch. Their current values remain unverified.
+
+After green Tenants main CI, confirm [AD-21 pass 2](story-migrate-tenants-plan.md#tasks--acceptance), including immutable releases, scoped NuGet and registry access and the publish switch. Obtain a normal immutable release containing the proof fix. Builds still selects Tenants 8.1.3. Deliver the updated Builds catalog and qualify the updated Platform owner lock before Parties consumes the new source. [Both processed-alert checks passed on the earlier dispatch](../../../../specs/spec-cicd/evidence/21/parties-codeql-triage.md#december-18-release-analysis-after-the-prefix-correction). Parties still requires green main CI and fresh release acceptance.
+
+[Parties main](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50387439534/job/155456167439) at `3f66b90160e33171be67df851e45948bde278fb2` still failed Stage 2. Its private native Admin UI qualification rejected SDK 7.2.0. Job log SHA-256 `24cc9d6a61ced0498ae58af335f359182f87b1f3d60af6e1be309fe1dd3e6776`. Keep Story 1.313 open through Parties release acceptance.
 
 ## Code Review
 
