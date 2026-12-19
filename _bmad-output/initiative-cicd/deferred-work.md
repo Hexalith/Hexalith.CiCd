@@ -945,3 +945,19 @@ status: open
 - source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
   summary: Reduce the superseded Tenants Phase A verification receipt to its decision and identities under Story 23.
   evidence: The [earlier receipt](../specs/spec-cicd/evidence/23/pre-adoption-verify-phase-a.json) at blob `fac166441013d41bd282b4c303755550a4d7890b` retains operation histories and stderr excerpts. Preserve any references to the original digest when retiring it.
+
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-tenants-release-codeql-blockers-plan.md`
+  summary: Reconcile AD-7 credential policy for maintainer-directed alert dismissal after the Tenants alert #16 exception.
+  evidence: [tenants-codeql-triage.md](../specs/spec-cicd/evidence/23/tenants-codeql-triage.md#maintainer-decision-for-16) records that an interactive agent session executed the state-mutating `PATCH` dismissal of Tenants alert #16 via the maintainer's personal `gh` profile at `2026-12-19T09:05:42Z`, whereas AD-7 (`epic-cicd.md:217`, `enforcement.md:11`, `architecture-cicd-2026-11-07.md:232`) limits personal-profile use in agent sessions strictly to read-only `GET`.
+
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-tenants-release-codeql-blockers-plan.md`
+  summary: Audit and verify local CiCd commit `d9d45962` (`fix: g6 catalog`) and `docs/proposals/tenants-ci-duration/*` before pushing `main`.
+  evidence: Unpushed commit `d9d45962920442ed4c2d2791b3feb60574345fce` uses an inaccurate Conventional Commit subject, bundles unrelated stories and `docs/proposals/tenants-ci-duration/*` (which classifies as `Shared` scope under `enforcement.md:77` and triggers full validation/delivery on push without local `check_global.py`/`validate.py`), and `docs/proposals/tenants-ci-duration/README.md:18` cites orphaned pre-rebase commit `f162484bdeda1af35e0e51e2af43bd6ce55d455b`.
+
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-tenants-release-codeql-blockers-plan.md`
+  summary: Fix Story 1.315 plan's orphaned `baseline_revision` and branch-target count.
+  evidence: [story-qualify-tenants-main-ci-for-release-plan.md](tickets/epic-cicd/tickets/story-qualify-tenants-main-ci-for-release-plan.md) line 7 records non-ancestral pre-rebase `1422c95fff3cac3f957390f4034b37af1db4a8f3` (rebased twin `645a079d`) and line 55 requires "all four branch targets at 100%" while `setup/Hexalith.Tenants.yml:47-50` and `rendered/Hexalith.Tenants/.github/hexalith-ci.json:96-100` configure three `branchTargets`.
+
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-tenants-release-codeql-blockers-plan.md`
+  summary: Reconcile `tools/app-workflow-policy.json` `reviewed_revision` with `docs/projects-g6-sdk.md`.
+  evidence: `docs/projects-g6-sdk.md:29-31` cites review base `5107346211979715b81931f6533a0dddebf3dba5`, while `tools/app-workflow-policy.json:3` records non-ancestral pre-squash PR #32 commit `4206334e5edf7275bf03acd34387261f7923fc16` (merged onto `origin/main` as `726c699c`).
