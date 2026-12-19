@@ -3,7 +3,7 @@ title: 'Resolve Tenants release CodeQL blockers'
 type: bugfix
 ticket: 316
 created: '2026-12-19'
-status: built
+status: done
 baseline_revision: '645a079d4c6f626a9b421e4efd03b4ae949c1140'
 route: oneshot
 route_source: auto

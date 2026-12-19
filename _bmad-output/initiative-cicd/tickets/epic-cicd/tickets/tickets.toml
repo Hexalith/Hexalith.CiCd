@@ -742,14 +742,14 @@ context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve
 id = 317
 type = "story"
 title = "Release Tenants with the corrected stream proof"
-description = "The maintainer confirms release authority and completes the Tenants migration safeguards. After CI and alert remediation, the Builds owner receives verified packages and images from an immutable Tenants release."
-verify = "Verify green CI, the publication-disabled rehearsal with folded snapshots, pass 2 and a separate central release with all three CodeQL gates. Match the immutable tag, corrected source, packages and images."
+description = "The maintainer completes all non-switch Tenants AD-21 pass-2 safeguards with publication disabled before a central rehearsal. After green main CI, CodeQL remediation, and a passing rehearsal, the maintainer authorizes publication so the Builds owner receives verified packages and images from an immutable Tenants release."
+verify = "Confirm green hosted push CI on current Tenants main, upfront non-switch AD-21 pass-2 safeguards, a passing disabled rehearsal Nightly, a separate publishing Nightly with all three CodeQL gates, immutable release source match, and a passing nightly_acceptance.py receipt."
 covers = ["R12", "R13", "R14", "R16"]
 after = [315, 316]
 hitl = true
 risk = "high"
 refine = true
-context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-tenants-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "docs/nightly.md"]
+context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-tenants-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-tenants-main-ci-for-release-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "_bmad-output/specs/spec-cicd/evidence/23/tenants-codeql-triage.md", "docs/nightly.md"]
 
 [[entry]]
 id = 318
