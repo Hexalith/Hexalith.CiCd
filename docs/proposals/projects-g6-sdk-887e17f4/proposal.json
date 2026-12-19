@@ -1,0 +1,22 @@
+{
+  "repository": "Hexalith.Projects",
+  "status": "proposal-only",
+  "base_commit": "887e17f4e5f5f7250c9a469c6a713fec47d04c21",
+  "base_tree": "bbf13aae2abf70d15eef784d42016f7e805d06f4",
+  "patch_sha256": "abd8f1716f3ae6dae4cbc6bc97ed77a3e98ad64de2763a794a3d38e04df2e648",
+  "result_tree": "33c2328502b4be9defd50ddcd2e4b1775ac778ff",
+  "before": {
+    ".github/workflows/ci.yml": [
+      "100644",
+      "blob",
+      "3f7adb3d66836a8627607b740c779353d38b6ea4"
+    ]
+  },
+  "after": {
+    ".github/workflows/ci.yml": [
+      "100644",
+      "blob",
+      "a64e03d79f341a2b8dcbf4c0eea72b0ab18fc73c"
+    ]
+  }
+}

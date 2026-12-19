@@ -1,6 +1,6 @@
 {
   "schema": "hexalith.cicd-app-inventory.v1",
-  "reviewed_revision": "f7a4f720e07503092f83165eb33cbeefb7e5b3dd",
+  "reviewed_revision": "4206334e5edf7275bf03acd34387261f7923fc16",
   "selector_sources": {
     "tools/delivery_bootstrap.py": {
       "sha256": "4432b135997e953c18d86e5ae249fb3fbe28514fcc75ca543847e4b1773b3beb",
@@ -31,8 +31,8 @@
       "bound": "The CiCd job token authenticates only the current Nightly run's creation-time lookup. Polling uses App Actions read for CiCd plus committed validated registered modules, maximum 17 module identities."
     },
     "tools/deliver_g6_catalog.py": {
-      "sha256": "a755fc1166e54897e5586ccf8a13e4abea968dc65f1d9bebead6348383b3aa0d",
-      "bound": "Only Projects; closed catalog, ci-gates and story-7-1 profiles with separate exact paths and absent full-writer target."
+      "sha256": "4d0f9b2ea8180e93cf2447aa9c7ac669395244a6f9e2b66aa4b9d49b61ae6b24",
+      "bound": "Only Projects. Closed catalog, ci-gates, story-7-1 and projects-g6-sdk profiles with separate exact paths and absent full-writer target. SDK requires protected main, qualified plan, independent evidence and run-specific authority before mint."
     },
     "tools/deliver_contracts_prerequisites.py": {
       "sha256": "99e810858062a2c7e2c2f2d67f847d41e7b95fbc1171090bd483c79c23c55381",
@@ -45,6 +45,10 @@
     "tools/dispatch_contracts_prerequisite.py": {
       "sha256": "7667e70dd227aecb6fcfdb436128019c9c11178d46efeb4c9483d4c3a80b5b01",
       "bound": "Only eventstore/projects owner choices and publish/verify operations selecting approved existing release.yml profiles."
+    },
+    "tools/verify_g6_sdk.py": {
+      "sha256": "cfb7dd68d371a406fb2cf160af9c5b350df435fd97dab6aa984972242cc6261d",
+      "bound": "Only the reviewed Projects SDK workflow change at 887e17f4. Verify the canonical patch, complete trees and frozen reference set without executing module code."
     }
   },
   "workflows": {
@@ -251,7 +255,8 @@
                 "options": [
                   "full",
                   "projects-g6-catalog",
-                  "projects-g6-story-7-1"
+                  "projects-g6-story-7-1",
+                  "projects-g6-sdk"
                 ]
               }
             }
@@ -260,12 +265,12 @@
         "permissions": {},
         "cache-mode": "none",
         "concurrency": {
-          "group": "${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.delivery == 'projects-g6-catalog' && 'deliver-projects-g6-catalog' || (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.delivery == 'projects-g6-story-7-1' && 'deliver-projects-g6-story-7-1' || (github.ref == 'refs/heads/main' && 'deliver' || format('deliver-validate-{0}', github.ref))) }}",
+          "group": "${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.delivery == 'projects-g6-sdk' && 'deliver-projects-g6-sdk' || github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.delivery == 'projects-g6-catalog' && 'deliver-projects-g6-catalog' || (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.delivery == 'projects-g6-story-7-1' && 'deliver-projects-g6-story-7-1' || (github.ref == 'refs/heads/main' && 'deliver' || format('deliver-validate-{0}', github.ref))) }}",
           "cancel-in-progress": "${{ github.ref != 'refs/heads/main' }}"
         }
       },
       "context_jobs": {
-        "validate": "6ee4042e36fd5f1f4bcaf86d97e2a101ed832a3ee21030733a2ec1ea29c47fd8"
+        "validate": "2b629c8f2188b4f6b4dfcd49d509bd6ce816c663fefd846580282507bc565519"
       },
       "jobs": {
         "deliver": {
@@ -275,7 +280,7 @@
               "group": "deliver-owned-writes",
               "cancel-in-progress": false
             },
-            "if": "${{ !cancelled() && github.ref == 'refs/heads/main' && (github.event_name != 'push' || needs.validate.result != 'success' || needs.validate.outputs.scope != 'none' || needs.validate.outputs.skip_checks != '1') && (inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' || (github.event_name == 'workflow_dispatch' && needs.validate.result == 'success' && needs.validate.outputs.g6_plan != '')) }}",
+            "if": "${{ !cancelled() && github.ref == 'refs/heads/main' && (github.event_name != 'push' || needs.validate.result != 'success' || needs.validate.outputs.scope != 'none' || needs.validate.outputs.skip_checks != '1') && (inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' || ((inputs.delivery != 'projects-g6-sdk' || (github.ref == 'refs/heads/main' && github.ref_protected && github.event_name == 'workflow_dispatch' && github.run_attempt == '1' && github.workflow_sha == github.sha)) && github.event_name == 'workflow_dispatch' && needs.validate.result == 'success' && needs.validate.outputs.g6_plan != '')) }}",
             "runs-on": "ubuntu-latest",
             "timeout-minutes": 40,
             "environment": "cicd-app",
@@ -288,12 +293,12 @@
           },
           "tokens": [
             {
-              "index": 1,
+              "index": 3,
               "step": {
                 "name": "Mint only Projects catalog correction token",
                 "id": "g6_token",
                 "timeout-minutes": 1,
-                "if": "${{ inputs.delivery == 'projects-g6-catalog' || inputs.delivery == 'projects-g6-story-7-1' }}",
+                "if": "${{ inputs.delivery == 'projects-g6-catalog' || inputs.delivery == 'projects-g6-story-7-1' || (inputs.delivery == 'projects-g6-sdk' && steps.sdk_authorize.outcome == 'success' && github.ref == 'refs/heads/main' && github.ref_protected && github.event_name == 'workflow_dispatch' && github.run_attempt == '1' && github.workflow_sha == github.sha) }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -307,12 +312,12 @@
               }
             },
             {
-              "index": 6,
+              "index": 8,
               "step": {
                 "name": "Mint CiCd accepted-ref and freshness token",
                 "timeout-minutes": 1,
                 "id": "cicd_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.ready == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.ready == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -327,12 +332,12 @@
               }
             },
             {
-              "index": 9,
+              "index": 11,
               "step": {
                 "name": "Mint module slot 01 token",
                 "timeout-minutes": 1,
                 "id": "module_01_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_01 != '' && steps.module_01_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_01 != '' && steps.module_01_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -347,12 +352,12 @@
               }
             },
             {
-              "index": 12,
+              "index": 14,
               "step": {
                 "name": "Mint module slot 02 token",
                 "timeout-minutes": 1,
                 "id": "module_02_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_02 != '' && steps.module_02_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_02 != '' && steps.module_02_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -367,12 +372,12 @@
               }
             },
             {
-              "index": 15,
+              "index": 17,
               "step": {
                 "name": "Mint module slot 03 token",
                 "timeout-minutes": 1,
                 "id": "module_03_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_03 != '' && steps.module_03_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_03 != '' && steps.module_03_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -387,12 +392,12 @@
               }
             },
             {
-              "index": 18,
+              "index": 20,
               "step": {
                 "name": "Mint module slot 04 token",
                 "timeout-minutes": 1,
                 "id": "module_04_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_04 != '' && steps.module_04_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_04 != '' && steps.module_04_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -407,12 +412,12 @@
               }
             },
             {
-              "index": 21,
+              "index": 23,
               "step": {
                 "name": "Mint module slot 05 token",
                 "timeout-minutes": 1,
                 "id": "module_05_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_05 != '' && steps.module_05_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_05 != '' && steps.module_05_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -427,12 +432,12 @@
               }
             },
             {
-              "index": 24,
+              "index": 26,
               "step": {
                 "name": "Mint module slot 06 token",
                 "timeout-minutes": 1,
                 "id": "module_06_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_06 != '' && steps.module_06_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_06 != '' && steps.module_06_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -447,12 +452,12 @@
               }
             },
             {
-              "index": 27,
+              "index": 29,
               "step": {
                 "name": "Mint module slot 07 token",
                 "timeout-minutes": 1,
                 "id": "module_07_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_07 != '' && steps.module_07_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_07 != '' && steps.module_07_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -467,12 +472,12 @@
               }
             },
             {
-              "index": 30,
+              "index": 32,
               "step": {
                 "name": "Mint module slot 08 token",
                 "timeout-minutes": 1,
                 "id": "module_08_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_08 != '' && steps.module_08_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_08 != '' && steps.module_08_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -487,12 +492,12 @@
               }
             },
             {
-              "index": 33,
+              "index": 35,
               "step": {
                 "name": "Mint module slot 09 token",
                 "timeout-minutes": 1,
                 "id": "module_09_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_09 != '' && steps.module_09_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_09 != '' && steps.module_09_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -507,12 +512,12 @@
               }
             },
             {
-              "index": 36,
+              "index": 38,
               "step": {
                 "name": "Mint module slot 10 token",
                 "timeout-minutes": 1,
                 "id": "module_10_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_10 != '' && steps.module_10_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_10 != '' && steps.module_10_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -527,12 +532,12 @@
               }
             },
             {
-              "index": 39,
+              "index": 41,
               "step": {
                 "name": "Mint module slot 11 token",
                 "timeout-minutes": 1,
                 "id": "module_11_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_11 != '' && steps.module_11_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_11 != '' && steps.module_11_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -547,12 +552,12 @@
               }
             },
             {
-              "index": 42,
+              "index": 44,
               "step": {
                 "name": "Mint module slot 12 token",
                 "timeout-minutes": 1,
                 "id": "module_12_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_12 != '' && steps.module_12_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_12 != '' && steps.module_12_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -567,12 +572,12 @@
               }
             },
             {
-              "index": 45,
+              "index": 47,
               "step": {
                 "name": "Mint module slot 13 token",
                 "timeout-minutes": 1,
                 "id": "module_13_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_13 != '' && steps.module_13_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_13 != '' && steps.module_13_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -587,12 +592,12 @@
               }
             },
             {
-              "index": 48,
+              "index": 50,
               "step": {
                 "name": "Mint module slot 14 token",
                 "timeout-minutes": 1,
                 "id": "module_14_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_14 != '' && steps.module_14_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_14 != '' && steps.module_14_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -607,12 +612,12 @@
               }
             },
             {
-              "index": 51,
+              "index": 53,
               "step": {
                 "name": "Mint module slot 15 token",
                 "timeout-minutes": 1,
                 "id": "module_15_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_15 != '' && steps.module_15_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_15 != '' && steps.module_15_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -627,12 +632,12 @@
               }
             },
             {
-              "index": 54,
+              "index": 56,
               "step": {
                 "name": "Mint module slot 16 token",
                 "timeout-minutes": 1,
                 "id": "module_16_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_16 != '' && steps.module_16_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_16 != '' && steps.module_16_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -647,12 +652,12 @@
               }
             },
             {
-              "index": 57,
+              "index": 59,
               "step": {
                 "name": "Mint module slot 17 token",
                 "timeout-minutes": 1,
                 "id": "module_17_token",
-                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && !cancelled() && steps.select.outputs.slot_17 != '' && steps.module_17_budget.outputs.active == 'true' }}",
+                "if": "${{ inputs.delivery != 'projects-g6-catalog' && inputs.delivery != 'projects-g6-story-7-1' && inputs.delivery != 'projects-g6-sdk' && !cancelled() && steps.select.outputs.slot_17 != '' && steps.module_17_budget.outputs.active == 'true' }}",
                 "continue-on-error": true,
                 "uses": "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510",
                 "with": {
@@ -671,212 +676,222 @@
             {
               "index": 0,
               "identity": "Checkout exact qualified narrow owner source",
-              "sha256": "5b0013734c9751e69ba48917c0c8565ca1d924d495c0123fca912e87dbb08a1d"
+              "sha256": "16001034e534e23c0804f283b529d765bae44cfa14eb6aa86a9a651f67a06974"
+            },
+            {
+              "index": 1,
+              "identity": "sdk_authorize",
+              "sha256": "a3cf7d3eb80c2e0b5dbd8400077de0bcb7b91d248f2df9a4efda2b66d843b095"
             },
             {
               "index": 2,
-              "identity": "Deliver exact qualified Projects catalog correction",
-              "sha256": "27d3ac0e03aac9f57c0523c22895bbcef4b804a8661b769d29b38896067b3969"
-            },
-            {
-              "index": 3,
-              "identity": "Upload narrow delivery receipt",
-              "sha256": "2ebe2628db5bd7266416a64d5846b7c39856ea97d22063c0472bc4415744bcb0"
+              "identity": "Upload SDK authorization receipt",
+              "sha256": "f6e4eb7ec22711da9b04db3520b0e335340b9236d805e3dc1979b9a713df39ce"
             },
             {
               "index": 4,
-              "identity": "Checkout immutable delivery bootstrap",
-              "sha256": "a4a6c4508adea4de76c2fc9825ca7095c0d926ebf5e749d87a7ae803ec249520"
+              "identity": "Deliver exact qualified Projects catalog correction",
+              "sha256": "8410a9a1ee2b1427726fcd30243e7a271d15cf8ebc770bd84a477fd9beb90ea7"
             },
             {
               "index": 5,
-              "identity": "select",
-              "sha256": "544f2abc5a41fd31fed168df33065819d2fa80db16953d14ff6ab179c23bb267"
+              "identity": "Upload narrow delivery receipt",
+              "sha256": "d5b73e1d24f448b4c1dc9de473ba39b23d3d1126f0ca13328728a6248bd969e7"
+            },
+            {
+              "index": 6,
+              "identity": "Checkout immutable delivery bootstrap",
+              "sha256": "df320ca6e6b9c1414464fb3e51f685abeab510f585437e1c7d10586af330eae9"
             },
             {
               "index": 7,
-              "identity": "Initialize delivery and hourly freshness",
-              "sha256": "0a1caf644fa375a6d73c6ceaa39bac4d0cdefa02d42690d87fcf197c79179e16"
+              "identity": "select",
+              "sha256": "85505b9c4159f9425bc11b0945a933c4041dd50e1528492bf75cb30ad382976f"
             },
             {
-              "index": 8,
-              "identity": "module_01_budget",
-              "sha256": "a567e9613242c68aac2a73b2c5db5851ce9220ae63f978eda46b5ec2d0ebeb30"
+              "index": 9,
+              "identity": "Initialize delivery and hourly freshness",
+              "sha256": "0033a68dc37b6dcf3ba51b4115b98067b36744b784a6fda6869a6a1d33952691"
             },
             {
               "index": 10,
-              "identity": "Process module slot 01",
-              "sha256": "aa96ea66d12ae4587b4feb731d37d22e4aee83ab7a9da78d34c7d700f82eee9d"
+              "identity": "module_01_budget",
+              "sha256": "b24af243173d629bc28d8c1dd418e8c047e76064866ca0f9018b7a6255fc6f24"
             },
             {
-              "index": 11,
-              "identity": "module_02_budget",
-              "sha256": "3f936cb57e024039fe49df73c4280276b291f891abe31e599d9c1f79baf8338f"
+              "index": 12,
+              "identity": "Process module slot 01",
+              "sha256": "3ea948de9d9c5aad3ae84598a7491ba8fb611bf62bd4766ebb59c0e20ffbb0b5"
             },
             {
               "index": 13,
-              "identity": "Process module slot 02",
-              "sha256": "347a22f265d35f7c7af1b8b0dc7cd9f5bc4217a589b17e450e94e3341e68157f"
+              "identity": "module_02_budget",
+              "sha256": "5b6d56a02c2288390407e7636f082e7ad2af3e326ec1e258f0521cfb7cd873ce"
             },
             {
-              "index": 14,
-              "identity": "module_03_budget",
-              "sha256": "1815b07fe88abbe1a9c279c457d4aea49fc5be43fd189b17ae50e02315c96206"
+              "index": 15,
+              "identity": "Process module slot 02",
+              "sha256": "ddfc8aebd41de51938ad2bbcd80294603ec0d387ff4a1c5339d93b7f538907ae"
             },
             {
               "index": 16,
-              "identity": "Process module slot 03",
-              "sha256": "4a75d87d7bd8d2b62e3f23587aa9e17b1d2bec79740a1f1011b0b52bc1710963"
+              "identity": "module_03_budget",
+              "sha256": "02430ce0edfeba22cb7ffd72af2618536b9f0a2b74d621a627948b7962d23c8c"
             },
             {
-              "index": 17,
-              "identity": "module_04_budget",
-              "sha256": "eb6525ff8a7b8f6620afa9b7d17dd897a84050dacabce4063cf342c0933e3934"
+              "index": 18,
+              "identity": "Process module slot 03",
+              "sha256": "d54e7f4335e2dde70564c2fb31d396dcecc05b832b509a56828fb8d15d26963e"
             },
             {
               "index": 19,
-              "identity": "Process module slot 04",
-              "sha256": "4a5a9e630b204f673cd0a01bfb0d700da43f19d42887ed843d761583db9dfde1"
+              "identity": "module_04_budget",
+              "sha256": "7df581b42533497fd332dcc12aa37b6a52eaafdaea6427837899821c24c2b63a"
             },
             {
-              "index": 20,
-              "identity": "module_05_budget",
-              "sha256": "72563e07f2719a875b285d9ef5749118b1e2753d3cd2d3a8dfd5a7e38860499d"
+              "index": 21,
+              "identity": "Process module slot 04",
+              "sha256": "65091a0e4ca4c76e86308823bcb9bbe6c8bc27241e526a4e2db4f36dc336a015"
             },
             {
               "index": 22,
-              "identity": "Process module slot 05",
-              "sha256": "069107e6da54a73f44fc47d9dc6ad45f35f73eeb7a8d83ed2f2a58457534f294"
+              "identity": "module_05_budget",
+              "sha256": "d2141e555e31ee8524755107fa126ab0dcbabdd0cdf29f86fb97b149896815c6"
             },
             {
-              "index": 23,
-              "identity": "module_06_budget",
-              "sha256": "7d0b47859b505be7fd756c44a8c2d17bd36e864e6577f580d2613ace8002bddf"
+              "index": 24,
+              "identity": "Process module slot 05",
+              "sha256": "ef9d095da9affd59d647491395677f8fc0e081c7cb9bfceb2da5452bfb5a067c"
             },
             {
               "index": 25,
-              "identity": "Process module slot 06",
-              "sha256": "778fabf39ebfd565ec4f36774396b60ee7da5a903ea46060df6c789046326906"
+              "identity": "module_06_budget",
+              "sha256": "ec119520df47ced5dd8ccd9f141956e8de2b21540d302123487425ec4e67fd67"
             },
             {
-              "index": 26,
-              "identity": "module_07_budget",
-              "sha256": "b23290dc6eab93a47fcd6ace26b13b3da456a0cd8293ddc83f6dcc0dd9024c89"
+              "index": 27,
+              "identity": "Process module slot 06",
+              "sha256": "ccdfa15101b70522a44454e401c079db6b5688ecad61737325fe6392423f5889"
             },
             {
               "index": 28,
-              "identity": "Process module slot 07",
-              "sha256": "0a38caef41c03ca240ae811e317d8338a9d7f0316f723709e0d5d5c20edf2721"
+              "identity": "module_07_budget",
+              "sha256": "77fd3482ee059f10ea2343e77bad4a39b54a74e20a7881c749d6c1c593295330"
             },
             {
-              "index": 29,
-              "identity": "module_08_budget",
-              "sha256": "5178ff336484e9edbd5cdc3a9b2e5726a1a05d9c67828f05898ec181a48e5fdf"
+              "index": 30,
+              "identity": "Process module slot 07",
+              "sha256": "e92d5186a5658aed14f05a15fdc07e6353d7b881e57a3b810db8645d0cebb77b"
             },
             {
               "index": 31,
-              "identity": "Process module slot 08",
-              "sha256": "20cf8364791eda2205d30245cf55720c92a8371c204b995a0d2efa1b4784fb98"
+              "identity": "module_08_budget",
+              "sha256": "61477c4a7e21971f1e70610991badaa2795e511e88fb9503a97a75807d6bfe34"
             },
             {
-              "index": 32,
-              "identity": "module_09_budget",
-              "sha256": "a3ab575253a81489458e00a3afb3f705c3c36b78e6491e3cfca6a089b40a5237"
+              "index": 33,
+              "identity": "Process module slot 08",
+              "sha256": "2f15b882ac10162cfc154cf25abb95ee64f7e054ae35d8470ce765d1bc4a6f09"
             },
             {
               "index": 34,
-              "identity": "Process module slot 09",
-              "sha256": "e7ace79467f9780ad64928d93f75939db7358d7c6ee940524bbb5600d21ac657"
+              "identity": "module_09_budget",
+              "sha256": "c1f25f3219c5bfb2060e731b67640170700c73dd2ceeabefcf31c9d2917cb6df"
             },
             {
-              "index": 35,
-              "identity": "module_10_budget",
-              "sha256": "e5ecd3089fbdc559e8f43b3b55272f676e71db96f1029d7ea218a728f7aa5a02"
+              "index": 36,
+              "identity": "Process module slot 09",
+              "sha256": "7890d953c6091c694dcf476c305936c7bec9da65123e6044a65c5c53a6688a01"
             },
             {
               "index": 37,
-              "identity": "Process module slot 10",
-              "sha256": "ec823ff1ee66d06e0109a08c3d96cf67f7105eab99fbc9131153d6a8b743586d"
+              "identity": "module_10_budget",
+              "sha256": "5b74cb10d52b995894ff6bbb20cad631072fd01a28dd4c5a88dee5760a69108c"
             },
             {
-              "index": 38,
-              "identity": "module_11_budget",
-              "sha256": "8ae55e61d49e1ca0f7df18cbbc20a70767e717fb9b02fc6dfd6c9f4f6987ccc6"
+              "index": 39,
+              "identity": "Process module slot 10",
+              "sha256": "6b002e3a862d287eefc32518f1b660eb46808c3afb98acd253c51048953f545d"
             },
             {
               "index": 40,
-              "identity": "Process module slot 11",
-              "sha256": "bdd2712a15bae6c226bd234645b4520c40247227da839a02a58cd9870fc74c2c"
+              "identity": "module_11_budget",
+              "sha256": "0fe2ba5f2c173b231d713a3f103862b7fca89fd26a96fcbc55252e090021d496"
             },
             {
-              "index": 41,
-              "identity": "module_12_budget",
-              "sha256": "87b91666863e83fd94a7fd4efc571ef20adce14ebf939c2dddd4525ad990edae"
+              "index": 42,
+              "identity": "Process module slot 11",
+              "sha256": "525ca4a3b1cd545e9bd806a57068d9094bf16fbfe1c003201528cc2ef8764ed7"
             },
             {
               "index": 43,
-              "identity": "Process module slot 12",
-              "sha256": "05ff94d53ff6dbe4437c4ed6d957fe763d0333911ea28ded5e482e6543c4538b"
+              "identity": "module_12_budget",
+              "sha256": "6b47b83d551143475c47037c4f7fe1cad16c69510dcea9a02f85da067bc4c51b"
             },
             {
-              "index": 44,
-              "identity": "module_13_budget",
-              "sha256": "8de8f23dd0a15144160d887d6dd058a135145babab1873bd3f82cdfc1485273f"
+              "index": 45,
+              "identity": "Process module slot 12",
+              "sha256": "b1479dd6080487fc48a0e75aa47a5c75811d9f2b79ce3d196ebbd8897e895b4b"
             },
             {
               "index": 46,
-              "identity": "Process module slot 13",
-              "sha256": "a341353ba2491669b72ad5fb07218dbd38bcef40f470c920f0891d94aa3e098d"
+              "identity": "module_13_budget",
+              "sha256": "f6a2eb2adb4050645a232b8c1eec8a4553f3501da6ae48953554747f472cc937"
             },
             {
-              "index": 47,
-              "identity": "module_14_budget",
-              "sha256": "e2c8ad2ddbda1b815a1b6bee9c5ccfbd01b58482c01016552e46af2640a98815"
+              "index": 48,
+              "identity": "Process module slot 13",
+              "sha256": "3fdddbd2c78167d1f3bcf1556443775616decbe849767a02807ba916140e8f19"
             },
             {
               "index": 49,
-              "identity": "Process module slot 14",
-              "sha256": "40482350861bb9378f83d1231eea2d373ca67ad48611a08efc26997401d402bf"
+              "identity": "module_14_budget",
+              "sha256": "5b4834219f4e977f47bf15778a5645e0d7f7ebe5fc72a7b6a16c1514b2dc5cfe"
             },
             {
-              "index": 50,
-              "identity": "module_15_budget",
-              "sha256": "0a4c6b0d0a05bdee4f8367c749296b82a8c18db3c782dc9de7898f26712c80d1"
+              "index": 51,
+              "identity": "Process module slot 14",
+              "sha256": "a5ad4debbb876193fbcf0d50437efe2f545e18d973402cd903306ec1324127fb"
             },
             {
               "index": 52,
-              "identity": "Process module slot 15",
-              "sha256": "49f44a05e76b65cfb857a93619319ec30d393830c80f9a4aa94c3e20166c7045"
+              "identity": "module_15_budget",
+              "sha256": "4305cea38eb2db1fcc216dc7cf2295a7b7e64e8f4314d46100e1a0b7d9d66f3b"
             },
             {
-              "index": 53,
-              "identity": "module_16_budget",
-              "sha256": "d9777d6f4f7c3bf45fe60f452325f1cf13c4afc3b2279e9884eaf85a9cb50fc6"
+              "index": 54,
+              "identity": "Process module slot 15",
+              "sha256": "15b5cc33e01d449bdd103d801043707d8f8bd65a68b7b4a397f70fd0d22c8083"
             },
             {
               "index": 55,
-              "identity": "Process module slot 16",
-              "sha256": "dfe56fd2cccea0e306e0bda8c89b415b9713c4613940222fe69b46b587072e61"
+              "identity": "module_16_budget",
+              "sha256": "35714985fcca594b187da50758e9478a951c62844a5ac0bc81e1c5303e24ed84"
             },
             {
-              "index": 56,
-              "identity": "module_17_budget",
-              "sha256": "efbda06055f4998e7a3869d0b6bed332e79e74ec500f1e19437bb23f4009ba5e"
+              "index": 57,
+              "identity": "Process module slot 16",
+              "sha256": "02e1b2a7ad11cc3b35e75c5910178c0ce39cde9fa1b83c1072d80c7874a5ef3c"
             },
             {
               "index": 58,
-              "identity": "Process module slot 17",
-              "sha256": "30b4ac0f0a41b0e019b0653b3d02f9065674e5903834be6861ee8c0841ee76e0"
-            },
-            {
-              "index": 59,
-              "identity": "Finalize delivery report and aggregate result",
-              "sha256": "f75035aead27bfc273f255453a2914ff96dc0c416b23fffa28b6ee2f1ad7ad93"
+              "identity": "module_17_budget",
+              "sha256": "4ea26f694bb3a06c504c088a989a5cc99cf9af92b62c256cfece91026808e64d"
             },
             {
               "index": 60,
+              "identity": "Process module slot 17",
+              "sha256": "b4b0b3c418e8024c524ce1e10dcd136cea18270d6e77653e5b7afec3ca36c095"
+            },
+            {
+              "index": 61,
+              "identity": "Finalize delivery report and aggregate result",
+              "sha256": "65e342c591f3e3ca56efe9ca6deb0bfafc5137e15096d5277e78d6ccf3f11c6b"
+            },
+            {
+              "index": 62,
               "identity": "Upload delivery report",
-              "sha256": "537acaab05106cca371cd83fc40c77d83a9540621b0aa9eb490c7e44a5239415"
+              "sha256": "0505f12789c555a2fb75d899f36796c0b4c5586519a58fd815f38326a1dd0e15"
             }
           ]
         }

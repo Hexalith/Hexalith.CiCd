@@ -1,0 +1,28 @@
+{
+  "repository": "Hexalith.Projects",
+  "base_commit": "887e17f4e5f5f7250c9a469c6a713fec47d04c21",
+  "base_tree": "bbf13aae2abf70d15eef784d42016f7e805d06f4",
+  "patch_sha256": "abd8f1716f3ae6dae4cbc6bc97ed77a3e98ad64de2763a794a3d38e04df2e648",
+  "result_tree": "33c2328502b4be9defd50ddcd2e4b1775ac778ff",
+  "before": {
+    ".github/workflows/ci.yml": [
+      "100644",
+      "blob",
+      "3f7adb3d66836a8627607b740c779353d38b6ea4"
+    ]
+  },
+  "after": {
+    ".github/workflows/ci.yml": [
+      "100644",
+      "blob",
+      "a64e03d79f341a2b8dcbf4c0eea72b0ab18fc73c"
+    ]
+  },
+  "proposal_sha256": "c6c92bf9007858f243b994de643b00a828641a1f906d74f347218b02b072b63b",
+  "owner_record_sha256": "ad784c774d16e3e23a5dbaffbd8b84765ec868aa5e2512500dc562bfdf57d6b7",
+  "references_tree": "580468f83a8e928618da61b07ba46b81f7e8968c",
+  "message_sha256": "961eb0c21a51c87af8456dc6cb7ba4cd88db64a105dffe4dea67a1534113d49e",
+  "schema": "hexalith.projects-g6-sdk.v1",
+  "pre_push_gate": "pending-owner-decision",
+  "validation_sha256": "c9d8adbef732b7b51f596fbd33878d6cbd5eeab28ff36005c35636fb7238e494"
+}

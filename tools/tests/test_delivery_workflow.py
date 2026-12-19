@@ -713,6 +713,56 @@ class NarrowWorkflowTests(unittest.TestCase):
         self.assertTrue(all(proof["registry_count"] == 1 and proof["accepted_ref_count"] == 1
                             for proof in result["full_writer_exclusion"]))
 
+    def test_sdk_wrong_event_ref_attempt_source_or_missing_qualification_never_enters_writer(self):
+        w, _, binding = self.fixture()
+        for change in ({"event": "push"}, {"event": "schedule"}, {"event": "pull_request"},
+                       {"ref": "refs/heads/topic"}, {"ref": "refs/tags/main"},
+                       {"run_attempt": "2"}, {"ref_protected": False}, {"workflow_sha": "1" * 40},
+                       {"validation": "failure"}, {"g6_plan": None}):
+            args = dict(event="workflow_dispatch", g6_plan=binding, delivery="projects-g6-sdk")
+            github = dict(ref_protected=True, workflow_sha=w.sha)
+            for key, value in change.items():
+                (github if key in {"workflow_sha", "ref_protected", "run_attempt"} else args)[key] = value
+            workflow = Workflow(w, **args)
+            workflow.context["github"].update(github)
+            self.assertEqual(workflow.execute(), "skipped", change)
+            self.assertFalse(workflow.actions or workflow.commands)
+
+    def test_sdk_requires_authorization_before_only_projects_mint(self):
+        w, _, binding = self.fixture()
+        for authorized in (False, True):
+            workflow = Workflow(w, event="workflow_dispatch", delivery="projects-g6-sdk", g6_plan=binding)
+            workflow.context["github"].update(ref_protected=True, workflow_sha=w.sha)
+
+            def controller(source, args, *, env):
+                # Exercise the actual workflow mapping. Controller behavior with
+                # synthetic Git remotes is covered separately in SdkDeliveryTests.
+                self.assertTrue(source.endswith(".g6-owner/tools/deliver_g6_catalog.py"))
+                self.assertEqual(env["G6_PROFILE"], "projects-g6-sdk")
+                self.assertEqual(json.loads(env["G6_PLAN"]), binding)
+                Path(args[args.index("--report") + 1]).write_text("{}")
+                if args[0] == "authorize":
+                    self.assertFalse(workflow.mints)
+                    return 0 if authorized else 1
+                self.assertEqual(args[0], "deliver")
+                self.assertEqual(env["G6_MINT"], "success")
+                return 0
+
+            with mock.patch.object(w, "call", side_effect=controller):
+                self.assertEqual(workflow.execute(), "success" if authorized else "failure")
+            self.assertEqual(workflow.concurrency_group, "deliver-projects-g6-sdk")
+            self.assertEqual(workflow.writer_concurrency_group, "deliver-owned-writes")
+            self.assertFalse(workflow.cancel_in_progress or workflow.writer_cancel_in_progress)
+            self.assertEqual([cmd[3] for cmd in workflow.commands], ["authorize"] + ["deliver"] * authorized)
+            self.assertEqual([name for name, _ in workflow.uploads],
+                             ["projects-g6-authorization"] + ["projects-g6-delivery"] * authorized)
+            self.assertEqual(len(workflow.mints), int(authorized))
+            if authorized:
+                step, inputs = workflow.mints[0]
+                self.assertEqual((step, inputs["repositories"]), ("g6_token", "Hexalith.Projects"))
+                self.assertEqual(set(inputs), {"client-id", "private-key", "owner", "repositories",
+                                               "permission-contents", "permission-workflows"})
+
     def test_concurrency_keeps_normal_default_and_pr_groups(self):
         w, _, binding = self.fixture()
         scenarios = (
