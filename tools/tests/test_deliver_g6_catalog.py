@@ -817,6 +817,208 @@ def advertisement_driver():
     delivery_support.driver()
 
 
+
+class SdkDeliveryTests(unittest.TestCase):
+    """Use only synthetic Git objects, ordinary local file remotes and inert role references."""
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        w = self.w = CatalogWorkspace(Path(temporary.name) / "sdk")
+        original = rt.environment
+
+        def local():
+            env = original()
+            index = int(env["GIT_CONFIG_COUNT"])
+            env.update(GIT_CONFIG_COUNT=str(index + 1))
+            env[f"GIT_CONFIG_KEY_{index}"] = "protocol.file.allow"
+            env[f"GIT_CONFIG_VALUE_{index}"] = "always"
+            return env
+
+        self.enterContext(mock.patch.object(rt, "environment", side_effect=local))
+        git(w.projects, "read-tree", w.base)
+        for i in range(13):
+            git(w.projects, "update-index", "--add", "--cacheinfo", "160000", w.base, f"references/Test{i}")
+        git(w.projects, "commit", "-qm", "test: freeze synthetic roots")
+        w.base = git(w.projects, "rev-parse", "HEAD")
+        git(w.projects, "push", "-q", w.remote, "HEAD:main")
+        git(w.projects, "add", delivery.WORKFLOW)
+        patch = subprocess.check_output(["git", "-C", w.projects, "diff", "--cached", "--binary", "--full-index"])
+        tree = git(w.projects, "write-tree")
+        workflow = delivery.WORKFLOW
+        proposal = {"repository": delivery.PROJECTS, "status": "proposal-only", "base_commit": w.base,
+                    "base_tree": git(w.projects, "rev-parse", "HEAD^{tree}"), "result_tree": tree,
+                    "before": {workflow: w.items(w.projects, w.base)[workflow]},
+                    "after": {workflow: w.items(w.projects, tree)[workflow]},
+                    "patch_sha256": delivery.digest(patch)}
+        raw = json.dumps(proposal).encode()
+        verifier = delivery.sdk_verifier()
+        verifier.PROPOSAL_SHA = delivery.digest(raw)
+        verifier.REFERENCES = git(w.projects, "rev-parse", "HEAD:references")
+        self.enterContext(mock.patch.object(delivery, "sdk_verifier", return_value=verifier))
+        for path in delivery.SDK_SOURCES:
+            if path in {delivery.SDK_MANIFEST, delivery.SDK_VALIDATION}:
+                continue
+            target = w.owner / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if path.endswith("proposal.json"):
+                target.write_bytes(raw)
+            elif path.endswith("projects.patch"):
+                target.write_bytes(patch)
+            else:
+                target.write_bytes((ROOT / path).read_bytes())
+        subject = {k: v for k, v in proposal.items() if k != "status"}
+        subject.update(references_tree=verifier.REFERENCES, proposal_sha256=verifier.PROPOSAL_SHA,
+                       owner_record_sha256=delivery.SDK_OWNER_RECORD, message_sha256=delivery.digest(delivery.SDK_MESSAGE))
+        self.proof = {"schema": "hexalith.projects-g6-sdk-validation.v1", "subject": subject,
+                      "verifier_sha256": delivery.digest((w.owner / delivery.SDK_VERIFIER).read_bytes()),
+                      "checks": {name: {"status": "passed", "log_sha256": delivery.digest(name.encode()),
+                                        "invocation": "fixture", "tool": "test"} for name in delivery.SDK_CHECKS}}
+        self.value = dict(subject, schema="hexalith.projects-g6-sdk.v1", pre_push_gate="reviewed-tree-owner-authorized")
+        (w.owner / "setup").mkdir()
+        (w.owner / "setup/README.md").write_text("empty fixture")
+        self.save()
+        self.enterContext(mock.patch.object(delivery, "SDK_REGISTRY", git(w.owner, "rev-parse", "HEAD:setup")))
+        w.transport.api = mock.Mock()
+        w.transport.api.get.side_effect = self.api
+
+    def save(self):
+        w = self.w
+        data = json.dumps(self.proof).encode()
+        (w.owner / delivery.SDK_VALIDATION).write_bytes(data)
+        self.value["validation_sha256"] = delivery.digest(data)
+        (w.owner / delivery.SDK_MANIFEST).write_text(json.dumps(self.value))
+        w.write_manifest()
+
+    def api(self, path):
+        if path.endswith("/branches/main"):
+            repo = self.w.remote if delivery.PROJECTS in path else self.w.owner_remote
+            return {"name": "main", "protected": True, "commit": {"sha": git(repo, "rev-parse", "main")}}
+        self.assertIn("/actions/workflows/deliver.yml/runs?", path)
+        return {"total_count": 0, "workflow_runs": []}
+
+    def invoke(self, op="qualify", plan=None, **changes):
+        w = self.w
+        context = w.context() | dict(G6_PROFILE=delivery.SDK, GITHUB_RUN_ATTEMPT="1", GITHUB_RUN_ID="101",
+            GITHUB_ACTIONS="true", GITHUB_JOB="validate" if op == "qualify" else "deliver",
+            GITHUB_REF_PROTECTED="true", GITHUB_WORKFLOW_SHA=w.sha, G6_BEHAVIORAL_RESULT="success",
+            GITHUB_WORKFLOW_REF="Hexalith/Hexalith.CiCd/.github/workflows/deliver.yml@refs/heads/main",
+            G6_QUALIFICATION="success", G6_PLAN=json.dumps(plan), G6_MINT="success",
+            G6_SDK_EXECUTION=json.dumps(dict(schema="hexalith.projects-g6-sdk-execution.v1", run_id="101",
+                plan_sha256=delivery.canonical_digest(plan), cicd_owner="fixture/cicd", projects_owner="fixture/projects",
+                app_readback="fixture/scope", execution="fixture/dispatch")))
+        result = delivery.execute(op, context | changes, w.report_path, transport=w.transport, local_root=w.owner,
+                                  token=w.token if op == "deliver" else "", scratch=w.root, profile=delivery.SDK)
+        self.assertNotIn(w.token, w.report_path.read_text())
+        return result
+
+    def test_delivery_readback_and_noop_require_exact_plan_and_sole_parent(self):
+        q = self.invoke()
+        self.assertEqual(q["status"], "qualified", q)
+        self.assertEqual(self.invoke("authorize", q["plan"])["status"], "authorized")
+        self.assertFalse(self.w.pushes)
+        result = self.invoke("deliver", q["plan"])
+        self.assertEqual(result["status"], "delivered", result)
+        self.assertEqual(result["readback"]["parent"], self.w.base)
+        self.assertEqual(result["readback"]["tree"], self.value["result_tree"])
+        self.assertEqual(self.invoke("deliver", q["plan"])["status"], "failed")
+        self.assertEqual(self.invoke("deliver", self.invoke()["plan"])["status"], "unchanged")
+        self.assertEqual(len(self.w.pushes), 1)
+        self.w.advance()
+        self.assertEqual(self.invoke()["status"], "failed")
+
+    def test_refuse_plan_substitution_wrong_context_missing_decisions_and_mint_failure(self):
+        plan = self.invoke()["plan"]
+        for changes in ({"GITHUB_RUN_ATTEMPT": "2"}, {"GITHUB_REF_PROTECTED": "false"},
+                        {"GITHUB_EVENT_NAME": "push"}, {"GITHUB_WORKFLOW_SHA": "1"*40},
+                        {"G6_BEHAVIORAL_RESULT": "skipped"}, {"G6_PROFILE": "catalog"}):
+            self.assertEqual(self.invoke(**changes)["status"], "failed")
+        for changes in ({"G6_PLAN": json.dumps(plan | {"owner_source": "0"*40})},
+                        {"G6_PLAN": json.dumps(plan | {"extra": True})},
+                        {"G6_SDK_EXECUTION": "{}"}, {"G6_QUALIFICATION": "failure"}, {"G6_MINT": "failure"}):
+            self.assertEqual(self.invoke("deliver", plan, **changes)["status"], "failed")
+        self.assertFalse(self.w.pushes)
+
+    def test_pending_gate_and_incomplete_failed_or_skipped_proofs_refuse(self):
+        self.value["pre_push_gate"] = "pending-owner-decision"
+        self.save()
+        self.assertIn("pending owner decision", self.invoke()["reason"])
+        self.value["pre_push_gate"] = "reviewed-tree-owner-authorized"
+        for state in ("failed", "skipped", None):
+            if state:
+                self.proof["checks"]["sdk"]["status"] = state
+            else:
+                del self.proof["checks"]["sdk"]
+            self.save()
+            self.assertEqual(self.invoke()["status"], "failed")
+        self.assertFalse(self.w.pushes)
+
+    def test_reviewed_files_and_duplicate_or_foreign_fields(self):
+        raw = (ROOT / delivery.SDK_MANIFEST).read_bytes()
+        with mock.patch.object(delivery, "sdk_verifier", new=lambda: load(ROOT / delivery.SDK_VERIFIER, "sdk_real")):
+            value = delivery.manifest(raw, delivery.SDK)
+            owner = mock.Mock()
+            owner.blob.side_effect = lambda revision, path: (ROOT / path).read_bytes()
+            delivery.sdk_validation(owner, "review", value, {})
+            self.assertEqual(value["validation_sha256"], delivery.digest((ROOT / delivery.SDK_VALIDATION).read_bytes()))
+            for bad in (raw.replace(b"{", b'{"schema":"foreign",', 1), json.dumps(value | {"extra": 1}),
+                        json.dumps(value | {"references_tree": "0"*40})):
+                with self.assertRaises(rt.DeliveryError):
+                    delivery.manifest(bad, delivery.SDK)
+
+    def test_adoption_and_unverifiable_state_refuse_before_write(self):
+        plan = self.invoke()["plan"]
+        for bad in (None, {}, {"protected": False}, {"total_count": 1, "workflow_runs": []}):
+            self.w.transport.api.get.side_effect = lambda path: bad
+            self.assertEqual(self.invoke("authorize", plan)["status"], "failed")
+        self.w.transport.api.get.side_effect = lambda path: self.api(path) if path.endswith("/branches/main") else {
+            "total_count": 1, "workflow_runs": [{"id": 102}]}
+        self.assertEqual(self.invoke("deliver", plan)["status"], "failed")
+        self.w.transport.api.get.side_effect = self.api
+        git(self.w.owner_remote, "update-ref", "refs/heads/delivered/hexalith.projects", self.w.sha)
+        for op in ("qualify", "authorize", "deliver"):
+            self.assertEqual(self.invoke(op, plan)["status"], "failed")
+        self.assertFalse(self.w.pushes)
+
+    def test_adoption_at_final_advertisement_prevents_push(self):
+        plan = self.invoke()["plan"]
+        self.w.read_counts.clear()
+        self.w.final_accepted_ref = "HEXALITH.PROJECTS"
+        result = self.invoke("deliver", plan)
+        self.assertEqual(result["status"], "failed")
+        self.assertFalse(result["full_writer_exclusion"][-1]["accepted_ref_absent"])
+        self.assertFalse(self.w.pushes)
+
+    def test_failed_independent_readback_is_never_success(self):
+        plan = self.invoke()["plan"]
+        check = delivery.sdk_check
+
+        def reject_readback(owner, source, target, tree):
+            if target.root.name == "readback.git":
+                raise rt.DeliveryError("independent readback mismatch")
+            check(owner, source, target, tree)
+
+        with mock.patch.object(delivery, "sdk_check", side_effect=reject_readback):
+            result = self.invoke("deliver", plan)
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("readback mismatch", result["reason"])
+        self.assertEqual(result["reconciliation"]["main"], result["candidate_sha"])
+        self.assertEqual(len(self.w.pushes), 1)
+
+    def test_ambiguous_push_and_post_write_race_are_never_retried(self):
+        self.w.push_outcome = "timeout"
+        result = self.invoke("deliver", self.invoke()["plan"])
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["reconciliation"]["main"], result["candidate_sha"])
+        self.assertEqual(len(self.w.pushes), 1)
+
+    def test_race_after_push_retains_failure_and_reconciliation(self):
+        self.w.race = "after"
+        result = self.invoke("deliver", self.invoke()["plan"])
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["reconciliation"]["status"], "observed")
+        self.assertEqual(len(self.w.pushes), 1)
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["advertisement-driver"]:
         advertisement_driver()

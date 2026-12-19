@@ -10,7 +10,7 @@ and owner retirement decisions have separate evidence below.
 
 | Workflow | Privileged job | Mint steps | Repository and requested permissions |
 |---|---|---:|---|
-| `deliver.yml` | `deliver` | 19 | CiCd: Contents/Workflows write, Actions read; 17 module slots: Contents/Workflows write and conditional Administration read; manual Projects catalog: Contents/Workflows write |
+| `deliver.yml` | `deliver` | 19 | CiCd: Contents/Workflows write, Actions read; 17 module slots: Contents/Workflows write and conditional Administration read; one shared manual Projects token for catalog, Story 7.1 or [SDK correction](projects-g6-sdk.md) with Contents/Workflows write |
 | `nightly.yml` | `dispatch` | 21 | Three CiCd barrier mints with Actions read. 18 target slots with Actions write and Administration read except for Builds. |
 | `nightly.yml` | `wait` | 9 | Pending dispatched targets: Actions read |
 | `nightly.yml` | `wait-continuation` | 9 | Pending dispatched targets while the inherited aggregate deadline is open: Actions read |
@@ -82,6 +82,10 @@ Dynamic selectors retain their existing limits:
   Contents write. Dispatch owner choices are `eventstore`/`projects`, and operation
   choices are `publish`/`verify`. Catalog and `ci-gates` retain separate closed
   Projects path lists and full-writer exclusion checks.
+- The SDK choice reuses the Projects mint after an additional check under
+  `deliver-owned-writes`. Its separate manifest is pending. The controller,
+  verifier and workflow are bound by the policy. No new installation scope,
+  permission, token action or accepted ref is needed.
 
 Expression equality alone is insufficient to establish runtime targets. The
 policy therefore binds the workflow producers and the trusted controller source;

@@ -308,7 +308,8 @@ class AppInventoryTests(unittest.TestCase):
             value["jobs"]["validate"]["steps"].append({"run": "true"})
             write(root, CONTRACTS, value)
             self.invoke(root, 1, CONTRACTS + "/validate")
-        for name in ("delivery_bootstrap.py", "nightly.py", "nightly_runtime.py", "deliver_contracts_prerequisites.py"):
+        for name in ("delivery_bootstrap.py", "nightly.py", "nightly_runtime.py", "deliver_contracts_prerequisites.py",
+                     "deliver_g6_catalog.py", "verify_g6_sdk.py"):
             with self.subTest(name=name), workspace() as root:
                 path = root / "tools" / name
                 path.write_bytes(path.read_bytes() + b"\n# changed selector\n")

@@ -1,0 +1,79 @@
+{
+  "schema": "hexalith.projects-g6-sdk-validation.v1",
+  "subject": {
+    "repository": "Hexalith.Projects",
+    "base_commit": "887e17f4e5f5f7250c9a469c6a713fec47d04c21",
+    "base_tree": "bbf13aae2abf70d15eef784d42016f7e805d06f4",
+    "patch_sha256": "abd8f1716f3ae6dae4cbc6bc97ed77a3e98ad64de2763a794a3d38e04df2e648",
+    "result_tree": "33c2328502b4be9defd50ddcd2e4b1775ac778ff",
+    "before": {
+      ".github/workflows/ci.yml": [
+        "100644",
+        "blob",
+        "3f7adb3d66836a8627607b740c779353d38b6ea4"
+      ]
+    },
+    "after": {
+      ".github/workflows/ci.yml": [
+        "100644",
+        "blob",
+        "a64e03d79f341a2b8dcbf4c0eea72b0ab18fc73c"
+      ]
+    },
+    "proposal_sha256": "c6c92bf9007858f243b994de643b00a828641a1f906d74f347218b02b072b63b",
+    "owner_record_sha256": "ad784c774d16e3e23a5dbaffbd8b84765ec868aa5e2512500dc562bfdf57d6b7",
+    "references_tree": "580468f83a8e928618da61b07ba46b81f7e8968c",
+    "message_sha256": "961eb0c21a51c87af8456dc6cb7ba4cd88db64a105dffe4dea67a1534113d49e"
+  },
+  "verifier_sha256": "cfb7dd68d371a406fb2cf160af9c5b350df435fd97dab6aa984972242cc6261d",
+  "checks": {
+    "tree": {
+      "status": "passed",
+      "log_sha256": "f4b882c4a9dc0efa6d72523fd0cd0589aff54e434cfc6de3430c434637898bc8",
+      "invocation": "python3 -I tools/verify_g6_sdk.py ../projects",
+      "tool": "Python 3.14.4, Git 2.53.0"
+    },
+    "sdk": {
+      "status": "passed",
+      "log_sha256": "cce82f24e6880bc9fdc55f7acab112b78cb02fbc606aa5f83456e4dcba84acc6",
+      "invocation": "Provision and run the frozen provision.sh and test-sdk.sh mixed-host, isolated and negative controls",
+      "tool": "Node 24.22.1, setup-dotnet 0f4a354dd5547a28c70b7853dbd95d5b67886e73, SDK 11.0.100 and 11.0.101"
+    },
+    "observation": {
+      "status": "passed",
+      "log_sha256": "78ce5a570649093761c9f1be2e2738b30616e16ab74006016effe4d4a8a1b425",
+      "invocation": "Replay frozen verify.py on the retained packet and test the later exact SDK observation",
+      "tool": "Python 3.14.4"
+    },
+    "lint": {
+      "status": "passed",
+      "log_sha256": "9d34cdaec053c6005199c08f2bac628bd8c087303faa26fd8ab58c3e22216ff5",
+      "invocation": "actionlint .github/workflows/ci.yml",
+      "tool": "actionlint 1.7.12"
+    },
+    "workflow": {
+      "status": "passed",
+      "log_sha256": "6fe55fc5720abb50e31be9ca0abcdcca77ba3285fe04014de7dc756cfa496ab8",
+      "invocation": "pwsh -NoProfile -File tests/tools/run-ci-workflow-gates.ps1",
+      "tool": "PowerShell 7.6.2"
+    },
+    "regression": {
+      "status": "passed",
+      "log_sha256": "d9ac7b69cd738007e4b873554ac5aa78dbbeb5d113c42718d462c891a55017a6",
+      "invocation": "unittest on tests/tools/test_{check_g6_packet_gitlinks,current_g6_policy,g6_deferred_contracts,g6_mapper_build,g6_packet_references,g6_qualification_runner,install_g6_current_tools,run_g6_candidate_gate,run_g6_ci_gate,run_g6_current}.py (138 tests)",
+      "tool": "Python 3.14.4"
+    },
+    "pack": {
+      "status": "passed",
+      "log_sha256": "6b4639129b98452d681fcdb37e40809bcae8be590c99830cb1ddbfbc7cfb7f81",
+      "invocation": "python3 -B Tools/test_package_readme.py (8 tests)",
+      "tool": "Hexalith.Builds 3dd0b2970434a6a6735e341c42f008a3eb5db688, Python 3.14.4"
+    },
+    "commitlint": {
+      "status": "passed",
+      "log_sha256": "5c0f61f9b7b823d2a10302b441d589ee034300a2711e57bd0bace10822f4558d",
+      "invocation": "Check the fixed message with Projects and the pinned Builds rules",
+      "tool": "commitlint 21.2.4, Hexalith.Builds 3dd0b2970434a6a6735e341c42f008a3eb5db688"
+    }
+  }
+}
