@@ -35,6 +35,15 @@ git diff --check
 | rendered/Hexalith.Tenants/.github/hexalith-ci.json | `c904a4a4b4b7399b89edd418e7162959b0b94d7a7c06e946a6d6a66b0921957e` |
 | rendered/Hexalith.Tenants/.github/workflows/ci.yml | `bafee7228ef2bfa9bbe2a417fcba6cfb9aafe9c139fd44b66545ee6d5dd4a2ee` |
 
+### Follow-up on Builds v6.22.1
+
+The identical setup patch applied cleanly to isolated CiCd revision `d9d45962920442ed4c2d2791b3feb60574345fce`. The updated Builds tag resolved to `7f20f3d471439d1941fdad63098abf09fac43b06` from local Tenants Builds objects. Render, `--check`, the five-profile and setup comparisons, and `git diff --check` passed again. The same two generated files changed and the other 67 remained byte-identical relative to this revision. The setup and patch digests were unchanged.
+
+| Updated output | SHA-256 |
+| --- | --- |
+| rendered/Hexalith.Tenants/.github/hexalith-ci.json | `ce107054fcaf2d3288c0bb2fdfe465c6efc6250105a3425f942cac16b18a2358` |
+| rendered/Hexalith.Tenants/.github/workflows/ci.yml | `f70d93d5821a8e29309e0936fb7115a4566a83a3a061384fca95b40b96194ace` |
+
 ## Later shared contract
 
 Today `tools/render.py` waits for the full CI call, and the Linux prepare action always calls `restore_and_build`. Earlier scheduling and build reuse require a separately qualified Builds release and CiCd renderer change. The patch above leaves both behaviors in force.
