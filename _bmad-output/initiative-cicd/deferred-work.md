@@ -961,3 +961,13 @@ status: open
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-tenants-release-codeql-blockers-plan.md`
   summary: Reconcile `tools/app-workflow-policy.json` `reviewed_revision` with `docs/projects-g6-sdk.md`.
   evidence: `docs/projects-g6-sdk.md:29-31` cites review base `5107346211979715b81931f6533a0dddebf3dba5`, while `tools/app-workflow-policy.json:3` records non-ancestral pre-squash PR #32 commit `4206334e5edf7275bf03acd34387261f7923fc16` (merged onto `origin/main` as `726c699c`).
+
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-tenants-main-ci-for-release-plan.md`
+  summary: Publish Tenants P1 BUG-06 notes (`79bc48b3dc09e2fab029230ae527da8c9bf43360`) to `Hexalith.Tenants` `origin/main`, re-verify hosted push CI on the resulting head, and resolve or record risk acceptance for the `Hexalith.EventStore.ServiceDefaults` `AllowsRequestDiagnostic` race (`ReadDiagnosticsPrivacyScope` + `ConditionalWeakTable<HttpContext, object>`) in EventStore #455 before Story 1.317 release.
+  evidence: Live Tenants `origin/main` `261d1143d69d8e4283b78116f0f5207ac0921165` passed hosted push CI run `50469675291` attempt 1, but its P1 ticket blob `b36ec771645eab534b0cb00ad59f3bd49e856286` still lacks the `BUG-06` Notes (present only locally at `79bc48b3`, blob `077a9f46b9da155cf4f137dd1c25d6190c0e9ea9`) and `Hexalith.EventStore.ServiceDefaults` `7.2.0` / `main` `7a787438` still dereferences `accessor.HttpContext` in `AllowsRequestDiagnostic`.
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-tenants-main-ci-for-release-plan.md`
+  summary: Align `tools/app-workflow-policy.json` `reviewed_revision` with `docs/projects-g6-sdk.md` on an ancestral commit.
+  evidence: Concurrent Projects G-6 work records `"reviewed_revision": "4206334e5edf7275bf03acd34387261f7923fc16"` in `tools/app-workflow-policy.json:3`, which is non-ancestral and disagrees with `docs/projects-g6-sdk.md:29-31` (`5107346211979715b81931f6533a0dddebf3dba5`).
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-tenants-main-ci-for-release-plan.md`
+  summary: Keep `docs/proposals/tenants-ci-duration/*` isolated from prose-only evidence pushes on `main` to avoid triggering `Shared` scope delivery.
+  evidence: Under `_bmad-output/specs/spec-cicd/enforcement.md:75-77`, `docs/proposals/**` is classified as `Shared` scope rather than `Prose/receipt`, so pushing `docs/proposals/tenants-ci-duration/*` on `main` triggers full `validate` and `deliver.yml`.
