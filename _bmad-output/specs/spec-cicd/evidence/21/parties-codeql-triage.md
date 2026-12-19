@@ -51,3 +51,14 @@ The [reported source](https://github.com/Hexalith/Hexalith.Parties/blob/0ff3d24f
 **Disposition.** Clarify the source and verify again in the release. No dismissal was requested or performed. Parties `b9b1b78647c9100a5bd2516c5ff6ed75f0f0097b` names the constant `FIXTURE_ENV_PREFIX` and checks that all three generated values stay out of both component files and the SDK configuration. All 16 runner tests passed. For the same port, both component files match the dispatched writer byte for byte. Test log SHA-256 `8ba04809b94b60ba60dd418bf9ed940be2a867bb9bdb4c9fcca6609c1bff10f1`. Comparison log SHA-256 `531faa69e42e49df1a9a469a96a674fa22af740e3ca36e4ceb888b74860f6eca`.
 
 At this candidate the live SDK test passed with Redis 7.4.12 and Dapr 1.19.3. It confirmed the loopback binding, nondefault ACL user, denial and repair, absence of reserved sentinels, Dapr shutdown, private configuration removal and Redis cleanup. Sanitized receipt SHA-256 `4cbda9b9a4157103098fbe45a08e71e39f05df7e3e45fe64b0123882f8b48156`.
+
+### December 18 release analysis after the prefix correction
+
+[Nightly attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50314205085/attempts/1) dispatched [Parties release attempt 1](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50314687558/attempts/1) at `2e5be0f517f55fbd1ae707403be36e9f12a38639`, tree `5bc2e5da366bfdae7e53423fa3bc115d30d4dc85`. The [fixture](https://github.com/Hexalith/Hexalith.Parties/blob/2e5be0f517f55fbd1ae707403be36e9f12a38639/_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py#L20) contains the corrected prefix in blob `4b1caa7c2d6a8b01d19d40ce7ccb5137ddd0477d`.
+
+| Analysis | Upload | Processed high or critical alerts | Job log SHA-256 |
+|---|---|---|---|
+| [hexalith-release/python](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50314687558/job/155220489905) | Complete | 0 | `a4d75b88cb84758b76b7690731e2ca7f2373499c61b08749f9145805616ec487` |
+| [hexalith-release/csharp](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50314687558/job/155220489968) | Complete | 0 | `ec5f2f1c99e1693506013923aa9c5bf9d92461fcb9cc0878ee80bab3a31d92b0` |
+
+Neither gate reported a blocker from #1–#5. [Release identity](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50314687558/job/155201625513) refused the source after [main CI](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50313156608) failed. Job log SHA-256 `58c686c151c6cdb81577bf52a919e7c039e32ba35f0d3aa4991de8a905d17976`. Keep Story 1.313 open for green main CI and fresh release acceptance on the same revision, including both processed-alert gates.

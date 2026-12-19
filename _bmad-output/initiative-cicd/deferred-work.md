@@ -929,3 +929,45 @@ status: open
 - source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
   summary: Make Parties Redis fixture cleanup complete when the repair listener thread fails to start.
   evidence: The [runner on Parties main](https://github.com/Hexalith/Hexalith.Parties/blob/f8d9783d536d0404488c3d1a518e43e6c2b2045a/_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py#L217-L249) registers the controller before starting the thread. BaseServer.shutdown waits for serve_forever to finish even if it never started. Verify a forced startup failure closes the listener, stops Dapr, removes temporary configuration and Redis, and writes the failure receipt.
+
+- source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
+  summary: Align the Parties module CLI with the delivered Builds producer and confirm native receipt sealing.
+  evidence: At Parties `1768e86c88298d2dc1a46ca51f38f28bb8b6fa05`, the tool manifest selects 6.21.0 while Builds 6.22.0 requires the exact producer version and source in ConsumerBuildsIdentity.cs.
+
+- source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
+  summary: Qualify the Parties private Admin UI against the delivered EventStore SDK and matching owner source.
+  evidence: [Stage 2](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50339620760/job/155288379466) refused 7.2.0 because the qualified list ends at 7.1.0.
+
+- source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
+  summary: Reconcile the McpCli macOS product job pause with Story 15's retained platform checks.
+  evidence: [The separate pause](https://github.com/Hexalith/Hexalith.CiCd/commit/5107346211979715b81931f6533a0dddebf3dba5) removed macos-product from setup and rendered CI. The [gate inventory](../specs/spec-cicd/gate-classification.md#mcpcli-classification-story-15) still requires both platform jobs.
+
+- source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
+  summary: Reduce the superseded Tenants Phase A verification receipt to its decision and identities under Story 23.
+  evidence: The [earlier receipt](../specs/spec-cicd/evidence/23/pre-adoption-verify-phase-a.json) at blob `fac166441013d41bd282b4c303755550a4d7890b` retains operation histories and stderr excerpts. Preserve any references to the original digest when retiring it.
+
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-tenants-release-codeql-blockers-plan.md`
+  summary: Reconcile AD-7 credential policy for maintainer-directed alert dismissal after the Tenants alert #16 exception.
+  evidence: [tenants-codeql-triage.md](../specs/spec-cicd/evidence/23/tenants-codeql-triage.md#maintainer-decision-for-16) records that an interactive agent session executed the state-mutating `PATCH` dismissal of Tenants alert #16 via the maintainer's personal `gh` profile at `2026-12-19T09:05:42Z`, whereas AD-7 (`epic-cicd.md:217`, `enforcement.md:11`, `architecture-cicd-2026-11-07.md:232`) limits personal-profile use in agent sessions strictly to read-only `GET`.
+
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-tenants-release-codeql-blockers-plan.md`
+  summary: Audit and verify local CiCd commit `d9d45962` (`fix: g6 catalog`) and `docs/proposals/tenants-ci-duration/*` before pushing `main`.
+  evidence: Unpushed commit `d9d45962920442ed4c2d2791b3feb60574345fce` uses an inaccurate Conventional Commit subject, bundles unrelated stories and `docs/proposals/tenants-ci-duration/*` (which classifies as `Shared` scope under `enforcement.md:77` and triggers full validation/delivery on push without local `check_global.py`/`validate.py`), and `docs/proposals/tenants-ci-duration/README.md:18` cites orphaned pre-rebase commit `f162484bdeda1af35e0e51e2af43bd6ce55d455b`.
+
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-tenants-release-codeql-blockers-plan.md`
+  summary: Fix Story 1.315 plan's orphaned `baseline_revision` and branch-target count.
+  evidence: [story-qualify-tenants-main-ci-for-release-plan.md](tickets/epic-cicd/tickets/story-qualify-tenants-main-ci-for-release-plan.md) line 7 records non-ancestral pre-rebase `1422c95fff3cac3f957390f4034b37af1db4a8f3` (rebased twin `645a079d`) and line 55 requires "all four branch targets at 100%" while `setup/Hexalith.Tenants.yml:47-50` and `rendered/Hexalith.Tenants/.github/hexalith-ci.json:96-100` configure three `branchTargets`.
+
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-tenants-release-codeql-blockers-plan.md`
+  summary: Reconcile `tools/app-workflow-policy.json` `reviewed_revision` with `docs/projects-g6-sdk.md`.
+  evidence: `docs/projects-g6-sdk.md:29-31` cites review base `5107346211979715b81931f6533a0dddebf3dba5`, while `tools/app-workflow-policy.json:3` records non-ancestral pre-squash PR #32 commit `4206334e5edf7275bf03acd34387261f7923fc16` (merged onto `origin/main` as `726c699c`).
+
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-tenants-main-ci-for-release-plan.md`
+  summary: Publish Tenants P1 BUG-06 notes (`79bc48b3dc09e2fab029230ae527da8c9bf43360`) to `Hexalith.Tenants` `origin/main`, re-verify hosted push CI on the resulting head, and resolve or record risk acceptance for the `Hexalith.EventStore.ServiceDefaults` `AllowsRequestDiagnostic` race (`ReadDiagnosticsPrivacyScope` + `ConditionalWeakTable<HttpContext, object>`) in EventStore #455 before Story 1.317 release.
+  evidence: Live Tenants `origin/main` `261d1143d69d8e4283b78116f0f5207ac0921165` passed hosted push CI run `50469675291` attempt 1, but its P1 ticket blob `b36ec771645eab534b0cb00ad59f3bd49e856286` still lacks the `BUG-06` Notes (present only locally at `79bc48b3`, blob `077a9f46b9da155cf4f137dd1c25d6190c0e9ea9`) and `Hexalith.EventStore.ServiceDefaults` `7.2.0` / `main` `7a787438` still dereferences `accessor.HttpContext` in `AllowsRequestDiagnostic`.
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-tenants-main-ci-for-release-plan.md`
+  summary: Align `tools/app-workflow-policy.json` `reviewed_revision` with `docs/projects-g6-sdk.md` on an ancestral commit.
+  evidence: Concurrent Projects G-6 work records `"reviewed_revision": "4206334e5edf7275bf03acd34387261f7923fc16"` in `tools/app-workflow-policy.json:3`, which is non-ancestral and disagrees with `docs/projects-g6-sdk.md:29-31` (`5107346211979715b81931f6533a0dddebf3dba5`).
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-tenants-main-ci-for-release-plan.md`
+  summary: Keep `docs/proposals/tenants-ci-duration/*` isolated from prose-only evidence pushes on `main` to avoid triggering `Shared` scope delivery.
+  evidence: Under `_bmad-output/specs/spec-cicd/enforcement.md:75-77`, `docs/proposals/**` is classified as `Shared` scope rather than `Prose/receipt`, so pushing `docs/proposals/tenants-ci-duration/*` on `main` triggers full `validate` and `deliver.yml`.

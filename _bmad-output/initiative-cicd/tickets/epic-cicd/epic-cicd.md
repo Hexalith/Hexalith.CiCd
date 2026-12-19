@@ -148,19 +148,19 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 | R1 | 4, 5, 271 |
 | R2 | 5, 8 |
 | R3 | 6 |
-| R4 | 1, 4, 41, 42, 43, 7, 281, 282, 301, 303, 283, 284, 285 |
-| R5 | 8, 10, 293, 20, 311, 312 |
-| R6 | 7, 82, 281, 285 |
+| R4 | 1, 4, 41, 42, 43, 7, 281, 282, 301, 303, 283, 284, 285, 318 |
+| R5 | 8, 10, 293, 20, 311, 312, 320 |
+| R6 | 7, 82, 281, 285, 318, 319 |
 | R7 | 1, 101, 303 |
 | R8 | 41, 51, 53, 7 |
 | R9 | 52, 9, 287, 314 |
-| R10 | 11, 13, 14, 15, 17, 18, 19, 20, 311, 21, 312, 22, 24, 23 |
+| R10 | 11, 13, 14, 15, 17, 18, 19, 20, 311, 21, 312, 22, 24, 23, 315, 320 |
 | R11 | 102 |
-| R12 | 31, 32, 33, 34, 35, 36 |
-| R13 | 34, 81, 82, 11, 291, 293, 20, 292, 313, 314 |
-| R14 | 32, 33, 52, 313 |
+| R12 | 31, 32, 33, 34, 35, 36, 317, 318 |
+| R13 | 34, 81, 82, 11, 291, 293, 20, 292, 313, 314, 317 |
+| R14 | 32, 33, 52, 313, 316, 317 |
 | R15 | 2, 3, 10, 36, 37, 41, 81 |
-| R16 | 1, 11, 291, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 23, 25, 26, 271, 272, 314 |
+| R16 | 1, 11, 291, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 23, 25, 26, 271, 272, 314, 315, 317, 319, 320 |
 
 ## Constraints
 
@@ -244,6 +244,10 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 - The numeric targets, such as main CI success ≥ 95% in every repository and p90 ≤ 10 min, are in `baseline-and-targets.md`, measured the same way as the 2026-11-07 baseline.
 
 ## Notes
+
+- Decision: 2026-12-19 — Keep 1.21 (Migrate Parties) in progress. Hold final acceptance. The [December 18 analysis](../../../specs/spec-cicd/evidence/21/parties-codeql-triage.md#december-18-release-analysis-after-the-prefix-correction) passed both Parties security checks on a revision with red CI. [Later CI](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50387439534) failed before native qualification. Retain the completed Parties adoption cleanup and native reuse prerequisite. Keep 1.313 (Parties CodeQL) and 1.314 (independent discovery) in review for the December 14 same-commit checks below.
+- Decision: 2026-12-19 — Start with [1.315 Tenants CI and duplicate grant](tickets/story-qualify-tenants-main-ci-for-release.md). [1.316 Tenants security findings](tickets/story-resolve-tenants-release-codeql-blockers.md) can proceed independently. Recheck CI on their combined candidate before [1.317 Tenants release](tickets/story-release-tenants-with-the-corrected-stream-proof.md). Require a successful central rehearsal with Tenants publication disabled before the maintainer authorizes a separate release under the existing migration checklist. A migration verdict alone cannot supply the corrected packages and images.
+- Decision: 2026-12-19 — [1.318 Builds delivery](tickets/story-deliver-the-builds-catalog-for-tenants.md) feeds [1.319 Platform source qualification](tickets/story-qualify-platform-source-with-the-released-tenants-packages.md), then [1.320 Parties native CI](tickets/story-restore-parties-native-ci-with-the-qualified-platform-source.md). Each handoff requires the actual released or hosted inputs. No same-night cascade or dependency on closing the entire Tenants or Platform migration. These stories own the [remaining cross-module work](tickets/story-resolve-parties-release-codeql-alerts-plan.md#remaining-release-gates) previously tracked in the Parties CodeQL plan. Preserve all existing plans and the final Nightly and scan procedure below.
 
 - Decision (2026-12-14) — AD-21 cleanup for Story 1.21 (Migrate Parties) is complete at evidence commit `023d64ab00eafad7b84bc03022f9b4f986cd0e9a`. Keep the migration in progress. Start story 1.313 first because both release security gates blocked publication. Story 1.314 can begin diagnosis independently. Both follow-ups are required for migration closure. [1.313 Resolve Parties release CodeQL alerts](tickets/story-resolve-parties-release-codeql-alerts.md), [1.314 Restore Parties duplicate-scan discovery](tickets/story-restore-parties-duplicate-scan-discovery.md), [hosted evidence](../../../specs/spec-cicd/evidence/21/hosted-attempt-2026-12-14.md)
 - Decision (2026-12-14) — After verifying the follow-up fixes, confirm green hosted CI on Parties `main`, accepted delivery and idle Nightly and Delivery queues. The maintainer or an authorized interactive CiCd session starts a **fresh** `nightly.yml` on CiCd `main` with `qualify-bump=false`. Start independent `scan.yml` on CiCd `main` after that attempt begins while Parties `main` matches the dispatch SHA. The first qualifying scan row for that exact SHA decides scan acceptance. Run `python3 tools/nightly_acceptance.py --run <id> --module Hexalith.Parties --receipt <path>`. Record the Nightly and release run attempts, accepted delivery, dispatched SHA, and deciding scan run, attempt, artifact name, ID and SHA-256. Close Story 1.21 only after both CAP-13 and CAP-16 pass for Parties, including both release CodeQL gates and a successful release or validated nothing-to-release outcome. [Nightly acceptance reader](../../../../docs/nightly.md#testing-on-demand), [duplicate scan runbook](../../../../docs/duplicate-scan.md)
