@@ -44,6 +44,8 @@ Tenants main advanced to that simulated base during verification. The local comb
 
 The combined candidate passed the standalone Builds check with 9,396 successes and zero skips. A later independent local Tenants commit covers the same alerts and conflicts in four files. The [release handoff](../../../../specs/spec-cicd/evidence/23/tenants-codeql-triage.md#release-handoff) records the exact revisions. Do not combine the two implementations without reconciling and retesting them.
 
+On 2026-12-19 GitHub confirmed that `jpiquot` dismissed [Tenants alert #16](https://github.com/Hexalith/Hexalith.Tenants/security/code-scanning/16) as a false positive at `09:05:42Z`. This completes the pending disposition for the hosted runner. The release still requires fresh checks.
+
 ## Plan Change Log
 
 ## Review Triage Log
