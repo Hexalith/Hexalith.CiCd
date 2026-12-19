@@ -937,3 +937,11 @@ status: open
 - source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
   summary: Qualify the Parties private Admin UI against the delivered EventStore SDK and matching owner source.
   evidence: [Stage 2](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50339620760/job/155288379466) refused 7.2.0 because the qualified list ends at 7.1.0.
+
+- source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
+  summary: Reconcile the McpCli macOS product job pause with Story 15's retained platform checks.
+  evidence: [The separate pause](https://github.com/Hexalith/Hexalith.CiCd/commit/5107346211979715b81931f6533a0dddebf3dba5) removed macos-product from setup and rendered CI. The [gate inventory](../specs/spec-cicd/gate-classification.md#mcpcli-classification-story-15) still requires both platform jobs.
+
+- source_plan: `tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md`
+  summary: Reduce the superseded Tenants Phase A verification receipt to its decision and identities under Story 23.
+  evidence: The [earlier receipt](../specs/spec-cicd/evidence/23/pre-adoption-verify-phase-a.json) at blob `fac166441013d41bd282b4c303755550a4d7890b` retains operation histories and stderr excerpts. Preserve any references to the original digest when retiring it.
