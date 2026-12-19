@@ -1,0 +1,43 @@
+diff --git a/setup/Hexalith.Tenants.yml b/setup/Hexalith.Tenants.yml
+index 8a42801c..51e261d8 100644
+--- a/setup/Hexalith.Tenants.yml
++++ b/setup/Hexalith.Tenants.yml
+@@ -54,17 +54,35 @@ hooks:
+ - after-integration-tests
+ - nightly
+ jobs:
+-  authenticated-routes:
++  authenticated-http:
+     runner: ubuntu-latest
+     timeoutMinutes: 45
+-    maxParallel: 5
++    maxParallel: 4
+     matrix:
+       include:
+       - id: rest
+       - id: persisted
+       - id: anonymous-ui
+-      - id: authenticated-ui
+       - id: catalog-owner
++    setup:
++      dapr: true
++      aspire: true
++      browsers: false
++      dotnetTools: false
++      npmWorkspaces:
++      - tests/performance/tenant-audit
++      prerequisites:
++        nodeVersion: '24.10.0'
++        npmVersion: '11.6.1'
++        apt: true
++        tlsTrust: true
++  authenticated-routes:
++    runner: ubuntu-latest
++    timeoutMinutes: 45
++    maxParallel: 1
++    matrix:
++      include:
++      - id: authenticated-ui
+     setup:
+       dapr: true
+       aspire: true
