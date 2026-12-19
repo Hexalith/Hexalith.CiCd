@@ -18,7 +18,7 @@
     "nightly"
   ],
   "jobs": {
-    "authenticated-routes": {
+    "authenticated-http": {
       "matrix": {
         "include": [
           {
@@ -31,14 +31,38 @@
             "id": "anonymous-ui"
           },
           {
-            "id": "authenticated-ui"
-          },
-          {
             "id": "catalog-owner"
           }
         ]
       },
-      "maxParallel": 5,
+      "maxParallel": 4,
+      "runner": "ubuntu-latest",
+      "setup": {
+        "aspire": true,
+        "browsers": false,
+        "dapr": true,
+        "dotnetTools": false,
+        "npmWorkspaces": [
+          "tests/performance/tenant-audit"
+        ],
+        "prerequisites": {
+          "apt": true,
+          "nodeVersion": "24.10.0",
+          "npmVersion": "11.6.1",
+          "tlsTrust": true
+        }
+      },
+      "timeoutMinutes": 45
+    },
+    "authenticated-routes": {
+      "matrix": {
+        "include": [
+          {
+            "id": "authenticated-ui"
+          }
+        ]
+      },
+      "maxParallel": 1,
       "runner": "ubuntu-latest",
       "setup": {
         "aspire": true,

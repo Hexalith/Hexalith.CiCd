@@ -18,6 +18,32 @@ jobs:
     secrets:
       registry-pull-username: ${{ secrets.HEXALITH_REGISTRY_PULL_USERNAME }}
       registry-pull-password: ${{ secrets.HEXALITH_REGISTRY_PULL_PASSWORD }}
+  "custom-authenticated-http":
+    needs:
+    - ci
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+    - uses: Hexalith/Hexalith.Builds/Github/prepare@v6.22.1
+      with:
+        job-name: authenticated-http
+    - env:
+        HEXALITH_JOB_NAME: authenticated-http
+        HEXALITH_JOB_NEEDS: ${{ toJSON(needs) }}
+        HEXALITH_JOB_PARAMETERS: ${{ toJSON(matrix) }}
+        HEXALITH_QUALIFICATION_PARAMETERS: '{}'
+      uses: ./.github/actions/authenticated-http
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - id: rest
+        - id: persisted
+        - id: anonymous-ui
+        - id: catalog-owner
+      max-parallel: 4
+    timeout-minutes: 45
   "custom-authenticated-routes":
     needs:
     - ci
@@ -38,10 +64,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        - id: rest
-        - id: persisted
-        - id: anonymous-ui
         - id: authenticated-ui
-        - id: catalog-owner
-      max-parallel: 5
+      max-parallel: 1
     timeout-minutes: 45
