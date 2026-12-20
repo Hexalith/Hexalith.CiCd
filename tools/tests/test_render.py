@@ -162,6 +162,47 @@ def workspace(*, tag: str = CURRENT_TAG):
 
 
 class RenderTests(unittest.TestCase):
+    def test_reader_backfill_requires_support_and_separates_build_from_publication(self):
+        module = "Hexalith.Tenants"
+        policy = "Github/lib/tenants-api-backfill.json"
+        reader = {"repository": "Hexalith/Hexalith.Tenants", "version": "8.2.0",
+                  "sha": "8e5b12d4081e4c1ce9695d299fd028054745fcda",
+                  "project": "src/Hexalith.Tenants.Api/Hexalith.Tenants.Api.csproj",
+                  "container": "tenants-api", "runtimes": "linux-x64"}
+        with workspace() as fixture:
+            fixture.document({"solution": "Hexalith.Tenants.slnx", "containerBackfill": True}, module)
+            fixture.change_tag({policy: None})
+            self.assertIn(b"reviewed API backfill support", fixture.cli(check=False).stderr)
+            fixture.change_tag({policy: json.dumps({**reader, "container": "tenants"}).encode()})
+            self.assertIn(b"unexpected Tenants API backfill target", fixture.cli(check=False).stderr)
+            commit = fixture.change_tag({policy: json.dumps(reader).encode()})
+            fixture.cli()
+            with renderer.pinned_contract(fixture.root) as contract:
+                global_checks.check_interfaces(fixture.root, module, contract)
+            document = fixture.yaml(".github/workflows/container-backfill.yml", module)
+            inputs = document["on"]["workflow_dispatch"]["inputs"]
+            self.assertEqual(set(inputs), {"phase", "artifact-id", "artifact-digest", "artifact-run"})
+            self.assertEqual(inputs["phase"]["options"], ["build", "publish"])
+            build, publish = document["jobs"]["backfill"], document["jobs"]["publish"]
+            self.assertEqual(build["permissions"], {"contents": "read"})
+            self.assertNotIn("secrets", build)
+            self.assertNotIn("needs", publish)
+            self.assertEqual(publish["environment"], "hexalith-release")
+            self.assertEqual(publish["permissions"], {"contents": "read", "actions": "read"})
+            for phase, job in (("build", build), ("publish", publish)):
+                self.assertIn("github.ref == 'refs/heads/main'", job["if"])
+                self.assertIn(f"inputs.phase == '{phase}'", job["if"])
+            action, = publish["steps"]
+            self.assertEqual(build["with"]["project"], reader["project"])
+            for step in (build, action):
+                self.assertTrue(step["uses"].endswith("@" + commit))
+                self.assertEqual(step["with"]["container-repository"], reader["container"])
+                for key in ("sha", "version", "runtimes"):
+                    self.assertEqual(step["with"][key], reader[key])
+            for key in ("artifact-id", "artifact-digest", "artifact-run"):
+                self.assertEqual(action["with"][key], "${{ inputs." + key + " }}")
+                self.assertIn(f"inputs.{key} != ''", publish["if"])
+
     def test_bump_writer_matches_v610_defaults_for_historical_registry(self):
         writer = load_module("_render_bump_runtime", ROOT / "tools/bump_runtime.py")
         # Exact setup/*.yml contents at CiCd 87de2b565d5896d7a24d31d065e02f033e5a4adf.

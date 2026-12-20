@@ -758,6 +758,21 @@ def desired_tree(project: Path, registrations: list[tuple[str, Path]],
             if (not (contract.root / ".github/workflows/container-backfill.yml").is_file()
                     or not (contract.root / "Github/publish-container-backfill/action.yml").is_file()):
                 raise RenderError(f"Builds {contract.tag}: containerBackfill requires container-backfill workflow and publisher action")
+            context["reader"] = None
+            if repository == "Hexalith.Tenants":
+                policy = contract.root / "Github/lib/tenants-api-backfill.json"
+                if not policy.is_file():
+                    raise RenderError(f"Builds {contract.tag}: Tenants requires reviewed API backfill support")
+                reader = json_document(policy.read_bytes(), str(policy))
+                target = {"repository": "Hexalith/Hexalith.Tenants", "version": "8.2.0",
+                          "sha": "8e5b12d4081e4c1ce9695d299fd028054745fcda",
+                          "project": "src/Hexalith.Tenants.Api/Hexalith.Tenants.Api.csproj",
+                          "container": "tenants-api", "runtimes": "linux-x64"}
+                if not isinstance(reader, dict) or any(reader.get(k) != v for k, v in target.items()):
+                    raise RenderError(f"Builds {contract.tag}: unexpected Tenants API backfill target")
+                context["reader"] = target
+                for key in ("container_backfill_workflow", "publish_container_backfill_action"):
+                    context[key] = context[key].split("@")[0] + "@" + contract.revision
             data = rendered_bytes(environment, CONTAINER_BACKFILL, context)
             yaml_document(data, f"{path} -> container-backfill.yml")
             result[f"{repository}/.github/workflows/container-backfill.yml"] = data

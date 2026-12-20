@@ -2,6 +2,25 @@ name: Container backfill
 on:
   workflow_dispatch:
     inputs:
+[% if reader %]
+      phase:
+        description: Build the Tenants API archive or publish a separately approved build
+        type: choice
+        options: [build, publish]
+        required: true
+      artifact-run:
+        description: Successful build dispatch run ID (publish only)
+        type: string
+        required: false
+      artifact-id:
+        description: Approved build archive ID (publish only)
+        type: string
+        required: false
+      artifact-digest:
+        description: Approved archive SHA-256 including sha256 prefix (publish only)
+        type: string
+        required: false
+[% else %]
       version:
         description: Existing immutable stable release version without v prefix
         type: string
@@ -23,24 +42,46 @@ on:
         type: string
         required: false
         default: 'linux-x64'
+[% endif %]
 permissions: {}
 cache-mode: none
 concurrency:
+[% if reader %]
+  group: container-backfill-tenants-api-8.2.0
+[% else %]
   group: container-backfill-${{ inputs.container-repository }}-${{ inputs.version }}
+[% endif %]
   cancel-in-progress: false
 jobs:
   backfill:
+[% if reader %]
+    if: github.ref == 'refs/heads/main' && inputs.phase == 'build'
+[% endif %]
     uses: [[ container_backfill_workflow | tojson ]]
     permissions:
       contents: read
     with:
+[% if reader %]
+      version: [[ reader.version | tojson ]]
+      sha: [[ reader.sha | tojson ]]
+      project: [[ reader.project | tojson ]]
+      container-repository: [[ reader.container | tojson ]]
+      runtimes: [[ reader.runtimes | tojson ]]
+[% else %]
       version: ${{ inputs.version }}
       sha: ${{ inputs.sha }}
       project: ${{ inputs.project }}
       container-repository: ${{ inputs.container-repository }}
       runtimes: ${{ inputs.runtimes }}
+[% endif %]
   publish:
+[% if reader %]
+    if: >-
+      github.ref == 'refs/heads/main' && inputs.phase == 'publish' &&
+      inputs.artifact-run != '' && inputs.artifact-id != '' && inputs.artifact-digest != ''
+[% else %]
     needs: backfill
+[% endif %]
     runs-on: ubuntu-latest
     environment: hexalith-release
     permissions:
@@ -49,6 +90,15 @@ jobs:
     steps:
       - uses: [[ publish_container_backfill_action | tojson ]]
         with:
+[% if reader %]
+          version: [[ reader.version | tojson ]]
+          sha: [[ reader.sha | tojson ]]
+          container-repository: [[ reader.container | tojson ]]
+          runtimes: [[ reader.runtimes | tojson ]]
+          artifact-id: ${{ inputs.artifact-id }}
+          artifact-digest: ${{ inputs.artifact-digest }}
+          artifact-run: ${{ inputs.artifact-run }}
+[% else %]
           version: ${{ needs.backfill.outputs.version }}
           sha: ${{ needs.backfill.outputs.sha }}
           container-repository: ${{ needs.backfill.outputs.container-repository }}
@@ -56,5 +106,6 @@ jobs:
           artifact-id: ${{ needs.backfill.outputs.artifact-id }}
           artifact-digest: ${{ needs.backfill.outputs.artifact-digest }}
           artifact-run: ${{ needs.backfill.outputs.artifact-run }}
+[% endif %]
           registry-username: ${{ secrets.HEXALITH_REGISTRY_USERNAME }}
           registry-password: ${{ secrets.HEXALITH_REGISTRY_PASSWORD }}

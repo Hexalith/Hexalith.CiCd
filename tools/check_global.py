@@ -235,6 +235,9 @@ def check_interfaces(project: Path, repository: str, contract) -> None:
                     raise CheckError(f"{source}/{name}: manual qualification isolation differs from configuration")
                 if (job.get("steps") != expected["steps"] or job.get("env") or job.get("secrets")):
                     raise CheckError(f"{source}/{name}: qualification preparation, explicit secrets or source binding differ")
+        # The reader's two dispatches must use the same immutable Builds commit.
+        expected_ref = (contract.revision if repository == "Hexalith.Tenants"
+                        and filename == "container-backfill.yml" else contract.tag)
         outputs = {}
         for name, job in jobs.items():
             reference = job.get("uses", "")
@@ -242,7 +245,7 @@ def check_interfaces(project: Path, repository: str, contract) -> None:
                 if not isinstance(reference, str) or not reference.startswith(prefix):
                     raise CheckError(f"{source}/{name}: expected a pinned Builds reusable workflow")
                 target, separator, tag = reference[len(prefix):].partition("@")
-                if not separator or tag != contract.tag or target not in manifests or not target.startswith(".github/workflows/"):
+                if not separator or tag != expected_ref or target not in manifests or not target.startswith(".github/workflows/"):
                     raise CheckError(f"{source}/{name}: inconsistent Builds workflow tag or unsupported callable {reference}")
                 manifest = manifests[target]
                 api = manifest["on"]["workflow_call"]
@@ -258,7 +261,7 @@ def check_interfaces(project: Path, repository: str, contract) -> None:
                 if isinstance(reference, str) and reference.startswith(prefix):
                     target, separator, tag = reference[len(prefix):].partition("@")
                     manifest = target + "/action.yml"
-                    if not separator or tag != contract.tag or manifest not in manifests:
+                    if not separator or tag != expected_ref or manifest not in manifests:
                         raise CheckError(f"{source}/{name}: inconsistent Builds action tag or unsupported callable {reference}")
                     arguments_supplied(step.get("with", {}), manifests[manifest].get("inputs", {}),
                                        f"{source}/{name}/{target}/with")
