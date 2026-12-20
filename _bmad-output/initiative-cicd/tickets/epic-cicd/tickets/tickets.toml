@@ -765,13 +765,26 @@ refine = true
 context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "docs/nightly.md", "builds-version"]
 
 [[entry]]
+id = 321
+type = "story"
+title = "Deliver the Builds catalog for Tenants 8.2.3"
+description = "Builds releases the verified Tenants 8.2.3 catalog. CiCd delivers that release to Parties and gives Platform the exact catalog and CLI identities."
+verify = "Trace the five packages and both image indexes to one Tenants release, then match the audited Builds tag and catalog to accepted delivery and live Parties callers, config and gitlink."
+covers = ["R4", "R6", "R12", "R13", "R15"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+context = ["_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-deliver-the-builds-catalog-for-tenants-plan.md", "docs/nightly.md", "builds-version"]
+
+[[entry]]
 id = 319
 type = "story"
 title = "Qualify Platform source with the released Tenants packages"
 description = "The maintainer confirms how Platform receives the owned Builds pin. Platform consumes the released catalog and supplies Parties with a qualified source revision and matching owner package lock."
 verify = "Verify the committed pins, signed tool lock and subsequent owner lock against the released catalog. Check the hosted main suites and source publication on that revision."
 covers = ["R6", "R16"]
-after = [318]
+after = [321]
 hitl = true
 risk = "high"
 refine = true
@@ -781,14 +794,14 @@ context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve
 id = 320
 type = "story"
 title = "Restore Parties native CI with the qualified Platform source"
-description = "Parties consumes the qualified Platform revision and delivered Builds tools so the migration can enter final Nightly and scan acceptance."
-verify = "Check the private Admin UI against the exact SDK source and verify the sealed receipt, all three package profiles and cleanup on one green hosted main SHA."
+description = "Parties consumes the accepted Builds catalog for Tenants 8.2.3 and the matching qualified Platform source. Green native CI returns one revision for final Nightly and scan acceptance."
+verify = "Match both handoffs, the private Admin UI SDK source and the delivered CLI, then verify synthetic tenant creation, all three profiles, the shared build receipt and cleanup on green hosted main."
 covers = ["R5", "R10", "R16"]
-after = [319]
+after = [321, 319]
 hitl = false
 risk = "high"
 refine = true
-context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "setup/Hexalith.Parties.yml", "references/Hexalith.Parties/docs/ci.md", "docs/nightly.md"]
+context = ["_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-deliver-the-builds-catalog-for-tenants-8-2-3.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "setup/Hexalith.Parties.yml", "references/Hexalith.Parties/docs/ci.md", "docs/nightly.md"]
 
 [[entry]]
 id = 21

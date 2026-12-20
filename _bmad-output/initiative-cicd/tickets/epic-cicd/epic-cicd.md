@@ -148,18 +148,18 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 | R1 | 4, 5, 271 |
 | R2 | 5, 8 |
 | R3 | 6 |
-| R4 | 1, 4, 41, 42, 43, 7, 281, 282, 301, 303, 283, 284, 285, 318 |
+| R4 | 1, 4, 41, 42, 43, 7, 281, 282, 301, 303, 283, 284, 285, 318, 321 |
 | R5 | 8, 10, 293, 20, 311, 312, 320 |
-| R6 | 7, 82, 281, 285, 318, 319 |
+| R6 | 7, 82, 281, 285, 318, 321, 319 |
 | R7 | 1, 101, 303 |
 | R8 | 41, 51, 53, 7 |
 | R9 | 52, 9, 287, 314 |
 | R10 | 11, 13, 14, 15, 17, 18, 19, 20, 311, 21, 312, 22, 24, 23, 315, 320 |
 | R11 | 102 |
-| R12 | 31, 32, 33, 34, 35, 36, 317, 318 |
-| R13 | 34, 81, 82, 11, 291, 293, 20, 292, 313, 314, 317 |
+| R12 | 31, 32, 33, 34, 35, 36, 317, 318, 321 |
+| R13 | 34, 81, 82, 11, 291, 293, 20, 292, 313, 314, 317, 321 |
 | R14 | 32, 33, 52, 313, 316, 317 |
-| R15 | 2, 3, 10, 36, 37, 41, 81 |
+| R15 | 2, 3, 10, 36, 37, 41, 81, 321 |
 | R16 | 1, 11, 291, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 23, 25, 26, 271, 272, 314, 315, 317, 319, 320 |
 
 ## Constraints
@@ -200,7 +200,7 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 - Builds is referenced by exact release tag, and its `v*` tags can't be moved or deleted (the AD-21 tag ruleset, applied to Builds by AD-19). The callers, `hexalith-ci.json`, and the submodule move together. Adopting a new major or rolling back is a commit in this repository, at any time (AD-10).
   - Modules take only an acceptable tag: its GitHub release is published, immutable, and authored by `github-actions[bot]`, and its commit is an ancestor of Builds' `main`. This repository's global checks reject any other.
   - Immutable releases are turned on in Builds before its first rewritten release, and in each module right after its adoption (AD-19, AD-21).
-  - The scheduled bump runs once a night; a dispatched nightly (R13) may bump again the same day. It takes the newest acceptable tag within the current major, skipping the tags in `builds-skip`.
+  - Scheduled and dispatched Nightly runs (R13) share [one successful automatic bump per UTC night](../../../../docs/nightly.md#builds-bumps-and-rollback). The bump takes the newest acceptable tag within the current major, skipping the tags in `builds-skip`.
 - Builds releases on every commit type except `docs`, `test`, and `style`, with no prerelease channel, so a central package change in `Props/Directory.Packages.props` always reaches the modules through the next bump.
 - Release publication consumes the authenticated original artifact without checkout, source execution or rebuilding: uncompressed OCI `containers/*.tar` preserve their complete platform index and child/config/layer bytes. Official Skopeo 1.22.3 uses `copy --all --preserve-digests`, pinned by image digest and reported source commit in Builds `Tools/spikes/publish-tools.json`; a conflicting version root fails before any publication write and the complete remote graph is verified afterward (AD-11, AD-17; story 3-1).
 - SHA-pinned NuGet/login v1.2.0 runs inside the remote `publish` composite in the caller-owned `hexalith-release` job. Nested login and same-context caller login both passed; no caller-key fallback input is added. Signed build provenance and `attestations: write` are excluded: a later publisher's default attestation identifies its own source/run, not the original package/image build. OCI labels are not signed attestations (AD-17; story 3-1).
@@ -244,6 +244,23 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 - The numeric targets, such as main CI success ≥ 95% in every repository and p90 ≤ 10 min, are in `baseline-and-targets.md`, measured the same way as the 2026-11-07 baseline.
 
 ## Notes
+
+### Tenants 8.2.3 and Platform qualification
+
+- Decision: 2026-12-20 — Apply the [existing UTC night guard](../../../../docs/nightly.md#builds-bumps-and-rollback) to this rollout. The December 20 bump already advanced the pin once. A second dispatch cannot force another automatic bump that night.
+- Decision: 2026-12-20 — Start the remaining work with [1.321 Builds catalog delivery](tickets/story-deliver-the-builds-catalog-for-tenants-8-2-3.md). The [verified 8.2.3 release](../../../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md) supplies both images and five packages independently of the earlier reviews. Preserve [1.318 delivery history](tickets/story-deliver-the-builds-catalog-for-tenants-plan.md) for 8.2.1. No older release, backfill, rollback or wholesale dependency sync supplies the new handoff.
+- Decision: 2026-12-20 — Keep [1.319 Platform source](tickets/story-qualify-platform-source-with-the-released-tenants-packages.md) in progress and pause implementation until 1.321 supplies accepted delivery and the maintainer confirms the owned pin path. The following checks govern resumption in place of the obsolete 8.2.1 target. Preserve the [started plan](tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md) and its original inputs. [1.320 Parties native CI](tickets/story-restore-parties-native-ci-with-the-qualified-platform-source.md) consumes both results directly. The December 14 migration acceptance procedure below still applies.
+
+#### Resuming Platform source qualification
+
+1. **Establish authority.** Fetch fresh Platform main with recursion disabled. Compare committed adoption, setup and delivered ref with the [observed baseline](../../../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md#platform-baseline). The [one-time exception](tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md#one-time-platform-authorization-and-candidate) was limited to Builds 6.22.4 and Tenants 8.2.1. It grants no successor pin, PR or merge. Require normal delivery after adoption. Before adoption the [existing approval](tickets/story-migrate-platform-plan.md#intent) preserves owned bytes, modes and gitlink. Stop for explicit new maintainer scope if that pin must move. Keep preparation in an isolated standalone clone under `run-with-temp`, outside branches accessible to bulk merges.
+2. **Rebuild the locks in order.** Follow [Platform release adoption](https://github.com/Hexalith/Hexalith.Platform/blob/f9dff41d31239b86a0ae3aeaaafcc75cb5513242/eng/tuple-source-preparation.md#adopting-a-builds-release). Verify the authorized gitlink, tuple, CLI manifest, supported range floor and generated tool lock against the same immutable Builds release and executable `version+commit`. Commit pins before regenerating the owner lock from HEAD including the recorded Parties project closure. Commit that lock next. Verify signatures, NuGet SHA-512, lock regeneration and loaded DLL hashes against signed members. Check Tenants Client, Contracts and Server 8.2.3, the actual EventStore SDK and Folders selections, and every remaining owner.
+3. **Reconcile source and release identities separately.** Retain intentional source pins. Verify all direct dependencies. For EventStore, Parties, Tenants and Memories compare each mode 160000 gitlink with its actual checkout, source revision and committed declaration digest. Sync all eight package snapshots and provenance from the pinned Builds release declarations. Verify each tag, commit and declaration. Regenerate the [current source binding](https://github.com/Hexalith/Hexalith.Platform/blob/f9dff41d31239b86a0ae3aeaaafcc75cb5513242/eng/tuple-source-preparation.md#preparing-candidate-tuple-sources) from the exact staged tree. Check its provenance digest, repeat the comparison on the committed candidate and reject any crossed identity. A package update alone does not require replacing an owner source gitlink.
+4. **Append complete intake.** Follow the [intake contract](https://github.com/Hexalith/Hexalith.Platform/blob/f9dff41d31239b86a0ae3aeaaafcc75cb5513242/docs/contracts/module-intake-v1.md#release-entries). Record the Tenants release SHA, five signed archive hashes, both tag-free repositories with their distinct 8.2.3 index digests, classification and release/run evidence. Verify other selected releases including Folders server and workers. Append missing entries with authenticated inputs. Preserve history and baseline, validate classification and run the append-only check against the fresh base. Refuse missing evidence, mixed versions and unverified admission claims.
+5. **Repeat the complete qualification.** Preserve the workload proof purpose fix and exercise Secrets Runtime. Resolve the [Secrets Authority cancellation failures](tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md#qualification-and-image-publication-blocker) with evidence of a blocked read, late-mount fault containment and occupied worker slots through completion. Keep timeouts, worker limits and assertions intact. Verify the signed host fixture against all seven Works files including `WorksRegistryUiGateway.cs` and reject unexpected files. Repeat the full current, base and extension selectors on one clean revision with the real .NET 11 collector, exact group counts and zero skips (480, 29 and 27 at baseline). Discard partial rerun credit after resource exhaustion.
+6. **Require one hosted source.** Before a push apply [all applicable exact-input checks](../../../../docs/pre-adoption-publication.md#select-the-applicable-procedure), including retained package-mode builds, product checks, Catalog Builder and owner reader, released audit, lint of each complete commit message and owned-content comparison. After adoption require the standalone Builds checker. Requalify moved inputs. Require successful main source resolution, host evidence, tuple execution, aggregate verdict and Catalog Builder consumer binding. Match both qualifying run attempts to the source publication receipt, release tag and same main SHA. Record tree, pin, locks, intake, binding and artifact digests for Parties. Local success, a PR, a skipped publication or an older source tag leaves the handoff closed.
+
+### Earlier decisions
 
 - Decision: 2026-12-19 — Keep 1.21 (Migrate Parties) in progress. Hold final acceptance. The [December 18 analysis](../../../specs/spec-cicd/evidence/21/parties-codeql-triage.md#december-18-release-analysis-after-the-prefix-correction) passed both Parties security checks on a revision with red CI. [Later CI](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50387439534) failed before native qualification. Retain the completed Parties adoption cleanup and native reuse prerequisite. Keep 1.313 (Parties CodeQL) and 1.314 (independent discovery) in review for the December 14 same-commit checks below.
 - Decision: 2026-12-19 — Start with [1.315 Tenants CI and duplicate grant](tickets/story-qualify-tenants-main-ci-for-release.md). [1.316 Tenants security findings](tickets/story-resolve-tenants-release-codeql-blockers.md) can proceed independently. Recheck CI on their combined candidate before [1.317 Tenants release](tickets/story-release-tenants-with-the-corrected-stream-proof.md). Require a successful central rehearsal with Tenants publication disabled before the maintainer authorizes a separate release under the existing migration checklist. A migration verdict alone cannot supply the corrected packages and images.

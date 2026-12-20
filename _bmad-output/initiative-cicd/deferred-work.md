@@ -979,27 +979,37 @@ status: open
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Finish story 1.319 R16 by verifying both Platform main workflows, the release tag and the source publication receipt before handing a revision to Parties.
   evidence: Platform source-release.yml gates on a main push and both exact-source qualifications. The approved PR alone is insufficient.
+  update: 2026-12-20 — [Platform v2.27.0](../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md#platform-baseline) qualified the older inputs. Hold the 8.2.3 handoff until [1.321 catalog delivery](tickets/epic-cicd/tickets/story-deliver-the-builds-catalog-for-tenants-8-2-3.md) and [1.319 requalification](tickets/epic-cicd/epic-cicd.md#resuming-platform-source-qualification) succeed.
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
-  summary: Require the next Tenants release to supply both verified image indexes before appending Platform intake and requalifying the new owner lock.
+  summary: Append the complete Tenants 8.2.3 intake and qualify the regenerated Platform owner lock against the new Builds release.
   evidence: The 8.2.1 release lists only tenants and Docker Buildx found no tenants-api index for that version. Platform refuses the incomplete cohort.
+  update: 2026-12-20 — [Both indexes and all five archives](../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md#package-and-image-checks) are verified. Intake remains at 8.1.3. Reconcile Folders 2.7.2 intake and the actual EventStore selection with the released catalog too.
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Stabilize Platform Secrets Authority cancellation fixtures while retaining the HTTP cancellation, fault containment and worker capacity assertions.
   evidence: AdministratorChannelTests signals AllEntered on open before the blocking read. Cancellation during that interval can release the slot before the capacity check. Two unchanged runs failed different cancellation assertions.
+  update: 2026-12-20 — Keep open for the [new Platform candidate](tickets/epic-cicd/epic-cicd.md#resuming-platform-source-qualification). Require both targeted regressions, the affected projects and a complete run without combining partial retries.
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Cover Release property overrides and solution exclusions in the Tenants publisher inventory test.
   evidence: PackageGovernanceTests reads literal project opt-ins. Effective Builds discovery proved both selected hosts on ecd95f3502866357235722a809a08eea2d896280 but later overrides could evade the static check.
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Reconcile Platform's signed fixture host inventory with the six Works additions on main and requalify the authenticated fixture.
   evidence: PlatformFixturePackageQualification.HostSources refuses extra host files. Platform main 7eecfcc17c8eb47229fc526a7b4f452e0a082111 already contains six Works files outside its allowlist and the retained extension check refused HostSources.
+  update: 2026-12-20 — The seventh file and original six are covered together by the [Works correction](https://github.com/Hexalith/Hexalith.Platform/commit/d7e06a172732a86dd041eed880641795c1aebcde). Retain the signed fixture regression for the replacement tuple.
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Reconcile all four Platform source bindings and the released Builds gitlink before the next Platform qualification.
   evidence: Platform 7205c58d retained the tested product pins while all 18 references moved. Hosted source resolution failed on EventStore before the remaining owners could qualify.
+  update: 2026-12-20 — [All four bindings now match](../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md#platform-baseline) on Builds 6.22.2. Recheck each source separately from the eight package identities after authorized pin delivery. The earlier one-time exception has ended.
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Verify both image indexes in the replacement Tenants release before advancing the Platform intake past 8.1.3.
   evidence: Neither 8.2.1 nor 8.2.2 published tenants-api. The separate 8.2.0 recovery target cannot supply that cohort.
+  status: done 2026-12-20
+  resolution: [Tenants 8.2.3](../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md#package-and-image-checks) satisfies the producer check. Platform intake remains open above.
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Include WorksRegistryUiGateway.cs when reconciling the Platform signed host fixture.
   evidence: Platform 7205c58d contains seven Works host files outside the fixture inventory, one more than the original 7eecfcc1 base.
+  status: done 2026-12-20
+  resolution: The [seven-file update and source release](../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md#platform-baseline) cover this inventory. Repeat the fixture check on changed inputs.
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Confirm support for the complete Tenants API recovery contract in the pinned Builds release before enabling backfill.
   evidence: The six-field fixture in tools/tests/test_render.py passes the renderer and interface check without the original and dependencies fields consumed by the new reader. The prior v6.22.4 reader refuses a release containing the domain image.
+  update: 2026-12-20 — [CiCd enabled the separate workflow](https://github.com/Hexalith/Hexalith.CiCd/commit/34a3f69150cd14614d5443696dd2298037961c32) with Builds v6.23.0. Keep recovery contract verification separate from the 8.2.3 adoption path. No backfill dispatch is required here.
