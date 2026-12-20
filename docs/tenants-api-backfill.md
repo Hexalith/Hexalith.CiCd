@@ -19,6 +19,15 @@ and its five packages and domain image must be preserved. The
    overwriting an existing version. A read immediately before copying cannot
    exclude a concurrent writer. Stop if any protection is missing.
 
+## Check the tag before requesting a build
+
+Run [Check Tenants API 8.2.0 registry tag](../.github/workflows/check-tenants-api-tag.yml)
+on CiCd main. This separate read-only workflow uses the approved organization
+pull binding on a hosted runner. Retain the run link and UTC summary.
+Only a successful tag listing without 8.2.0 and an exact manifest response
+of HTTP 404 with `MANIFEST_UNKNOWN` establish absence. Recover provenance
+for a present digest. Stop on any other result. No result grants approval.
+
 ## Two manual dispatches
 
 Use the delivered Tenants **Container backfill** workflow on main. Before
