@@ -1,0 +1,71 @@
+name: Verify Option B1 artifacts
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+cache-mode: none
+
+jobs:
+  verify:
+    if: ${{ github.repository == 'Hexalith/Hexalith.CiCd' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Seed a withheld receipt before checkout
+        run: >-
+          python3 -I -c "import json,os,datetime,pathlib; e=os.environ; pathlib.Path(e['RUNNER_TEMP'],'option-b1.json').write_text(json.dumps(dict(clearance='withheld',reason='Verification did not start',utc=datetime.datetime.now(datetime.UTC).isoformat(),run_url=e['GITHUB_SERVER_URL']+'/'+e['GITHUB_REPOSITORY']+'/actions/runs/'+e['GITHUB_RUN_ID']+'/attempts/'+e['GITHUB_RUN_ATTEMPT'])))"
+
+      - name: Check out the verification script at the dispatch revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: /tools/verify_option_b1.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          submodules: false
+
+      - name: Bind the receipt to this hosted attempt
+        id: init
+        run: python3 -I tools/verify_option_b1.py init
+
+      - name: Pull and verify all five children using the approved read-only identity
+        env:
+          REGISTRY_PULL_USERNAME: ${{ secrets.HEXALITH_REGISTRY_PULL_USERNAME }}
+          REGISTRY_PULL_PASSWORD: ${{ secrets.HEXALITH_REGISTRY_PULL_PASSWORD }}
+        timeout-minutes: 15
+        run: python3 -I tools/verify_option_b1.py images
+
+      - name: Verify the public Tenants tag, CI and publication
+        if: ${{ !cancelled() && steps.init.outcome == 'success' }}
+        run: python3 -I tools/verify_option_b1.py release
+
+      - name: Set up the exact consumer SDK
+        id: sdk
+        if: ${{ !cancelled() && steps.init.outcome == 'success' }}
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.100'
+          cache: false
+
+      - name: Restore and inspect fresh NuGet.org archives
+        if: ${{ !cancelled() && steps.sdk.outcome == 'success' }}
+        timeout-minutes: 8
+        run: python3 -I tools/verify_option_b1.py packages
+
+      - name: Require every comparison and summarize the review handoff
+        if: ${{ always() && steps.init.outcome == 'success' }}
+        env:
+          PRIOR_STATUS: ${{ job.status }}
+        run: python3 -I tools/verify_option_b1.py finish
+
+      - name: Retain only the redacted receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: option-b1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/option-b1.json
+          if-no-files-found: error
+          retention-days: 30
