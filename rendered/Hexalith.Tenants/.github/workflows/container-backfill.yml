@@ -1,0 +1,59 @@
+name: Container backfill
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: Build the Tenants API archive or publish a separately approved build
+        type: choice
+        options: [build, publish]
+        required: true
+      artifact-run:
+        description: Successful build dispatch run ID (publish only)
+        type: string
+        required: false
+      artifact-id:
+        description: Approved build archive ID (publish only)
+        type: string
+        required: false
+      artifact-digest:
+        description: Approved archive SHA-256 including sha256 prefix (publish only)
+        type: string
+        required: false
+permissions: {}
+cache-mode: none
+concurrency:
+  group: container-backfill-tenants-api-8.2.0
+  cancel-in-progress: false
+jobs:
+  backfill:
+    if: github.ref == 'refs/heads/main' && inputs.phase == 'build'
+    uses: "Hexalith/Hexalith.Builds/.github/workflows/container-backfill.yml@2856ebb36645506e580277fee2cbc6fef3a8c3a4"
+    permissions:
+      contents: read
+    with:
+      version: "8.2.0"
+      sha: "8e5b12d4081e4c1ce9695d299fd028054745fcda"
+      project: "src/Hexalith.Tenants.Api/Hexalith.Tenants.Api.csproj"
+      container-repository: "tenants-api"
+      runtimes: "linux-x64"
+  publish:
+    if: >-
+      github.ref == 'refs/heads/main' && inputs.phase == 'publish' &&
+      inputs.artifact-run != '' && inputs.artifact-id != '' && inputs.artifact-digest != ''
+    runs-on: ubuntu-latest
+    environment: hexalith-release
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: "Hexalith/Hexalith.Builds/Github/publish-container-backfill@2856ebb36645506e580277fee2cbc6fef3a8c3a4"
+        with:
+          version: "8.2.0"
+          sha: "8e5b12d4081e4c1ce9695d299fd028054745fcda"
+          container-repository: "tenants-api"
+          runtimes: "linux-x64"
+          artifact-id: ${{ inputs.artifact-id }}
+          artifact-digest: ${{ inputs.artifact-digest }}
+          artifact-run: ${{ inputs.artifact-run }}
+          registry-username: ${{ secrets.HEXALITH_REGISTRY_USERNAME }}
+          registry-password: ${{ secrets.HEXALITH_REGISTRY_PASSWORD }}

@@ -15,6 +15,7 @@ prerequisites:
   apt: true
   tlsTrust: true
 registry: false
+containerBackfill: true
 codeql:
 - csharp
 - python
