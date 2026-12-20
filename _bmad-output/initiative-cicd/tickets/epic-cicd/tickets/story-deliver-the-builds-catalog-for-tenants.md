@@ -41,3 +41,4 @@ Builds selects the verified Tenants version and releases the catalog for Platfor
 ## Notes
 
 - High risk because the catalog reaches multiple modules. Check the delivered diff for unintended changes to other package selections.
+- Story 1.317 handoff (2026-12-20, Decision 2A): select verified immutable Hexalith.Tenants v8.2.1 (id 489440340, peeled commit 64ce0b4e19e4f89099aad36d5600b0d7fe25bdc9, descendant of stream-proof fix 87146c86d9dd2703d0bbda51d4d65639f0498558, Builds v6.22.2 / EventStore 7.4.0); 5 NuGet packages verified against live NuGet.org and asset 907696511 (sha256:37a1c3abe293917a860b5f2e480d55b6c212c9bad98ee5d7487aed3044e6a810), tenants:8.2.1 OCI index sha256:5e97648241406d7ff53568672a057a06499fc251a05c2da2a44c29bb5678520f (linux/amd64 sha256:fb884f7bdef941b80c420e60456c54aaef954b60fec76d6c5fa7388755fd5341), central Nightly 50537355861 / Tenants 50537577194 passed (evidence: _bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-0-release-evidence.md).

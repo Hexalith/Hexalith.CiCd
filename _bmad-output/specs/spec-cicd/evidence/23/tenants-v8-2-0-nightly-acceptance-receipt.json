@@ -1,0 +1,31 @@
+{
+  "artifacts": [
+    {
+      "digest": "sha256:8b76042eb8c135ec6c6352723afeec910e5e731b6fd14d046f5f82f35106bd81",
+      "id": 17332141012,
+      "name": "hexalith-nightly-nightly-1"
+    },
+    {
+      "digest": "sha256:95798c5bdf1290fffe9a57dc7fd0b1f922de65c665759572a478e7342190085b",
+      "id": 17330176310,
+      "name": "hexalith-nightly-scan-1"
+    }
+  ],
+  "checkpoint": null,
+  "modules": {
+    "Hexalith.Tenants": {
+      "reasons": [
+        "own scan row failed: references/Hexalith.Builds: pinned-source probe failed: invalid module repository identity",
+        "7 cross-module duplicate findings involve the module"
+      ],
+      "verdict": "fail"
+    }
+  },
+  "run": {
+    "attempt": 1,
+    "event": "workflow_dispatch",
+    "head": "521297ea0e7869803f3c1c9707484cb9983c01b0",
+    "id": 50537355861
+  },
+  "schema": "hexalith.nightly-acceptance-receipt.v1"
+}
