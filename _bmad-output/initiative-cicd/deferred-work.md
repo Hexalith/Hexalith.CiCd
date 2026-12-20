@@ -991,3 +991,15 @@ status: open
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Reconcile Platform's signed fixture host inventory with the six Works additions on main and requalify the authenticated fixture.
   evidence: PlatformFixturePackageQualification.HostSources refuses extra host files. Platform main 7eecfcc17c8eb47229fc526a7b4f452e0a082111 already contains six Works files outside its allowlist and the retained extension check refused HostSources.
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
+  summary: Reconcile all four Platform source bindings and the released Builds gitlink before the next Platform qualification.
+  evidence: Platform 7205c58d retained the tested product pins while all 18 references moved. Hosted source resolution failed on EventStore before the remaining owners could qualify.
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
+  summary: Verify both image indexes in the replacement Tenants release before advancing the Platform intake past 8.1.3.
+  evidence: Neither 8.2.1 nor 8.2.2 published tenants-api. The separate 8.2.0 recovery target cannot supply that cohort.
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
+  summary: Include WorksRegistryUiGateway.cs when reconciling the Platform signed host fixture.
+  evidence: Platform 7205c58d contains seven Works host files outside the fixture inventory, one more than the original 7eecfcc1 base.
+- source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
+  summary: Confirm support for the complete Tenants API recovery contract in the pinned Builds release before enabling backfill.
+  evidence: The six-field fixture in tools/tests/test_render.py passes the renderer and interface check without the original and dependencies fields consumed by the new reader. The prior v6.22.4 reader refuses a release containing the domain image.

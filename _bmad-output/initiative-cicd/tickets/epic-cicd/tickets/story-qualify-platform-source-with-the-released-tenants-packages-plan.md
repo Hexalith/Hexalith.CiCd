@@ -10,8 +10,8 @@ route_source: auto
 risk: high
 review: quick
 review_source: pinned
-lenses_ran: [quick, quick]
-review_loop_iteration: 1
+lenses_ran: [quick, quick, quick]
+review_loop_iteration: 2
 context:
   - _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md
   - _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md
@@ -158,10 +158,33 @@ The fresh comparison found zero commits behind main and exactly one ahead, with 
 
 The [Catalog Builder artifact](https://github.com/Hexalith/Hexalith.Platform/actions/runs/50653890048/artifacts/17376958378) verified at SHA-256 `38c92429976d4e9c3edc4ba5c7c4f88e859572324ac5f59f3d25f1885ca81e08` and the job passed. The [tuple verdict](https://github.com/Hexalith/Hexalith.Platform/actions/runs/50653890146/job/156302224804) failed, with host evidence and tuple execution skipped. Both source release receipts name the exact merged SHA and refuse publication. The [first check](https://github.com/Hexalith/Hexalith.Platform/actions/runs/50654680245/artifacts/17377682230) reported `unsuccessful-latest-run`, verified SHA-256 `e140559a05a11259080753faa1667f1f034bc3e43d106a3b03902d2850303473`. The [second check](https://github.com/Hexalith/Hexalith.Platform/actions/runs/50654809088/artifacts/17377637720) reported `unsuccessful-callback`, verified SHA-256 `2bb2fd6445be8c3c6d22130c69416ee292ef299df171f4a05cb1d6c4cf2f027b`. Both publication jobs skipped.
 
+### Hosted follow-up
+
+[PR CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50652780080/attempts/1) and [Tenants main CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50653611602/attempts/1) both passed. On merge `6b72b0932638d1890f0a8c1747b580bf3b6ddbed`, the [build and tests](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50653611602/job/156300502799) passed including all 808 product integration cases. Combined coverage reached 98.35% of lines and 100% of named branches. All five HTTP and UI jobs passed. Job log SHA-256 `d0ea44ffe4b14ce3083f66927f56cf28862c5194713a81701c3ceeaf3ac25279`. Verified [CI results](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50653611602/artifacts/17378861979) SHA-256 `331c7fae2acb22bad03b56c1406d7a6638df2c030eb07bfc4db6750cf89af63f` and [integration evidence](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50653611602/artifacts/17378662390) SHA-256 `c7e7a1268a118d3af15767867cd28c863fe8a20f54d89a1fa9257fd1d6593dd7`.
+
+Later commits changed the inputs. Tenants `bf006e4ede07723d1df2e521c80ed92f2270d50a` [failed in the integration hook](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50656292114/job/156308857376), log SHA-256 `bbedcb80a49e728e67a896302b645a92c81cb183f99e9343874653b5cd828811`. Platform `33f66257b0c41e98938c6038964b052cebfc177c` still [refused the EventStore gitlink](https://github.com/Hexalith/Hexalith.Platform/actions/runs/50659426980/job/156318646150), log SHA-256 `326a627b533fc024060c8dc973a08dce52a8c5602a62e31c5da7c3059d379346`.
+
+Tenants main `2864145ee3e0fcaa077d694dffb43f7f173c04d7`, tree `23b55c4115189bd67ce865705f146a30d827a011`, [failed the same hook](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50656820246/job/156310499656), log SHA-256 `ee3d75cf47e86fd4fab76cd72e3d446242845e462dbd990a82d9325cb8cc486c`. Both newer revisions retain the two tested files and move EventStore to `a2bf800cf2705ec6b6550436cd5db846f732bec3`. The current catalog resolves EventStore 7.4.0. Its [immutable release](https://github.com/Hexalith/Hexalith.EventStore/releases/tag/v7.4.0), remote tag and restored Aspire package all name `713f7c77071133f39b4246d3fc15b7ec63d9880f`. The package passed signature and nuget.org SHA-512 verification, archive SHA-256 `7e9fe04b6c7a648fc14ec7dff3ec41b26a2c559403a72d127c6ed8fa02bdb06f`, signature log `35bd6e8b80767231092961be4f471262b0e681fb97cbffb47812e9d1e6c7c768`. The pre-integration `verified_host_revision` function refused the mismatch locally, output SHA-256 `6cd7c5c17d68e2317711be37c33c08a5b62aa2cc14c183e46f4eb5469161f720`. The hosted hook reports a generic failure, so this reproduction proves a blocking input mismatch without excluding other failures.
+
+### Approved Tenants producer repair
+
+The maintainer approved a second Tenants PR confined to restoring the EventStore gitlink after verification. Platform stays on hold. The standalone clone under `run-with-temp` started from the fresh `2864145ee3e0fcaa077d694dffb43f7f173c04d7` base. Branch `fix/restore-eventstore-producer` at `2f0c7f19fc36e7f430b41ce3dd933cede372ef3a`, tree `2b1f8816b79a2c4f3d6e8ffbc3f16df6a534e50f`, restores the exact source used by the passing API publication merge. Builds remains at `27a6f6b1123fdc961388b149a0145ffa406a9f97` and every other path and mode is unchanged. The tag and immutable GitHub release 489275117 agree. Pinned exact-message commitlint passed, log SHA-256 `2c03138171165cac2465d671b29b10f492faaa9ca069d9259df3214a752d7ba3`. The Tenants story gitlink verifier confirmed a single declared pointer change, result SHA-256 `a4f7eba624d64b565e3ba31e20c3af5e5da1a2086c52f0c84931b9620ca38f4f`.
+
+On that exact commit, `shipping_runtime_evidence` from `scripts/prepare-source-catalog-profile.py` blob `a3d57eba4202773ebd4ef8fe9ec181630f737dfd` accepted all four built Release manifests and the restored EventStore Aspire package producer. The newly restored archive matched the previous SHA-256, registry SHA-512 and signature checks. Runner SHA-256 `dc19d0bb0891a1280ed93c5510b70cf84695615275bdbe526f703846abad60df`, result `e83a567fe5d903e0b364710b704fdbd19712b48fd6b881a996a3f80bf645eb98`.
+
+`python3 references/Hexalith.Builds/check.py` passed the guard, Release build and all 9,396 unit cases across five projects on SDK 11.0.100 with zero skips. Six obsolete API warnings and the README length warning remain. Result SHA-256 `f31b8e419c336d37dcd12a2a4f632d4fe2d7addf471461a05fb472fa833730b8`. Fresh main was unchanged at push time. The clean candidate was one commit ahead, with the remote EventStore tag matching the sole changed pointer. Preflight SHA-256 `5e42cce41c2dcaeed08e02f0b13a108a857965b59cb75cf95a592a0aba77b95f`. Opened [Tenants PR #98](https://github.com/Hexalith/Hexalith.Tenants/pull/98) under the module profile, push receipt SHA-256 `38054a65f8260ae0f97e8bb267ddc25f4b3a5fae4a84d08ae8a9e7d1a12aac39`. The GitHub diff confirms the single gitlink change. [PR CI attempt 1](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50663079732/attempts/1) selected the tested head.
+
+All required jobs passed on PR #98, including the [integration hook](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50663079732/job/156329997999) with 808 cases and zero skips. Combined coverage reached 98.35% of lines and 100% of named branches. All five HTTP and UI jobs passed. Job log SHA-256 `dd5b56da60ee31e276b2b96b6492162af78269f6b10af3117c00c4190e01625c`. Verified [integration evidence](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50663079732/artifacts/17382905054) SHA-256 `4023762e662a4cfa744ef2c32af77bf291c73a4d919e1d259740b6eb7988c4b7` and [CI results](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50663079732/artifacts/17382103831) SHA-256 `88c7adb6aa38c34b837d9b2d22aeb2c861bd6840adc53fd1bf295193958fc65b`.
+
+A separate `/pushall` run [merged PR #98](https://github.com/Hexalith/Hexalith.Tenants/commit/eb748affd2a481faedfbecbdecaea7c349daa2b4) at 18:51 UTC. The entire merge tree matches the tested candidate, with zero files differing.
+
+[Main CI attempt 1](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50665662018/attempts/1) passed on the same merge. The [build and test job](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50665662018/job/156338147658) passed all 808 product integration cases with no skips and recorded 98.35% line and 100% named branch coverage. All five HTTP and UI jobs passed. Job log SHA-256 `c0a274f36e37342c19f03bb82c636202683aa8d61ea0729ad38a5ce421be5552`. Verified [integration evidence](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50665662018/artifacts/17383358427) SHA-256 `644c2aeba96328107cc726959ab98af5dd4e44e9ec6207f826395673d2f20a34` and [CI results](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50665662018/artifacts/17382644323) SHA-256 `571f272b9823557f57c48fc939d44ed87527a1e1987294736af7789d79169888`. At 19:39 UTC Tenants main still pointed to the tested merge and the latest release was 8.2.2. Platform remains on hold pending a release with both images.
+
 ## Plan Change Log
 
 - December 20. The maintainer authorized the one-time gitlink exception, a PR conditional on passing local checks and a separate product fix. The hosted publication requirement remains in force.
 - December 20. Missing Tenants API image prevented 8.2.1 qualification. The maintainer selected a separate Tenants release fix and a wait for the next release.
+- December 20. After a later dependency sync changed the EventStore host, the maintainer approved one separate, verified Tenants PR restoring its package producer.
 
 ## Review Triage Log
 
@@ -172,6 +195,10 @@ The [Catalog Builder artifact](https://github.com/Hexalith/Hexalith.Platform/act
 - High, deferred on the second review. The Secrets Authority fixture can cancel between open and read. Requalify all directly affected tests before a Platform push.
 - Medium, deferred on the second review. The existing Tenants test verifies direct project opt-ins. It would miss a conditional Release override or solution exclusion. Both projects are present and effective discovery passed on this candidate. A persistent evaluation check belongs with product governance.
 - High, deferred on the second review. The first review's main publication requirement still applies after the owner release changes.
+- High, deferred on producer review. R6 and R16 still block Platform. At `7205c58d`, Builds and all four owner gitlinks differ from the product tuple or source binding. The Tenants-only repair cannot reconcile Platform.
+- High, deferred on producer review. The intake ends at 8.1.3. Neither 8.2.1 nor 8.2.2 includes both required images, and the 8.2.0 recovery target cannot substitute.
+- Medium, clarified in the follow-up record. The original host fixture refusal involved six Works files. `7205c58d` adds `WorksRegistryUiGateway.cs`, bringing the inventory to seven unlisted files. Reconcile the complete inventory on fresh main.
+- Medium, deferred outside the producer change. The independent 8.2.0 backfill renderer fixture uses only six fields. It omits the original artifact and dependencies required by the reader. The active Tenants setup does not enable backfill.
 
 ## Verification
 
