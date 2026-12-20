@@ -43,3 +43,4 @@ Parties consumes the qualified Platform revision and delivered Builds tools so t
 ## Notes
 
 - High risk because preparation can fail before any native test runs. Check that the attached lifecycle receipt identifies the same build as the other profiles.
+- Story 1.318 delivered Builds v6.22.4 (27a6f6b1123fdc961388b149a0145ffa406a9f97) to Parties d0d80b87bafb654d7bed91d93ceef2cfbbf212a8. [Push CI](https://github.com/Hexalith/Hexalith.Parties/actions/runs/50644224324/job/156271058573) passed compilation then failed native preparation with HXW009. The product tool manifest selected CLI 6.22.3. Recheck the live delivery and align the CLI version and source before native qualification.
