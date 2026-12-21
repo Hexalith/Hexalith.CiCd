@@ -27,7 +27,7 @@ concurrency:
 jobs:
   backfill:
     if: github.ref == 'refs/heads/main' && inputs.phase == 'build'
-    uses: "Hexalith/Hexalith.Builds/.github/workflows/container-backfill.yml@2856ebb36645506e580277fee2cbc6fef3a8c3a4"
+    uses: "Hexalith/Hexalith.Builds/.github/workflows/container-backfill.yml@77f4b55bf596b7bd2a06cc70bcebb0a0d95b05ba"
     permissions:
       contents: read
     with:
@@ -46,7 +46,7 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: "Hexalith/Hexalith.Builds/Github/publish-container-backfill@2856ebb36645506e580277fee2cbc6fef3a8c3a4"
+      - uses: "Hexalith/Hexalith.Builds/Github/publish-container-backfill@77f4b55bf596b7bd2a06cc70bcebb0a0d95b05ba"
         with:
           version: "8.2.0"
           sha: "8e5b12d4081e4c1ce9695d299fd028054745fcda"
