@@ -55,7 +55,10 @@ concurrency:
 jobs:
   backfill:
 [% if reader %]
-    if: github.ref == 'refs/heads/main' && inputs.phase == 'build'
+    if: >-
+      github.ref == 'refs/heads/main' && github.ref_protected && github.run_attempt == '1' &&
+      inputs.phase == 'build' &&
+      inputs.artifact-run == '' && inputs.artifact-id == '' && inputs.artifact-digest == ''
 [% endif %]
     uses: [[ container_backfill_workflow | tojson ]]
     permissions:
@@ -77,7 +80,8 @@ jobs:
   publish:
 [% if reader %]
     if: >-
-      github.ref == 'refs/heads/main' && inputs.phase == 'publish' &&
+      github.ref == 'refs/heads/main' && github.ref_protected && github.run_attempt == '1' &&
+      inputs.phase == 'publish' &&
       inputs.artifact-run != '' && inputs.artifact-id != '' && inputs.artifact-digest != ''
 [% else %]
     needs: backfill
@@ -98,6 +102,8 @@ jobs:
           artifact-id: ${{ inputs.artifact-id }}
           artifact-digest: ${{ inputs.artifact-digest }}
           artifact-run: ${{ inputs.artifact-run }}
+          registry-username: hexalith-tenants-api-backfill
+          registry-password: ${{ secrets.HEXALITH_TENANTS_API_BACKFILL_PASSWORD }}
 [% else %]
           version: ${{ needs.backfill.outputs.version }}
           sha: ${{ needs.backfill.outputs.sha }}
@@ -106,6 +112,6 @@ jobs:
           artifact-id: ${{ needs.backfill.outputs.artifact-id }}
           artifact-digest: ${{ needs.backfill.outputs.artifact-digest }}
           artifact-run: ${{ needs.backfill.outputs.artifact-run }}
-[% endif %]
           registry-username: ${{ secrets.HEXALITH_REGISTRY_USERNAME }}
           registry-password: ${{ secrets.HEXALITH_REGISTRY_PASSWORD }}
+[% endif %]

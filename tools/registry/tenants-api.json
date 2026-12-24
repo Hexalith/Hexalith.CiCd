@@ -1,0 +1,21 @@
+[
+  {
+    "op": "move",
+    "from": "/http/accessControl/repositories/tenants-api~1**",
+    "path": "/http/accessControl/repositories/tenants-api~1*~1**"
+  },
+  {
+    "op": "add",
+    "path": "/http/accessControl/repositories/tenants-api/policies/-",
+    "value": {
+      "users": ["hexalith-tenants-api-backfill"],
+      "actions": ["read", "create"],
+      "conditions": [
+        {
+          "expression": "req.repository == 'tenants-api' && (req.action == 'read' || req.tag == '' || req.tag == '8.2.0')",
+          "message": "Backfill is limited to the approved API version"
+        }
+      ]
+    }
+  }
+]

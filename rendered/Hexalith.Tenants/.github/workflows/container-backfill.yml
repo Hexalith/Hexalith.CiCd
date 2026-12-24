@@ -26,7 +26,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   backfill:
-    if: github.ref == 'refs/heads/main' && inputs.phase == 'build'
+    if: >-
+      github.ref == 'refs/heads/main' && github.ref_protected && github.run_attempt == '1' &&
+      inputs.phase == 'build' &&
+      inputs.artifact-run == '' && inputs.artifact-id == '' && inputs.artifact-digest == ''
     uses: "Hexalith/Hexalith.Builds/.github/workflows/container-backfill.yml@7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73"
     permissions:
       contents: read
@@ -38,7 +41,8 @@ jobs:
       runtimes: "linux-x64"
   publish:
     if: >-
-      github.ref == 'refs/heads/main' && inputs.phase == 'publish' &&
+      github.ref == 'refs/heads/main' && github.ref_protected && github.run_attempt == '1' &&
+      inputs.phase == 'publish' &&
       inputs.artifact-run != '' && inputs.artifact-id != '' && inputs.artifact-digest != ''
     runs-on: ubuntu-latest
     environment: hexalith-release
@@ -55,5 +59,5 @@ jobs:
           artifact-id: ${{ inputs.artifact-id }}
           artifact-digest: ${{ inputs.artifact-digest }}
           artifact-run: ${{ inputs.artifact-run }}
-          registry-username: ${{ secrets.HEXALITH_REGISTRY_USERNAME }}
-          registry-password: ${{ secrets.HEXALITH_REGISTRY_PASSWORD }}
+          registry-username: hexalith-tenants-api-backfill
+          registry-password: ${{ secrets.HEXALITH_TENANTS_API_BACKFILL_PASSWORD }}
