@@ -5,19 +5,51 @@ for Linux amd64. The [immutable release](https://github.com/Hexalith/Hexalith.Te
 and its five packages and domain image must be preserved. The
 [Option B1 verifier](verify-option-b1.md) does not approve the reader.
 
-## Before enrollment
+## Registry clearance
 
-1. Release and qualify the Builds change containing `Github/lib/tenants-api-backfill.json`
-   through the normal Builds process. Confirm that the pinned release validates
-   this record during preparation and publication.
-2. After advancing `builds-version` to that release, set `containerBackfill: true`
-   in `setup/Hexalith.Tenants.yml`, regenerate with `tools/render.py` and review
-   the delivered caller. Both steps must pin the same Builds commit. Leave
-   enrollment off while the selected release lacks support.
-3. Confirm required review and a main-only policy on `hexalith-release`, registry
-   credentials scoped to the destination and registry protection against
-   overwriting an existing version. A read immediately before copying cannot
-   exclude a concurrent writer. Stop if any protection is missing.
+Keep the backfill on hold until the live controls below are verified. Never
+dispatch an older caller using ordinary registry credentials. Reject reruns
+and verify the selected phase ran. Missing or extra artifact inputs may
+cause the caller to skip both jobs.
+
+1. Match the delivered workflow to the [rendered caller](../rendered/Hexalith.Tenants/.github/workflows/container-backfill.yml).
+   Both phases require a first attempt on protected main and the same Builds
+   revision. Only publication uses the main-only hexalith-release environment,
+   independent approval and the fixed hexalith-tenants-api-backfill username.
+   Check that HEXALITH_TENANTS_API_BACKFILL_PASSWORD exists only in that
+   environment and that the ordinary release workflow is unchanged.
+2. Reserve that exact username across the identity provider and Zot.
+   Check the effective preferred_username mapping, including federation,
+   renames, existing sessions and API keys. If the mapping can issue this
+   name, withhold the ACL and password until it is excluded. Confirm that no
+   administrator or additional group access applies to the dedicated user.
+3. Check the [ACL patch](../tools/registry/tenants-api.json) against the
+   decoded config.json. The descendant pattern moves because the original
+   double-star also matched the root. Preserve all existing policy entries.
+   The new user can read and create only in tenants-api, including untagged
+   uploads for the OCI graph and just the approved tag. The pinned publisher
+   verifies the graph and its provenance.
+4. Require the [pinned Zot server](../tools/registry/deployment-self-hosted.json).
+   Native authorization alone accepted concurrent writes in isolation.
+   The two patches check each alias under the storage lock and protect
+   tagged manifests against deletion. Ordinary identical retries remain
+   valid. The dedicated writer can never repeat a tagged write.
+   This assumes one local writer, no sync and keep-all retention.
+5. Check the recovery copies and run the [offline checks](../tools/registry/verify_node.py)
+   for both the new and rollback server on node1. Use the independent OCI
+   archives if the node loses its cache. The registry cannot serve its own
+   image during an outage. Confirm a restorable copy of registry data, drain
+   writes and coordinate the single-replica Recreate restart.
+6. Run `run-with-temp python3 -B tools/registry/dry_run.py` before the
+   approved live change. Stop on revision drift. Preserve unrelated data
+   using resource-version checks. Restart for the ConfigMap subPath mount.
+   Check the running digest, mounted rules, OIDC, original domain digest
+   and pulls before adding only the dedicated password and matching htpasswd
+   entry. Preserve all other credential records. Never enable the account
+   on stock Zot. Suspend API writes and revoke backfill access before a
+   rollback. Remove the dedicated grant and credentials after use.
+
+See the [redacted qualification record](tenants-api-registry-evidence.md).
 
 ## Check the tag before requesting a build
 

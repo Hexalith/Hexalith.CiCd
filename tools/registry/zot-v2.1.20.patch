@@ -1,0 +1,46 @@
+--- a/pkg/api/routes.go
++++ b/pkg/api/routes.go
+@@ -800,0 +801,8 @@
++	if errors.Is(err, zerr.ErrManifestConflict) {
++		// Never run generic failure cleanup against the winning manifest.
++		e := apiErr.NewError(apiErr.DENIED).AddDetail(map[string]string{"reason": "immutable tag"})
++		zcommon.WriteJSON(response, http.StatusConflict, apiErr.NewErrorList(e))
++
++		return
++	}
++
+--- a/pkg/storage/imagestore/imagestore.go
++++ b/pkg/storage/imagestore/imagestore.go
+@@ -40,0 +41 @@
++	immutableRepository      = "tenants-api"
+@@ -615,0 +617,18 @@
++	// Check the current index under the same lock as PutIndexContent. Allow
++	// same-digest release retries. Check every alias before changing anything.
++	if repo == immutableRepository {
++		tags := extraTags
++		if !refIsDigest {
++			tags = []string{reference}
++		}
++
++		for _, existing := range index.Manifests {
++			tag, tagged := existing.Annotations[ispec.AnnotationRefName]
++			if tagged && existing.Digest != mDigest && slices.Contains(tags, tag) {
++				err = zerr.ErrManifestConflict
++
++				return "", "", err
++			}
++		}
++	}
++
+@@ -837,0 +857,11 @@
++
++	// Under the same lock, protect tags from delete by name or digest,
++	// including rollback and cleanup. Leave untagged content alone.
++	if repo == immutableRepository {
++		for _, existing := range index.Manifests {
++			tag, tagged := existing.Annotations[ispec.AnnotationRefName]
++			if tagged && (tag == reference || existing.Digest.String() == reference) {
++				return zerr.ErrManifestConflict
++			}
++		}
++	}

@@ -183,16 +183,33 @@ class RenderTests(unittest.TestCase):
             inputs = document["on"]["workflow_dispatch"]["inputs"]
             self.assertEqual(set(inputs), {"phase", "artifact-id", "artifact-digest", "artifact-run"})
             self.assertEqual(inputs["phase"]["options"], ["build", "publish"])
+            self.assertEqual(set(document["on"]), {"workflow_dispatch"})
+            self.assertEqual(set(document["jobs"]), {"backfill", "publish"})
             build, publish = document["jobs"]["backfill"], document["jobs"]["publish"]
             self.assertEqual(build["permissions"], {"contents": "read"})
             self.assertNotIn("secrets", build)
+            self.assertNotIn("environment", build)
             self.assertNotIn("needs", publish)
             self.assertEqual(publish["environment"], "hexalith-release")
             self.assertEqual(publish["permissions"], {"contents": "read", "actions": "read"})
             for phase, job in (("build", build), ("publish", publish)):
                 self.assertIn("github.ref == 'refs/heads/main'", job["if"])
+                self.assertIn("github.ref_protected", job["if"])
+                self.assertIn("github.run_attempt == '1'", job["if"])
                 self.assertIn(f"inputs.phase == '{phase}'", job["if"])
             action, = publish["steps"]
+            self.assertNotIn("secrets.", json.dumps(build))
+            self.assertNotIn("secrets.HEXALITH_REGISTRY_", json.dumps(document))
+            self.assertEqual(json.dumps(document).count("secrets."), 1)
+            self.assertEqual(action["with"]["registry-username"], "hexalith-tenants-api-backfill")
+            self.assertEqual(action["with"]["registry-password"],
+                             "${{ secrets.HEXALITH_TENANTS_API_BACKFILL_PASSWORD }}")
+            release = fixture.yaml(".github/workflows/release.yml", module)
+            self.assertNotIn("BACKFILL", json.dumps(release))
+            self.assertEqual(release["jobs"]["publish"]["environment"], "hexalith-release")
+            for field in ("username", "password"):
+                self.assertEqual(release["jobs"]["publish"]["steps"][-1]["with"]["registry-" + field],
+                                 "${{ secrets.HEXALITH_REGISTRY_" + field.upper() + " }}")
             self.assertEqual(build["with"]["project"], reader["project"])
             for step in (build, action):
                 self.assertTrue(step["uses"].endswith("@" + commit))
@@ -202,6 +219,7 @@ class RenderTests(unittest.TestCase):
             for key in ("artifact-id", "artifact-digest", "artifact-run"):
                 self.assertEqual(action["with"][key], "${{ inputs." + key + " }}")
                 self.assertIn(f"inputs.{key} != ''", publish["if"])
+                self.assertIn(f"inputs.{key} == ''", build["if"])
 
     def test_bump_writer_matches_v610_defaults_for_historical_registry(self):
         writer = load_module("_render_bump_runtime", ROOT / "tools/bump_runtime.py")
