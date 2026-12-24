@@ -1,4 +1,4 @@
-"""Private GHCR handoff for the qualified Zot archive. Run interactively with run-with-temp."""
+"""Private GHCR handoff. Disabled pending qualification of the create-only guard."""
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -10,9 +10,11 @@ import subprocess
 import tempfile
 
 NAME = "ghcr.io/hexalith/zot"
-TAG = NAME + ":2.1.20-hexalith.1"
-DIGEST = "sha256:6c4cdce3cc11f4ba126fd7fbecbe866623c351fcdf7ff9853f56d3a9410d358b"
-ARCHIVE = "f7d2973a66e8a9b1be3e022446edbca99a3ae2858d8aef8843d4855446ce40f4"
+TAG = NAME + ":2.1.20-hexalith.2"
+RETIRED = "sha256:6c4cdce3cc11f4ba126fd7fbecbe866623c351fcdf7ff9853f56d3a9410d358b"
+DIGEST = RETIRED
+RETIRED_ARCHIVE = "f7d2973a66e8a9b1be3e022446edbca99a3ae2858d8aef8843d4855446ce40f4"
+ARCHIVE = RETIRED_ARCHIVE
 SOURCE = "ghcr.io/project-zot/zot-linux-amd64@sha256:95a837a0afacf5b7edc0c92493f04beee6891989b8d2fd50a00cf65a1e6d4fd5"
 NS = "registry-distribution"
 PULL = "zot-ghcr-pull"
@@ -83,7 +85,9 @@ def check_private():
 def login(username, reader):
     # Skopeo owns the password prompt. Only the dedicated reader may enter Kubernetes.
     require(os.isatty(0) and os.isatty(1), "Use a local interactive terminal")
-    with tempfile.TemporaryDirectory(dir=os.environ["TMPDIR"]) as temp:
+    tmpdir = os.environ.get("TMPDIR", "")
+    require(bool(tmpdir) and Path(tmpdir).is_dir(), "Run with run-with-temp (TMPDIR required)")
+    with tempfile.TemporaryDirectory(dir=tmpdir) as temp:
         file = Path(temp, "config.json")
         file.write_text('{"auths":{}}')
         env = {"HOME": temp, "XDG_RUNTIME_DIR": temp, "PATH": os.environ["PATH"]}
@@ -99,7 +103,7 @@ def login(username, reader):
             response = conn.getresponse()
             require(response.status == 200 and json.load(response)["login"].lower() == username.lower(),
                     "GitHub identity mismatch")
-            scopes = {v.strip() for v in response.getheader("X-OAuth-Scopes", "").split(",")}
+            scopes = {v.strip() for v in (response.getheader("X-OAuth-Scopes") or "").split(",") if v.strip()}
             if reader:
                 require(scopes == {"read:packages"} and username.lower() != PUBLISHER,
                         "A separate read:packages-only account is required")
@@ -137,6 +141,19 @@ def check_reader(username):
             "Reader must be a verified non-admin Hexalith member")
 
 
+def verify_node(deploy, name):
+    labels = deploy["spec"]["selector"]["matchLabels"]
+    selector = ",".join(f"{key}={value}" for key, value in labels.items())
+    require(selector, "Missing registry selector")
+    pods = json.loads(kubectl("get", "pods", "-l", selector, "-o", "json"))["items"]
+    require(len(pods) == 1 and not pods[0]["metadata"].get("deletionTimestamp")
+            and any(c["type"] == "Ready" and c["status"] == "True"
+                    for c in pods[0]["status"].get("conditions", [])), "Require one ready registry pod")
+    node = pods[0]["spec"]["nodeName"]
+    require(node and json.loads(kubectl("get", name, "-o", "json"))["spec"]["nodeName"] == node,
+            "Probe ran on the wrong node")
+
+
 def install_reader(username):
     check_reader(username)
     check_private()
@@ -149,8 +166,9 @@ def install_reader(username):
     name = kubectl("create", "-f", "-", "-o", "name", body=json.dumps(probe(deploy)).encode()).decode().strip()
     try:
         kubectl("wait", "--for=jsonpath={.status.phase}=Succeeded", "--timeout=130s", name)
-        require(b"3b5796d834e8661ea661a5fcc47add8d4405aebf-hexalith.cbb58323" in kubectl("logs", name),
+        require(b"3b5796d834e8661ea661a5fcc47add8d4405aebf-hexalith.a74b2264" in kubectl("logs", name),
                 "Zot build identity mismatch")
+        verify_node(deploy, name)
     finally:
         kubectl("delete", name, "--wait=true", "--timeout=60s")
     print("Node pull verified. Registry Deployment and ACL unchanged.")
@@ -163,6 +181,8 @@ def main():
     mode.add_argument("--reader", metavar="MACHINE_LOGIN")
     mode.add_argument("--check", type=Path, metavar="ARCHIVE")
     args = parser.parse_args()
+    require(DIGEST != RETIRED and ARCHIVE != RETIRED_ARCHIVE,
+            "Zot image retired. Qualify and review new archive and manifest pins first.")
     require("GH_TOKEN" not in os.environ and "GITHUB_TOKEN" not in os.environ
             and os.environ.get("GH_CONFIG_DIR") == str(Path.home() / ".config/gh"),
             "Use the authorized command-local maintainer profile")
