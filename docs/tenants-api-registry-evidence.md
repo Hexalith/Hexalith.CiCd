@@ -271,15 +271,14 @@ do not import, upload or deploy it.
 Isolated verification passed offline with no live registry, cluster or image
 operations: 58 renderer tests (`tools/tests/test_render.py`), 17 registry host
 and protection tests (`tools/tests/test_registry_host.py`, verified with
-`TMPDIR` unset), five pull-only lookup tests
+`TMPDIR` unset), 40 repository input tests (`tools/tests/test_repository_inputs.py`,
+after restoring template-based `output_folder` resolution in
+`.agents/skills/bmad/scripts/setup.py`), five pull-only lookup tests
 (`tools/tests/test_check_tenants_api_tag.py`), render parity
 (`tools/render.py --check`), and App workflow inventory
 (`tools/check_app_inventory.py`). Full Go/OCI image qualification
 (`tools/registry/verify.sh --image`) was not run; it requires explicit build
-approval and a Linux amd64 host with Go 1.26.12. Note also a separate
-pre-existing failure in `tools/tests/test_repository_inputs.py` caused by
-`.agents/skills/bmad/scripts/setup.py:2998` from commit `0bda66c1`, which must
-be resolved before pushing to CiCd `main`.
+approval and a Linux amd64 host with Go 1.26.12.
 
 ### Repeat the qualification
 
