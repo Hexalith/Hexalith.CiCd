@@ -979,15 +979,18 @@ status: open
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Finish story 1.319 R16 by verifying both Platform main workflows, the release tag and the source publication receipt before handing a revision to Parties.
   evidence: Platform source-release.yml gates on a main push and both exact-source qualifications. The approved PR alone is insufficient.
-  update: 2026-12-20 — [Platform v2.27.0](../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md#platform-baseline) qualified the older inputs. Hold the 8.2.3 handoff until [1.321 catalog delivery](tickets/epic-cicd/tickets/story-deliver-the-builds-catalog-for-tenants-8-2-3.md) and [1.319 requalification](tickets/epic-cicd/epic-cicd.md#resuming-platform-source-qualification) succeed.
+  history: 2026-12-20 — [Platform v2.27.0](../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md#platform-baseline) qualified the older inputs. The 8.2.3 handoff was held.
+  update: 2026-12-24 — [1.321 verified delivery](tickets/epic-cicd/tickets/story-verify-the-delivered-builds-catalog-for-tenants-8-2-4.md) and the [v2.29.0 receipt](../specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md#platform-and-parties) identify the source Parties pins. Keep [1.319 qualification](tickets/epic-cicd/epic-cicd.md#resuming-platform-source-qualification) open for the outstanding product checks.
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
-  summary: Append the complete Tenants 8.2.3 intake and qualify the regenerated Platform owner lock against the new Builds release.
+  summary: Verify the existing Tenants 8.2.4 intake and Platform owner lock against Builds v6.23.2.
   evidence: The 8.2.1 release lists only tenants and Docker Buildx found no tenants-api index for that version. Platform refuses the incomplete cohort.
-  update: 2026-12-20 — [Both indexes and all five archives](../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md#package-and-image-checks) are verified. Intake remains at 8.1.3. Reconcile Folders 2.7.2 intake and the actual EventStore selection with the released catalog too.
+  history: 2026-12-20 — [Both indexes and all five archives](../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md#package-and-image-checks) are verified. Intake remains at 8.1.3. Folders 2.7.2 was then selected.
+  update: 2026-12-24 — [Platform intake](../specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md#platform-and-parties) includes Tenants 8.2.4, Folders 2.7.3 and Conversations 2.5.3. The 13 reader assemblies matched signed archives. Reproduce the lock without duplicating intake.
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Stabilize Platform Secrets Authority cancellation fixtures while retaining the HTTP cancellation, fault containment and worker capacity assertions.
   evidence: AdministratorChannelTests signals AllEntered on open before the blocking read. Cancellation during that interval can release the slot before the capacity check. Two unchanged runs failed different cancellation assertions.
-  update: 2026-12-20 — Keep open for the [new Platform candidate](tickets/epic-cicd/epic-cicd.md#resuming-platform-source-qualification). Require both targeted regressions, the affected projects and a complete run without combining partial retries.
+  history: 2026-12-20 — Keep open for the [new Platform candidate](tickets/epic-cicd/epic-cicd.md#resuming-platform-source-qualification). Require both targeted regressions, the affected projects and a complete run without combining partial retries.
+  update: 2026-12-24 — In v2.29.0 the fixture still signals on open. Verify that reads are blocked before cancellation and worker slots remain occupied until completion.
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Cover Release property overrides and solution exclusions in the Tenants publisher inventory test.
   evidence: PackageGovernanceTests reads literal project opt-ins. Effective Builds discovery proved both selected hosts on ecd95f3502866357235722a809a08eea2d896280 but later overrides could evade the static check.
@@ -998,7 +1001,8 @@ status: open
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Reconcile all four Platform source bindings and the released Builds gitlink before the next Platform qualification.
   evidence: Platform 7205c58d retained the tested product pins while all 18 references moved. Hosted source resolution failed on EventStore before the remaining owners could qualify.
-  update: 2026-12-20 — [All four bindings now match](../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md#platform-baseline) on Builds 6.22.2. Recheck each source separately from the eight package identities after authorized pin delivery. The earlier one-time exception has ended.
+  history: 2026-12-20 — [All four bindings now match](../specs/spec-cicd/evidence/23/tenants-v8-2-3-release-evidence.md#platform-baseline) on Builds 6.22.2. Recheck each source separately from the eight package identities after authorized pin delivery. The earlier one-time exception has ended.
+  update: 2026-12-24 — Both v2.29.0 and v2.29.1 already pin Builds v6.23.2. Preserve the approved source and verify its own binding separately from the release declarations.
 - source_plan: `_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md`
   summary: Verify both image indexes in the replacement Tenants release before advancing the Platform intake past 8.1.3.
   evidence: Neither 8.2.1 nor 8.2.2 published tenants-api. The separate 8.2.0 recovery target cannot supply that cohort.

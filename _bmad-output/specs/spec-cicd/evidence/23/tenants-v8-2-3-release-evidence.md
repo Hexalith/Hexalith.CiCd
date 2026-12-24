@@ -1,6 +1,6 @@
 # Tenants 8.2.3 release and consumer evidence
 
-**Decision: 2026-12-20** — Accept the two-image release as input to [Story 1.321, Builds catalog delivery](../../../../initiative-cicd/tickets/epic-cicd/tickets/story-deliver-the-builds-catalog-for-tenants-8-2-3.md). The check covers release identity and availability. Platform qualification, Parties native CI and migration acceptance remain open.
+**Decision: 2026-12-20** — Accept the two-image release as input to [Story 1.321, Builds catalog delivery](../../../../initiative-cicd/tickets/epic-cicd/tickets/story-deliver-the-builds-catalog-for-tenants-8-2-3-plan.md). The check covers release identity and availability. Platform qualification, Parties native CI and migration acceptance remain open.
 
 ## Release identity
 
