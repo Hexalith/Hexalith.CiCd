@@ -27,8 +27,8 @@ sources:
 | Decision | Recommendation | Disposition |
 | --- | --- | --- |
 | CiCd stage order | Admit the native step and the compatibility rule below. | Pending CiCd maintainer |
-| README sample framework | Require .NET 11 only. Replace the older-framework test in Story 2.6 with a .NET 11 fixture that exercises missing targeting packs. | Pending alignment of the Docs and Builds contracts |
-| Release sequence | Require a release qualified after admission unless the owners document prior approval or explicitly accept v6.23.2 as an exception. | Pending CiCd, Builds and Docs maintainers |
+| README sample framework | Require SDK 11 and `net11.0` only. Test missing targeting packs on .NET 11. | Aligned in the local Docs and Builds changes |
+| Release sequence | Qualify a new release after approval. v6.23.2 permits alternate targets. | Pending hosted qualification and maintainer release |
 
 ## Context
 
@@ -61,7 +61,7 @@ Prove that a consumer can use the packages built from this revision (R1, R5). Pr
 
 **Execution.** Follow [Docs AD-9][ad9]. Pack the same revision’s stage-2 outputs with `--no-build --no-restore` at a unique unpublished version. Verify the archive inventory, IDs, versions and nuspec-selected README against the project README or root fallback. Allow only UTF-8 BOM and CRLF normalization. Extract every required root “Use the package” and package `## Usage` group. Earlier consecutive `csharp` blocks define types, the last holds the program, and one following `text` block gives expected output. A prompt cannot replace it. Tool-only and obsolete pages may omit C# examples.
 
-**Framework policy.** Use SDK 11 and target `net11.0` for README samples. The [hosted composite][unit] already uses the repository SDK without a framework override. The [released executor][executor] still accepts other targets through `--tfm`. Enforcing .NET 11 for every caller requires a Builds change.
+**Framework policy.** Use SDK 11 and target `net11.0` for README samples. Omit `--tfm` or specify `--tfm net11.0`. Reject other targets before packing and verify the actual SDK in each isolated consumer before restore. The [hosted composite][unit] uses the repository SDK without an override. The [v6.23.2 executor][executor] still accepts other targets.
 
 Give each consumer an empty private cache shared by `NUGET_PACKAGES` and `--packages`. Clear inherited sources and fallback folders. Map every verified local ID, including transitives, exclusively to `local-sample-feed` and only `*` to one upstream for external dependencies and targeting packs. Before build, verify local versions in `obj/project.assets.json` against `feed_versions`, then confirm feed origin and archive bytes. Never substitute an upstream copy or publish the temporary feed.
 
@@ -90,18 +90,24 @@ Fail stage 3 on any packing, extraction, restore, provenance, compilation or exe
 
 The sample took about 13 seconds on one fixture. Measure [standard-module p90 against 10 minutes][baseline] after rollout. Story 3.11 owns the two-minute EventStore comparison.
 
+### .NET 11 alignment after v6.23.2
+
+The [original verification matrix][matrix] and [original Docs AD-9][ad9] allowed a second target. The amended Docs contract requires .NET 11 only. The controlled-feed result above records the older test. It gives no qualification credit for the new restriction.
+
+The local Builds sample passed two unit tests and printed `42` on `net11.0`. Both verifiers rejected other targets. The replacement fixture kept the .NET 11 runtime and pruning metadata, then removed the reference pack from an isolated SDK copy. Restore metadata confirmed that the explicit upstream supplied `Microsoft.NETCore.App.Ref` 11.0.1. All four missing or higher-only local package cases stopped before build. Matrix log SHA-256 `d0fbd5c999039d042f92b1712a3081c02a13e6f7d236e2beaf706af9a7e63667`.
+
+The broader Builds pipeline suite passed 73 of 74 tests. The timeout-budget test exhausted its budget before process startup on both the unmodified baseline and the edited copy. Repeat that suite during qualification. The targeted handoff, hook and local sample tests passed.
+
 ### Remaining gates
 
-**Contract change required.** The current [Story 2.6 verification matrix][matrix] explicitly uses `--tfm net10.0` to force a targeting-pack download under SDK 11. The controlled-feed row above records that historical test. Before replacing it, reconcile R5, the plan and [Docs AD-9][ad9]. Demonstrate the same upstream targeting-pack resolution with an isolated SDK 11 fixture, retain all four negative cases and verify rejection of other targets. The v6.23.2 run alone cannot prove this stricter policy.
-
-1. **CiCd and Builds maintainers** must record admission, managed input agreement and the qualifying tag, SHA and hosted evidence. Preserve both Docs pins until approval and hosted Builds qualification are recorded. Repeat qualification for any replacement tag.
+1. **CiCd and Builds maintainers** must record admission and managed input agreement before the new release. Repeat the full qualification on its frozen revision and record the tag, SHA, hosted sample, checker timing and selector results. Preserve both Docs pins until approval and hosted Builds qualification are recorded.
 2. **Docs maintainer** must coordinate the [workflow][docswf] (`acefd8f54695ad722e0a339881a90906c9dc173d`) and direct gitlink (`94e0d13a358b8e945fd20245eb46043a36fbde36`) at the same qualified SHA. Preserve `warn`, `hub` and empty suppressions. The released checker preview on Docs `04b986a8d66d913f6a56fc7733ddfd9eb0bfed8d` reported one missing MIT license advisory. Confirm rights separately.
 3. **Docs verification** requires the [story commands][story] on a committed candidate with history, 19 direct pins and the approved external BmadSkills revision. Run tests, source and 16-rule audit, paired check and standalone checker. Reconcile [inventory totals][ledger] in the same change. Without fresh owner evidence keep Docs pending at zero, return Builds to pending at two and retain AI.Tools pending, giving 18/21 confirmed if unchanged.
 4. **Before closure**, record the candidate SHA, both successful hosted job URLs and elapsed time. Match Documentation check to the standalone result and Documentation registry to the paired result separately, including findings, suppressions and exits. Before promotion, refresh 21-source calibration for changed patterns and require zero weekly findings per new rule in fail-mode repositories. Revisit visibility separately for each new candidate.
 
 ## Links
 
-The [Story 2.6 specification][story] and its local sibling `story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds-plan.md` govern this review. The uncommitted plan has SHA-256 `f6a86dbf6392ad317446a473afdcfa384dcd0f96996ad8401a3b82af482af9b6`.
+The [original Story 2.6 specification][story] establishes the release sequence. The amended Docs working copies listed in `sources` define the .NET 11 requirement. Their SHA-256 digests are `ee5cfd188079d194572e4e557d7426433a6d911b66c53eb2feeb07ae7d367e98` for the specification and `c8b988f7c32491c9ed72eb6b5b21f8328ca935b744a677a5df8aff81cbef3ede` for the plan. The plan records the local verifier revisions and reproduction steps.
 
 [ad12]: ../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-12--ci-job-shape
 [stages]: ../_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md
