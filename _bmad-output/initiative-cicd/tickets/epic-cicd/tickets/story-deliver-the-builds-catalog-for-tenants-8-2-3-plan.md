@@ -3,7 +3,7 @@ title: 'Deliver the Builds catalog for Tenants 8.2.3'
 type: chore
 ticket: 321
 created: '2026-12-22'
-status: in-progress
+status: done
 baseline_revision: 'fd8aff968b8f709231395a7f18bb49317e0da82f'
 route: oneshot
 route_source: auto
