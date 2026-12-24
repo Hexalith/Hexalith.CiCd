@@ -223,11 +223,73 @@ Kubernetes resource or Tenants artifact changed.
   `61004838` with its original digest. Keep the current service in place
   until the private package and its pull from the target node are verified.
 
+### Retirement of `6c4cdce3…` and create-only correction on December 24
+
+**Retired candidate.** OCI manifest
+`sha256:6c4cdce3cc11f4ba126fd7fbecbe866623c351fcdf7ff9853f56d3a9410d358b`
+(archive `f7d2973a66e8a9b1be3e022446edbca99a3ae2858d8aef8843d4855446ce40f4`) is
+retired. Its base patch allowed same-digest retries for all writers, so
+overlapping identical backfill writes could both succeed before Zot
+authorization observed the winning tag. Leave any existing copy untouched;
+do not import, upload or deploy it.
+
+- [create-only.patch](../tools/registry/create-only.patch) restricts
+  same-digest retries inside Zot's storage lock to authenticated non-backfill
+  writers. Combined with [zot-v2.1.20.patch](../tools/registry/zot-v2.1.20.patch),
+  it keeps ordinary identical release retries intact while refusing overlapping
+  identical backfill writes with HTTP 409.
+- [Dockerfile](../tools/registry/Dockerfile), [verify.sh](../tools/registry/verify.sh)
+  and [host.py](../tools/registry/host.py) now pin build identity
+  `v2.1.20-hexalith.a74b2264` and proposed tag
+  `ghcr.io/hexalith/zot:2.1.20-hexalith.2`. [host.py](../tools/registry/host.py)
+  refuses `--check`, `--publish` and `--reader` before any external call while
+  the retired digest remains pinned, requires a valid private `TMPDIR` before
+  login, and checks that the disposable pull probe ran on the ready registry
+  node.
+- The hardcoded `tools/registry/deployment.json` was replaced by
+  [deployment.json.j2](../tools/registry/deployment.json.j2) with seven
+  resource/image preconditions and placeholder `[[ qualified_manifest_sha256 ]]`.
+- The CiCd caller candidate at `20619ada` renders
+  [container-backfill.yml](../rendered/Hexalith.Tenants/.github/workflows/container-backfill.yml)
+  as Git blob `5b0d78db523331a3fcb5b086652fd23c57e95151` (superseding
+  `c70321f0…`), enforcing `github.ref_protected`, `github.run_attempt == '1'`,
+  empty artifact inputs for `build`, non-empty artifact inputs for `publish`,
+  no publication credentials in `build`, hardcoded
+  `registry-username: hexalith-tenants-api-backfill`, and
+  `HEXALITH_TENANTS_API_BACKFILL_PASSWORD` only in `publish` under
+  `environment: hexalith-release`. Ordinary
+  [release.yml](../rendered/Hexalith.Tenants/.github/workflows/release.yml)
+  remains unchanged (`d2e79ae6d1dbf6e17bd0904c7c3a6391f626b2a1`).
+
+| Artifact | Digest |
+| --- | --- |
+| `tools/registry/create-only.patch` (SHA-256) | `1d4cf580b19adbbca16af727dfd02d0d472c4f4066e865d88bc18b20009bf2d7` |
+| Combined patch `zot-v2.1.20.patch` + `create-only.patch` (SHA-256) | `a74b2264ac06872d70c49e1b3a2339e8d148821c3a9feb47c2be8513d995c743` |
+| `rendered/Hexalith.Tenants/.github/workflows/container-backfill.yml` (Git blob) | `5b0d78db523331a3fcb5b086652fd23c57e95151` |
+| `rendered/Hexalith.Tenants/.github/workflows/release.yml` (Git blob) | `d2e79ae6d1dbf6e17bd0904c7c3a6391f626b2a1` |
+
+Isolated verification passed offline with no live registry, cluster or image
+operations: 58 renderer tests (`tools/tests/test_render.py`), 17 registry host
+and protection tests (`tools/tests/test_registry_host.py`, verified with
+`TMPDIR` unset), five pull-only lookup tests
+(`tools/tests/test_check_tenants_api_tag.py`), render parity
+(`tools/render.py --check`), and App workflow inventory
+(`tools/check_app_inventory.py`). Full Go/OCI image qualification
+(`tools/registry/verify.sh --image`) was not run; it requires explicit build
+approval and a Linux amd64 host with Go 1.26.12. Note also a separate
+pre-existing failure in `tools/tests/test_repository_inputs.py` caused by
+`.agents/skills/bmad/scripts/setup.py:2998` from commit `0bda66c1`, which must
+be resolved before pushing to CiCd `main`.
+
 ### Repeat the qualification
 
 Use Linux amd64, Go 1.26.12, Docker with Buildx OCI export, Python 3 with
 bcrypt and jsonpatch, curl, patch, and read access to the reviewed ConfigMap.
 The client image must be available locally as
 `python@sha256:4766d8b510c428e595d74b9cc5bbb2fae8e26316fffb4adc89908d79aacd58a2`.
-Run `kubectl -n registry-distribution get configmap distribution-registry-config -o json | run-with-temp bash tools/registry/verify.sh`
+For container-free binary-only replay (builds from pinned Zot/ZUI sources
+with a synthetic ACL and no containers), run
+`run-with-temp bash tools/registry/verify.sh --binary-only <retired-archive>`
+from CiCd. After explicit approval to qualify a replacement OCI image, run
+`kubectl -n registry-distribution get configmap distribution-registry-config -o json | run-with-temp bash tools/registry/verify.sh --image`
 from CiCd. Input drift stops qualification. See the [operator sequence](tenants-api-backfill.md#operator-sequence-after-separate-approvals).

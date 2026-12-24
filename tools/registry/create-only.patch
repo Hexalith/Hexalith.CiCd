@@ -1,0 +1,13 @@
+--- a/pkg/storage/imagestore/imagestore.go
++++ b/pkg/storage/imagestore/imagestore.go
+@@ -32,0 +33 @@
++	"zotregistry.dev/zot/v2/pkg/requestcontext"
+@@ -624,0 +626,5 @@
++		// Authorization can predate a competing commit. Only authenticated
++		// ordinary writers may retry identical content under the storage lock.
++		user, authErr := requestcontext.UserAcFromContext(ctx)
++		retry := authErr == nil && user.GetUsername() != "" && user.GetUsername() != "hexalith-tenants-api-backfill"
++
+@@ -627 +633 @@
+-			if tagged && existing.Digest != mDigest && slices.Contains(tags, tag) {
++			if tagged && slices.Contains(tags, tag) && (!retry || existing.Digest != mDigest) {

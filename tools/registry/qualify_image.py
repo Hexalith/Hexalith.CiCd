@@ -65,7 +65,7 @@ def inside(mode):
     if mode == "sequential":
         qualify.exercise(5000, headers, config["http"]["accessControl"], stock=False)
     else:
-        qualify.race(5000, headers, config["http"]["accessControl"], stock=False, mixed=mode == "mixed")
+        qualify.race(5000, headers, config["http"]["accessControl"], stock=False, mode=mode)
 
 
 def verify(image):
@@ -78,7 +78,7 @@ def verify(image):
                        "-v", f"{Path(__file__).resolve().parent}:/test:ro",
                        CLIENT, "python", "-m", "http.server", "8080", "--bind", "127.0.0.1",
                        "--directory", "/discovery") as client:
-            for mode in ("sequential", "backfill", "mixed"):
+            for mode in ("sequential", "backfill", "mixed", "identical"):
                 with container("--network=container:" + client, "--cpus=2", "--memory=4g",
                                "--tmpfs=/tmp", "--tmpfs=/var/lib/zot/distribution",
                                "-v", f"{root}/conf:/etc/zot:ro", image):

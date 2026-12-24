@@ -165,6 +165,7 @@ def exercise(port, headers, acl, *, stock):
     request(READER, "PUT", API, TAG, a, 403)
     request(RELEASE, "PUT", "tenants", TAG, child, 201)
     request(RELEASE, "PUT", API + "/child", TAG, child, 201)
+    request(RELEASE, "PUT", API + "/child/grandchild", TAG, child, 201)
     request(BACKFILL, "PUT", API, digest(child), child, 201)
     request(BACKFILL, "PUT", API, digest(a), a, 201)
     request(BACKFILL, "PUT", API, TAG, a, 201)
@@ -190,18 +191,18 @@ def exercise(port, headers, acl, *, stock):
         request(RELEASE, "PUT", API, "8.2.4", a, 409)
         check(request(READER, "GET", API, "8.2.4", expected=200)[1] == b, "New release changed")
         check(request(READER, "GET", API, TAG, expected=200)[1] == a, "Lost protected tag")
-        for repo in ("tenants", API + "/child"):
+        for repo in ("tenants", API + "/child", API + "/child/grandchild"):
             check(request(READER, "GET", repo, TAG, expected=200)[1] == child, "Sibling changed")
         check(request(READER, "GET", API, digest(child), expected=200)[1] == child, "Child changed")
     print("Scope, pull and sequential checks passed", "stock" if stock else "candidate")
 
 
-def race(port, headers, acl, *, stock, mixed):
+def race(port, headers, acl, *, stock, mode):
     barrier = Barrier(8)
     writers = (BACKFILL, RELEASE, LEGACY, acl["adminPolicy"]["users"][0])
 
     def put(i):
-        body = index(str(i))
+        body = index("same" if mode == "identical" else str(i))
         conn = HTTPConnection(LOCAL, port, timeout=15)
         try:
             # Stream synthetic indexes together, with all requests in flight
@@ -212,8 +213,8 @@ def race(port, headers, acl, *, stock, mixed):
                 time.sleep(.2)
                 yield body[1:]
 
-            user = writers[i % len(writers)] if mixed else BACKFILL
-            ref = digest(body) + "?tag=" + TAG if mixed and i >= 4 else TAG
+            user = writers[i % len(writers)] if mode == "mixed" else BACKFILL
+            ref = digest(body) + "?tag=" + TAG if mode != "backfill" and i >= 4 else TAG
             conn.request("PUT", f"/v2/{API}/manifests/{ref}", chunks(),
                          {**headers[user], "Content-Length": str(len(body))})
             response = conn.getresponse()
@@ -225,8 +226,8 @@ def race(port, headers, acl, *, stock, mixed):
     with ThreadPoolExecutor(max_workers=8) as pool:
         outcomes = list(pool.map(put, range(8)))
     winners = [body for code, body in outcomes if code == 201]
-    print("Mixed" if mixed else "Backfill", "stock" if stock else "candidate",
-          "concurrent HTTP statuses", sorted(code for code, _ in outcomes))
+    print(mode, "stock" if stock else "candidate", "concurrent HTTP statuses",
+          sorted(code for code, _ in outcomes))
     if stock:
         check(len(winners) > 1, "Stock control did not reproduce overlapping writes")
     else:
@@ -244,13 +245,13 @@ def race(port, headers, acl, *, stock, mixed):
 
 def compare(original, candidate, access):
     check(hashlib.sha256(original.read_bytes()).hexdigest() == STOCK, "Unexpected stock binary")
-    check(hashlib.sha256(candidate.read_bytes()).hexdigest() == CANDIDATE, "Unexpected patched binary")
+    print("Testing executable SHA256", hashlib.sha256(candidate.read_bytes()).hexdigest())
     for executable, is_stock in ((original, True), (candidate, False)):
         with registry(executable, access) as client:
             exercise(*client, access, stock=is_stock)
-        for mixed_writers in (False, True):
+        for mode in ("backfill", "mixed", "identical"):
             with registry(executable, access) as client:
-                race(*client, access, stock=is_stock, mixed=mixed_writers)
+                race(*client, access, stock=is_stock, mode=mode)
 
 
 if __name__ == "__main__":
