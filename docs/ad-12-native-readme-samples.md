@@ -7,13 +7,13 @@ status: draft
 created: "2026-12-24"
 updated: "2026-12-24"
 sources:
-  - "../../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md"
-  - "../../_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md"
-  - "../../tools/render.py"
-  - "../../../docs/_bmad-output/initiative-docs/tickets/epic-keep-documentation-accurate-through-ci-and-release/tickets/story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds.md"
-  - "../../../docs/_bmad-output/initiative-docs/tickets/epic-keep-documentation-accurate-through-ci-and-release/tickets/story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds-plan.md"
-  - "../../../docs/_bmad-output/initiative-docs/launch-ledger.md"
-  - "../../../docs/_bmad-output/initiative-docs/architecture-docs-2026-11-11/architecture-docs-2026-11-11.md"
+  - "../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md"
+  - "../_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md"
+  - "../tools/render.py"
+  - "../../docs/_bmad-output/initiative-docs/tickets/epic-keep-documentation-accurate-through-ci-and-release/tickets/story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds.md"
+  - "../../docs/_bmad-output/initiative-docs/tickets/epic-keep-documentation-accurate-through-ci-and-release/tickets/story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds-plan.md"
+  - "../../docs/_bmad-output/initiative-docs/launch-ledger.md"
+  - "../../docs/_bmad-output/initiative-docs/architecture-docs-2026-11-11/architecture-docs-2026-11-11.md"
   - "https://github.com/Hexalith/Hexalith.Builds/tree/7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73"
   - "https://github.com/Hexalith/Hexalith.Builds/actions/runs/51530932839"
 ---
@@ -32,7 +32,7 @@ sources:
 
 ## Context
 
-[Docs Story 2.6][story] requires CiCd admission **before** the Builds release. The 20 December plan tested `eb67ea70bbd960e6efe1918c8f8783edaeabaedd`. [Builds v6.23.2][release] now contains that candidate. CiCd already selects it in [builds-version](../../builds-version). The review found no record of prior admission. The existing [stage table][stages] goes from unit tests to environment setup without describing the sample check.
+[Docs Story 2.6][story] requires CiCd admission **before** the Builds release. The 20 December plan tested `eb67ea70bbd960e6efe1918c8f8783edaeabaedd`. [Builds v6.23.2][release] now contains that candidate. CiCd already selects it in [builds-version](../builds-version). The review found no record of prior admission. The existing [stage table][stages] goes from unit tests to environment setup without describing the sample check.
 
 ## Decision drivers
 
@@ -103,19 +103,19 @@ The sample took about 13 seconds on one fixture. Measure [standard-module p90 ag
 
 The [Story 2.6 specification][story] and its local sibling `story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds-plan.md` govern this review. The uncommitted plan has SHA-256 `f6a86dbf6392ad317446a473afdcfa384dcd0f96996ad8401a3b82af482af9b6`.
 
-[ad12]: ../../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-12--ci-job-shape
-[stages]: ../../_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md
+[ad12]: ../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-12--ci-job-shape
+[stages]: ../_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md
 [story]: https://github.com/Hexalith/Hexalith.Docs/blob/04b986a8d66d913f6a56fc7733ddfd9eb0bfed8d/_bmad-output/initiative-docs/tickets/epic-keep-documentation-accurate-through-ci-and-release/tickets/story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds.md#release-sequence-and-evidence
 [matrix]: https://github.com/Hexalith/Hexalith.Docs/blob/04b986a8d66d913f6a56fc7733ddfd9eb0bfed8d/_bmad-output/initiative-docs/tickets/epic-keep-documentation-accurate-through-ci-and-release/tickets/story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds.md#verification
 [release]: https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.23.2
-[config]: ../../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-1--ci-is-materialized-in-the-modules-commit
-[setup]: ../../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-3--setup-files-are-the-module-registry-and-the-only-per-module-input
+[config]: ../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-1--ci-is-materialized-in-the-modules-commit
+[setup]: ../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-3--setup-files-are-the-module-registry-and-the-only-per-module-input
 [schema]: https://github.com/Hexalith/Hexalith.Builds/blob/7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73/schemas/hexalith.ci.v1.json
 [loader]: https://github.com/Hexalith/Hexalith.Builds/blob/7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73/Github/lib/ci_config.py
 [ad9]: https://github.com/Hexalith/Hexalith.Docs/blob/04b986a8d66d913f6a56fc7733ddfd9eb0bfed8d/_bmad-output/initiative-docs/architecture-docs-2026-11-11/architecture-docs-2026-11-11.md#ad-9--readme-samples-run-as-one-builds-step
 [local]: https://github.com/Hexalith/Hexalith.Builds/blob/7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73/Github/lib/local_check.py#L169-L192
-[hooks]: ../../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-14--custom-action-contract
-[render]: ../../tools/render.py
+[hooks]: ../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-14--custom-action-contract
+[render]: ../tools/render.py
 [ci]: https://github.com/Hexalith/Hexalith.Builds/actions/runs/51530932839
 [dispatch]: https://github.com/Hexalith/Hexalith.Builds/actions/runs/51534036661
 [workflow]: https://github.com/Hexalith/Hexalith.Builds/blob/7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73/.github/workflows/ci.yml#L99-L169
@@ -128,6 +128,6 @@ The [Story 2.6 specification][story] and its local sibling `story-deliver-full-d
 [catalog]: https://github.com/Hexalith/Hexalith.Builds/actions/runs/51530932839/job/159256843886
 [lint]: https://github.com/Hexalith/Hexalith.Builds/actions/runs/51530932839/job/159256843848
 [selector]: https://github.com/Hexalith/Hexalith.Builds/blob/7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73/Github/lib/tests/test_release_version.py
-[baseline]: ../../_bmad-output/initiative-cicd/tickets/epic-cicd/baseline-and-targets.md
+[baseline]: ../_bmad-output/initiative-cicd/tickets/epic-cicd/baseline-and-targets.md
 [docswf]: https://github.com/Hexalith/Hexalith.Docs/blob/04b986a8d66d913f6a56fc7733ddfd9eb0bfed8d/.github/workflows/documentation.yml
 [ledger]: https://github.com/Hexalith/Hexalith.Docs/blob/04b986a8d66d913f6a56fc7733ddfd9eb0bfed8d/_bmad-output/initiative-docs/launch-ledger.md
