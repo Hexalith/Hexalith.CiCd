@@ -778,23 +778,36 @@ refine = true
 context = ["docs/nightly.md", "builds-version"]
 
 [[entry]]
+id = 322
+type = "story"
+title = "Qualify the Platform cancellation repair locally"
+description = "Platform resolves the Secrets Runtime and tuple selector failures on the saved cancellation repair and returns one locally qualified candidate to Story 1.319."
+verify = "On one clean revision verify the complete Authority and Runtime projects, all 39 selector groups and the retained local checks against the accepted delivery. Reject partial retries."
+covers = ["R6", "R16"]
+after = [321]
+hitl = false
+risk = "high"
+refine = true
+context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md", "_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md", "tools/qualification/README.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md", "references/Hexalith.Platform/eng/tuple-source-preparation.md"]
+
+[[entry]]
 id = 319
 type = "story"
 title = "Qualify Platform source with the released Tenants packages"
-description = "Platform verifies the published v2.29.0 source against the accepted Builds v6.23.2 and Tenants 8.2.4 delivery before handing it to Parties. The maintainer confirms the owned pin path for any required change."
-verify = "Check the existing pins, signed tool and owner locks, intake and source publication. Verify blocked-read cancellation and full qualification on the selected source."
+description = "Platform uses the accepted delivery and Story 1.322’s local candidate to qualify a repaired main publication for Parties. The maintainer confirms any required owned pin change and Parties approves the exact replacement source."
+verify = "Match the complete qualification and both hosted attempts to one repaired main SHA, release tag, publication receipt and fresh Parties approval. Refuse either older publication."
 covers = ["R6", "R16"]
-after = [321]
+after = [321, 322]
 hitl = true
 risk = "high"
 refine = true
-context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md"]
+context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md", "_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-the-platform-cancellation-repair-locally.md"]
 
 [[entry]]
 id = 320
 type = "story"
 title = "Restore Parties native CI with the qualified Platform source"
-description = "Parties verifies native CI against the accepted Builds v6.23.2 catalog for Tenants 8.2.4 and the exact source qualified by Platform. Green native CI returns one revision for final Nightly and scan acceptance."
+description = "Parties waits for accepted catalog delivery and an approved, newly published Platform repair before qualifying native CI. Green native CI returns one revision for final Nightly and scan acceptance."
 verify = "Verify both handoffs on the exact Parties tree, then check synthetic tenant creation, all native profiles, the shared build receipt and cleanup on green hosted main."
 covers = ["R5", "R10", "R16"]
 after = [321, 319]

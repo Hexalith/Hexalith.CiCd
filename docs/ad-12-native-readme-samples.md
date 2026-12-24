@@ -1,9 +1,9 @@
 ---
-title: "AD-12 amendment proposal for native README samples"
+title: "AD-12 amendment for native README samples"
 template: decision-record
 version: 1.4.0
 category: decisions
-status: draft
+status: accepted
 created: "2026-12-24"
 updated: "2026-12-24"
 sources:
@@ -18,21 +18,21 @@ sources:
   - "https://github.com/Hexalith/Hexalith.Builds/actions/runs/51530932839"
 ---
 
-# AD-12 amendment proposal for native README samples
+# AD-12 amendment for native README samples
 
 ## Status
 
-**Proposed · Story 2.6 remains open.** [AD-12, CI job shape][ad12] remains in force. Record each decision with reviewer, date and evidence link.
+**Accepted on 24 December 2026.** The maintainer approved [the reviewed amendment][reviewed] in this session (“approve”). The decision covers [AD-12, CI job shape][ad12], the managed input compatibility rule and the .NET 11 requirement for README samples. Story 2.6 remains open.
 
-| Decision | Recommendation | Disposition |
+| Decision | Rule | Disposition |
 | --- | --- | --- |
-| CiCd stage order | Admit the native step and the compatibility rule below. | Pending CiCd maintainer |
-| README sample framework | Require SDK 11 and `net11.0` only. Test missing targeting packs on .NET 11. | Aligned in the local Docs and Builds changes |
+| CiCd stage order | Admit the native step and the compatibility rule below. | Approved |
+| README sample framework | Require SDK 11 and `net11.0` only. Test missing targeting packs on .NET 11. | Approved for README samples |
 | Release sequence | Qualify a new release after approval. v6.23.2 permits alternate targets. | Pending hosted qualification and maintainer release |
 
 ## Context
 
-[Docs Story 2.6][story] requires CiCd admission **before** the Builds release. The 20 December plan tested `eb67ea70bbd960e6efe1918c8f8783edaeabaedd`. [Builds v6.23.2][release] now contains that candidate. CiCd already selects it in [builds-version](../builds-version). The review found no record of prior admission. The existing [stage table][stages] goes from unit tests to environment setup without describing the sample check.
+[Docs Story 2.6][story] requires CiCd admission **before** the Builds release. The 20 December plan tested `eb67ea70bbd960e6efe1918c8f8783edaeabaedd`. [Builds v6.23.2][release] now contains that candidate. CiCd already selects it in [builds-version](../builds-version). At release time the [stage table][stages] omitted the sample check. This approval applies prospectively.
 
 ## Decision drivers
 
@@ -48,9 +48,9 @@ Prove that a consumer can use the packages built from this revision (R1, R5). Pr
 
 ## Decision
 
-**Builds will run one optional packaged README step at the end of stage 3.** Apply these additions to [AD-12][ad12] and the corresponding [pipeline stages][stages] on acceptance. Keep the existing guard, audit, coverage, timeout and cleanup rules.
+**Builds will run one optional packaged README step at the end of stage 3.** The [pipeline stages][stages] follow [AD-12][ad12]. Keep the existing guard, audit, coverage, timeout and cleanup rules.
 
-| Position | Proposed rule |
+| Position | Rule |
 | --- | --- |
 | After stage 1 guard and commitlint | During prepare, validate settings and run the enabled offline documentation check before restore, including for `solution: none`. Stop on guard, configuration or blocking check failure. A valid no-solution run ends here. |
 | Stage 2 | Restore and build once in Release package mode. Preserve the existing preparation and workspace lifetime. |
@@ -72,9 +72,9 @@ Fail stage 3 on any packing, extraction, restore, provenance, compilation or exe
 ## Consequences
 
 - **Rendering belongs to Story 2.7.** At CiCd `f9893f4442f9626b618d3d1aaee29b696665395d`, all 13 registered configurations have `docs: warn`. All omit `readmeSamples` and `docsSuppressions`. The [renderer][render] applies the schema default for `docs` only among these three. A disposable render accepted explicit true, false and `[]`, rejected quoted true and rejected true without a solution. Baseline render parity passed.
-- **Proposed compatibility rule for AD-1 and AD-3.** Accept omissions in existing documents as samples disabled, no suppressions and legacy docs off. For rollout, explicitly render all three settings through setup. Preserve reviewed modes and exceptions. Use false and `[]` where no opt-in or exception applies. Managed checks use the module profile. Own CI and standalone callers retain their committed `.github/hexalith-docs.json`.
+- **Compatibility rule for AD-1 and AD-3.** Accept omissions in existing documents as samples disabled, no suppressions and legacy docs off. For rollout, explicitly render all three settings through setup. Preserve reviewed modes and exceptions. Use false and `[]` where no opt-in or exception applies. Managed checks use the module profile. Own CI and standalone callers retain their committed `.github/hexalith-docs.json`.
 - **Pilot transition.** Reconcile the 17-module target with the 13 registrations in Story 2.7. Coordinate removal of duplicate sample work with Commons and PolymorphicSerializations owners when native execution reaches them. Keep pilot coverage until then. Managed rollout is independent of Story 2.6 qualification.
-- **Scope.** Story 2.7 delivery, commit lint and Sonar decisions remain separate. Selector policy admission precedes any module republish. This proposal grants no promotion, migration, publication or visibility approval.
+- **Scope.** Story 2.7 delivery, commit lint and Sonar decisions remain separate. Selector policy admission precedes any module republish. This decision grants no promotion, migration, publication or visibility approval.
 
 ## Confirmation
 
@@ -96,19 +96,20 @@ The [original verification matrix][matrix] and [original Docs AD-9][ad9] allowed
 
 The local Builds sample passed two unit tests and printed `42` on `net11.0`. Both verifiers rejected other targets. The replacement fixture kept the .NET 11 runtime and pruning metadata, then removed the reference pack from an isolated SDK copy. Restore metadata confirmed that the explicit upstream supplied `Microsoft.NETCore.App.Ref` 11.0.1. All four missing or higher-only local package cases stopped before build. Matrix log SHA-256 `d0fbd5c999039d042f92b1712a3081c02a13e6f7d236e2beaf706af9a7e63667`.
 
-The broader Builds pipeline suite passed 73 of 74 tests. The timeout-budget test exhausted its budget before process startup on both the unmodified baseline and the edited copy. Repeat that suite during qualification. The targeted handoff, hook and local sample tests passed.
+The first pipeline run passed 73 of 74 tests. The timeout-budget test exhausted its budget before process startup on both the unmodified baseline and the edited copy. On 24 December the Python 3.12 rerun passed all 74 tests without any changes to timeouts or assertions. Log SHA-256 `dc0ccf6d9a85636bcb1ecfb4e189937186d8d2ff4552d316bb28163610c53e43`. Repeat the suite on the frozen release candidate.
 
 ### Remaining gates
 
-1. **CiCd and Builds maintainers** must record admission and managed input agreement before the new release. Repeat the full qualification on its frozen revision and record the tag, SHA, hosted sample, checker timing and selector results. Preserve both Docs pins until approval and hosted Builds qualification are recorded.
+1. **Builds maintainer** must confirm the managed inputs with CiCd before rendering. CiCd approved stage 3 before the next release. Repeat the full qualification on its frozen revision and record the tag, SHA, hosted sample, checker timing and selector results. Preserve both Docs pins until hosted Builds qualification and the release are recorded.
 2. **Docs maintainer** must coordinate the [workflow][docswf] (`acefd8f54695ad722e0a339881a90906c9dc173d`) and direct gitlink (`94e0d13a358b8e945fd20245eb46043a36fbde36`) at the same qualified SHA. Preserve `warn`, `hub` and empty suppressions. The released checker preview on Docs `04b986a8d66d913f6a56fc7733ddfd9eb0bfed8d` reported one missing MIT license advisory. Confirm rights separately.
 3. **Docs verification** requires the [story commands][story] on a committed candidate with history, 19 direct pins and the approved external BmadSkills revision. Run tests, source and 16-rule audit, paired check and standalone checker. Reconcile [inventory totals][ledger] in the same change. Without fresh owner evidence keep Docs pending at zero, return Builds to pending at two and retain AI.Tools pending, giving 18/21 confirmed if unchanged.
 4. **Before closure**, record the candidate SHA, both successful hosted job URLs and elapsed time. Match Documentation check to the standalone result and Documentation registry to the paired result separately, including findings, suppressions and exits. Before promotion, refresh 21-source calibration for changed patterns and require zero weekly findings per new rule in fail-mode repositories. Revisit visibility separately for each new candidate.
 
 ## Links
 
-The [original Story 2.6 specification][story] establishes the release sequence. The amended Docs working copies listed in `sources` define the .NET 11 requirement. Their SHA-256 digests are `ee5cfd188079d194572e4e557d7426433a6d911b66c53eb2feeb07ae7d367e98` for the specification and `c8b988f7c32491c9ed72eb6b5b21f8328ca935b744a677a5df8aff81cbef3ede` for the plan. The plan records the local verifier revisions and reproduction steps.
+The [original Story 2.6 specification][story] establishes the release sequence. The Docs working copies listed in `sources` at approval define the .NET 11 requirement. Their pre-approval SHA-256 digests were `ee5cfd188079d194572e4e557d7426433a6d911b66c53eb2feeb07ae7d367e98` for the specification and `c8b988f7c32491c9ed72eb6b5b21f8328ca935b744a677a5df8aff81cbef3ede` for the plan. The plan records the local verifier revisions and reproduction steps.
 
+[reviewed]: https://github.com/Hexalith/Hexalith.CiCd/blob/0ef140af89c9a5ee13e693cb4ba2dbbeca1038c2/docs/ad-12-native-readme-samples.md
 [ad12]: ../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-12--ci-job-shape
 [stages]: ../_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md
 [story]: https://github.com/Hexalith/Hexalith.Docs/blob/04b986a8d66d913f6a56fc7733ddfd9eb0bfed8d/_bmad-output/initiative-docs/tickets/epic-keep-documentation-accurate-through-ci-and-release/tickets/story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds.md#release-sequence-and-evidence

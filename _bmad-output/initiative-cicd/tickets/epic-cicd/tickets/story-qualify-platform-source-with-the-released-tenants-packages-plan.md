@@ -19,7 +19,7 @@ context:
   - _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md
   - docs/pre-adoption-publication.md
 blocked_at: "2026-12-24"
-blocked_reason: "Platform v2.29.0 reproduced the HTTP cancellation race. Withhold the Parties handoff pending complete qualification, a new main publication and Parties approval of the repair."
+blocked_reason: "Story 1.322 must resolve the Secrets Runtime and selector failures on the Platform cancellation repair. Require complete qualification, a new hosted main publication and fresh Parties approval before handoff."
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

@@ -7,7 +7,7 @@ paradigm: 'hub-and-spoke desired-state reconciliation (GitOps-style control loop
 scope: 'CI/CD for the 18 managed Hexalith repos (17 modules + the Builds runtime): generator, delivery, guard, shared CI and release pipelines in Builds, nightly scheduler, duplicate scan, migration'
 status: final
 created: '2026-11-07'
-updated: '2026-11-19'
+updated: '2026-12-24'
 binds: [CAP-1, CAP-2, CAP-3, CAP-4, CAP-5, CAP-6, CAP-7, CAP-8, CAP-9, CAP-10, CAP-11, CAP-12, CAP-13, CAP-14, CAP-15, CAP-16]
 sources:
   - ../tickets/epic-cicd/epic-cicd.md
@@ -99,9 +99,9 @@ These arrows are the allowed dependencies. Builds never names a module, module f
 - **Binds:** CAP-1, CAP-2, CAP-3, CAP-5, CAP-12
 - **Prevents:** a SHA's CI or release result depending on CiCd's state at run time
 - **Rule:**
-  - A module's CI/CD configuration is the rendered `.github/hexalith-ci.json`: `schema`, `buildsTag`, `solution`, `dapr`, `browsers`, `registry`, `npmWorkspaces`, `dotnetTools`, `codeql`, `tests`, `hooks`, `jobs` and `submodules`.
+  - A module's CI/CD configuration is the rendered `.github/hexalith-ci.json`: `schema`, `buildsTag`, `solution`, `dapr`, `browsers`, `registry`, `npmWorkspaces`, `dotnetTools`, `codeql`, `tests`, `hooks`, `jobs`, `submodules`, `docs`, `docsSuppressions` and `readmeSamples`.
   - Builds' CI, Builds' release and `check.py` read it from the checkout, through the AD-4 loader.
-  - It is complete: every knob is written out, so no reader applies a default or accepts a missing key. Additive native fields `aspire` and `job-timeout-minutes` may be omitted when the selected contract treats omission as disabled Aspire and the configured CI budget.
+  - Write each knob explicitly except where the selected contract allows omission. For existing documents, absent `docs` means off, absent `docsSuppressions` means no exceptions and absent `readmeSamples` disables the sample step. Additive native fields `aspire` and `job-timeout-minutes` may be omitted when the selected contract treats omission as disabled Aspire and the configured CI budget.
   - The rendered callers carry only what `uses:` and job structure need: the Builds tag, triggers, permissions, concurrency, `cache-mode`, the secrets passed by name, hosted Windows/macOS jobs (which consume validated `ci` outputs, AD-12), an explicitly selected CI timeout and the publish job with its environment.
   - At run time Builds reads CiCd only for the guard and the release drift check (AD-8, AD-17).
 
@@ -118,11 +118,12 @@ These arrows are the allowed dependencies. Builds never names a module, module f
 - **Rule:**
   - The managed modules are exactly `setup/*.yml` (file name = repo name), and every CiCd tool enumerates them. `setup/Hexalith.Builds.yml` is rejected (AD-19).
   - A setup file is `hexalith-ci.json` without `schema` and `buildsTag`; a setup file that contains either key fails.
-  - The render adds `schema` (the `const` of the schema file at `builds-version`) and `buildsTag` (from `builds-version` only), and writes every knob explicitly: schema `default` values, plus the `codeql` rule below.
+  - The render adds `schema` (the `const` of the schema file at `builds-version`) and `buildsTag` (from `builds-version` only), and writes explicit values using schema defaults and the `codeql` rule below, subject to AD-1 compatibility.
   - Validation checks that rendered `hexalith-ci.json` against Builds' `schemas/hexalith.ci.v<N>.json` at `builds-version`, never the raw setup file. Unknown keys fail.
   - The schema constrains every string a template writes into YAML: hook, job and action names match `^[a-z0-9]+(-[a-z0-9]+)*$`, job names exclude reserved identifiers; hosted/private runners, triggers and matrices follow the selected Builds contract, and paths contain no control character and no `${{`. With `solution: none`, `jobs`, `hooks` and `tests` are empty, and `dapr`, `browsers` and `dotnetTools` are `false`, and `npmWorkspaces` is empty.
   - **Knobs:**
-    - `solution`: a repo-relative path, or `none`, which runs stage 1 only and releases a GitHub release only.
+    - `solution`: a repo-relative path, or `none`, which ends CI after the guard and documentation preparation and produces only a GitHub release.
+    - For managed rollout, render `docs` (off, warn or fail), `docsSuppressions` (reviewed exceptions or `[]`) and `readmeSamples` (boolean, false unless enabled) through setup. Preserve reviewed modes and exceptions. Reject `readmeSamples: true` with `solution: none`.
     - `dapr`, `browsers`, `registry`; default-disabled `dotnetTools` and `npmWorkspaces` (story 18).
     - Optional `aspire` (requires `dapr`) and native `job-timeout-minutes`, with AD-12's runtime and budget constraints.
     - At the next compatible Builds release, `ciTimeoutMinutes`: an integer from 1 to 360, default 30, materialized in the complete document and forwarded to the existing numeric `job-timeout-minutes` workflow input. Earlier tags retain their own contract and callers (story 23).
@@ -315,14 +316,15 @@ These arrows are the allowed dependencies. Builds never names a module, module f
 ### AD-12 — CI job shape
 
 - **Binds:** CAP-2, CAP-5, CAP-10, CAP-14
-- **Prevents:** late failure reporting; hooks or integration tests running after a unit failure; environment setup duplicated in custom actions; CI and the local check building differently; advisories turning CI red; a second reader of `hexalith-ci.json` on Windows
+- **Prevents:** late failure reporting; hooks or integration tests running after a unit or sample failure; environment setup duplicated in custom actions; CI and the local check building differently; advisories turning CI red; a second reader of `hexalith-ci.json` on Windows
 - **Rule:**
   - CI is one job, in this order:
-    1. Guard, which includes commitlint.
+    1. Guard, which includes commitlint. Then validate configuration in prepare and run the enabled offline documentation check before restore. Managed modules use the module profile. Own CI and standalone callers use their committed `.github/hexalith-docs.json`. Stop on configuration errors or blocking findings.
     2. Restore, then a Release build in package mode without audit: `-warnaserror -p:UseHexalithProjectReferences=false -p:NuGetAudit=false`, plus the restore settings of the SDK convention.
        With `moduleManifest`, guard/configuration/direct identities and SDK setup precede one managed preparation, which runs before all project evaluation. A private revision-bound receipt and byte inventory keep that same producer workspace alive through every later job step. Local checking uses one scoped lifetime without fetch/init; release prepares before publication discovery and retains its audited flags and release import targets.
     3. Unit tests, project by project, stopping at the first failing project (AD-13). An explicit `tests.reports.coverage.collector: coverlet-mtp` passes only typed instrumentation filters to selected complete projects during their normal unit or integration stage. It admits exactly one fresh Cobertura report per invocation, normalizes it before the existing digest/aggregation/artifact path, and leaves product thresholds and coverage scope unchanged.
        An optional `tests.debugSource` adds one hosted Linux qualification after those ordinary tests pass. It checks out the same committed source in an isolated directory and initializes only the declared direct gitlinks, including the source-only list, at their committed identities. It admits one complete Microsoft.Testing.Platform project in SDK 11.0.100 Debug/source mode. The shared stage verifies evaluated project edges and NuGet restore identities, including actual source selection. It never uses an ambient, nested, sibling or ancestor checkout and never exports Debug build outputs or changes ordinary Release/package or audited publication.
+       Finish stage 3 with one native README sample step when `readmeSamples` is true. After units and any hosted Debug/source qualification succeed, the unit composite runs `--phase samples` once. Require saved successful unit state for the same module root and configuration. Pack stage-2 Release outputs without rebuilding or restoring. Run the packaged examples in isolated SDK 11 consumers targeting only `net11.0`. Any failure blocks stage 4 even with `docs: warn` or `off`. See the [approved amendment of 24 December 2026](../../../docs/ad-12-native-readme-samples.md) for archive, restore, provenance and output checks.
     4. Builds environment setup, run once:
        - Dapr if `dapr`, at the one Dapr version pinned in Builds;
        - browsers if `browsers`, or if stage 4 holds an E2E project;
@@ -333,12 +335,12 @@ These arrows are the allowed dependencies. Builds never names a module, module f
 
        Then hook `after-unit-tests`, then integration tests project by project, then hook `after-integration-tests`.
   - The environment setup is one Builds composite. CI stage 4 and `prepare` on Linux use it.
-  - `solution: none` runs stage 1 only.
+  - `solution: none` stops after stage 1 and documentation preparation. It never restores, builds or runs samples.
   - For a module with a solution, shared CI initializes `references/Hexalith.Builds` and the additional direct gitlinks listed in `submodules` at their recorded commits. The root `.gitmodules` and Git index must identify each path. Initialization is non-recursive. Builds itself uses its own checkout and initializes only its configured direct gitlinks.
   - The reusable `ci.yml` passes Windows preparation a `submodules` output containing the initialized paths as a JSON array. For a consumer with a solution, the first path is `references/Hexalith.Builds`. For `solution: none`, the array is empty.
   - No CodeQL runs on a push or PR.
   - The module `ci.yml` triggers on `push` to `main`, `pull_request` and `workflow_dispatch`.
-  - A custom action that needs browsers or Dapr is a hook with that knob on. Locked npm workspaces and exact local .NET tools are optional generic preparation knobs, run once after successful units and once in a separate nightly-hook job; hooks reuse Release/package outputs (story 18).
+  - A custom action that needs browsers or Dapr is a hook with that knob on. Locked npm workspaces and exact local .NET tools are optional generic preparation knobs, run once after successful stage 3 and once in a separate nightly-hook job; hooks reuse Release/package outputs (story 18).
   - Validated custom `jobs` use hosted Linux, Windows or macOS runners, with optional bounded matrices and dependencies. Existing minimal Windows/macOS jobs retain their `windows-<name>` IDs; extended jobs use the selected runner and fresh shared preparation followed by the literal module action. `ci` jobs depend on ordinary CI; `manual` and `nightly` jobs belong to the separate owned `qualification.yml` workflow. The selected immutable Builds contract defines the available fields and platform preparation outputs.
   - Windows preparation preserves the native protected-checkout and module-authority contract. Hosted Linux preparation applies the validated shared environment; private Linux uses `environment: preserve` to build once while retaining owner-provisioned fixture runtimes. Optional `additionalSdkVersion` forwards the existing shared SDK input and never delegates SDK installation to module actions.
   - Optional `windowsCheckout` binds exact immutable archive tree IDs. Validated CI outputs also carry `global-json`, `module-manifest`, `module-authority`, `windows-checkout` and `source-revision`. The remote composite validates complete Git metadata, native ordinal path collisions and a protected temporary index for the materialized complement, computes a cone sparse-index checkout, and verifies exact tree/index identities. It never disables NTFS protection or expands the complete native index. Required direct gitlinks use contained separate exact checkouts, with no recursive or parent-helper initialization.
@@ -385,7 +387,7 @@ These arrows are the allowed dependencies. Builds never names a module, module f
 - **Rule:**
   - `python3 references/Hexalith.Builds/check.py` first compares the `HEAD` gitlink with the checked-out submodule commit, without reading any JSON.
   - It then reads `.github/hexalith-ci.json` through the AD-4 loader and checks that both equal `buildsTag`. A missing `buildsTag` fails.
-  - It then runs the same guard (commitlint over `origin/main..HEAD`), the same build flags and the same classified unit-test scripts as CI.
+  - It then runs the same guard (commitlint over `origin/main..HEAD`), the same enabled offline documentation check, build flags, classified unit tests and optional README sample executor as CI. Hosted Debug/source qualification stays in CI.
   - Hooks never run locally. There is no pre-push hook.
 
 ### AD-16 — The release SHA and its green CI
@@ -704,7 +706,8 @@ grants and stale-state cleanup.
 | Green | a workflow run with conclusion `success`; anything else is not green |
 | Runners | Validated hosted Linux, Windows and macOS; approved manual private qualification uses its designated ephemeral Linux runner group (AD-12) |
 | Action references | `Hexalith/Hexalith.Builds/…@vX.Y.Z` (exact tag); third-party actions by full commit SHA with a `# vX.Y.Z` comment; Builds' own composites via `$/`; actionlint runs with ignores for `$/` references, the `job.workflow_*` properties and the `cache-mode` key; zizmor runs with a committed config (ref-pin `Hexalith/*`, hash-pin all others, `self-repository` audit off, never `--fix`) and its online audits, over Builds workflows and `Github/**/action.yml`, CiCd workflows and `rendered/**`; in Builds, the frozen legacy workflows (AD-20) are listed under per-rule `ignore` entries until the final deletion |
-| SDK and build | SDK from the module's `global.json`, resolved by its `rollForward`; Release configuration; `-p:UseHexalithProjectReferences=false`, `-noAutoResponse` and `-p:RestoreConfigFile=<Builds' NuGet config>` everywhere, where that config maps every package to nuget.org, sets `signatureValidationMode` to `require` and trusts the nuget.org repository signature; `-p:NuGetAudit=false` in CI and the local check |
+| SDK and build | Use the SDK from the module's `global.json` with its `rollForward`, Release configuration, `-p:UseHexalithProjectReferences=false` and `-noAutoResponse`. Publisher and release builds use `-p:RestoreConfigFile=<Builds' NuGet config>`. The shared config maps every package to nuget.org, sets `signatureValidationMode` to `require` and trusts the nuget.org repository signature. Signed product validation extends that config with its candidate feed and trusted job author. Ordinary CI and local checks use `-p:NuGetAudit=false`. Preserve existing audited build, validation and release paths. |
+| [AD-12 README consumer restore](../../../docs/decisions/ad-12-readme-samples-review.md#decision) | Only generated stage 3 README consumers may use the temporary `local-sample-feed` configuration without the shared trusted-signer requirement. Give each example an empty private cache. Map exact local IDs, including transitives, to that feed and only `*` to one upstream. Verify local versions, source and archive bytes before build. Never publish this feed or apply its settings to publisher builds, product validation or release. |
 | Time | UTC everywhere; nightly 02:17; hourly delivery at minute 47; polling every 60 s; App tokens used at most 50 minutes after minting |
 
 ## Stack

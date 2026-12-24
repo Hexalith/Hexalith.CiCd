@@ -150,7 +150,7 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 | R3 | 6 |
 | R4 | 1, 4, 41, 42, 43, 7, 281, 282, 301, 303, 283, 284, 285, 318, 321 |
 | R5 | 8, 10, 293, 20, 311, 312, 320 |
-| R6 | 7, 82, 281, 285, 318, 321, 319 |
+| R6 | 7, 82, 281, 285, 318, 321, 322, 319 |
 | R7 | 1, 101, 303 |
 | R8 | 41, 51, 53, 7 |
 | R9 | 52, 9, 287, 314 |
@@ -160,7 +160,7 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 | R13 | 34, 81, 82, 11, 291, 293, 20, 292, 313, 314, 317, 321 |
 | R14 | 32, 33, 52, 313, 316, 317 |
 | R15 | 2, 3, 10, 36, 37, 41, 81, 321 |
-| R16 | 1, 11, 291, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 23, 25, 26, 271, 272, 314, 315, 317, 319, 320 |
+| R16 | 1, 11, 291, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 23, 25, 26, 271, 272, 314, 315, 317, 322, 319, 320 |
 
 ## Constraints
 
@@ -248,6 +248,8 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 ### Tenants 8.2.4 and Platform qualification
 
 - Decision: 2026-12-24 — Accept [1.321 catalog verification](tickets/story-verify-the-delivered-builds-catalog-for-tenants-8-2-4.md) as **done for delivery only**. The [December 24 record](../../../specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md) supplies both consumers with the same verified inputs. This resolves the release and delivery holds for the current ticket. The [8.2.3 plan](tickets/story-deliver-the-builds-catalog-for-tenants-8-2-3-plan.md) retains the superseded candidate and its original findings. Only its board status changes.
+- Decision: 2026-12-24 — Run [1.322 local Platform qualification](tickets/story-qualify-the-platform-cancellation-repair-locally.md) next. Keep Runtime and the selectors together because both must pass on one clean candidate. Reuse the [isolated cancellation repair](tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md#cancellation-and-isolated-repair). Its Authority results cannot clear the [remaining failures](tickets/story-qualify-platform-source-with-the-released-tenants-packages-plan.md#complete-runs-on-separate-revisions). No parallel change to the same candidate.
+- Decision: 2026-12-24 — [1.319 Platform source](tickets/story-qualify-platform-source-with-the-released-tenants-packages.md) has its delivery input and remains blocked pending complete local proof. Require the six checks below, a new hosted main publication for the repaired source and fresh Parties approval. [1.320 Parties native CI](tickets/story-restore-parties-native-ci-with-the-qualified-platform-source.md) still depends directly on both 1.321 and 1.319. Its [later startup timeout](tickets/story-restore-parties-native-ci-with-the-qualified-platform-source.md#notes) earns no native credit. Keep the December 14 migration decision separate.
 
 #### Accepted delivery evidence
 
@@ -261,6 +263,8 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 The later local tracking ref for `delivered/Hexalith.Parties` at `f51cf77974edeb7d301eb0dd12d6285c25b2dcda` has the same rendered Parties tree `f1ef0de921c9f284d5e39c3d7c181b016eca9044` and pin. Recheck live refs before use. The newer umbrella Builds checkout does not select the runtime.
 
 #### Earlier December 24 decisions
+
+The qualification results above supersede the earlier ordering, statuses and instruction to resume on v2.29.0. All verification requirements remain in force.
 
 - Decision: 2026-12-24 — [1.321 catalog verification](tickets/story-verify-the-delivered-builds-catalog-for-tenants-8-2-4.md) now uses the [verified Tenants 8.2.4 release and Builds v6.23.2 delivery](../../../specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md). Both declarations survived the merge. Only 8.2.4 is selected. Retire the 8.2.3 push, single-family rollout and release steps. Preserve the started plans and 1.318 history. No downgrade, release replay, manual pin, backfill, bulk sync or additional bump. Reassess newer inputs before use.
 - Decision: 2026-12-24 — Keep the existing order and statuses. The catalog evidence is available for review. Resume [1.319 Platform source](tickets/story-qualify-platform-source-with-the-released-tenants-packages.md) with the Secrets Authority cancellation cases in isolation on the verified v2.29.0 source. Both published Platform versions already pin Builds v6.23.2. Use the version Parties actually approved. The [v2.29.1 publication](../../../specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md#platform-and-parties) has different source bindings. Neither publication alone proves those regressions or grants permission to change a pin.

@@ -19,14 +19,15 @@ Edge cases become knobs in the setup file or custom actions:
 
 | # | Stage | Typical cost |
 |---|---|---|
-| 1 | Guard (`../../../specs/spec-cicd/enforcement.md`) plus the commit-format check (commitlint) | seconds |
+| 1 | Guard (`../../../specs/spec-cicd/enforcement.md`) plus commitlint. Then validate configuration and run the enabled offline documentation check in prepare. | seconds |
 | 2 | Restore, then a Release build in package mode with `-warnaserror`, analyzers included, and NuGet audit off | minutes |
-| 3 | Unit tests, project by project. Stops at the first failing project; all tests inside that project still run. | — |
+| 3 | Run unit tests project by project, stopping at the first failed project. Finish any hosted `tests.debugSource` qualification, then run the native README sample step once if enabled. | — |
 | 4 | Environment setup, run once (locked npm workspaces, exact .NET tools, Dapr, browsers, registry pull login, as enabled). Then the `after-unit-tests` hook, integration tests project by project, and the `after-integration-tests` hook. | — |
 
 - **Order rule:** cheapest and most likely to fail first. Whenever a stage is added, review the order with the run-history method in `baseline-and-targets.md`.
 - **Test stages:** test projects are the solution's projects with `IsTestProject=true`. A name ending in `IntegrationTests`, `Integration.Tests`, or `AppHost.Tests`, or containing `E2E`, goes to stage 4. Everything else goes to stage 3. The setup file can only move a project to stage 4 or hand it to an enabled hook or job. There is never a plain skip (AD-13).
-- **`solution: none`:** stage 1 only.
+- **`solution: none`** ends after the guard and documentation preparation. Reject `readmeSamples: true` without a solution.
+- **[README samples](../../../../docs/ad-12-native-readme-samples.md)** require boolean `readmeSamples: true`. False or absent skips the step. The hosted unit composite checks the saved successful unit state against the module root and configuration before packing stage-2 outputs. Each isolated consumer uses SDK 11 and targets only `net11.0`. Any failure blocks environment setup, both hooks and integration tests regardless of documentation mode.
 - **Submodules:** For a module with a solution, shared CI initializes Builds and the direct gitlinks named in the module's `submodules` list. Story 2-3 defines the list. Story 2-4 initializes those recorded commits without recursion and exposes the validated paths to Windows preparation (AD-12). The legacy `initialize-build` cloned every declared submodule, 2–17 per module at the time of the inventory.
   - Story 1 found, by static reading on 2026-11-08, that a package-mode build or its tests read sibling submodules in 8 modules. They do it through ungated AppHost or test-host references, sibling sources compiled with no condition, root `.slnx` files that list sibling projects, or tests that read sibling files:
     - ChatBot: EventStore, Platform, Tenants, Parties, Projects, Memories, Commons, FrontComposer, Timesheets.
@@ -51,7 +52,7 @@ database. These additions require a published compatible pin before adoption.
 ## Hook points
 
 - The hook points are exactly `after-unit-tests`, `after-integration-tests`, and `nightly` (the last runs in the release). Each has one action, at `.github/actions/<hook>`, run only when the setup file enables it.
-- There is no hook after the build, so that the local check matches CI stages 1–3 exactly.
+- There is no hook after the build. Hooks must not invoke Builds or repeat the native sample step.
 - An action that needs browsers or Dapr is a hook with that knob on.
 - An action that needs another operating system gets an extra job, rendered into the module's caller. It runs after the main job passes and repeats checkout, restore, and build through `prepare`. It takes `solution` and the other knobs it needs from the main job's outputs, reads no JSON, and sets up no environment. Its action can assume only a restored, Release-built workspace.
 - Script hooks through `run:` are not used: they are unstructured and tend to grow into a second pipeline.
@@ -59,7 +60,7 @@ database. These additions require a published compatible pin before adoption.
 
 ## Local check
 
-- `python3 references/Hexalith.Builds/check.py` runs stages 1–3, with the same scripts and build flags as CI.
+- `python3 references/Hexalith.Builds/check.py` runs the same guard, offline documentation check, Release build, ordinary unit tests and optional README sample executor as CI. The Debug/source qualification and hooks run only on hosted CI.
 - Agents are told to run it before they push.
 - There is no pre-push hook: hooks slow every push and can be skipped with `--no-verify`.
 
@@ -131,8 +132,8 @@ keys; enabling a workspace/tool manifest requires an explicit setup change.
 
 Preparation validates contained committed package/lock inputs and exact local
 tool versions before installing anything. It performs `npm ci --ignore-scripts`,
-signature verification and trusted-config tool restore once after successful unit
-tests. The separate nightly-hook job prepares the same environment once. Node 24
+signature verification and trusted-config tool restore once after stage 3
+succeeds. The separate nightly-hook job prepares the same environment once. Node 24
 is supplied by the guard in CI and set up without caching in nightly preparation.
 Browsers use locked npm Playwright or existing built .NET Playwright tooling;
 requesting browsers without either fails. Module hooks inspect or run the shared
