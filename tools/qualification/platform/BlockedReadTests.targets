@@ -1,0 +1,10 @@
+<Project>
+  <!-- Import only for the supplemental build in a run-with-temp checkout. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Platform.Secrets.Authority.Tests'">
+    <IntermediateOutputPath>$(TMPDIR)/probe-obj/</IntermediateOutputPath>
+    <OutDir>$(TMPDIR)/probe-bin/</OutDir>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Platform.Secrets.Authority.Tests'">
+    <Compile Include="$(MSBuildThisFileDirectory)BlockedReadTests.cs" />
+  </ItemGroup>
+</Project>

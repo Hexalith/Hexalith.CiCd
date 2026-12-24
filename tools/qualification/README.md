@@ -52,3 +52,32 @@ proof fixtures and dependency pins are read. A separate synthetic Parties
 success case checks both commit messages beneath scratch. Its result proves relocation and
 preserved control flow; actual product readiness, released-policy acceptance and
 publication still require the approved procedures on exact real inputs.
+
+## Platform administrator cancellation
+
+Use the [supplemental test](platform/BlockedReadTests.cs) in a standalone,
+clean Platform v2.29.0 checkout under `run-with-temp`. Set `CICD_ROOT` to this
+repository's absolute path. First prepare the recorded Builds artifacts, build
+the Release solution in package mode with an isolated NuGet cache and run the
+unmodified Authority project. Keep the same environment for the following
+commands, run from the Platform root.
+
+```bash
+set -eu
+project=Hexalith.Platform.Secrets.Authority.Tests
+assembly=Hexalith.Platform.Secrets.Authority.dll
+dotnet build "tests/$project/$project.csproj" -c Release --no-restore --no-dependencies \
+  -p:CustomBeforeMicrosoftCommonTargets="$CICD_ROOT/tools/qualification/platform/BlockedReadTests.targets" \
+  --disable-build-servers
+cmp "src/Hexalith.Platform.Secrets.Authority/bin/Release/net11.0/$assembly" "$TMPDIR/probe-bin/$assembly"
+dotnet "$TMPDIR/probe-bin/$project.dll" -class "$project.BlockedReadTests" -result-xml "$TMPDIR/probe.xml"
+```
+
+Require exactly one pass and zero skips. The separate test output uses the
+published source's Release reader. One HTTP request and three direct callers
+hold the four slots inside `Read`. The client cancels first so the server
+cannot win the race with a response. While the reads remain blocked a fifth
+caller must fail immediately. After release the reader must observe all four
+faults and accept a new request. The cancelled operation must leave no audit
+entry and no fault marker in diagnostics. Keep any failing original test or
+qualification result open independently.
