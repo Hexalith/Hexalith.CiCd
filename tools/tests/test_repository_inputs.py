@@ -182,6 +182,20 @@ class RepositoryInputsTests(unittest.TestCase):
         self.tracked("docs/contracts-prerequisites/copied.json", original)
         self.assertTrue(any(value.startswith("docs/contracts-prerequisites/copied.json:") for value in self.evidence_failures()))
 
+    def test_projects_g6_runtime_patch_requires_approved_path_and_bytes(self):
+        relative = "docs/proposals/projects-g6-runtime-1193/projects.patch"
+        original = (ROOT / relative).read_bytes()
+        self.assertEqual("42d18097a8971923c669c3c430c61e1067f36667638adebee953d46561af40a3",
+                         hashlib.sha256(original).hexdigest())
+        patch = self.tracked(relative, original)
+        self.assertEqual([], self.evidence_failures())
+        patch.write_bytes(original + b"\n")
+        self.assertEqual([relative + ":1: historical provenance identity changed"], self.evidence_failures())
+        patch.write_bytes(original)
+        copy = "docs/proposals/projects-g6-runtime-1193/copy.patch"
+        self.tracked(copy, original)
+        self.assertTrue(any(failure.startswith(copy + ":") for failure in self.evidence_failures()))
+
     def test_exact_prose_classes_do_not_exempt_shared_markdown_fixtures(self):
         historical = inputs.EVIDENCE_ROOT + '/fixture.json'
         for relative in ('README.md', 'AGENTS.md', 'setup/README.md', 'docs/history.md',
