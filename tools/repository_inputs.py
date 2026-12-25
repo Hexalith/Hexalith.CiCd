@@ -26,6 +26,7 @@ PROVENANCE = {
     "docs/contracts-prerequisites/projects-source.json": "7ae10b92899a91201635cdd4ea3f72d7256e46cbcae749419f55d2fa29c0023b",
     "docs/contracts-prerequisites/projects-tests.json": "9faf1a358faafa37283559db53703e01982e104deb56ae4e4b7773d7940f2dba",
     "docs/proposals/contracts-prerequisites/projects-prerequisite-policy.patch": "a911c9eda24ba7099ea0940375d9a0390f9428fd287433e80510c1f775e620bf",
+    "docs/proposals/projects-g6-runtime-1193/projects.patch": "42d18097a8971923c669c3c430c61e1067f36667638adebee953d46561af40a3",
     "docs/proposals/works-builds-resync-20261117.json": "1580e044d3986c28eff3175437b47b0ab1b2cb46a3293a8b4053bf7aa8b1a30b",
     "tools/qualification/pre-adoption/parties/fixtures/current-preparation.patch": "376fe76acb58d3f03428be884c55c999e3559786da67ed628fbc49c784cb7370",
 }

@@ -8,13 +8,13 @@ decision_status: accepted
 created: "2026-12-24"
 updated: "2026-12-24"
 sources:
-  - "../ad-12-native-readme-samples.md"
-  - "../../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md"
-  - "../../_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md"
-  - "../../tools/render.py"
-  - "../../../docs/_bmad-output/initiative-docs/architecture-docs-2026-11-11/architecture-docs-2026-11-11.md"
-  - "../../../docs/_bmad-output/initiative-docs/tickets/epic-keep-documentation-accurate-through-ci-and-release/tickets/story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds.md"
-  - "../../../docs/_bmad-output/initiative-docs/tickets/epic-keep-documentation-accurate-through-ci-and-release/tickets/story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds-plan.md"
+  - "ad-12-native-readme-samples.md"
+  - "../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md"
+  - "../_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md"
+  - "../tools/render.py"
+  - "../../docs/_bmad-output/initiative-docs/architecture-docs-2026-11-11/architecture-docs-2026-11-11.md"
+  - "../../docs/_bmad-output/initiative-docs/tickets/epic-keep-documentation-accurate-through-ci-and-release/tickets/story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds.md"
+  - "../../docs/_bmad-output/initiative-docs/tickets/epic-keep-documentation-accurate-through-ci-and-release/tickets/story-deliver-full-docs-checker-sample-step-and-release-selector-in-builds-plan.md"
   - "https://github.com/Hexalith/Hexalith.Builds/tree/7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73"
   - "https://github.com/Hexalith/Hexalith.Builds/actions/runs/51530932839"
 ---
@@ -87,12 +87,12 @@ Builds and CiCd confirm inputs before rendering. Story 2.7 reconciles the 17-mod
 
 The [amendment][decision] records the archive checks, pilot transition and prior qualification. The working specification and plan in `sources` govern Story 2.6. This approval grants no pin change, rollout, publication or visibility change.
 
-[decision]: ../ad-12-native-readme-samples.md
+[decision]: ad-12-native-readme-samples.md
 [draft]: https://github.com/Hexalith/Hexalith.CiCd/blob/0ef140af89c9a5ee13e693cb4ba2dbbeca1038c2/docs/ad-12-native-readme-samples.md
-[conventions]: ../../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#consistency-conventions
-[order]: ../../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-12--ci-job-shape
-[stages]: ../../_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md
-[render]: ../../tools/render.py
+[conventions]: ../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#consistency-conventions
+[order]: ../_bmad-output/initiative-cicd/architecture-cicd-2026-11-07/architecture-cicd-2026-11-07.md#ad-12--ci-job-shape
+[stages]: ../_bmad-output/initiative-cicd/tickets/epic-cicd/pipeline-stages.md
+[render]: ../tools/render.py
 [nuget]: https://github.com/Hexalith/Hexalith.Builds/blob/7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73/NuGet.ci.Config
 [validation]: https://github.com/Hexalith/Hexalith.Builds/blob/7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73/Github/lib/product_validation.py#L435-L459
 [consumer]: https://github.com/Hexalith/Hexalith.Builds/blob/7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73/Github/lib/readme_samples.py#L179-L201
