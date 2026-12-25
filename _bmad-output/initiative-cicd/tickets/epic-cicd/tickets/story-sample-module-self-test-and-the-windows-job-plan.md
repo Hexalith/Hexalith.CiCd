@@ -300,3 +300,24 @@ Status: **done**. Follow-up review pass complete. Four low-severity test/documen
 - CiCd: this record and the updated Builds gitlink (`b99c0d9a5b9b2eeebacc19ea1aebf1b0f656afba`) are staged only. Per the intent, there is no CiCd commit or push and no release dispatch.
 
 Local evidence logs (scratchpad `/tmp/claude-1000/-home-administrator-projects-hexalith-cicd/158d4a46-5a04-45d5-9bbf-c091a5057e15/scratchpad/`): `followup-prepare-3.12.log`, `followup-prepare-3.14.log`, `followup-mutation-ctl.log`, `followup-mutation-dup.log`, `followup-mutation-linux.log`, `followup-suite312.log`, `followup-suiterunner.log`, `followup-lint.log`, `followup-api.log`, `followup-committed-api.log`, `followup-commitlint.log`, `followup-hosted-jobs.json`, `followup-hosted-python-*.log`.
+
+## Code Review
+
+### 2026-12-25
+
+> **Code review complete.** 0 `decision-needed`, 5 `patch`, 1 `defer`, 3 rejected.
+
+Level: `medium` (5 parallel fresh-context `two-pass` reviewers across 9 clusters and seams). Target: `references/Hexalith.Builds` `5ec1779040606be89306129a7d2b245258c9acd2..b99c0d9a5b9b2eeebacc19ea1aebf1b0f656afba` (cleanroom detached tree).
+
+- [ ] [Review][Patch] Escaping-solution Windows prepare test omits `self.external.clear()`, external-action count, and stderr check [Github/lib/tests/test_ci_prepare.py:120]
+- [ ] [Review][Patch] Windows symlink-rejection test omits external-action count and stderr assertion [Github/lib/tests/test_ci_prepare.py:126]
+- [ ] [Review][Patch] No passing Linux `Github/prepare` test exercises `dapr: true` forwarding to `$/Github/ci-environment` [Github/lib/tests/test_ci_prepare.py:321]
+- [ ] [Review][Patch] `Resolve-OwnedPath` interpolates untrusted control characters verbatim into Windows stderr [Github/prepare/prepare_windows.ps1:33]
+- [ ] [Review][Patch] `CompositeHarness.steps` stops on first failure without evaluating downstream `if: always()` / `if: failure()` conditions [Github/lib/tests/test_ci_environment.py:129]
+- [x] [Review][Defer] `Tools/audit-central-package-versions.ps1` uses culture-sensitive `Sort-Object -CaseSensitive` for evidence digests [Tools/audit-central-package-versions.ps1:252] — deferred: pre-existing file outside `5ec17790..b99c0d9a` diff.
+
+**Rejected (3):**
+- `REFUTED` — Literal LF inside single quotes in `Github/prepare/action.yml:40,81` (`CI_PREPARE_SUBMODULES`): `actionlint -shellcheck= -pyflakes=` returned exit 0 on the exact expression and hosted run `42732973691` executed `sample-windows` without lexer error. Nonempty native-Windows submodule checkout remains an evidence limit.
+- `REFUTED` — LF-delimited transport collapsing `submodules: '[""]'` (`Github/prepare/action.yml:40,81`; `Github/prepare/prepare_windows.ps1:71-74`): unreachable on supported validated callers because `Github/lib/ci_config.py:94-95` rejects empty submodule paths before emitting `inputs.submodules`.
+- `settled in prior review` — Shared Linux `restore_and_build` passes relative solution path (`Github/lib/ci_pipeline.py:282`): pre-existing outside diff and already deferred as Edge E3 in this plan's frontmatter.
+

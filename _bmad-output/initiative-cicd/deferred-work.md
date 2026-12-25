@@ -1021,3 +1021,7 @@ status: open
   summary: Confirm support for the complete Tenants API recovery contract in the pinned Builds release before enabling backfill.
   evidence: The six-field fixture in tools/tests/test_render.py passes the renderer and interface check without the original and dependencies fields consumed by the new reader. The prior v6.22.4 reader refuses a release containing the domain image.
   update: 2026-12-20 — [CiCd enabled the separate workflow](https://github.com/Hexalith/Hexalith.CiCd/commit/34a3f69150cd14614d5443696dd2298037961c32) with Builds v6.23.0. Keep recovery contract verification separate from the 8.2.3 adoption path. No backfill dispatch is required here.
+
+## Deferred from: code review (2026-12-25) of story-sample-module-self-test-and-the-windows-job-plan.md
+
+- `Tools/audit-central-package-versions.ps1:252,262,279,292,604,1046,1537,1554,1557,1722,1732-1733` (`low`, pre-existing outside `5ec17790..b99c0d9a` diff) — `consumerEvidence.sha256` and per-family `consumerEvidenceSha256` rely on `Sort-Object -CaseSensitive` (current-culture sort order) rather than ordinal sorting, so cross-locale audit validation computes different hashes under a different culture. Evidence: 12 `Sort-Object -CaseSensitive` call sites verified in `Tools/audit-central-package-versions.ps1`; under Linux `pwsh` (`en-US`), recorded hashes match (`dd3aed0e...` / `c01ff167...`), while ordinal sort yields different hashes (`d3482493...` / `390df5c2...`).
