@@ -1,0 +1,827 @@
+diff --git a/.gitattributes b/.gitattributes
+index df386f2026b7988319ca2b3c54b3645ff0b84383..ad3113247a3e95d927d34c2ad8ac43f90429496a 100644
+--- a/.gitattributes
++++ b/.gitattributes
+@@ -75,3 +75,7 @@ tools/qualification/g6-current-policy-2026-12-19-dapr-runtime-1193.json -text
+ tools/qualification/selections/2026-12-19-dapr-runtime-1193.json -text
+ tools/qualification/g6-current-policy-2026-12-20-dapr-runtime-1193.json -text
+ tools/qualification/selections/2026-12-20-dapr-runtime-1193.json -text
++tools/qualification/g6-current-policy-2026-12-24-dapr-runtime-1193.json -text
++tools/qualification/selections/2026-12-24-dapr-runtime-1193-push.json -text
++tools/qualification/selections/2026-12-24-dapr-runtime-1193-schedule.json -text
++tools/qualification/selections/2026-12-24-dapr-runtime-1193-release.json -text
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 3f7adb3d66836a8627607b740c779353d38b6ea4..5faf41ee1a2bc988391fbe9178cfc65cde1d976a 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -191,8 +191,15 @@ jobs:
+     env:
+       PYTHONDONTWRITEBYTECODE: '1'
+       G6_OUTPUT: .g6-current-evidence/ci-${{ github.run_id }}-${{ github.run_attempt }}
+-      G6_SELECTION: ${{ inputs.g6-successor-selection }}
+-      G6_DEFAULT_POLICY: tools/qualification/g6-current-policy-2026-11-30-dapr-runtime-1192.json
++      G6_SELECTION: >-
++        ${{ github.event_name == 'workflow_dispatch' && inputs.g6-successor-selection ||
++            github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.G6_PUSH_SELECTION ||
++            github.ref == 'refs/heads/main' && github.event_name == 'schedule' && vars.G6_SCHEDULE_SELECTION || '' }}
++      G6_INPUT_PREFIX: >-
++        ${{ github.event_name == 'workflow_dispatch' && 'G6_SUCCESSOR' ||
++            github.ref == 'refs/heads/main' && github.event_name == 'push' && 'G6_PUSH' ||
++            github.ref == 'refs/heads/main' && github.event_name == 'schedule' && 'G6_SCHEDULE' || '' }}
++      G6_DEFAULT_POLICY: tools/qualification/g6-current-policy-2026-12-24-dapr-runtime-1193.json
+     steps:
+       - name: Checkout repository
+         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+@@ -207,12 +214,12 @@ jobs:
+         id: g6-selection
+         shell: bash
+         env:
+-          G6_SUCCESSOR_ADMISSION: ${{ github.event_name == 'workflow_dispatch' && vars.G6_SUCCESSOR_ADMISSION || '' }}
+-          G6_SUCCESSOR_P1R_B64: ${{ github.event_name == 'workflow_dispatch' && vars.G6_SUCCESSOR_P1R_B64 || '' }}
++          G6_SUCCESSOR_ADMISSION: ${{ env.G6_INPUT_PREFIX && vars[format('{0}_ADMISSION', env.G6_INPUT_PREFIX)] || '' }}
++          G6_SUCCESSOR_P1R_B64: ${{ env.G6_INPUT_PREFIX && vars[format('{0}_P1R_B64', env.G6_INPUT_PREFIX)] || '' }}
+         run: |
+           set -euo pipefail
+           args=()
+-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
++          if [[ -n "$G6_SELECTION" || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+             args+=(--successor-selection "$G6_SELECTION")
+           else
+             args+=(--policy "$G6_DEFAULT_POLICY")
+@@ -255,8 +262,8 @@ jobs:
+         shell: bash
+         env:
+           G6_POLICY: ${{ steps.g6-selection.outputs.policy }}
+-          G6_SUCCESSOR_ADMISSION: ${{ vars.G6_SUCCESSOR_ADMISSION }}
+-          G6_SUCCESSOR_P1R_B64: ${{ vars.G6_SUCCESSOR_P1R_B64 }}
++          G6_SUCCESSOR_ADMISSION: ${{ env.G6_INPUT_PREFIX && vars[format('{0}_ADMISSION', env.G6_INPUT_PREFIX)] || '' }}
++          G6_SUCCESSOR_P1R_B64: ${{ env.G6_INPUT_PREFIX && vars[format('{0}_P1R_B64', env.G6_INPUT_PREFIX)] || '' }}
+         run: |
+           python3 tests/tools/run_g6_ci_gate.py --event "$GITHUB_EVENT_NAME" --output "$G6_OUTPUT" \
+             --phase catalog --policy "$G6_POLICY" --successor-selection "$G6_SELECTION"
+@@ -338,12 +345,12 @@ jobs:
+         env:
+           G6_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+           G6_POLICY: ${{ steps.g6-selection.outputs.policy }}
+-          G6_SUCCESSOR_ADMISSION: ${{ github.event_name == 'workflow_dispatch' && vars.G6_SUCCESSOR_ADMISSION || '' }}
+-          G6_SUCCESSOR_P1R_B64: ${{ github.event_name == 'workflow_dispatch' && vars.G6_SUCCESSOR_P1R_B64 || '' }}
++          G6_SUCCESSOR_ADMISSION: ${{ env.G6_INPUT_PREFIX && vars[format('{0}_ADMISSION', env.G6_INPUT_PREFIX)] || '' }}
++          G6_SUCCESSOR_P1R_B64: ${{ env.G6_INPUT_PREFIX && vars[format('{0}_P1R_B64', env.G6_INPUT_PREFIX)] || '' }}
+         run: |
+           set -euo pipefail
+           args=()
+-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
++          if [[ -n "$G6_SELECTION" || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+             args+=(--successor-selection "$G6_SELECTION")
+           fi
+           python3 tests/tools/run_g6_ci_gate.py --event "$GITHUB_EVENT_NAME" --output "$G6_OUTPUT" \
+@@ -358,12 +365,12 @@ jobs:
+         env:
+           G6_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+           G6_POLICY: ${{ steps.g6-selection.outputs.policy }}
+-          G6_SUCCESSOR_ADMISSION: ${{ github.event_name == 'workflow_dispatch' && vars.G6_SUCCESSOR_ADMISSION || '' }}
+-          G6_SUCCESSOR_P1R_B64: ${{ github.event_name == 'workflow_dispatch' && vars.G6_SUCCESSOR_P1R_B64 || '' }}
++          G6_SUCCESSOR_ADMISSION: ${{ env.G6_INPUT_PREFIX && vars[format('{0}_ADMISSION', env.G6_INPUT_PREFIX)] || '' }}
++          G6_SUCCESSOR_P1R_B64: ${{ env.G6_INPUT_PREFIX && vars[format('{0}_P1R_B64', env.G6_INPUT_PREFIX)] || '' }}
+         run: |
+           set -euo pipefail
+           args=()
+-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
++          if [[ -n "$G6_SELECTION" || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+             args+=(--successor-selection "$G6_SELECTION")
+           fi
+           python3 tests/tools/run_g6_ci_gate.py --event "$GITHUB_EVENT_NAME" --base-sha "$G6_BASE_SHA" \
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index cbcfa02b0938b1364f779aea8670830b8cc67d22..d3e0014139058ef06be67d088e1750acb316be84 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -88,6 +88,8 @@ jobs:
+     environment: hexalith-release
+     env:
+       PYTHONDONTWRITEBYTECODE: '1'
++      G6_POLICY: tools/qualification/g6-current-policy-2026-12-24-dapr-runtime-1193.json
++      G6_SELECTION: tools/qualification/selections/2026-12-24-dapr-runtime-1193-release.json
+       G6_OUTPUT: .g6-current-evidence/release-${{ github.run_id }}-${{ github.run_attempt }}
+     permissions:
+       actions: read
+@@ -122,6 +124,13 @@ jobs:
+           fi
+       - name: Initialize root-declared submodules
+         uses: ./.hexalith/builds-execution/Github/initialize-build
++      - name: Verify release G-6 admission
++        env:
++          G6_SUCCESSOR_ADMISSION: ${{ vars.G6_RELEASE_ADMISSION }}
++          G6_SUCCESSOR_P1R_B64: ${{ vars.G6_RELEASE_P1R_B64 }}
++        run: >-
++          python3 tests/tools/run_g6_ci_gate.py --event "$GITHUB_EVENT_NAME" --execution-scope release
++          --phase prepare --output "$G6_OUTPUT" --policy "$G6_POLICY" --successor-selection "$G6_SELECTION"
+       - name: Initialize .NET
+         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+         with:
+@@ -144,8 +153,6 @@ jobs:
+         run: dotnet restore Hexalith.Projects.CI.slnx
+       - name: Build release solution
+         run: dotnet build Hexalith.Projects.CI.slnx --no-restore --configuration Release -warnaserror
+-      - name: Pull pinned G-6 PostgreSQL fixture image
+-        run: docker pull postgres@sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636
+       - name: Resolve reviewed direct Platform revision
+         id: g6-platform
+         shell: bash
+@@ -159,6 +166,13 @@ jobs:
+         with:
+           platform-revision: ${{ steps.g6-platform.outputs.revision }}
+           diagnostics: ${{ env.G6_OUTPUT }}/source-mapping
++      - name: Bind release G-6 catalog and source
++        env:
++          G6_SUCCESSOR_ADMISSION: ${{ vars.G6_RELEASE_ADMISSION }}
++          G6_SUCCESSOR_P1R_B64: ${{ vars.G6_RELEASE_P1R_B64 }}
++        run: >-
++          python3 tests/tools/run_g6_ci_gate.py --event "$GITHUB_EVENT_NAME" --execution-scope release
++          --phase catalog --output "$G6_OUTPUT" --policy "$G6_POLICY" --successor-selection "$G6_SELECTION"
+       - name: Restore effective G-6 package graphs
+         shell: bash
+         run: |
+@@ -213,6 +227,7 @@ jobs:
+           while IFS= read -r assignment || [ -n "$assignment" ]; do
+             mapping_args+=("$assignment")
+           done < "$mapping_env"
++          restore_projects="$(jq -er '.resolvedProjects[]' "$G6_POLICY")"
+           while IFS= read -r project; do
+             # Jérôme Piquot, 2026-10-03: “Unset CI in restore (Recommended)”.
+             # This dedicated Debug source proof retains the normal package-only CI guard.
+@@ -225,20 +240,40 @@ jobs:
+               # packages while the rest of this source graph is restored.
+               env -u CI dotnet restore "$project" -p:UseHexalithProjectReferences=true -p:HexalithConversationsFromSource=false
+             fi
+-          done < <(jq -r '.resolvedProjects[]' tools/qualification/g6-current-policy-2026-11-30-dapr-runtime-1192.json)
++          done <<< "$restore_projects"
++      - name: Audit release G-6 inputs before fetching fixture images
++        env:
++          G6_SUCCESSOR_ADMISSION: ${{ vars.G6_RELEASE_ADMISSION }}
++          G6_SUCCESSOR_P1R_B64: ${{ vars.G6_RELEASE_P1R_B64 }}
++        run: >-
++          python3 tests/tools/run_g6_ci_gate.py --event "$GITHUB_EVENT_NAME" --execution-scope release
++          --phase audit --output "$G6_OUTPUT" --policy "$G6_POLICY" --successor-selection "$G6_SELECTION"
++      - name: Pull pinned G-6 PostgreSQL fixture image
++        run: docker pull postgres@sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636
+       - name: Run fresh exact-source G-6 qualifier
++        env:
++          G6_SUCCESSOR_ADMISSION: ${{ vars.G6_RELEASE_ADMISSION }}
++          G6_SUCCESSOR_P1R_B64: ${{ vars.G6_RELEASE_P1R_B64 }}
+         run: >-
+           python3 tools/qualification/run_g6_current.py
+-          --policy tools/qualification/g6-current-policy-2026-11-30-dapr-runtime-1192.json
++          --policy "$G6_POLICY"
+           --output "$G6_OUTPUT"
+           --execution-scope release
++          --successor-selection "$G6_SELECTION"
+       - name: Validate fresh exact-source G-6 evidence
+         run: >-
+           python3 references/Hexalith.Builds/Tools/g6_current.py validate
+           --workspace .
+-          --policy tools/qualification/g6-current-policy-2026-11-30-dapr-runtime-1192.json
++          --policy "$G6_POLICY"
+           --evidence "$G6_OUTPUT/result.json"
+           --release
++      - name: Recheck release G-6 admission and retained evidence
++        env:
++          G6_SUCCESSOR_ADMISSION: ${{ vars.G6_RELEASE_ADMISSION }}
++          G6_SUCCESSOR_P1R_B64: ${{ vars.G6_RELEASE_P1R_B64 }}
++        run: >-
++          python3 tools/qualification/run_g6_current.py --validate-only --execution-scope release
++          --policy "$G6_POLICY" --output "$G6_OUTPUT" --successor-selection "$G6_SELECTION"
+       - name: Upload exact-source G-6 evidence
+         if: always()
+         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+diff --git a/tests/tools/fixtures/g6/successor_fixture.py b/tests/tools/fixtures/g6/successor_fixture.py
+index b7f985741b62943e213bd7666dea883cc1a99819..a4076df6334f305c3523821ab7d87245b8314477 100644
+--- a/tests/tools/fixtures/g6/successor_fixture.py
++++ b/tests/tools/fixtures/g6/successor_fixture.py
+@@ -59,6 +59,8 @@ class HostedFixture:
+         workflow = root / ".github/workflows/ci.yml"
+         workflow.parent.mkdir(parents=True)
+         workflow.write_bytes((PROJECT / ".github/workflows/ci.yml").read_bytes())
++        release = workflow.with_name("release.yml")
++        release.write_bytes((PROJECT / ".github/workflows/release.yml").read_bytes())
+         builds, platform = root / s.BUILDS, root / s.PLATFORM
+         for path in (builds, platform, root / s.EVENTSTORE, root / (s.EVENTSTORE + ".PackageMode")):
+             repo(path)
+diff --git a/tests/tools/run-ci-workflow-gates.ps1 b/tests/tools/run-ci-workflow-gates.ps1
+index fa38e3731c018c02f4ad599ec73c1ea0d0e6676f..82c277d4d1c9929fed5b8e47985377165e122d93 100644
+--- a/tests/tools/run-ci-workflow-gates.ps1
++++ b/tests/tools/run-ci-workflow-gates.ps1
+@@ -200,7 +200,7 @@ if (-not (Test-Path $ciPath)) {
+ }
+ 
+ $ci = Get-Content -Path $ciPath -Raw
+-$successorG6Policy = 'tools/qualification/g6-current-policy-2026-11-30-dapr-runtime-1192.json'
++$successorG6Policy = 'tools/qualification/g6-current-policy-2026-12-24-dapr-runtime-1193.json'
+ $expectedDaprRuntime = '1.19.3'
+ $daprRuntimePattern = [regex]::Escape($expectedDaprRuntime)
+ if (-not (Get-ActiveWorkflowText -Text $ci).Contains($successorG6Policy)) {
+@@ -569,9 +569,9 @@ $orderedReleaseSteps = @(
+     'Verify npm dependency provenance and signatures',
+     'Restore release solution',
+     'Build release solution',
+-    'Pull pinned G-6 PostgreSQL fixture image',
+     'Resolve reviewed direct Platform revision',
+     'Acquire reviewed G-6 catalog',
++    'Pull pinned G-6 PostgreSQL fixture image',
+     'Run fresh exact-source G-6 qualifier',
+     'Validate fresh exact-source G-6 evidence',
+     'Upload exact-source G-6 evidence',
+diff --git a/tests/tools/run_g6_ci_gate.py b/tests/tools/run_g6_ci_gate.py
+index fcb941055b70031633371e0748d709865061655b..a23f2e1989180f985a2569c99bb18e17b8ca0ecf 100644
+--- a/tests/tools/run_g6_ci_gate.py
++++ b/tests/tools/run_g6_ci_gate.py
+@@ -19,6 +19,7 @@ import g6_successor as successor
+ from install_g6_current_tools import SUCCESSOR_PAIR
+ 
+ POLICY = Path("tools/qualification/g6-current-policy-2026-11-30-dapr-runtime-1192.json")
++AUDIT_POLICY = Path("tools/qualification/g6-current-policy-2026-12-24-dapr-runtime-1193.json")
+ AUDITOR = Path("references/Hexalith.Builds/Tools/g6_current.py")
+ RUNNER = Path("tools/qualification/run_g6_current.py")
+ 
+@@ -71,6 +72,7 @@ def main(arguments: list[str] | None = None) -> int:
+     parser.add_argument("--output", type=Path, required=True)
+     parser.add_argument("--policy", type=Path)
+     parser.add_argument("--successor-selection")
++    parser.add_argument("--execution-scope", choices=("ci", "release"), default="ci")
+     parser.add_argument("--phase", choices=("prepare", "catalog", "audit", "qualify"), default="qualify")
+     options = parser.parse_args(arguments)
+     output = options.output.resolve()
+@@ -78,12 +80,15 @@ def main(arguments: list[str] | None = None) -> int:
+         parser.error("G-6 CI output must be under the Projects workspace")
+     admission = None
+     try:
++        if options.execution_scope == "release" and (
++                options.phase not in {"prepare", "catalog", "audit"} or not options.successor_selection):
++            raise RuntimeError("Release requires explicit admission and the dedicated live release runner")
+         if options.successor_selection is not None or options.event == successor.EXECUTION_EVENT:
+             from run_g6_current import CURRENT_API, SUCCESSOR_ERRORS
+ 
+             try:
+                 admission = successor.load_admission(
+-                    ROOT, options.successor_selection, "ci", options.event, os.environ, CURRENT_API,
++                    ROOT, options.successor_selection, options.execution_scope, options.event, os.environ, CURRENT_API,
+                     (ROOT / options.policy).resolve() if options.policy is not None else None)
+             except SUCCESSOR_ERRORS as error:
+                 raise RuntimeError(str(error)) from error
+@@ -91,7 +96,7 @@ def main(arguments: list[str] | None = None) -> int:
+         else:
+             policy_path = ROOT / (options.policy or POLICY)
+             policy = json.loads(policy_path.read_text(encoding="utf-8"))
+-            if policy.get("tuple", {}).get("daprRuntime") == SUCCESSOR_PAIR[1]:
++            if policy.get("tuple", {}).get("daprRuntime") == SUCCESSOR_PAIR[1] and options.policy != AUDIT_POLICY:
+                 raise RuntimeError("Dapr 1.19.3 requires an explicit reviewed successor selection")
+         output.mkdir(parents=True, exist_ok=True)
+         if options.phase == "prepare":
+@@ -110,7 +115,7 @@ def main(arguments: list[str] | None = None) -> int:
+             successor.bind_preparation(ROOT, output, admission, create=options.phase == "catalog")
+         if options.phase == "catalog":
+             return 0
+-        execution_pins = builds_execution_pins()
++        execution_pins = [admission.selection["buildsExecutionSha"]] if admission else builds_execution_pins()
+         audit_path = output / "current-audit.json"
+         command = [sys.executable, str(ROOT / AUDITOR), "audit", "--workspace", str(ROOT),
+                    "--policy", str(policy_path), "--out", str(audit_path)]
+@@ -125,7 +130,8 @@ def main(arguments: list[str] | None = None) -> int:
+             required, reason = True, "explicit owner-approved successor qualification"
+         else:
+             required, reason = selection(options.event, options.base_sha, policy)
+-        unselected_successor = not admission and audit.get("effectiveTuple", {}).get("daprRuntime") == SUCCESSOR_PAIR[1]
++        unselected_successor = not admission and (
++            options.policy == AUDIT_POLICY or audit.get("effectiveTuple", {}).get("daprRuntime") == SUCCESSOR_PAIR[1])
+         if required and unselected_successor:
+             raise RuntimeError("The live Dapr 1.19.3 tuple requires an explicit reviewed successor selection")
+         if options.phase == "audit":
+diff --git a/tests/tools/test_run_g6_ci_gate.py b/tests/tools/test_run_g6_ci_gate.py
+index ab1f38d85875d7d644aa43a69cb73d06a330632a..6e8af5f24a4e5c25d5b3751499fa58ca5dfa8290 100644
+--- a/tests/tools/test_run_g6_ci_gate.py
++++ b/tests/tools/test_run_g6_ci_gate.py
+@@ -179,6 +179,80 @@ class GovernedCISelectionTests(unittest.TestCase):
+             manager.start()
+             self.addCleanup(manager.stop)
+ 
++    def hosted_route(self, scope, event):
++        from run_g6_current import CURRENT_API
++        from tests.tools.fixtures.g6.successor_fixture import HostedFixture
++
++        temporary = tempfile.TemporaryDirectory()
++        self.addCleanup(temporary.cleanup)
++        f = HostedFixture(Path(temporary.name), CURRENT_API, selection_edit=lambda data: data.update(
++            schema="hexalith.projects.g6-successor-selection.v2", executionScope=scope, executionEvent=event))
++        f.external["executionScope"] = scope
++        f.env.update(GITHUB_EVENT_NAME=event, GITHUB_JOB="release" if scope == "release" else "g6-current",
++                     GITHUB_WORKFLOW_REF=f"Hexalith/Hexalith.Projects/.github/workflows/{scope}.yml@refs/heads/main")
++        f.reencode()
++        return f
++
++    def test_automatic_ci_and_release_seal_separate_inputs(self):
++        for scope, event in (("ci", "push"), ("ci", "schedule"), ("release", "workflow_dispatch")):
++            with self.subTest(scope=scope, event=event):
++                f = self.hosted_route(scope, event)
++                admission = f.admit(scope=scope, event=event)
++                self.assertEqual(scope, admission.binding()["executionScope"])
++                prefix = "g6-release" if scope == "release" else "g6-current"
++                self.assertEqual(f"{prefix}-{f.head}-42-1", admission.hosted["artifactName"])
++                args = ["--event", event, "--execution-scope", scope, "--output", str(f.output),
++                        "--policy", self.policy, "--successor-selection", self.selector]
++                with patch.object(GATE, "ROOT", f.root), patch.dict(os.environ, f.env):
++                    for phase in ("prepare", "catalog"):
++                        self.assertEqual(0, GATE.main([*args, "--phase", phase]))
++                    GATE.successor.bind_preparation(f.root, f.output, admission)
++                    if scope == "release":
++                        real_run = subprocess.run
++
++                        def audit(command, **kwargs):
++                            if command[0] == "git":
++                                return real_run(command, **kwargs)
++                            self.assertIn("audit", command)
++                            f.write("current-audit.json", f.audit)
++                            return subprocess.CompletedProcess(command, 0)
++
++                        with patch.object(GATE.subprocess, "run", side_effect=audit):
++                            self.assertEqual(0, GATE.main([*args, "--phase", "audit"]))
++                            f.audit.update(tupleApproved=False, issues=["dependency mismatch"])
++                            self.assertEqual(1, GATE.main([*args, "--phase", "audit"]))
++                        self.assertEqual(1, GATE.main(args), "release must use the dedicated runner")
++
++    def test_manual_approval_cannot_authorize_push_and_push_cannot_authorize_schedule(self):
++        for f, event in ((self.fixture, "push"), (self.hosted_route("ci", "push"), "schedule")):
++            f.env["GITHUB_EVENT_NAME"] = event
++            with self.subTest(event=event), self.assertRaises(GATE.successor.AdmissionError):
++                f.admit(event=event)
++
++    def test_release_refuses_ci_approval_or_wrong_host(self):
++        f = self.hosted_route("release", "workflow_dispatch")
++        for field, value in (("GITHUB_JOB", "g6-current"), ("GITHUB_EVENT_NAME", "push"),
++                             ("GITHUB_REF_PROTECTED", "false"),
++                             ("GITHUB_WORKFLOW_REF", self.fixture.env["GITHUB_WORKFLOW_REF"])):
++            with self.subTest(field=field), patch.dict(f.env, {field: value}), self.assertRaises(GATE.successor.AdmissionError):
++                f.admit(scope="release")
++        f.external["executionScope"] = "ci"
++        f.reencode()
++        with self.assertRaisesRegex(GATE.successor.AdmissionError, "does not grant"):
++            f.admit(scope="release")
++
++    def test_release_validation_requires_fresh_release_evidence(self):
++        import run_g6_current as runner
++
++        f = self.hosted_route("release", "workflow_dispatch")
++        admission = f.admit(scope="release")
++        f.write("result.json", {"synthetic": True})
++        with patch.object(runner, "ROOT", f.root), patch.object(runner.CURRENT_API, "validate") as pinned, \
++             patch.object(runner, "support_selectors", return_value=[]), patch.object(runner.successor, "validate_retained") as retained:
++            runner.validate_successor(f.output, admission)
++        pinned.assert_called_once_with(f.root, admission.policy_path, f.output / "result.json", release=True)
++        retained.assert_called_once()
++
+     def test_prepare_restore_catalog_audit_run_and_validate_share_one_policy(self):
+         f = self.fixture
+         job_outputs = f.output / "step-outputs"
+diff --git a/tools/qualification/g6-current-policy-2026-12-24-dapr-runtime-1193.json b/tools/qualification/g6-current-policy-2026-12-24-dapr-runtime-1193.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..16ff8385155d16fbb7ec9fa5a5ce1696d79e06ba
+--- /dev/null
++++ b/tools/qualification/g6-current-policy-2026-12-24-dapr-runtime-1193.json
+@@ -0,0 +1,112 @@
++{
++  "schema": "hexalith.g6-current-policy.v1",
++  "tuple": {
++    "dotnetSdk": "11.0.101",
++    "aspireSdk": "17.0.1",
++    "aspireCli": "17.0.1",
++    "communityToolkitAspireDapr": "17.0.0-preview.1.261120-0454",
++    "daprCli": "1.19.1",
++    "daprRuntime": "1.19.3",
++    "daprDotnetPackages": "1.19.1",
++    "fluentUi": "5.1.0",
++    "nSubstitute": "6.2.0",
++    "fluxor": "6.11.0"
++  },
++  "approval": {
++    "decision": "approved",
++    "approvedBy": "Jérôme Piquot",
++    "approvedAtUtc": "2026-12-24T23:04:38Z",
++    "reference": "Owner reply \"Approve this policy and Toolkit exception\" recorded 2026-12-24T23:04:38Z. Jérôme Piquot, Builds Owner and G-6 Policy Owner, approved the Dapr 1.19.3 policy and Toolkit 17.0.0-preview.1.261120-0454 exception for the 14 root pins at Projects c6a8d13562e8b1c8a11fb4f741cec9764a55f0be, including Builds 67280ec94447d7151e5686904ad478e344bbcb2f and the Platform catalog at Builds 7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73. This approval excludes P1R acceptance, execution, results and story entry.",
++    "tupleSha256": "9533c1651e975da04833497a72687088d0a86f874126c70949befdf22a8dc3a4"
++  },
++  "exceptions": {
++    "daprSupportTable": "approved-explicit-exception",
++    "communityToolkitAspireDapr": "approved-prerelease-exception",
++    "Dapr.Workflow": "catalog-only-unselected",
++    "sourceModeOnly": true
++  },
++  "reuseEnabled": false,
++  "resolvedProjects": [
++    "src/Hexalith.Projects.AppHost/Hexalith.Projects.AppHost.csproj",
++    "references/Hexalith.Conversations/src/Hexalith.Conversations.AppHost/Hexalith.Conversations.AppHost.csproj",
++    "references/Hexalith.EventStore/src/Hexalith.EventStore.AppHost/Hexalith.EventStore.AppHost.csproj",
++    "references/Hexalith.EventStore/tests/Hexalith.EventStore.Server.LiveSidecar.Tests/Hexalith.EventStore.Server.LiveSidecar.Tests.csproj",
++    "references/Hexalith.Folders/src/Hexalith.Folders.AppHost/Hexalith.Folders.AppHost.csproj",
++    "references/Hexalith.FrontComposer/src/Hexalith.FrontComposer.AppHost/Hexalith.FrontComposer.AppHost.csproj",
++    "references/Hexalith.Memories/src/Hexalith.Memories.AppHost/Hexalith.Memories.AppHost.csproj",
++    "references/Hexalith.Parties/src/Hexalith.Parties.AppHost/Hexalith.Parties.AppHost.csproj",
++    "references/Hexalith.Tenants/src/Hexalith.Tenants.AppHost/Hexalith.Tenants.AppHost.csproj",
++    "references/Hexalith.Builds/src/hosts/Hexalith.Builds.Module.AppHost/Hexalith.Builds.Module.AppHost.csproj",
++    "references/Hexalith.McpCli/src/Hexalith.McpCli/Hexalith.McpCli.csproj"
++  ],
++  "materialFiles": [
++    ".github/workflows/ci.yml",
++    ".github/workflows/release.yml",
++    "global.json",
++    "Directory.Build.props",
++    "Directory.Packages.props",
++    "src/Hexalith.Projects.AppHost/Hexalith.Projects.AppHost.csproj",
++    "references/Hexalith.Builds/global.json",
++    "references/Hexalith.Builds/Hexalith.Build.props",
++    "references/Hexalith.Builds/Props/Environment.Build.props",
++    "references/Hexalith.Builds/Props/Directory.Packages.props",
++    "references/Hexalith.Builds/Tools/g6-current-policy.json",
++    "references/Hexalith.Builds/Tools/g6_current.py",
++    "references/Hexalith.Builds/Tools/evaluated_catalog.py",
++    "references/Hexalith.EventStore/global.json",
++    "references/Hexalith.EventStore/Directory.Build.props",
++    "references/Hexalith.EventStore/Directory.Build.targets",
++    "references/Hexalith.EventStore/Directory.Packages.props",
++    "references/Hexalith.EventStore/tests/Hexalith.EventStore.Server.LiveSidecar.Tests/Actors/IdempotencyAdmissionOq8PostgresqlTests.cs",
++    "references/Hexalith.FrontComposer/global.json",
++    "references/Hexalith.FrontComposer/Directory.Packages.props",
++    "references/Hexalith.Platform/apphost.cs",
++    "references/Hexalith.Builds/Tools/g6-current-policy-2026-11-12.json",
++    "references/Hexalith.Builds/Props/dapr-toolchain-sha256.json",
++    "tools/qualification/g6-current-policy-2026-11-12-dapr-net1191.json",
++    "tools/qualification/g6-current-policy-2026-11-23-toolkit-preview.json",
++    "references/Hexalith.Builds/Github/dapr-init/action.yml",
++    "module/hexalith.module-manifest.v2.json",
++    "tools/qualification/g6-current-policy-2026-11-30-dapr-runtime-1192.json",
++    "tools/qualification/g6-execution-catalog-override-2026-12-03.json",
++    "_bmad-output/implementation-artifacts/6-1-p1r-acceptance.json",
++    ".github/actions/prepare-g6-catalog/action.yml",
++    ".github/actions/prepare-g6-catalog/prepare.py",
++    "references/Hexalith.Platform/eng/module-intake.json",
++    "references/Hexalith.Platform/docs/contracts/module-intake-v1.md",
++    "tools/qualification/g6-current-policy-2026-12-08-dapr-runtime-1193.json",
++    "tools/qualification/selections/2026-12-08-dapr-runtime-1193.json",
++    "tools/qualification/g6-current-policy-2026-12-18-dapr-runtime-1193.json",
++    "tools/qualification/selections/2026-12-18-dapr-runtime-1193.json",
++    "tools/qualification/g6-current-policy-2026-12-19-dapr-runtime-1193.json",
++    "tools/qualification/selections/2026-12-19-dapr-runtime-1193.json",
++    "tools/qualification/g6-current-policy-2026-12-20-dapr-runtime-1193.json",
++    "tools/qualification/selections/2026-12-20-dapr-runtime-1193.json",
++    "tools/qualification/g6-current-policy-2026-12-24-dapr-runtime-1193.json",
++    "tools/qualification/selections/2026-12-24-dapr-runtime-1193-push.json",
++    "tools/qualification/selections/2026-12-24-dapr-runtime-1193-schedule.json",
++    "tools/qualification/selections/2026-12-24-dapr-runtime-1193-release.json"
++  ],
++  "materialPrefixes": [
++    "src/",
++    "tests/Hexalith.Projects.E2E.Fixtures/",
++    "tools/qualification/",
++    "tests/tools/run_g6_",
++    "references/Hexalith.EventStore/src/",
++    "references/Hexalith.EventStore/samples/Hexalith.EventStore.Sample/",
++    "references/Hexalith.EventStore/tests/Hexalith.EventStore.Server.LiveSidecar.Tests/",
++    "references/Hexalith.EventStore/tests/Hexalith.EventStore.Server.Tests/",
++    "references/Hexalith.FrontComposer/src/",
++    "references/Hexalith.FrontComposer/samples/",
++    "references/Hexalith.FrontComposer/tests/Hexalith.FrontComposer.CounterFixture/",
++    "references/Hexalith.Commons/src/",
++    "references/Hexalith.Tenants/src/",
++    "references/Hexalith.Tenants/samples/Hexalith.Tenants.Sample/",
++    "references/Hexalith.Parties/src/",
++    "references/Hexalith.McpCli/src/",
++    "references/Hexalith.Builds/src/",
++    "references/Hexalith.Conversations/src/",
++    "references/Hexalith.Folders/src/",
++    "references/Hexalith.Memories/src/"
++  ]
++}
+diff --git a/tools/qualification/g6_successor.py b/tools/qualification/g6_successor.py
+index b529a6846ebdd21110a2bc76cc9cdd6445e6dbdd..94689160ff551ab3103ce6f34a5febc36bf7f298 100644
+--- a/tools/qualification/g6_successor.py
++++ b/tools/qualification/g6_successor.py
+@@ -49,8 +49,14 @@ PLATFORM_GRAPH = f"{PLATFORM_GRAPH_ROOT}/{PLATFORM}/obj/project.assets.json"
+ FIXTURE_RECEIPT = "fixture-observation-provenance.json"
+ ADMISSION_ENV = "G6_SUCCESSOR_ADMISSION"
+ P1R_ENV = "G6_SUCCESSOR_P1R_B64"
+-EXECUTION_SCOPE = "ci"
+ EXECUTION_EVENT = "workflow_dispatch"
++# The selection digest binds each reviewed execution to one hosted event.
++EXECUTION_JOBS = {
++    ("ci", EXECUTION_EVENT): "g6-current",
++    ("ci", "push"): "g6-current",
++    ("ci", "schedule"): "g6-current",
++    ("release", EXECUTION_EVENT): "release",
++}
+ HOSTED_REF = "refs/heads/main"
+ HOSTED_REPOSITORY = "Hexalith/Hexalith.Projects"
+ ARTIFACT_NAME = "g6-current"
+@@ -228,7 +234,7 @@ class Admission:
+     def binding(self) -> dict:
+         return {"selectionPath": self.selection_path, "selectionSha256": self.selection_sha,
+                 "policyPath": self.selection["policy"]["path"], "policySha256": self.selection["policy"]["sha256"],
+-                "source": self.source, "executionScope": EXECUTION_SCOPE,
++                "source": self.source, "executionScope": self.selection["executionScope"],
+                 "buildsExecutionSha": self.selection["buildsExecutionSha"], "hosted": self.hosted}
+ 
+     def write_inputs(self, output: Path) -> None:
+@@ -274,15 +280,16 @@ def load_admission(root: Path, selection_path: str, scope: str, event: str, envi
+                    supplied_policy: Path | None = None) -> Admission:
+     """The reviewed commit cannot contain its own SHA or an exact-source P1R receipt."""
+     require(matches(SELECTION_PATH, selection_path), "Unknown or invalid successor selection path")
+-    require(scope == EXECUTION_SCOPE and event == EXECUTION_EVENT, "Unsupported successor execution scope or event")
++    job = EXECUTION_JOBS.get((scope, event))
++    require(job is not None, "Unsupported successor execution scope or event")
+     hosted = {"repository": environment.get("GITHUB_REPOSITORY"), "runId": environment.get("GITHUB_RUN_ID"),
+               "runAttempt": environment.get("GITHUB_RUN_ATTEMPT"), "job": environment.get("GITHUB_JOB")}
+-    require(environment.get("GITHUB_ACTIONS") == "true" and environment.get("GITHUB_EVENT_NAME") == EXECUTION_EVENT
+-            and hosted["repository"] == HOSTED_REPOSITORY and hosted["job"] == "g6-current"
++    require(environment.get("GITHUB_ACTIONS") == "true" and environment.get("GITHUB_EVENT_NAME") == event
++            and hosted["repository"] == HOSTED_REPOSITORY and hosted["job"] == job
+             and environment.get("GITHUB_REF") == HOSTED_REF and environment.get("GITHUB_REF_PROTECTED") == "true"
+-            and environment.get("GITHUB_WORKFLOW_REF") == f"{HOSTED_REPOSITORY}/.github/workflows/ci.yml@{HOSTED_REF}"
++            and environment.get("GITHUB_WORKFLOW_REF") == f"{HOSTED_REPOSITORY}/.github/workflows/{scope}.yml@{HOSTED_REF}"
+             and all(matches(re.compile(r"[1-9][0-9]*"), hosted[key]) for key in ("runId", "runAttempt")),
+-            "Successor selection requires the protected Projects CI workflow and exact hosted job")
++            "Successor selection requires the protected Projects workflow and exact hosted job")
+     raw_admission = environment.get(ADMISSION_ENV, "").encode("utf-8")
+     external = json_object(raw_admission, "externally approved execution")
+     fields(external, {"schema", "sourceRevision", "selectionSha256", "p1rSha256", "executionScope", "decisions"},
+@@ -302,10 +309,16 @@ def load_admission(root: Path, selection_path: str, scope: str, event: str, envi
+     require(raw_selection == git_blob(root, head, selection_path)[0] and sha(raw_selection) == external["selectionSha256"],
+             "Tracked successor selection differs from the owner-approved bytes")
+     selection = json_object(raw_selection, "successor selection")
+-    fields(selection, {"schema", "mode", "executionScope", "policy", "buildsExecutionSha", "catalogs",
+-                       "archives", "controlPlaneBase"}, "successor selection")
+-    require(selection["schema"] == "hexalith.projects.g6-successor-selection.v1"
+-            and selection["mode"] == "governed" and selection["executionScope"] == scope,
++    keys = {"schema", "mode", "executionScope", "policy", "buildsExecutionSha", "catalogs",
++            "archives", "controlPlaneBase"}
++    if selection.get("schema") == "hexalith.projects.g6-successor-selection.v1":
++        require((scope, event) == ("ci", EXECUTION_EVENT), "V1 selections authorize manual CI only")
++    else:
++        keys.add("executionEvent")
++        require(selection.get("schema") == "hexalith.projects.g6-successor-selection.v2"
++                and selection.get("executionEvent") == event, "Unknown selection schema or execution event")
++    fields(selection, keys, "successor selection")
++    require(selection["mode"] == "governed" and selection["executionScope"] == scope,
+             "Unknown successor mode or execution scope")
+     fields(selection["policy"], {"path", "sha256"}, "policy identity")
+     relative = selection["policy"]["path"]
+@@ -365,7 +378,8 @@ def load_admission(root: Path, selection_path: str, scope: str, event: str, envi
+             and p1r_references.isdisjoint(execution_references | {policy["approval"]["reference"],
+                                                                   legacy["approval"]["reference"]}),
+             "Accepted P1R does not match the frozen Projects source, policy, catalogs and runtime")
+-    hosted["artifactName"] = f"{ARTIFACT_NAME}-{head}-{hosted['runId']}-{hosted['runAttempt']}"
++    prefix = "g6-release" if scope == "release" else ARTIFACT_NAME
++    hosted["artifactName"] = f"{prefix}-{head}-{hosted['runId']}-{hosted['runAttempt']}"
+     return Admission(selection_path, sha(raw_selection), selection, policy_path, policy, source, hosted,
+                      raw_admission, p1r)
+ 
+diff --git a/tools/qualification/run_g6_current.py b/tools/qualification/run_g6_current.py
+index 25f2748bd61f02008fbea752d78ef83fc6d6acab..c2f5652111e763fbe8831657902b0ff90842bd85 100644
+--- a/tools/qualification/run_g6_current.py
++++ b/tools/qualification/run_g6_current.py
+@@ -217,7 +217,8 @@ SUCCESSOR_ERRORS = (OSError, RuntimeError, ValueError, KeyError, TypeError, subp
+ 
+ def validate_successor(output: Path, admission: successor.Admission) -> None:
+     result_path = output / "result.json"
+-    CURRENT_API.validate(ROOT, admission.policy_path, result_path, release=False)
++    CURRENT_API.validate(ROOT, admission.policy_path, result_path,
++                         release=admission.selection["executionScope"] == "release")
+     result = successor.json_object(successor.file_bytes(output, "result.json"), "G-6 result")
+     successor.validate_retained(ROOT, output, admission, result, historical.QUALIFIER,
+                                 support_selectors(EVENTSTORE), CURRENT_API)
+diff --git a/tools/qualification/selections/2026-12-24-dapr-runtime-1193-push.json b/tools/qualification/selections/2026-12-24-dapr-runtime-1193-push.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..806760ed5b8eb7561e7b20ba4c59012739ace169
+--- /dev/null
++++ b/tools/qualification/selections/2026-12-24-dapr-runtime-1193-push.json
+@@ -0,0 +1,54 @@
++{
++  "schema": "hexalith.projects.g6-successor-selection.v2",
++  "mode": "governed",
++  "executionScope": "ci",
++  "policy": {
++    "path": "tools/qualification/g6-current-policy-2026-12-24-dapr-runtime-1193.json",
++    "sha256": "0256d02f46ee3f83e507055b2a56305fd1ee5f8ecaf44daff95bb332af96eb98"
++  },
++  "buildsExecutionSha": "6ad5854aa14a9950e1fbfc32d7e27953a1c4b82b",
++  "catalogs": {
++    "projects": {
++      "commit": "67280ec94447d7151e5686904ad478e344bbcb2f",
++      "sha256": "243bb0cc0f72cee5878ca64d22a35dc17d92356b66c027013a37cfbca8497802"
++    },
++    "platform": {
++      "commit": "7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73",
++      "sha256": "6f1c7e60bf6027a9d05dd4ae27e67b3d7adfa87a570d665522355c903f634710"
++    },
++    "review": "Projects pins Builds 67280ec94447d7151e5686904ad478e344bbcb2f. Platform 2e8a69271a1190081e199b29f4e524e7ba1e68be pins Builds 7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73. The catalog blobs differ only in the default HexalithFoldersVersion, 2.7.4 in Projects and 2.7.3 in Platform. Use each host's own catalog and verify both raw Git blobs."
++  },
++  "archives": {
++    "authority": {
++      "origin": "https://github.com/Hexalith/Hexalith.Builds.git",
++      "commit": "66bafeb09d3c2871118887e5e2fae842335201c2",
++      "path": "Props/dapr-toolchain-sha256.json",
++      "sha256": "ad8f86ad6530b2eac937d14dba0764a9a31d06d2b4dad91054466b753b696095",
++      "platform": "linux/amd64"
++    },
++    "binaries": {
++      "dapr": {
++        "archive": "dapr_linux_amd64.tar.gz",
++        "archiveSha256": "6e9a339d261e430e5914909cc4443572573c197c174c3e14504c34116831de3b",
++        "executableSha256": "b651f5fcfe0b261ca6b26058dde31927efc8e17b12267d6743bdbeddca09bafd"
++      },
++      "daprd": {
++        "archive": "daprd_linux_amd64.tar.gz",
++        "archiveSha256": "11b76f0f4795f49fab54fdab46c991169068541c610d7c7f9280e39a6dbe3b23",
++        "executableSha256": "eecfb131d22f815492a2e485bc07a2e90031d24dc73c99072d78686618c9ca85"
++      },
++      "placement": {
++        "archive": "placement_linux_amd64.tar.gz",
++        "archiveSha256": "34f7d2d76d406b6d6729ba8db0ccde20d27ff0124eb1067ba8fc305ab186791a",
++        "executableSha256": "b9afea5d0bee785941693e8365d40301dd1abb2b3c4c19e18476f8a93ee2e05c"
++      },
++      "scheduler": {
++        "archive": "scheduler_linux_amd64.tar.gz",
++        "archiveSha256": "8f0bbd0f0b95f6f215591d7f704dd07beac96f0491fb1247a7f0e0b7541e7ade",
++        "executableSha256": "e94f65d56f687d0a821652e4ec7b27f1a7ce0a287aad11353541286e41109a1c"
++      }
++    }
++  },
++  "controlPlaneBase": "gcr.io/distroless/static-debian13@sha256:89e00a7e78df216bcbf495e7f43135f03ddbd3e98024a4104731872d6c8cf3c6",
++  "executionEvent": "push"
++}
+diff --git a/tools/qualification/selections/2026-12-24-dapr-runtime-1193-release.json b/tools/qualification/selections/2026-12-24-dapr-runtime-1193-release.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..aeb3296d03b504ec0efacbf6c4e89b17f418c500
+--- /dev/null
++++ b/tools/qualification/selections/2026-12-24-dapr-runtime-1193-release.json
+@@ -0,0 +1,54 @@
++{
++  "schema": "hexalith.projects.g6-successor-selection.v2",
++  "mode": "governed",
++  "executionScope": "release",
++  "policy": {
++    "path": "tools/qualification/g6-current-policy-2026-12-24-dapr-runtime-1193.json",
++    "sha256": "0256d02f46ee3f83e507055b2a56305fd1ee5f8ecaf44daff95bb332af96eb98"
++  },
++  "buildsExecutionSha": "6ad5854aa14a9950e1fbfc32d7e27953a1c4b82b",
++  "catalogs": {
++    "projects": {
++      "commit": "67280ec94447d7151e5686904ad478e344bbcb2f",
++      "sha256": "243bb0cc0f72cee5878ca64d22a35dc17d92356b66c027013a37cfbca8497802"
++    },
++    "platform": {
++      "commit": "7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73",
++      "sha256": "6f1c7e60bf6027a9d05dd4ae27e67b3d7adfa87a570d665522355c903f634710"
++    },
++    "review": "Projects pins Builds 67280ec94447d7151e5686904ad478e344bbcb2f. Platform 2e8a69271a1190081e199b29f4e524e7ba1e68be pins Builds 7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73. The catalog blobs differ only in the default HexalithFoldersVersion, 2.7.4 in Projects and 2.7.3 in Platform. Use each host's own catalog and verify both raw Git blobs."
++  },
++  "archives": {
++    "authority": {
++      "origin": "https://github.com/Hexalith/Hexalith.Builds.git",
++      "commit": "66bafeb09d3c2871118887e5e2fae842335201c2",
++      "path": "Props/dapr-toolchain-sha256.json",
++      "sha256": "ad8f86ad6530b2eac937d14dba0764a9a31d06d2b4dad91054466b753b696095",
++      "platform": "linux/amd64"
++    },
++    "binaries": {
++      "dapr": {
++        "archive": "dapr_linux_amd64.tar.gz",
++        "archiveSha256": "6e9a339d261e430e5914909cc4443572573c197c174c3e14504c34116831de3b",
++        "executableSha256": "b651f5fcfe0b261ca6b26058dde31927efc8e17b12267d6743bdbeddca09bafd"
++      },
++      "daprd": {
++        "archive": "daprd_linux_amd64.tar.gz",
++        "archiveSha256": "11b76f0f4795f49fab54fdab46c991169068541c610d7c7f9280e39a6dbe3b23",
++        "executableSha256": "eecfb131d22f815492a2e485bc07a2e90031d24dc73c99072d78686618c9ca85"
++      },
++      "placement": {
++        "archive": "placement_linux_amd64.tar.gz",
++        "archiveSha256": "34f7d2d76d406b6d6729ba8db0ccde20d27ff0124eb1067ba8fc305ab186791a",
++        "executableSha256": "b9afea5d0bee785941693e8365d40301dd1abb2b3c4c19e18476f8a93ee2e05c"
++      },
++      "scheduler": {
++        "archive": "scheduler_linux_amd64.tar.gz",
++        "archiveSha256": "8f0bbd0f0b95f6f215591d7f704dd07beac96f0491fb1247a7f0e0b7541e7ade",
++        "executableSha256": "e94f65d56f687d0a821652e4ec7b27f1a7ce0a287aad11353541286e41109a1c"
++      }
++    }
++  },
++  "controlPlaneBase": "gcr.io/distroless/static-debian13@sha256:89e00a7e78df216bcbf495e7f43135f03ddbd3e98024a4104731872d6c8cf3c6",
++  "executionEvent": "workflow_dispatch"
++}
+diff --git a/tools/qualification/selections/2026-12-24-dapr-runtime-1193-schedule.json b/tools/qualification/selections/2026-12-24-dapr-runtime-1193-schedule.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ca8190f11f2f94224aee012d5c402aecee80246a
+--- /dev/null
++++ b/tools/qualification/selections/2026-12-24-dapr-runtime-1193-schedule.json
+@@ -0,0 +1,54 @@
++{
++  "schema": "hexalith.projects.g6-successor-selection.v2",
++  "mode": "governed",
++  "executionScope": "ci",
++  "policy": {
++    "path": "tools/qualification/g6-current-policy-2026-12-24-dapr-runtime-1193.json",
++    "sha256": "0256d02f46ee3f83e507055b2a56305fd1ee5f8ecaf44daff95bb332af96eb98"
++  },
++  "buildsExecutionSha": "6ad5854aa14a9950e1fbfc32d7e27953a1c4b82b",
++  "catalogs": {
++    "projects": {
++      "commit": "67280ec94447d7151e5686904ad478e344bbcb2f",
++      "sha256": "243bb0cc0f72cee5878ca64d22a35dc17d92356b66c027013a37cfbca8497802"
++    },
++    "platform": {
++      "commit": "7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73",
++      "sha256": "6f1c7e60bf6027a9d05dd4ae27e67b3d7adfa87a570d665522355c903f634710"
++    },
++    "review": "Projects pins Builds 67280ec94447d7151e5686904ad478e344bbcb2f. Platform 2e8a69271a1190081e199b29f4e524e7ba1e68be pins Builds 7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73. The catalog blobs differ only in the default HexalithFoldersVersion, 2.7.4 in Projects and 2.7.3 in Platform. Use each host's own catalog and verify both raw Git blobs."
++  },
++  "archives": {
++    "authority": {
++      "origin": "https://github.com/Hexalith/Hexalith.Builds.git",
++      "commit": "66bafeb09d3c2871118887e5e2fae842335201c2",
++      "path": "Props/dapr-toolchain-sha256.json",
++      "sha256": "ad8f86ad6530b2eac937d14dba0764a9a31d06d2b4dad91054466b753b696095",
++      "platform": "linux/amd64"
++    },
++    "binaries": {
++      "dapr": {
++        "archive": "dapr_linux_amd64.tar.gz",
++        "archiveSha256": "6e9a339d261e430e5914909cc4443572573c197c174c3e14504c34116831de3b",
++        "executableSha256": "b651f5fcfe0b261ca6b26058dde31927efc8e17b12267d6743bdbeddca09bafd"
++      },
++      "daprd": {
++        "archive": "daprd_linux_amd64.tar.gz",
++        "archiveSha256": "11b76f0f4795f49fab54fdab46c991169068541c610d7c7f9280e39a6dbe3b23",
++        "executableSha256": "eecfb131d22f815492a2e485bc07a2e90031d24dc73c99072d78686618c9ca85"
++      },
++      "placement": {
++        "archive": "placement_linux_amd64.tar.gz",
++        "archiveSha256": "34f7d2d76d406b6d6729ba8db0ccde20d27ff0124eb1067ba8fc305ab186791a",
++        "executableSha256": "b9afea5d0bee785941693e8365d40301dd1abb2b3c4c19e18476f8a93ee2e05c"
++      },
++      "scheduler": {
++        "archive": "scheduler_linux_amd64.tar.gz",
++        "archiveSha256": "8f0bbd0f0b95f6f215591d7f704dd07beac96f0491fb1247a7f0e0b7541e7ade",
++        "executableSha256": "e94f65d56f687d0a821652e4ec7b27f1a7ce0a287aad11353541286e41109a1c"
++      }
++    }
++  },
++  "controlPlaneBase": "gcr.io/distroless/static-debian13@sha256:89e00a7e78df216bcbf495e7f43135f03ddbd3e98024a4104731872d6c8cf3c6",
++  "executionEvent": "schedule"
++}
+diff --git a/tools/qualification/selections/README.md b/tools/qualification/selections/README.md
+index 4ce9f1dc3c780df37bd526a0f4f4c3e3d86020f2..51ead6cfa9ea34f6662e1db6033b731535635e7d 100644
+--- a/tools/qualification/selections/README.md
++++ b/tools/qualification/selections/README.md
+@@ -1,20 +1,29 @@
+ # Governed Dapr 1.19.3 G-6 inputs
+ 
+-Tracked selections in this folder are opt-in only via `workflow_dispatch`. The
+-default CI policy and release route remain the historical ones. The explicit
+-route is only available to `ci.yml` on protected Projects `main` via
+-`workflow_dispatch` and still depends on `workflow-gates`. Dispatch requests
+-qualification, not acceptance or entry authority; this README itself grants no
+-execution admission, P1R acceptance, or Story 7.1 authority.
++A v1 selection is valid only for manual CI on protected Projects main.
++A v2 selection also binds an explicit `executionEvent`. Push and scheduled
++CI require separate selections for `ci.yml` job `g6-current`. A full release
++requires its own `workflow_dispatch` selection for `release.yml` job `release`.
++The admission's selection digest prevents replay across events, and release
++requires both a successful push on the same SHA and fresh release evidence.
++
++For push or scheduled CI, set `G6_PUSH_SELECTION` or `G6_SCHEDULE_SELECTION`
++to the respective reviewed path. Use the same event prefix for `_ADMISSION`
++and `_P1R_B64`. Release uses the tracked release selection with
++`G6_RELEASE_ADMISSION` and `G6_RELEASE_P1R_B64`. The two `G6_SUCCESSOR_*`
++variables below remain specific to manual CI. Unselected CI can only audit
++the current graph for changes requiring no live qualification. A material
++change, missing base or schedule still requires live evidence.
+ 
+ Each reviewed selection is a tracked
+ `tools/qualification/selections/<name>.json` with these exact fields:
+ 
+ | Field | Required content |
+ | --- | --- |
+-| `schema`, `mode`, `executionScope` | `hexalith.projects.g6-successor-selection.v1`, `governed`, `ci` |
++| `schema`, `mode`, `executionScope` | `hexalith.projects.g6-successor-selection.v1` or `.v2`, `governed`, `ci` or `release` |
++| `executionEvent` (v2 only) | `push`, `schedule` or `workflow_dispatch`, matching the exact job and scope above. |
+ | `policy` | `path` of a new tracked Builds v1 policy and `sha256` of its complete raw bytes. The policy must list both its path and the selection path as material files and preserve the audited project and material inventory (sole exception: retiring `references/Hexalith.EventStore/.github/workflows/integration.yml` when absent from the frozen EventStore commit tree and checkout and replaced in `materialFiles` by `references/Hexalith.EventStore/tests/Hexalith.EventStore.Server.LiveSidecar.Tests/Actors/IdempotencyAdmissionOq8PostgresqlTests.cs`). |
+-| `buildsExecutionSha` | The full immutable CI execution SHA in Projects CI, not a Builds gitlink or archive producer revision. |
++| `buildsExecutionSha` | The full immutable execution SHA of the selected workflow, not a Builds gitlink or archive producer revision. |
+ | `catalogs` | `projects` and `platform` identities, each with a full `commit` and raw Git blob `sha256`, plus `review` explaining the exact catalog pair. The Platform catalog comes from Platform's committed Builds gitlink. |
+ | `archives` | `authority` with `origin`, `commit`, `path`, `sha256` and `platform` as fixed in the installer, plus exactly four `binaries` keyed by `dapr`, `daprd`, `placement` and `scheduler`. Each has `archive`, `archiveSha256` and `executableSha256`. Sentry is not installed or exercised in G-6. |
+ | `controlPlaneBase` | An independently reviewed Linux amd64 non-Dapr base as `repository@sha256:<digest>`, compatible with the verified Placement and Scheduler executables and Scheduler's writable temporary data directory. Owner approval is carried in the tracked policy and selection, not by this README. |
+@@ -27,7 +36,7 @@ into that same commit.
+ - The repository-controlled Actions variable `G6_SUCCESSOR_ADMISSION` carries
+   the reviewed JSON for schema `hexalith.projects.g6-successor-admission.v1`.
+   Its other fields are `sourceRevision`, `selectionSha256`, `p1rSha256`,
+-  `executionScope` (`ci`), and `decisions`. The latter contains distinct
++  `executionScope` (`ci` or `release`), and `decisions`. The latter contains distinct
+   `buildsOwner` and `g6PolicyOwner` execution decisions. The G-6 Policy Owner
+   must match the named policy approver, but this execution decision is
+   separate from the policy decision.
