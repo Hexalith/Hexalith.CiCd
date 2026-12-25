@@ -10,6 +10,23 @@ publication and delivery observation
 use `cicd-app`. The bump producer uses only a read-only job token. The writer and
 keepalive use their own job tokens. There are no push or pull request triggers.
 
+### Works hold in the offline controller
+
+The candidate retains `Hexalith.Works` in the report and fails the row and
+the night, even without a delivered ref or after a previous success. The
+hold covers every ASCII spelling that differs only in case. Works gets no
+dispatch, polling or publication token. Earlier permits cannot authorize a
+write. Other modules and Builds keep their independent checks.
+
+The [delivery workflow](../.github/workflows/deliver.yml#L220) still pins
+bootstrap `03d130f8`. It can permit Works and select an older controller
+when validation fails. Keep delivery and release stopped. Preserve the
+original artifacts and account for in-flight work before any transition.
+Never resume a Works draft, repack or roll back to automatic parity. The
+operator, rollback owner and a separately verified safe target remain unbound.
+
+### Dispatch and publication
+
 Dispatch waits up to two hours to observe two complete idle scans of main
 `deliver.yml` runs. Each polling slice starts a new idle count and waits
 60 seconds between scans. An active run or a change during pagination resets
@@ -20,7 +37,7 @@ delivery can still arrive after the final observation. If the barrier cannot
 be read or does not clear, dispatch stops. Modules come from committed `setup/*.yml`
 files. The workflow has 18 fixed target slots: at most 17 modules plus Builds.
 A registry above that capacity fails initialization and nothing is dispatched.
-A module without a `delivered/<Repo>` ref is reported as not adopted, with
+An unheld module without a `delivered/<Repo>` ref is reported as not adopted, with
 verdict `skip`; a skipped module never turns the night red. With a
 ref, its current anonymous main snapshot must contain a regular
 `.github/hexalith-ci.json`, and both caller files must have the same bytes and
@@ -91,7 +108,7 @@ continues with the newer attempt. An unreadable confirmation leaves the target
 eligible for another poll within the existing deadline. Complete-mode releases
 may intentionally publish a SHA older than the dispatched run's head.
 
-Successful `published`, `nothing` and `disabled` outcomes pass. A successful
+For unheld targets, successful `published`, `nothing` and `disabled` outcomes pass. A successful
 `ready` outcome requires the separate `hexalith-release-ready-<attempt>`
 artifact from the exact successful target attempt. It contains only
 `ready.json` (`hexalith.release-ready.v1`). The target writes it after
@@ -192,7 +209,8 @@ Release details remain in those target runs. Upstream failure still permits
 the later jobs to collect results and finalize reports. Explicit cancellation
 stops new mints, dispatches and publication; finalization and upload may still
 run with observations already available. A fresh manual dispatch, or re-running
-all jobs, dispatches a new set of exact runs; target release workflows retain
+all jobs, dispatches a new set of exact runs for eligible, unheld targets.
+Their release workflows retain
 responsibility for safely completing their original drafts. Re-running only
 failed jobs is unsupported: GitHub reuses earlier attempts' job outputs, which
 the attempt-bound handoff refuses, so a rerun of a failed wait, wait
@@ -225,7 +243,8 @@ Delivery queue and target releases. Judge it with
 Each selected module needs an explicit `pass` in its nightly row.
 
 While the Works hold applies, this reader fails `Hexalith.Works` even if an
-older controller reported success. The report retains the original release
+older controller reported success. It matches that target across ASCII case
+variants and rejects case collisions in the registry. The report retains the original release
 outcome and nightly aggregate. The reader skips Works release, CodeQL,
 delivery and scan checks, so the failed receipt has no deciding Works scan
 or publication proof. Other selected modules are judged independently.
@@ -348,7 +367,7 @@ including repair pushes after skipped advancement. The report never authorizes
 a repository: authorization comes from the bumped-main registry and valid
 ancestral `delivered/<Repo>` refs, capped at 17 modules and excluding Builds.
 
-For every pushed module commit, the first completed noncancelled main `ci.yml`
+For every pushed commit in an unheld module, the first completed noncancelled main `ci.yml`
 run on that commit or a proven descendant decides, ordered by completion time
 then run ID. Only success passes; a later green result cannot hide a selected
 red result. Delivery failure, a missing or invalid report, a skipped deliver
@@ -357,7 +376,9 @@ links and diagnostics survive earlier failures in
 `hexalith-nightly-delivery-wait-<attempt>` (`report.json`). Four possible App
 mint/poll slices each last at most 40 minutes and share the same deadline, so a
 failed mint cannot extend it or reuse an old credential. These tokens have
-Actions read on exactly CiCd and the independently authorized module union.
+Actions read on CiCd and the unheld members of the independently authorized
+module union. The candidate retains Works in the inventory when present,
+excludes it from polling and fails propagation even on an earlier successful report.
 No rendering, tests, linting or artifact code runs in this App job.
 
 Keepalive runs even after failed or skipped ordinary prerequisites. It attempts
