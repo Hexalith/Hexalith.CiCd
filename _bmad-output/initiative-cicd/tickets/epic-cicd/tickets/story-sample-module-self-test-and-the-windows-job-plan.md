@@ -309,11 +309,11 @@ Local evidence logs (scratchpad `/tmp/claude-1000/-home-administrator-projects-h
 
 Level: `medium` (5 parallel fresh-context `two-pass` reviewers across 9 clusters and seams). Target: `references/Hexalith.Builds` `5ec1779040606be89306129a7d2b245258c9acd2..b99c0d9a5b9b2eeebacc19ea1aebf1b0f656afba` (cleanroom detached tree).
 
-- [ ] [Review][Patch] Escaping-solution Windows prepare test omits `self.external.clear()`, external-action count, and stderr check [Github/lib/tests/test_ci_prepare.py:120]
-- [ ] [Review][Patch] Windows symlink-rejection test omits external-action count and stderr assertion [Github/lib/tests/test_ci_prepare.py:126]
-- [ ] [Review][Patch] No passing Linux `Github/prepare` test exercises `dapr: true` forwarding to `$/Github/ci-environment` [Github/lib/tests/test_ci_prepare.py:321]
-- [ ] [Review][Patch] `Resolve-OwnedPath` interpolates untrusted control characters verbatim into Windows stderr [Github/prepare/prepare_windows.ps1:33]
-- [ ] [Review][Patch] `CompositeHarness.steps` stops on first failure without evaluating downstream `if: always()` / `if: failure()` conditions [Github/lib/tests/test_ci_environment.py:129]
+- [x] [Review][Patch] Escaping-solution Windows prepare test omits `self.external.clear()`, external-action count, and stderr check [Github/lib/tests/test_ci_prepare.py:120]
+- [x] [Review][Patch] Windows symlink-rejection test omits external-action count and stderr assertion [Github/lib/tests/test_ci_prepare.py:126]
+- [x] [Review][Patch] No passing Linux `Github/prepare` test exercises `dapr: true` forwarding to `$/Github/ci-environment` [Github/lib/tests/test_ci_prepare.py:321]
+- [x] [Review][Patch] `Resolve-OwnedPath` interpolates untrusted control characters verbatim into Windows stderr [Github/prepare/prepare_windows.ps1:33]
+- [x] [Review][Patch] `CompositeHarness.steps` stops on first failure without evaluating downstream `if: always()` / `if: failure()` conditions [Github/lib/tests/test_ci_environment.py:129]
 - [x] [Review][Defer] `Tools/audit-central-package-versions.ps1` uses culture-sensitive `Sort-Object -CaseSensitive` for evidence digests [Tools/audit-central-package-versions.ps1:252] — deferred: pre-existing file outside `5ec17790..b99c0d9a` diff.
 
 **Rejected (3):**
