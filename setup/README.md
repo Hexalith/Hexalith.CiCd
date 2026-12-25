@@ -250,6 +250,14 @@ level: exact paired `nodeVersion`/`npmVersion`, `apt`, `tlsTrust` and the explic
 Dapr profiles and unsafe workspace inputs. No historical runtime promotion is
 implied. Browser product startup and assertions remain in enabled actions.
 
+For the Linux `Hexalith.Works` CI job `platform-parity`, the renderer installs
+SDK `11.0.100` in a fresh runner directory after shared preparation. It reuses
+the setup action revision pinned by Builds and verifies the SDK against
+`global.json` in the checkout and in scratch space. Shared preparation can
+roll forward to a newer patch. Platform independently verifies both shared
+runtimes at `11.0.0` and the files loaded by the proof processes. Review the
+isolated SDK pin when Platform changes its qualified runtime.
+
 An enabled action can use Builds' `Github/qualification-tools` with a product-owned
 `hexalith.qualification-tools.v1` manifest of exact official assets and hashes.
 Staging is isolated. Its optional `dapr-runtime-version` uses the shared full

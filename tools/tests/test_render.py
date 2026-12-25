@@ -406,6 +406,52 @@ class RenderTests(unittest.TestCase):
         self.assertEqual({}, jobs)
         self.assertEqual({"runner": "windows-latest"}, legacy["parity"])
 
+    def test_works_parity_isolates_only_the_ci_proof_after_shared_prepare(self):
+        config = self.execution_config({"platform-parity": {"runner": "ubuntu-latest"},
+                                        "other": {"runner": "ubuntu-latest"}})
+        pin = "actions/setup-dotnet@" + "a" * 40
+        prepare = {"runs": {"steps": [{"uses": pin}, {"uses": pin}]}}
+        _, baseline, _ = renderer.execution_jobs(config, {})
+        _, jobs, _ = renderer.execution_jobs(config, {}, works_prepare=prepare)
+        self.assertEqual(baseline["custom-other"], jobs["custom-other"])
+        shared, install, verify, action = jobs["custom-platform-parity"]["steps"]
+        self.assertEqual(baseline["custom-platform-parity"]["steps"][0], shared)
+        self.assertEqual(pin, install["uses"])
+        self.assertEqual({"dotnet-version": "11.0.100", "skip-lts-prepass": True}, install["with"])
+        self.assertEqual(install["with"]["dotnet-version"], verify["env"]["EXPECTED_SDK"])
+        self.assertEqual(install["env"]["DOTNET_INSTALL_DIR"], action["env"]["DOTNET_ROOT_X64"])
+        self.assertEqual("./.github/actions/platform-parity", action["uses"])
+        config["jobs"]["platform-parity"]["trigger"] = "nightly"
+        self.assertEqual(renderer.execution_jobs(config, {}),
+                         renderer.execution_jobs(config, {}, works_prepare=prepare))
+
+    def test_works_parity_refuses_missing_mutable_or_conflicting_setup_pins(self):
+        for revisions in ([], ["v6"], ["a" * 40, "b" * 40]):
+            steps = [{"uses": "actions/setup-dotnet@" + ref} for ref in revisions]
+            with self.subTest(revisions=revisions), self.assertRaisesRegex(renderer.RenderError, "setup-dotnet"):
+                renderer.works_parity_sdk_steps({"runs": {"steps": steps}})
+
+    def test_works_parity_verifies_sdk_selection_outside_the_checkout(self):
+        pin = "actions/setup-dotnet@" + "a" * 40
+        _, verify = renderer.works_parity_sdk_steps({"runs": {"steps": [{"uses": pin}]}})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            checkout, sdk = root / "checkout", root / "works-parity-dotnet"
+            checkout.mkdir()
+            sdk.mkdir()
+            (checkout / "global.json").write_text(json.dumps({"sdk": {"version": "11.0.100"}}))
+            executable = sdk / "dotnet"
+            executable.write_text('#!/bin/bash\nif [[ "$PWD" == "$RUNNER_TEMP" ]]; then echo "$SCRATCH"; '
+                                  'else echo 11.0.100; fi\n')
+            executable.chmod(0o755)
+            env = {**verify["env"], "RUNNER_TEMP": str(root), "DOTNET_ROOT": str(sdk),
+                   "PATH": str(sdk) + os.pathsep + os.environ["PATH"], "SCRATCH": "11.0.100"}
+            command = ["bash", "-c", verify["run"]]
+            run(command, cwd=checkout, env=env)
+            for mismatch in ({"SCRATCH": "11.0.101"}, {"DOTNET_ROOT": str(root)}):
+                result = run(command, cwd=checkout, env=env | mismatch, check=False)
+                self.assertNotEqual(0, result.returncode)
+
     def test_current_contract_binds_published_builds_before_linux_custom_prepare(self):
         with workspace() as fixture, renderer.pinned_contract(fixture.root) as contract:
             fixture.document({"solution": "Fixture.slnx", "publishedBuilds": "eng/tuple.json",
