@@ -9,6 +9,34 @@ review: high
 
 # Platform cancellation repair | Story 1.322
 
+## Preparation branch verified on 25 December 2026
+
+After the original local run, the maintainer requested a push. At 15:55 UTC the remote branch `fix/platform-cancellation-1-322` pointed to [Platform `fddcc60e15cbbf125b4b9ee720c74bfbf54a995b`](https://github.com/Hexalith/Hexalith.Platform/commit/fddcc60e15cbbf125b4b9ee720c74bfbf54a995b), tree `60956b783db430fc38b67c61a90ca4ef8791194f`. Main remained at its sole parent `e942adf4814da7413e7f3168e1dd30b7247d5f66`, tree `bf40898c64c9c6e600593ead2e5c4eb3efeea10f`. This was a [pre-adoption preparation push](story-migrate-platform-plan.md#intent). No PR, merge, dispatch, release, adoption or Parties handoff occurred.
+
+The new parent includes the separate Secrets.Inventory change to `DaprHmacCurrentTrust.cs`, blob `46052ee5052377c6ed5af465f897988969bc13aa`. A fresh standalone clone received exactly the three test changes in the recovery table below. Their old and new blobs and modes match the original candidate. All other 33,219 entries matched the new parent, including all 18 gitlinks. The unchanged inventory SHA-256 is `71577020ed5bcedb3da7d00d8d423c2ce4abd03762bcb0aaaa9b30b90a37e108`.
+
+The final checks found no Platform adoption configuration or delivery ref. CiCd main `3d6b528d1afddb7112ab78c238daa1d4eddbbd93` and the accepted delivery `9c83133d8d4f6bec1876c7965251518ff514e713` still agreed on the relevant inputs. The read-only check of Parties `793b1b31a59795f291bde4446818c76927c112e2` matched the delivered files and Builds v6.23.4 `82ffd84987ea2acc46319bb44edcc413bae9404c`. Platform retained the same pin. The signed cohort selected Tenants 8.2.6. Historical 8.2.4 was verified separately.
+
+**All 89 required checks passed on the new commit.** The complete runs used a clean tree, isolated scratch space outside Git and no recursive checkout. Source and assembly checks matched at entry and exit.
+
+| Check | Result on `fddcc60e` |
+| --- | --- |
+| Cancellation and timing | Authority 111/111, five runs of four focused cases and five blocked-read probes passed. Admission joined the blocked work. The delayed proof failed at the earlier timestamp, passed at receipt and failed at expiry. |
+| Runtime and Protection | Runtime 894/894. Protection passed 679 with the same eight skips by name. One Dapr/Redis, six OpenBao and one native bootstrap case remain unverified. The two full suites ran sequentially without instrumentation. |
+| Host and Works | Signed host inventory matched, including `WorksRegistryWriter.targets`. All 12 fixture checks passed. Works selected EventStore 7.6.0 from the pinned catalog and passed 268/268, including hard-link rejection. |
+| Selectors | 39 groups passed with 481 current, 29 base and 27 extension cases. Groups 7 and 29 also passed individually. The ancestor-repository control failed as expected. The verifier rejected both a substituted selector and a nonzero exit with passing XML. |
+| Other retained projects | Identity 360/360, Custody 921/921, Custody.Component 9/9, Secrets.Inventory 90/90, OwnerServices 2/2 and Secrets.Custody 178/178. |
+| Build, dependencies and policy | Package-mode Release passed with 12 warnings. Graph, Catalog Builder, 22 reader cases, 355 SDK evaluations, 13 owner DLLs and 157 copies, 168 Python tests, 99 source-release tests, locked setup, signatures, released audit, action checks and full-message lint passed. |
+
+The local evidence directory is `/mnt/data/Platform-1.322-push-e942adf4`. Its archive includes the runner, commands, dependency and blob identities, test names, XML and log digests, negative controls and final pre-push checks. The restored bundle reproduced the exact commit, tree and parent.
+
+| Receipt | SHA-256 |
+| --- | --- |
+| `Platform-1.322-fddcc60e-evidence.zip` | `580ffee9d674a941bfa413d589ce58cd142d738f83f21561686b9e1d9a6ff19f` |
+| `Hexalith.Platform-1.322-fddcc60e15cbbf125b4b9ee720c74bfbf54a995b.bundle` | `eaa47e2400c547a3d678e2d6d339f419e7054a84e7e2d54569a8851f132476ec` |
+| `gate.py` result | `8ad07e8682b30fb9a9a7262768153cc7306ed670e6a308c0fa659724c3a93410` |
+| Platform remote branch and main readback | `b70de8da78640f6c6e6c545735f332e4cb8944ae8b2c8f76e9a16352e5c339fe` |
+
 ## Local qualification on 25 December 2026
 
 **Built and locally qualified.** This record applies only to Platform `b93050e47d9e7609df6ceadc84a71abcf3685510`. It grants no push, PR, merge, dispatch, release, adoption or Parties handoff. Story 1.319 still owns hosted work and approval.
