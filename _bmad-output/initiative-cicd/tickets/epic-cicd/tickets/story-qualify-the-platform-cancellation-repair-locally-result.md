@@ -1,15 +1,121 @@
 ---
 title: "Qualify the Platform cancellation repair locally"
 ticket: 322
-status: blocked
+status: built
 baseline_revision: "fc047cf3ecef89418838b367e7134e8e7d57abb5"
-blocked_at: "2026-12-25"
-blocked_reason: "Fresh main corrected its Builds pin and four source bindings after pickup. Host inventory and required project checks remain unresolved. No qualified revision for 1.319 or 1.320."
 interactive: true
 review: high
 ---
 
 # Platform cancellation repair | Story 1.322
+
+## Local qualification on 25 December 2026
+
+**Built and locally qualified.** This record applies only to Platform `b93050e47d9e7609df6ceadc84a71abcf3685510`. It grants no push, PR, merge, dispatch, release, adoption or Parties handoff. Story 1.319 still owns hosted work and approval.
+
+The maintainer approved the existing Builds v6.23.4 delivery for this run, including the committed Tenants 8.2.6 cohort, separate historical 8.2.4 verification and exact counts **481 / 29 / 27**. These approved inputs supersede the story’s v6.23.2 and 480-current assumptions for this candidate only. No pin or suite changed.
+
+### Recovery and source identity
+
+- Fresh Platform main and sole parent `673c7d4d2ec6a5a3de28a47273b5c0a42676b716`, tree `2cee0fa885bd9a24f4b7d804fffedd1bab595163`. Candidate tree `edbf4d949baaf458ef213ed9e5ebd894a6bb02d3`. Both authority checks matched live main at application. The local bundle `Hexalith.Platform-1.322-b93050e47d9e7609df6ceadc84a71abcf3685510.bundle` has SHA-256 `2bcdffceed381bac43d83f96949377aeaa8d730b35936b6c09de95ee547ba65d`. A separate bare repository with the parent and no candidate verified the prerequisite, fetched HEAD and matched the commit, parent, tree and raw delta.
+- Main moved after the candidate was frozen. The final read-only fetch at 14:33 UTC returned tree `bf40898c64c9c6e600593ead2e5c4eb3efeea10f`. The check at `e942adf4814da7413e7f3168e1dd30b7247d5f66` found a separate change to `Secrets.Inventory/DaprHmacCurrentTrust.cs` and verification tooling. No results transfer to newer main. Recheck for an equivalent repair and repeat all gates on any changed source.
+- Original [blocker report](https://github.com/Hexalith/Hexalith.CiCd/blob/514bd1ff2add282cb5b691eb00d9eb2e41f13b26/_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-the-platform-cancellation-repair-locally-result.md) SHA-256 `cf41556e1e8f76a2f46ac5e389b99ec5871e7b1c556b239ae5a10b01bd2d3f31`. Rechecked the original bundle `8ddc4837c953fc4fbdf111cb7b11ffe8b2772093420c361440a7b5ac09f92b27`, prerequisite v2.29.1 `2e8a69271a1190081e199b29f4e524e7ba1e68be`, sole HEAD `015fccf4bdb6425fc4c310d72f479426fd939e69`, tree `08b9d21367bbd875533a2207ba0f5add1861c74f` and sole Authority test delta before use. The original bundle is intact. Sixteen direct references changed since that parent. Fresh main still had the original administrator test. Only its missing delta came from the bundle.
+- The other two edits address failures reproduced on fresh main. Each path below has the prefix `tests/Hexalith.Platform.` and retains mode 100644. The Platform diff totals 27 insertions and six deletions across three tests. All 33,190 other entries match the base, including modes and all 18 gitlinks. Inventory digest `336723e7b074dbe4c8c61023967ef4d820ae88ef113de745c63bddf5e086a9a5`.
+
+| Path suffix | Parent blob | Candidate blob |
+| --- | --- | --- |
+| `Secrets.Authority.Tests/AdministratorChannelTests.cs` | `4a62c623f146db892f5847883ff9307fd67be4d6` | `4576d258990df76c3ec8e3185ba2698ccbe23c3d` |
+| `Secrets.Runtime.Tests/IndependentEffectAdmissionTests.cs` | `897b810c79db41a2e15703f8db6c3f4499a74adf` | `d1be241ee09b44c0ed9e39d4873dd96e259a2aae` |
+| `Protection.Tests/RestrictedPrivateCommandReceivingTests.cs` | `dc9e6da11afae0c4f64803a45d52d902cd1df3fd` | `6e055b862284ce95a29e63507e51c831c256fd2e` |
+
+### Delivery, host and Works
+
+I used `TMPDIR=/var/tmp run-with-temp` outside Git with private NuGet caches, one diagnostic checkout and a fresh standalone qualification clone. Both fetched main with recursion disabled. Only direct dependencies were checked out, at their recorded commits. The second set used objects from the disposable first set. The committed SDK 11.0.100 policy selected 11.0.101 via latestPatch. All authenticated reads used the verified interactive profile.
+
+Platform remained pre-adoption. No adoption config, setup entry or delivered Platform ref was present. The existing scoped preparation authority preserves every owned path. At intake CiCd `75a9718f2e20c3e0e1dfe24b10fd5720c5606fdf` and the Parties delivery `9c83133d8d4f6bec1876c7965251518ff514e713` agreed on policy. All four delivered blobs, modes and pin matched read-only Parties `eaf40cd915c66b7a350e5fa38a787d48d1a50f90`.
+
+- [Builds v6.23.4](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.23.4) release 497131605, gitlink `82ffd84987ea2acc46319bb44edcc413bae9404c`. The CLI reported that version and commit. Regeneration matched the tool lock and all 24 signed owner packages including Tenants Client, Contracts and Server. All 331 tool members matched the archive receipt `a94f16132529581b2ef350f1d6f3f253823176084382d046f1dfc86453d55bef`.
+- SHA-256 values for the tool lock, owner lock, intake and source binding are `2a7945d69b80f17c2cf04fccdf2b156c98b5138252a1a97596dc8483cf2297a6`, `839a62a76091e3b91fad3cd45b5585db3b242fbb3b6ceba2a616cc765faa813d`, `c48c88b4506f91fb1330a2cd010ffa35b1c060eb96676275954e9627bcaf4d47` and `db4c4ea0302028cfd90028b87b8d0b727c62480183eb0f79424c8a33d9a95fa6`. The staged tree and HEAD reproduced all four source bindings. Eight package declarations and provenance matched the selected catalog. Seven release runs, 58 signed NuGets and 17 image indexes verified. The initial diagnostic intake encountered a transient index read failure. The replacement and full candidate checks each verified the entire intake.
+- [Tenants 8.2.6 run](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/51698825846), release 496791410, commit `f7c7b7e6d1bee245c89ba09f8a8ef492aceea8d6`. Separately verified the retained [8.2.4 run](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50764873769), release 490479504, commit `81250a56cc42bff4aaf984c221b8af7479cf7085` against the earlier catalog, five signed packages and both distinct indexes. Full image and package digests are in `inputs.json`.
+- Main already reconciled the host. The 13 files include all eight Works entries, both `WorksRegistryWriter.targets` and `WorksRegistryUiGateway.cs`. Host project SHA-256 `a82fd5c4f0a636dd7f48070a99efecc63d73e5972c3950259817532c2bb11a4f`. No inventory edit was needed.
+- Standalone Works `fdc43f6eb20511125ce63eb124f1a85d920a2f6a` with its own Builds v6.23.2 declared EventStore 7.5.1. In a mixed preview, 19 children failed with a missing .NET 10 MinVer runtime and a 7.5.1/7.6.0 version conflict. The documented Platform preview uses the same direct Works revision, its sibling Platform catalog and the parent's evaluated EventStore 7.6.0. The child's declared and selected versions agreed with the local candidate switch unset. A private 11.0.100 SDK, 11.0.0 runtime, 10.0.15 for MinVer and separate artifacts kept owner builds isolated. Both base and candidate passed 268/268. The hard-link case denied access, required cleanup failure, removed the owned name and preserved the alias.
+
+### Controlled failures
+
+The [December matrix](story-qualify-platform-source-with-the-released-tenants-packages-plan.md#complete-runs-on-separate-revisions) records v2.29.0 at 892/894 and the old repair at 884/894. The separate v2.29.1 comparison recorded 892/894 on the parent and 885/894 on the repair. I revalidated the archived clean revisions, elapsed times, load samples, XML identities and 39/39 isolated variants per side from archive `f70b283ebe160cbca2b1c99672e1131cca5aebf04a08d426ab88d5840a27f1e6`. These are historical observations. The new runs used the unchanged Runtime production and test trees on fresh main before the cleanup correction.
+
+External diagnostic builds timed the real worker queue, volume fence, publication, durable acknowledgments, signing, retention and proof verification. The following maxima are milliseconds. Waits can overlap. The loads are sampled one-minute host averages. Counts cover only the selected methods.
+
+| Diagnostic run | Pass | Load range | Worker grant | Acquired lock | Cancelled lock | Completed publish |
+| --- | --- | --- | --- | --- | --- | --- |
+| Runtime default | 11/39 | 47–72 | 10,348 | 24,595 | 29,988 | 10,624 |
+| Runtime serial | 39/39 | 38–75 | 3.8 | 3,815 | none | 3,906 |
+| Protection default | 43/44 | 51–78 | 315 | 13,806 | 1,184 | 11,550 |
+| Protection serial | 44/44 | 55–91 | 0.64 | 1,741 | none | 1,892 |
+
+- Joint phase, finalization and the spool test shared four durable workers. Phase success waited 10.35 s for admission. Spool waited 2.83 s against its 2 s entry assertion. The current-authority case cancelled during a 2.98 s fence wait. The independent bounded acquisition case and all four nested-budget cases passed both diagnostic schedules.
+- The temporal fixture still tested before, at and after both boundaries. Two expiry cases lost time acquiring the fence. All three installed roles and all four envelope variants failed during the default run. Valid setup and retention must precede substitution. A failed setup does not establish a precision or authorization bug.
+- Legacy liability, competing physical capacity, fresh enrollment and uncertain restart exercised real storage. The materialization-ack variant returned no evidence from begin-original after 29.998 s. All eight result boundaries passed in isolation and in the complete candidate. The restart tests retained the one-effect and lookup assertions. Caller timeout alone cannot establish the final durable state.
+- One executor signature was already 24 s old at signing under default scheduling. In the serial trace all 22 measured proofs reached retention within six seconds. The oldest executor age observed at verification entry was 12 s. The Protection unknown-native variant took 30.6 s with an 11.4 s fence wait. The other 43 passed. Per-variant names, outcomes and timings for all 14 Runtime and nine Protection methods are in `diagnostic/timing.json`. External processes also held the root fence. These observations support contention as a contributor. They do not prove a single historical cause.
+- Fresh Authority passed 110/111 and failed the HTTP cancellation case in the full run and in one of five focused runs when HTTP returned before cancellation. The saved repair signals at the chosen blocking point and cancels the client before server abort. The independent monitor probe proves all four reads have entered the wait.
+- A six-second delayed replay callback exposed an unset release and unjoined caller after the five-second admission timeout. The new `finally` releases and joins the caller while preserving the original timeout failure. The candidate control observed the timeout and confirmed both cleanup conditions. The forced case covered replay. The ordinary test also covers the custom handler.
+- A six-second delay before workload signing put receipt 8.36 s after the fixture's initial timestamp. The same proof failed at that stale timestamp, passed at receipt and failed past expiry. The test now verifies at receipt. Both delayed controls retained those three verdicts, with only the corrected fixture passing. The original intent time, five-second skew and 30-second validity remain intact.
+
+## Verification & AC Proof
+
+| ID | Implementation (file:line) | Executed Test / Command | Observed Result |
+| --- | --- | --- | --- |
+| R6 · Baseline | `eng/current_tuple_source.py:54–145`, `eng/owner_packages_lock.py:247–278` | `inputs.sh P`, `intake.py` current and historical | Pre-adoption, direct-only, 24 signed owners, 4 source bindings, 8 declarations, 7 runs, 58 packages and 17 indexes. Historical 8.2.4 separately verified. |
+| R16 · Recovery | `AdministratorChannelTests.cs:163–206,230–277,316–341` | `recovery.sh`, `compare-history.py`, `apply.sh`, `close-bundle.sh` | All original identities verified. Exact saved blob reapplied. Restored bundle matched. |
+| R16 · Authority | `AdministratorChannelTests.cs:163–206,316–341` | `dotnet test --project … --no-build -c Release`, `auth.sh P`, `gate.py auth` | **111/111**, five 4/4 repetitions. No skips. |
+| R16 · occupied worker slots | `tools/qualification/platform/BlockedReadTests.cs:29–90` | Five independent probes against the byte-identical DLL | Four blocked reads, client cancellation before server abort, three cancelled callers, immediate fifth refusal, four late faults and capacity recovered. |
+| R16 · late mount fault | `AdministratorChannelTests.cs:230–286`, `BlockedReadTests.cs:76–92` | Cancellation and timeout variants, plus five probes | Empty audit, no diagnostic sentinel. Overwritten shared-cancellation control **NOT VERIFIED**. |
+| R16 · Runtime | `BoundedDurableFileOperation.cs:21–59`, `IndependentEffectAdmissionTests.cs:33–44` | Full Release DLL, `-parallelMode none -result-xml` | **894/894**, zero skips, 1,351.207 s, exact discovery match including 39/39 selected variants. |
+| R16 · Selectors | `eng/run_tuple_ci.py:37–106` | `diagnose.sh P`, then full collection | Isolated 7 and 29 passed. A disposable Git ancestor reproduced the Tenants declaration refusal in 29. Full groups 7 and 29 passed 5/5 and 13/13. |
+| R16 · Collection | `eng/run_tuple_ci.py:44–180`, `PlatformFixturePackageQualification.cs:155–192` | `collect.py`, `strict.py`, host fixture tests | **537/537**, 35 + 2 + 2 groups at 481/29/27, zero skips or failed exits. Rejected exit 2 with intact passing XML and rejected a substituted selector. Host 12/12 including refusal of unexpected files. |
+| R6, R16 · Final proof | `RestrictedPrivateCommandReceivingTests.cs:68–82`, `WorksRegistryAccessTests.cs:265–290` | `ordinary.sh`, `works-platform.sh P`, delayed regressions | Protection 679 passed, zero failed, eight skipped out of 687, all discovered names accounted for. Eight historical Dapr/Redis and OpenBao tests **NOT VERIFIED**. Works 268/268, Identity 360/360, Custody 921/921, Custody.Component 9/9, Secrets.Inventory 90/90, OwnerServices 2/2, Secrets.Custody 178/178. |
+| R6, R16 · Final proof | `eng/run_tuple_ci.py:319–388`, `tests/catalog-builder/verify_sdk_gates.py:100–138` | `dotnet build Hexalith.Platform.slnx -c Release -m:2 -p:UseHexalithProjectReferences=false` with verified tool root, `retain.sh P`, `compare.py`, `neutral.sh P`, `controls.sh` | Release passed with 12 existing CS0618 warnings. Graph, Catalog Builder, 22 owner-reader cases, 355 SDK evaluations, 13 loaded DLLs and 157 copies, 168 Python tests, 99 source-release tests, released audit, signature checks and full-range commit lint passed. |
+| Invariants & Boundaries | `OwnedWorkloadProof.cs` blob `430a565df5ebc9b049cd5aad4a8a1ac8e3fcf468`, `policy.py:6–24` | Full tree comparison, `final-check.sh`, `gate.py` | All 89 required receipts accepted. Entry and exit hashes matched. No changes to purpose, authorization, deadlines, worker limits, selectors, inventory, assertions about behavior, audits, skip lists, pins or owned content. |
+| R16 · Return | `close-bundle.sh:7–26` | Restore against exact parent, verify command receipts and XML | Recoverable local input available for Story 1.319 at this exact revision. No publication or Parties action. |
+
+## Receipts and reproducibility
+
+Use `/mnt/data/Platform-1.322-local-673c7d4d`. The evidence archive `Platform-1.322-b93050e4-evidence.zip` has SHA-256 `42bd013074e27b3e256d065d7532b58a0682aea858d508f4a93c05e3fdcc705e`. The archive contains exact arguments, UTC intervals, clean source checks, per-command and XML SHA-256 values, historical diagnostic comparisons, all 18 dependency identities, 331 tool member hashes, host and lock blobs, all 39 child commands, counts and executed names. See `README.md`, `commands.json`, `inputs.json`, `selectors.json`, `timing.json`, and `diagnostic/`. No raw test output is required to read the verdict. The complete Runtime and Protection projects used the uninstrumented Release DLLs, one after the other, with unrelated xUnit collections serialized. Each test retained its internal concurrency. No partial runs were combined.
+
+| Result | SHA-256 |
+| --- | --- |
+| Authority XML | `2a89da959dbdff2f9336b5b95db42ba17c58a07ebf63f4e613be078c884a9ff0` |
+| Secrets.Runtime XML | `a4addc834e6186c0e41e586eabc0e63a68f4ac18bb94c0caec1bfa601572539d` |
+| Protection XML | `8cc4769b37c71a7e92f28c6b5eb39598f5800eb9967122bbb0da27222a2906b5` |
+| Works XML | `964cd6c57ff0823791a2b9c414f2543bc6d56d574cdb6365fe2c0df49f3531fb` |
+| works-inventory XML | `3668253eaf534f0c50a50ee8b84f1bd2f47a3765c841d2f366f6fa076ad05997` |
+| Identity XML | `b240da86a11727b517693331b031143fe2bf3e640e561745c02d4ccebb674d57` |
+| Custody XML | `4a438104f242845604df0a8f3affb6f5c45bdf58f14a92cb7b3c0879623c47ab` |
+| Custody.Component XML | `c3a4637ac95abe02b5898edd735f5d0a1fb5cf71f8a0d6a756b08f90f0eecbed` |
+| Secrets.Inventory XML | `f5307e7a01b8bac6eae5f5634dc5a42b449f4e867e0a0ca062579d3527403df1` |
+| OwnerServices XML | `d861a191c2133a2eb710feca6fcfb1cb94328e0bced864aea62ac377f7e42a1b` |
+| Secrets.Custody XML | `dbd5467f34e08ee9ad82af32b91e4ab403383f89e3a850cc3eaa7de7c8c0d07b` |
+| Selector manifest | `fb70f5e8b79db3f64a452524fea69f4ac2e8b0682b45553e6686118d4222094e` |
+| Independent collector check | `ffaeb378eeec3810c9c6a5cd7bcaa95373ae4d03a6067cdbe32f9af753a81e37` |
+| Authority production DLL | `5a32d2c2b81f4fedd71d04afaa2e0b6f1652babebdd1bec413c9db35dde8ba58` |
+| Graph result | `4d6086ad114de4f60ce4d166fc218299713ccef4ecd2da6566ea345d1c94aafd` |
+| SDK result | `b527ae534506d26149455d2a65448657635b01198769e33a4ed1c5bbbc863ae2` |
+| Owner comparison | `30497cc8f9b09923b5864e2ab7c4b408ad457e03b28cb133dee5f61e0b1d94ee` |
+| Released policy | `0f8cb25528d07786a74f187bb0d8ac6b120b487790b6d38d141ced3e5c9cc411` |
+| Source and bindings | `4a84b67fe64c26a53dd8a16589f6e9034912b796fe8b214dbe71f55d6505bcc0` |
+| Release binaries at entry and exit | `674a7fa2615d0c364e44a0425e60e566585139600a911ea29a0b83e53fbc4d27` |
+| Final gate report | `228317980bc60aeb460da426a370ba606b74cff6009bc23a136ab790ccf4c969` |
+
+## Review
+
+High-depth BMAD review used fresh session-model reviewers for control flow, cross-file behavior, test gaps and contract compliance. The independent final sweep found two empty expected method lists left by a historical summary and incomplete restoration instructions. The checker refused three isolated results. I bound both names to the committed groups and the earlier failure matrix, retained the refusal digest and checked all receipts again without changing test output. I documented the historical prerequisites and tested the separate offline restore. No Platform code changes followed review. No findings were dismissed. No external target was specified. The evidence runner deliberately continues after failures to collect diagnostics. The final independent gate rejects nonzero exits, missing jobs, changed inputs and unexpected counts. The only required failing control is group 29 under the disposable Git ancestor.
+
+The five-second admission limit can still fail under competing parallel collections. The qualification isolates collections at the runner level, preserving the deadline. The fixture joins the caller on an admission timeout. Cancellation of the entire test runner can still interrupt the client before transport completion. That case was outside the forced-delay proof. No source-level scheduling change was needed for this local run.
+
+## Previous attempt on the saved revision
+
+<details>
+<summary>Archived blocker report from before the fresh-main run</summary>
 
 **Blocked. Withhold the candidate.** On the saved repair, Authority passed 111/111 and all 39 selectors passed 536/536. Runtime failed 9 of 894, Protection failed 11 of 687 with eight skips, and Works failed 20 of 268. No isolated result offsets a project failure.
 
@@ -506,3 +612,5 @@ The two source checks per side reproduced the same digest, including all 18 clea
 | `repair-exit-sources` |  | 0 | `e9a0ae474b6dd59a28e39bce8a67dbacb0f0c94e565e58ba992108e13e39057b` |
 | `repair-exit-binaries` |  | 0 | `5e5409079648014088bcb06efd0c8ac29e7414d689b60d56d5fec5cfc529855b` |
 | `repair-exit-dll` |  | 0 | `c4e4bd57d20cf8bef70320b15cba47b359c13ec2214fa60b8c9a4295900ceae9` |
+
+</details>
