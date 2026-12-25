@@ -8,8 +8,9 @@ identity-only receipt.
 
 The run must be a completed ``nightly.yml`` run on ``main``, scheduled or
 dispatched, whose ``dispatch`` job ran (so ``qualify-bump`` was false). Each
-selected module's verdict comes from its own rows only: its nightly row and
-release run, its release CodeQL jobs, its scan row and, after a pushed Builds
+selected module needs an explicit passing target verdict. The Works hold
+also applies to receipts from older runs. For each other module check its
+nightly row, release run, release CodeQL jobs, scan row and, after a pushed Builds
 bump, its delivery-wait row. A failed scan row passes only when each of its
 errors is a reviewed coverage gap recorded for the module in CiCd's committed
 tools/scan-coverage-gaps.json at the scan's controller revision. Other targets,
@@ -43,6 +44,8 @@ import zlib
 OWNER = "Hexalith"
 CICD = "Hexalith.CiCd"
 BUILDS = "Hexalith.Builds"
+# Mirror the delivery stop for this standalone, isolated reader.
+WORKS_HOLD = "Works delivery and release withheld"
 NIGHTLY_WORKFLOW = ".github/workflows/nightly.yml"
 SCAN_WORKFLOW = ".github/workflows/scan.yml"
 EVENTS = ("schedule", "workflow_dispatch")
@@ -434,6 +437,8 @@ def row_problems(row):
 def release_problems(row):
     """D2: eligible, dispatched, success, and published/nothing or a ready row published by this run."""
     problems = []
+    if row["verdict"] != "pass":
+        problems.append(f"nightly target verdict is {row['verdict']}: {clean(row['reason'], 120)}")
     if row["eligibility"] != "eligible":
         problems.append(f"release eligibility is {row['eligibility']}: {clean(row['reason'], 120)}")
     if row["dispatch"] != "dispatched":
@@ -1104,7 +1109,12 @@ def judge_module(github, name, row, scan, push, delivery, artifacts):
     verdict["release"] = {"outcome": clean(outcome.get("outcome", ""), 20),
                           "version": clean(outcome.get("version", ""), 40),
                           "publication": row["publication"], "dispatchHead": row["dispatchHead"]}
-    if row["dispatch"] == "dispatched":
+    # A previous controller can report a genuine success from before the
+    # stop. Retain the observation without reauthorizing the held target.
+    if name.casefold() == "hexalith.works":
+        if not any(WORKS_HOLD in reason for reason in reasons):
+            reasons.insert(0, WORKS_HOLD)
+    elif row["dispatch"] == "dispatched":
         check_publication = not reasons and outcome.get("outcome") in {"published", "ready"}
         problems, detail = remote_release(github, name, row, artifacts, check_publication=check_publication)
         reasons.extend(problems)
