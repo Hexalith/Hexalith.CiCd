@@ -14,6 +14,7 @@
   ],
   "dapr": true,
   "docs": "warn",
+  "docsSuppressions": [],
   "dotnetTools": false,
   "hooks": [
     "after-unit-tests"
@@ -27,6 +28,7 @@
   "nativeBuildReuse": false,
   "npmWorkspaces": [],
   "publishedBuilds": null,
+  "readmeSamples": false,
   "registry": false,
   "schema": "hexalith.ci.v1",
   "solution": "Hexalith.Conversations.slnx",

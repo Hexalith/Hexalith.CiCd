@@ -724,7 +724,14 @@ def desired_tree(project: Path, registrations: list[tuple[str, Path]],
             config = defaults(setup, contract.schemas["ci"], contract.schemas["ci"])
         except (RenderError, Unresolvable) as error:
             raise RenderError(f"{path}: schema defaults: {error}") from error
-        config["schema"] = contract.schemas["ci"]["properties"]["schema"]["const"]
+        # These optional fields have legacy omission semantics in Builds.
+        # Make the managed policy explicit only on tags that support them.
+        properties = contract.schemas["ci"]["properties"]
+        if "readmeSamples" in properties:
+            config.setdefault("readmeSamples", False)
+        if "docsSuppressions" in properties:
+            config.setdefault("docsSuppressions", [])
+        config["schema"] = properties["schema"]["const"]
         config["buildsTag"] = contract.tag
         context = {
             "config": config, "builds_tag": contract.tag,

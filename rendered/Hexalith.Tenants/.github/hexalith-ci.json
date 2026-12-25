@@ -12,6 +12,7 @@
   "containerBackfill": true,
   "dapr": true,
   "docs": "warn",
+  "docsSuppressions": [],
   "dotnetTools": false,
   "hooks": [
     "after-unit-tests",
@@ -96,6 +97,7 @@
     "tlsTrust": true
   },
   "publishedBuilds": null,
+  "readmeSamples": false,
   "registry": false,
   "releaseTimeoutMinutes": 60,
   "schema": "hexalith.ci.v1",

@@ -5,8 +5,7 @@ name, using 1–100 ASCII letters, digits, dots, underscores and hyphens, matchi
 [GitHub's repository-name limits](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository).
 Names must be unique without regard to case. `.` and `..`, symlinks and
 `Hexalith.Builds.yml` are rejected.
-Builds is the runtime, never a registered module. This directory intentionally
-contains no production registration until onboarding (AD-21). Synthetic inputs
+Builds is the runtime, never a registered module. Register a module only after onboarding approval. Synthetic inputs
 belong in `tools/tests/fixtures/render/`, never here.
 
 A setup file is the CI document without `schema` or `buildsTag`. Both are supplied
@@ -19,18 +18,31 @@ invalid values, unknown fields and missing required fields without defaults fail
 
 ### README checks and the package pilots
 
-After the supporting Builds release is selected in `builds-version`, the schema
-materializes `docs: warn` during rendering. The shared prepare stage and local
-`check.py` report findings for the root and package README files. Set
-`docs: fail` in a module's setup once its maintainer accepts the migration.
-Existing published contracts that lack this field can still render their
-original configuration. Keep the default until the new contract is selected.
+The selected Builds contract supports three settings. Omit them in setup to
+render these defaults in the managed configuration.
 
-The Commons and PolymorphicSerializations registrations use the product-owned
-`after-unit-tests` action to exercise their package examples. Land each module's
-action before delivery enables it. Use the normal CiCd render, validate, and
-delivery flow so the delivered configuration, workflow tag, Builds gitlink,
-and perimeter agree.
+```yaml
+docs: warn
+readmeSamples: false
+docsSuppressions: []
+```
+
+- `docs` accepts `off`, `warn` or `fail`. Preparation and the local checker
+  inspect the committed pages after the guard and before restore, including
+  with `solution: none`. Review the hosted warnings before enabling failure.
+  Existing delivered JSON without `docs` still means `off`.
+- `readmeSamples` takes a boolean. Enabling it requires a solution. After
+  units and any hosted Debug/source checks, Builds tests the Release package
+  examples once on .NET 11. A failure stops environment setup in every mode.
+- Each `docsSuppressions` entry needs a repository-relative `file`, the rule
+  `D-PLANNING`, a `match` containing the exact lowercase 40-hex commit of a
+  pinned action or submodule, and a nonblank `reason`. Review the job summary
+  for the count. Remove stale exceptions. Badge findings cannot be suppressed.
+
+Keep the Commons and PolymorphicSerializations sample hooks until each owner
+verifies equivalent native coverage. Remove only duplicate sample work at
+that transition. Keep the Commons package, symbol and full-family checks.
+See the [sample execution contract](../docs/ad-12-native-readme-samples.md).
 
 For example (the actual accepted fields and constraints come from Builds' schema):
 

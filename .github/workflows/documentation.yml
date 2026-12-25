@@ -1,0 +1,38 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+cache-mode: none
+
+jobs:
+  documentation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out CiCd
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: repo
+          persist-credentials: false
+          submodules: false
+
+      - name: Check out the released documentation checker
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Hexalith/Hexalith.Builds
+          ref: 82ffd84987ea2acc46319bb44edcc413bae9404c # v6.23.4
+          path: builds
+          persist-credentials: false
+          submodules: false
+
+      - name: Require standalone settings
+        run: test -f repo/.github/hexalith-docs.json
+
+      - name: Check committed documentation
+        run: python3 -I builds/Github/lib/docs_check.py --root repo --repository Hexalith/Hexalith.CiCd

@@ -82,7 +82,8 @@ def additive_schema_defaults(tag: str) -> dict:
             if "default" in spec and name not in _CORE_SCHEMA_DEFAULTS}
 
 
-CURRENT_DEFAULTS = additive_schema_defaults(CURRENT_TAG)
+MANAGED_DOCS_DEFAULTS = {"docs": "warn", "readmeSamples": False, "docsSuppressions": []}
+CURRENT_DEFAULTS = additive_schema_defaults(CURRENT_TAG) | MANAGED_DOCS_DEFAULTS
 
 
 def file_bytes(root: Path) -> dict[str, bytes]:
@@ -331,7 +332,9 @@ class RenderTests(unittest.TestCase):
                     return  # Until the released pin exists, CI exercises the old-tag refutation.
             fixture.document(default)
             fixture.cli()
-            self.assertEqual(old_config | {"buildsTag": fixture.tag}, fixture.json())
+            properties = json.loads(git(fixture.builds, "show", f"{fixture.tag}:schemas/hexalith.ci.v1.json"))["properties"]
+            additions = {k: v for k, v in MANAGED_DOCS_DEFAULTS.items() if k in properties}
+            self.assertEqual(old_config | additions | {"buildsTag": fixture.tag}, fixture.json())
             caller_path = ".github/workflows/ci.yml"
             default_caller = fixture.output(caller_path).read_bytes()
             fixture.document(default | options)
@@ -917,6 +920,73 @@ class RenderTests(unittest.TestCase):
                 self.assertNotIn(b"\r", data)
                 self.assertTrue(data.endswith(b"\n"))
                 self.assertFalse(data.endswith(b"\n\n"))
+
+    def test_documentation_settings_survive_repeated_renders_and_strict_loading(self):
+        pin = {"file": "docs/build.md", "rule": "D-PLANNING", "match": "ab" * 20,
+               "reason": "Identify the reviewed checkout action."}
+        with workspace() as fixture:
+            for mode in ("off", "warn", "fail"):
+                settings = {"docs": mode, "readmeSamples": True, "docsSuppressions": [pin]}
+                fixture.document({"solution": "Fixture.slnx", **settings})
+                fixture.cli()
+                self.assertEqual(settings, {key: fixture.json()[key] for key in settings})
+                before = file_bytes(fixture.root / "rendered")
+                fixture.cli()
+                self.assertEqual(before, file_bytes(fixture.root / "rendered"))
+                fixture.cli("--check")
+
+    def test_rendered_exceptions_and_modes_reach_the_tagged_checker(self):
+        sha = "ab" * 20
+        pin = {"file": "README.md", "rule": "D-PLANNING", "match": sha, "reason": "Checkout action"}
+        with workspace() as fixture, renderer.pinned_contract(fixture.root) as contract:
+            module = fixture.root / "module"
+            git(fixture.root, "init", "-q", module)
+            workflow = module / ".github/workflows/ci.yml"
+            workflow.parent.mkdir(parents=True)
+            workflow.write_text(f"jobs:\n  build:\n    steps:\n      - uses: actions/checkout@{sha}\n")
+            (module / "README.md").write_text(
+                "![CI](https://github.com/Hexalith/Hexalith.Fixture/actions/workflows/old.yml/badge.svg)\n" + sha)
+            for mode, exception, status in (
+                ("off", pin, 0), ("warn", pin, 0), ("fail", pin, 1),
+                ("warn", pin | {"file": "other.md"}, 0), ("warn", pin | {"match": "bc" * 20}, 0),
+            ):
+                with self.subTest(mode=mode, exception=exception):
+                    fixture.document({"docs": mode, "docsSuppressions": [exception]})
+                    fixture.cli()
+                    shutil.copyfile(fixture.output(".github/hexalith-ci.json"), module / ".github/hexalith-ci.json")
+                    git(module, "add", ".")
+                    git(module, "commit", "-qm", "test: exercise committed documentation settings")
+                    summary = fixture.root / "summary"
+                    summary.unlink(missing_ok=True)
+                    result = run([sys.executable, "-I", contract.root / "Github/lib/docs_check.py",
+                                  "--root", module, "--repository", "Hexalith/Hexalith.Fixture",
+                                  "--summary", summary], check=False)
+                    self.assertEqual(status, result.returncode, result.stderr)
+                    rules = [json.loads(row)["rule"] for row in result.stdout.splitlines()]
+                    if mode == "off":
+                        self.assertEqual([], rules)
+                        continue
+                    self.assertIn("D-BADGE", rules)
+                    self.assertEqual(exception != pin, "D-PLANNING" in rules)
+                    self.assertEqual(exception != pin, "D-ENFORCEMENT" in rules)
+                    self.assertIn("1 suppressed" if exception == pin else "0 suppressed", summary.read_text())
+
+    def test_invalid_documentation_settings_keep_previous_render(self):
+        pin = {"file": "README.md", "rule": "D-PLANNING", "match": "ab" * 20, "reason": "Action pin"}
+        invalid = [{"docs": "error"}, {"docs": None}, {"readmeSamples": True},
+                   {"solution": "Fixture.slnx", "readmeSamples": "true"},
+                   {"readmeSamples": 0}, {"readmeSamples": None}, {"docsSuppressions": None},
+                   {"docsSuppressions": [pin, pin]}, {"docsSuppression": []}]
+        invalid.extend({"docsSuppressions": [pin | change]} for change in (
+            {"rule": "D-BADGE"}, {"file": "../README.md"}, {"reason": "  "},
+            {"match": "a" * 39}, {"match": "A" * 40}, {"extra": True}))
+        with workspace() as fixture:
+            fixture.setup()
+            fixture.cli()
+            for settings in invalid:
+                with self.subTest(settings=settings):
+                    fixture.document(settings)
+                    self.assert_failure_unchanged(fixture)
 
     def test_legacy_complete_defaults_and_caller_remain_unchanged(self):
         with workspace(tag=LEGACY_TAG) as fixture:

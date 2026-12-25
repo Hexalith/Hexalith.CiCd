@@ -107,12 +107,32 @@ def check_submodule(project: Path, repository: str) -> None:
         raise checks.CheckError(f"{repository}: candidate HEAD entry must be a mode-160000 direct submodule gitlink")
 
 
+def check_approvals(project: Path, repository: str, contract) -> None:
+    """Check the exact policy blob the module guard will read after advancement."""
+    path = f"policies/maintainer-approvals/{repository}.json"
+    entry = renderer.git(project, "ls-tree", "-l", "-z", "HEAD", "--", path)
+    if not entry:
+        return
+    mode, kind, oid, size = entry.partition(b"\t")[0].decode("ascii").split()
+    if mode not in ("100644", "100755") or kind != "blob" or int(size) > 4 * 1024 * 1024:
+        raise checks.CheckError(f"{path}: expected a regular approval record of at most 4 MiB")
+    reader = contract.root / "Github/lib/maintainer_approvals.py"
+    if not reader.is_file():
+        raise checks.CheckError(f"{path}: Builds {contract.tag} lacks the approval reader")
+    result = subprocess.run([sys.executable, "-I", str(reader), "--repository", f"Hexalith/{repository}"],
+                            input=renderer.git(project, "cat-file", "blob", oid),
+                            capture_output=True, timeout=60, check=False)
+    if result.returncode:
+        raise checks.CheckError(f"{path}: tagged Builds reader rejected the maintainer approvals")
+
+
 def check_module(project: Path, repository: str, contract) -> None:
     source = f"rendered/{repository}/.github/hexalith-ci.json"
     config = contract.validate("ci", renderer.safe_path(project, source).read_bytes(), source, repository)
     if config["buildsTag"] != contract.tag:
         raise checks.CheckError(f"{repository}: candidate buildsTag differs from builds-version")
     check_submodule(project, repository)
+    check_approvals(project, repository, contract)
     # The sole tagged reader already enforces name disjointness and enabled
     # exclusion targets. The union includes exclusions explicitly for clarity.
     actions = sorted(set(config["hooks"]) | set(config["jobs"]) | set(config["tests"]["exclude"].values()))

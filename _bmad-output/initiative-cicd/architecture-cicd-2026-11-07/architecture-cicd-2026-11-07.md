@@ -243,6 +243,8 @@ These arrows are the allowed dependencies. Builds never names a module, module f
     - that every enabled hook and job action exists, at the workspace root;
     - the custom-action deny list (`enforcement.md`), over every `action.yml` and `action.yaml` under `.github/actions/**`: each has `runs.using: composite`; each `uses:` names a directory under `.github/actions/` or a third-party action at a full commit SHA, never `Hexalith/Hexalith.Builds`. Any other local action path fails;
     - the audit lint, over every tracked file whose root element is an MSBuild `<Project>`, whatever its extension, plus `*.rsp` and NuGet config files matched case-insensitively: no NU1900, NU1903, NU1904 or NU1905 in a `NoWarn` element (under any parent) or attribute, no `NuGetAuditSuppress`, no `MSBuildWarningsAsMessages`, no `TreatAsLocalProperty` naming a `NuGetAudit*` property, no `auditSources`, and no `TestingPlatformCommandLineArguments` or `VSTestTestCaseFilter`;
+    - for managed modules, require revision-specific maintainer approval for every commit that changes an agent entry point or dev container. Only the module's accepted CiCd delivery can supply [the approval record](../../../docs/documentation-checks.md#approve-a-protected-change). This check grants no write access to foreign content.
+    - reject numbered story, epic, FR, NFR, UJ and SM identifiers in commit scopes and subjects and in PR titles. Preserve the full-message ban on workflow skip markers and trailers.
     - commitlint (PR: base..head; push: before..after; dispatch: `HEAD`), run with `--config` from the guard's own action path. Commitlint is part of the guard composite; the reusable `ci.yml` has no other commitlint step.
   - A missing ref or perimeter fails the guard.
   - **PR:** fail with the diff and the ownership message.
@@ -292,7 +294,7 @@ These arrows are the allowed dependencies. Builds never names a module, module f
     - A rollback sets `builds-version` to the older tag, adds the bad tag to `builds-skip`, and removes setup keys that the older schema lacks. A rollback across a major reverts that major's adoption commit.
   - **Release rules.**
     - Builds releases on every commit type except `docs`, `test` and `style`, and has no prerelease channel.
-    - In modules, `feat`, `fix` and `perf` release; `build`, `ci` and `build(deps)` don't; `fix(deps)` does.
+    - In modules, `feat`, `fix` (including `fix(deps)`) and `perf` release. The exact `docs(readme)` type and scope select a patch for an eligible package README update. Other documentation changes, `build`, `ci` and `build(deps)` select no release. Feature and breaking increments keep precedence. Require module owner approval before requesting a republish and apply every AD-16 and AD-17 gate.
   - **Audit waivers.** NuGet audit waivers (`NuGetAuditSuppress`) exist only in Builds `Props/`, and only CiCd agents change them.
   - **Dependabot.** Module `dependabot.yml` never enables `github-actions` or `gitsubmodule`, and uses the prefix `build(deps)`.
 
