@@ -147,6 +147,7 @@ def trusted_state(git, revision, repository, transport, directory):
 
 
 def advance(git, repository, candidate, token, transport):
+    rt.require_writable_target(repository)
     for _ in range(4):
         current = transport.accepted(git, repository)
         if current == candidate:
@@ -176,6 +177,7 @@ def advance(git, repository, candidate, token, transport):
 
 
 def apply_module(git, repository, transport, token, root, item):
+    rt.require_writable_target(repository)
     # Private bare object store and index contain no module configuration or
     # hooks. All product files remain Git blobs throughout the transaction.
     with tempfile.TemporaryDirectory(prefix="module-", dir=root) as temporary:
@@ -235,9 +237,9 @@ def operate(operation, state_path, *, slot=None, transport=None, tokens=None, no
     report = rt.read_state(report_path)
     tokens = tokens or {}
     transport = transport or rt.Transport(rt.Budget(state["started"]))
-    transport.bind_delivery(state, report, tokens)
     git = rt.Git(root / "cicd.git", transport.budget)
     if operation == "initialize":
+        transport.bind_delivery(state, report, tokens)
         if not tokens.get("CICD_TOKEN"):
             failed(report, "CiCd-scoped App mint unavailable; ref writes blocked")
         if report["event"] == "schedule":
@@ -260,6 +262,8 @@ def operate(operation, state_path, *, slot=None, transport=None, tokens=None, no
             raise rt.DeliveryError("module slot already processed")
         token = tokens.get("MODULE_TOKEN", "")
         try:
+            rt.require_writable_target(repository)
+            transport.bind_delivery(state, report, tokens)
             transport.budget.check()
             if not token:
                 raise rt.DeliveryError("module-scoped App mint unavailable")
@@ -298,7 +302,9 @@ def operate(operation, state_path, *, slot=None, transport=None, tokens=None, no
         if not state.get("initialized"):
             failed(report, "delivery initialization did not complete")
         for item in report["modules"]:
-            if not item["processed"]:
+            if rt.held_target(item["repository"]):
+                rt.withhold_delivery(item)
+            elif not item["processed"]:
                 item.update(application="failed", processed=True)
                 failed(report, "module slot did not complete", item)
         report["failures"] = [r for r in report["failures"] if r != "delivery did not finalize"]

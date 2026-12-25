@@ -3,32 +3,32 @@
   "reviewed_revision": "4206334e5edf7275bf03acd34387261f7923fc16",
   "selector_sources": {
     "tools/delivery_bootstrap.py": {
-      "sha256": "4432b135997e953c18d86e5ae249fb3fbe28514fcc75ca543847e4b1773b3beb",
-      "bound": "Working-tree bootstrap source; the deliver job runs the literal bootstrap commit pinned in its checkout step, bound by that step digest. At most 17 module slots from the committed registry plus ancestral delivered refs; exact candidate verdict or accepted-source repair, no Builds target."
+      "sha256": "5b2a9227795cdb453a216f58c104ba4dfe47e56f817c618f176d564d5dec6bdc",
+      "bound": "Working-tree bootstrap source; the deliver job runs the literal bootstrap commit pinned in its checkout step, bound by that step digest. At most 17 module slots from the committed registry plus ancestral delivered refs; exact candidate verdict or accepted-source repair, no Builds target. This candidate withholds Works before mint and historical repair. The workflow pin predates the hold."
     },
     "tools/delivery_runtime.py": {
-      "sha256": "287a3a38b270899342f5f9557df882c1cfbc878872e73ae4f4128f22a4fa1dec",
-      "bound": "Candidate runtime imported by the exported tools/deliver.py after a passing verdict; slot selection uses the pinned bootstrap sibling. Fixed Hexalith origins, validated names, CAPACITY=17, bounded Git/HTTP and token budgets; registry and installation selection guards."
+      "sha256": "281a23add03fce6ac670a01ad95bcb279e062e0128ebb789f8d5355f6fcbb6d3",
+      "bound": "Candidate runtime imported by the exported tools/deliver.py after a passing verdict; slot selection uses the pinned bootstrap sibling. Fixed Hexalith origins, validated names, CAPACITY=17, bounded Git/HTTP and token budgets; registry and installation selection guards. Works advances and pushes withheld."
     },
     "tools/deliver.py": {
-      "sha256": "94fbe91d4ce5b18a43b52c945cd36b3b4a7090fb87127192f7e4c455e91c7df7",
-      "bound": "Accepted-source module application; no change to validation verdict or product gates."
+      "sha256": "a1b46b2b590d3db0dcb72485b943064ce028b1435cc5be3a068f73390015f347",
+      "bound": "Accepted-source module application. Hold both Works advancement and application, including stale repairs."
     },
     "tools/nightly.py": {
-      "sha256": "d41a88803982b66dbc18ae00e005547810bf5c780efb79ee651d0de56aa93e22",
-      "bound": "At most three CiCd Actions-read barrier slices within two hours. At most 17 committed registry modules plus fixed Builds; slots, polls and handoff inventories validated against those identities. Hook allowances come only from the byte-verified delivered render (integer 1-360, default 45). Two wait jobs poll at most 310 minutes each, only pending targets, only before the inherited aggregate deadline of 300 + max(0, longest dispatched hook - 45) minutes (maximum 615); each later job accepts only its immediate predecessor's artifact."
+      "sha256": "42f9c9f7649b83aea659cc57fe8dd65c807fc1cc2d05cd5195c0d6a628987ea1",
+      "bound": "Works excluded from dispatch, wait and publication mints. Held targets fail the aggregate. At most three CiCd Actions-read barrier slices within two hours. At most 17 committed registry modules plus fixed Builds; slots, polls and handoff inventories validated against those identities. Hook allowances come only from the byte-verified delivered render (integer 1-360, default 45). Two wait jobs poll at most 310 minutes each, only pending targets, only before the inherited aggregate deadline of 300 + max(0, longest dispatched hook - 45) minutes (maximum 615); each later job accepts only its immediate predecessor's artifact."
     },
     "tools/nightly_runtime.py": {
-      "sha256": "d81f16494d28aff4fe360380fac604da3f22ea76d084445001e1f316710d6df6",
-      "bound": "Only CiCd, Builds and validated registered module identities. The exact attempt's ready proof is selected from its run-scoped artifact listing by name and creation time, then read as a single JSON member. All artifact ZIP reads are bounded in memory at 8 MiB, and package publication assets at 2 MiB. Evidence uses only the selected target scope, controller and token budgets, and credential-free storage redirects. The job token is used only for initialization handoffs and fixed, public Builds REST reads. Workflow enable is limited to CiCd's nightly.yml, deliver.yml and scan.yml. Closed state rows carry hookMinutes (integer 1-360, 45 for Builds and unselected rows); the aggregate wait deadline is recomputed from dispatched rows."
+      "sha256": "d358dfd82b2e396ff2664a8ff56c38c57f01ce90f81cab7b7a246a747fdc30da",
+      "bound": "Only CiCd, Builds and validated registered module identities. No Works writes. The exact attempt's ready proof is selected from its run-scoped artifact listing by name and creation time, then read as a single JSON member. All artifact ZIP reads are bounded in memory at 8 MiB, and package publication assets at 2 MiB. Evidence uses only the selected target scope, controller and token budgets, and credential-free storage redirects. The job token is used only for initialization handoffs and fixed, public Builds REST reads. Workflow enable is limited to CiCd's nightly.yml, deliver.yml and scan.yml. Closed state rows carry hookMinutes (integer 1-360, 45 for Builds and unselected rows); the aggregate wait deadline is recomputed from dispatched rows."
     },
     "tools/nightly_publish.py": {
-      "sha256": "662abe7827ea07e5fa0beab90fcd519f3c6eb3ab66d276c4b8e3ac324d85d901",
-      "bound": "Only authenticated successful nightly target attempts with matching ready proof can finalize the original draft with the selected per-target token. The live marked draft, original producer and archive metadata, and canonical package publication asset must agree with the target-verified snapshot. Bare Git verifies ancestry; the original archive is never downloaded. Live draft, tag, asset and attempt checks precede one PATCH, with the attempt read last. Fresh readback verifies immutable release identity and body, asset identity, peeled tag and attempt before green."
+      "sha256": "1cff9a108f5ed9f9c5d4f095b623d1b7d76620828cf728069faf7d63ee580e14",
+      "bound": "Works publication withheld even for previously ready drafts. Only authenticated successful nightly target attempts with matching ready proof can finalize the original draft with the selected per-target token. The live marked draft, original producer and archive metadata, and canonical package publication asset must agree with the target-verified snapshot. Bare Git verifies ancestry; the original archive is never downloaded. Live draft, tag, asset and attempt checks precede one PATCH, with the attempt read last. Fresh readback verifies immutable release identity and body, asset identity, peeled tag and attempt before green."
     },
     "tools/nightly_delivery_wait.py": {
-      "sha256": "6e958dc3886af7b8d9c390acade4e253a5976602657bbef2138384d941d49f00",
-      "bound": "The CiCd job token authenticates only the current Nightly run's creation-time lookup. Polling uses App Actions read for CiCd plus committed validated registered modules, maximum 17 module identities."
+      "sha256": "5e91131956970b8ab9d4f5afd679ac4cd63518c7dbb9edd774e7c2a31694b781",
+      "bound": "The CiCd job token authenticates only the current Nightly run's creation-time lookup. Polling uses App Actions read for CiCd plus committed validated registered modules, maximum 17 module identities. Retain Works in the report inventory but omit it from the poll scope."
     },
     "tools/deliver_g6_catalog.py": {
       "sha256": "4d0f9b2ea8180e93cf2447aa9c7ac669395244a6f9e2b66aa4b9d49b61ae6b24",

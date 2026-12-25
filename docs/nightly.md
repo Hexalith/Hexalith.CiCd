@@ -221,9 +221,19 @@ confirm that no `nightly.yml` run is queued or in progress. Start with an idle
 Delivery queue and avoid CiCd pushes until the `dispatch` job finishes. Only the
 maintainer or an interactive CiCd session dispatches. Run time depends on the
 Delivery queue and target releases. Judge it with
-`python3 tools/nightly_acceptance.py --run <id> --module <Repo>`: each module's
-verdict includes eligibility, the exact release run, CodeQL, any required
-post-bump delivery, and duplicate scan coverage for the dispatch commit. For a
+`python3 tools/nightly_acceptance.py --run <id> --module <Repo>`.
+Each selected module needs an explicit `pass` in its nightly row.
+
+While the Works hold applies, this reader fails `Hexalith.Works` even if an
+older controller reported success. The report retains the original release
+outcome and nightly aggregate. The reader skips Works release, CodeQL,
+delivery and scan checks, so the failed receipt has no deciding Works scan
+or publication proof. Other selected modules are judged independently.
+A local refusal does not establish that the hosted bootstrap enforces the hold.
+
+For each other dispatched module the reader checks eligibility, the exact
+release run, CodeQL, any required post-bump delivery, and duplicate scan
+coverage for the dispatch commit. For a
 historical attempt with a scan job, the reader authenticates that attempt's
 artifact. For an on-demand scan, start it after the current Nightly attempt
 starts while the live module heads still match the dispatch SHAs; a Nightly
@@ -244,8 +254,9 @@ Dispatching Nightly again without a fix only reports nothing to release.
 
 `--receipt <path>` writes the identity-only receipt, and the tool exits 0 when
 every named module passes, 1 when any fails, and 2 when the run is rejected or
-unreadable. Alongside the compact receipt, record each module's dispatch SHA,
-the deciding scan run and attempt, and the artifact name, ID and SHA-256 digest.
+unreadable. Alongside the compact receipt, record each available dispatch SHA.
+For each deciding scan, record the run and attempt and the artifact name, ID
+and SHA-256 digest.
 
 For the ready-proof rollout, first release Builds through its existing release
 flow and confirm the immutable tag and revision. Let CiCd bump to that tag and

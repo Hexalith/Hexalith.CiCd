@@ -1010,6 +1010,67 @@ class ModuleVerdictTests(Harness):
         _, report = self.judge(World(), MODULES[0], "Hexalith.Unregistered")
         self.assertEqual(self.verdicts(report), {MODULES[0]: "pass", "Hexalith.Unregistered": "fail"})
 
+    def test_nonpassing_works_verdict_cannot_issue_a_passing_receipt_for_a_prior_success(self):
+        works, control = "Hexalith.Works", MODULES[0]
+        for outcome, verdict in (("nothing", "fail"), ("published", "fail"), ("ready", "fail"),
+                                 ("nothing", "pending"), ("published", "pending"), ("ready", "skip")):
+            with self.subTest(outcome=outcome, verdict=verdict):
+                world = World(modules=(control, works))
+                held = world.rows[works]
+                held["outcome"]["outcome"] = outcome
+                world.nightly_result = "pending" if verdict == "pending" else "fail"
+                held.update(verdict=verdict, reason="Works delivery and release withheld" if verdict == "fail" else "",
+                            publication="published" if outcome == "ready" else "pending")
+                code, report = self.judge(world, works, control)
+                self.assertEqual(code, 1)
+                self.assertEqual(self.verdicts(report), {works: "fail", control: "pass"})
+                self.assertIn("withheld" if verdict == "fail" else verdict, self.reasons(report, works))
+
+    def test_historical_works_pass_cannot_authorize_a_new_receipt(self):
+        control = "Hexalith.WorksTools"
+        for works in ("Hexalith.Works", "Hexalith.wOrKs"):
+            for result in ("published", "ready", "nothing"):
+                with self.subTest(repository=works, result=result), tempfile.TemporaryDirectory() as directory:
+                    world = World(modules=sorted((control, works)))
+                    world.nightly_result = "pass"
+                    held = world.rows[works]
+                    held["outcome"]["outcome"] = result
+                    if result == "ready":
+                        held["publication"] = "published"
+                    elif result == "nothing":
+                        held["outcome"] = dict(schema=tool.OUTCOME_SCHEMA, sha=held["dispatchHead"], outcome=result)
+                    original = copy.deepcopy(world.nightly())
+                    path = Path(directory) / "receipt.json"
+                    with mock.patch.object(tool, "validate_nightly", wraps=tool.validate_nightly) as validate:
+                        code, report = self.judge(world, works, control, receipt=path)
+                    self.assertEqual(code, 1)
+                    self.assertEqual(self.verdicts(report), {works: "fail", control: "pass"})
+                    self.assertEqual(report["night"]["result"], "pass")
+                    self.assertEqual(report["modules"][works]["release"]["outcome"], result)
+                    # Check the parsed artifact after judgment, including the original pass.
+                    self.assertEqual(validate.call_args.args[0], original)
+                    self.assertNotIn("scan", report["modules"][works])
+                    self.assertNotIn("codeql", report["modules"][works])
+                    self.assertFalse(any(f"/{works}/" in call for call in self.github_calls))
+                    modules = json.loads(path.read_bytes())["modules"]
+                    self.assertEqual(modules[works]["verdict"], "fail")
+                    self.assertIn("Works delivery and release withheld", modules[works]["reasons"])
+                    self.assertNotIn("publicationProof", modules[works])
+                    self.assertEqual(modules[control]["verdict"], "pass")
+
+    def test_explicit_target_pass_remains_required_for_unheld_modules(self):
+        target, control = MODULES[:2]
+        for verdict in ("pending", "skip", "fail", None):
+            with self.subTest(verdict=verdict):
+                world = World()
+                if verdict is None:
+                    del world.rows[target]["verdict"]
+                else:
+                    world.rows[target]["verdict"] = verdict
+                code, report = self.judge(world, target, control)
+                self.assertEqual(code, 1)
+                self.assertEqual(self.verdicts(report), {target: "fail", control: "pass"})
+
     def test_other_rows_builds_and_overall_conclusion_never_change_a_verdict(self):
         world = World()
         world.rows[MODULES[1]].update(conclusion="failure", verdict="fail", reason="release run concluded failure")
@@ -1945,6 +2006,7 @@ class ProducerContractTests(unittest.TestCase):
         self.assertEqual(tool.STATE_KEYS, runtime.STATE_KEYS)
         self.assertEqual(tool.DIGEST.pattern, runtime.DIGEST.pattern)
         self.assertEqual(tool.NIGHTLY_SCHEMA, runtime.SCHEMA)
+        self.assertEqual(tool.WORKS_HOLD, runtime.delivery.WORKS_HOLD)
         self.assertEqual(tool.DELIVERY_SCHEMA, delivery_wait.SCHEMA)
         # scan.py's constant is read from source: importing it needs PyYAML,
         # which this stdlib-only suite does not carry.

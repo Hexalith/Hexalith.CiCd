@@ -30,6 +30,7 @@ NAME = re.compile(r"[A-Za-z0-9_.-]{1,100}\Z")
 TAG = re.compile(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\Z")
 CICD = "Hexalith.CiCd"
 BUILDS = "Hexalith.Builds"
+WORKS_HOLD = "Works delivery and release withheld"
 _SECRETS: list[str] = []
 
 
@@ -58,6 +59,25 @@ def name(value, *, module=True) -> str:
             or (module and value.casefold() == BUILDS.casefold())):
         raise DeliveryError("invalid module repository identity")
     return value
+
+
+def held_target(repository):
+    return isinstance(repository, str) and repository.casefold() == "hexalith.works"
+
+
+def require_writable_target(repository):
+    """Stop Works writes even when replaying an older accepted perimeter."""
+    if held_target(name(repository, module=False)):
+        raise DeliveryError(WORKS_HOLD)
+
+
+def withhold_delivery(item):
+    """Keep earlier observations, including any push already recorded."""
+    if not item["processed"] and not item["pushed_sha"]:
+        item["application"] = "failed"
+    item["processed"] = True
+    if WORKS_HOLD not in item["reasons"]:
+        item["reasons"].append(WORKS_HOLD)
 
 
 def sha(value) -> str:
@@ -507,6 +527,7 @@ class Transport:
         return oid
 
     def advance(self, git, repository, candidate, token):
+        require_writable_target(repository)
         return git.run("push", "--porcelain", "--no-verify", "--no-recurse-submodules", self.remote(CICD),
                        sha(candidate) + ":refs/heads/delivered/" + name(repository), token=token, check=False)
 
@@ -517,6 +538,7 @@ class Transport:
         return git.resolve("refs/heads/main^{commit}")
 
     def push(self, git, repository, commit, token):
+        require_writable_target(repository)
         return git.run("push", "--porcelain", "--no-verify", "--no-recurse-submodules", self.remote(name(repository)),
                        sha(commit) + ":refs/heads/main", token=token, check=False)
 

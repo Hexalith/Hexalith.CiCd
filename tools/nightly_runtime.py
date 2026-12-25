@@ -225,6 +225,8 @@ class API:
         matched = re.fullmatch(r"/repos/Hexalith/([A-Za-z0-9_.-]+)/(.+)", parsed.path)
         if not matched or matched[1] not in self.repositories:
             raise NightlyError("GitHub API repository outside explicit scope")
+        if method != "GET":
+            delivery.require_writable_target(matched[1])
         suffix = matched[2]
         workflow = "builds-release.yml" if matched[1] == BUILDS else "release.yml"
         get_patterns = (
@@ -489,6 +491,7 @@ class API:
         raise NightlyError("GitHub API pagination limit exceeded")
 
     def dispatch(self, repository, workflow, inputs, token):
+        delivery.require_writable_target(repository)
         expected = "builds-release.yml" if repository == BUILDS else "release.yml"
         if workflow not in {expected, ".github/workflows/" + expected} or not isinstance(inputs, dict):
             raise NightlyError("invalid release dispatch caller")
@@ -510,6 +513,7 @@ class API:
         return self._request("PATCH", path, token, document, deadline=deadline)
 
     def publish_draft(self, repository, identity, document, token):
+        delivery.require_writable_target(repository)
         return self.patch(f"/repos/Hexalith/{repository}/releases/{positive(identity)}", document, token)
 
     def _download_attempt(self, path, token, *, release_asset):
@@ -753,6 +757,25 @@ def wait_horizon(rows):
     longest = max((row["hookMinutes"] for row in rows if row["dispatch"] == "dispatched"),
                   default=HOOK_DEFAULT_MINUTES)
     return (WAIT_BASE_MINUTES + max(0, longest - HOOK_DEFAULT_MINUTES)) * 60
+
+
+def held_reason(row):
+    prior = clean(row.get("reason", ""))
+    if not prior or delivery.WORKS_HOLD in prior:
+        return prior or delivery.WORKS_HOLD
+    return clean(delivery.WORKS_HOLD + " / " + prior)
+
+
+def publication_failure(row, error):
+    # Refusal cannot undo a prior write or resolve an uncertain one. Only
+    # retain terminal evidence tied to a run, never an unbound status flag.
+    if delivery.held_target(row.get("repository")):
+        if (type(row.get("runId")) is not int or row["runId"] < 1
+                or row.get("publication") not in ("published", "failed", "skipped")):
+            row["publication"] = "failed"
+        row.update(verdict="fail", reason=held_reason(row))
+    else:
+        row.update(publication="failed", reason="publication failed: " + clean(error))
 
 
 def _text(value):

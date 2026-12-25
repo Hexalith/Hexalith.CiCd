@@ -370,6 +370,7 @@ def observe_module(row, api, token, since):
     if row["runId"]:
         return
     repository = row["repository"]
+    rt.delivery.require_writable_target(repository)
     since = creation_time(since)
     values = api.pages(f"/repos/Hexalith/{repository}/actions/workflows/ci.yml/runs?branch=main&created=>={since}", token, field="workflow_runs")
     eligible, seen = [], set()
@@ -444,6 +445,8 @@ def poll(state, transport, token, persist, *, clock=time.time, sleep=time.sleep)
 
 
 def finalize(state, environment):
+    if any(rt.delivery.held_target(repo) for repo in state["repositories"]):
+        fail(state, rt.delivery.WORKS_HOLD)
     if environment.get("NIGHTLY_CANCELLED") == "true":
         fail(state, "nightly was cancelled")
     selected = state["delivery"]
@@ -470,6 +473,12 @@ def finalize(state, environment):
     return int(bool(state["errors"]))
 
 
+def poll_scope(state):
+    # Keep the complete inventory for report validation, including removed
+    # setup entries. A retained ref must not request access to a held target.
+    return [rt.CICD, *(repo for repo in state["repositories"] if not rt.delivery.held_target(repo))]
+
+
 def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("initialize", "permit", "poll", "finalize"))
@@ -493,7 +502,7 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep):
                        deadline=state["deadline"], clock=clock)
     transport = transport or rt.Transport(budget)
     transport.budget = transport.api.budget = budget
-    transport.api.repositories = frozenset((rt.CICD, *state["repositories"]))
+    transport.api.repositories = frozenset(poll_scope(state))
     persist = lambda: rt.atomic(path, state)
     try:
         if environment.get("NIGHTLY_CANCELLED") == "true" and args.operation != "finalize":
@@ -504,7 +513,7 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep):
             bind_creation(state, transport.api, environment, tokens.get("HANDOFF_TOKEN", ""))
             authorize(state, transport, directory)
             state["errors"].remove("delivery observer initialization incomplete")
-            values = {"active": "true", "repositories": ",".join((rt.CICD, *state["repositories"]))}
+            values = {"active": "true", "repositories": ",".join(poll_scope(state))}
         elif args.operation == "permit":
             active = ("delivery observer initialization incomplete" not in state["errors"] and not finished(state)
                       and clock() + 120 < state["deadline"] and budget.remaining() > 120)
