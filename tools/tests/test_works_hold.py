@@ -426,6 +426,64 @@ class NightlyHold(unittest.TestCase):
                 self.assertEqual(item["reason"].count(delivery.WORKS_HOLD), 1)
                 self.assertEqual(self.transport.mock_calls, [])
 
+    def test_later_held_works_target_does_not_reduce_earlier_target_budget(self):
+        parent = runtime.Budget(started=100, job_seconds=nightly.TARGET_REPORT_RESERVE + 80, clock=lambda: 100)
+        unheld_later = "Hexalith.Zeta"
+        for name in ALIASES:
+            for phase in ("dispatch", "publish-ready"):
+                with self.subTest(repository=name, phase=phase):
+                    if phase == "dispatch":
+                        control = dict(nightly.row(CONTROL), eligibility="eligible", dispatch="pending")
+                        held = dict(nightly.row(name), eligibility="eligible", dispatch="pending")
+                        sibling = dict(nightly.row(unheld_later), eligibility="eligible", dispatch="pending")
+                    else:
+                        control = completed(CONTROL)
+                        held = completed(name)
+                        sibling = completed(unheld_later)
+                    without_held = nightly.target_budget(parent, {"targets": [control]}, phase, 1)
+                    with_held = nightly.target_budget(parent, {"targets": [control, held]}, phase, 1)
+                    with_sibling = nightly.target_budget(parent, {"targets": [control, sibling]}, phase, 1)
+                    self.assertEqual(with_held.deadline, without_held.deadline)
+                    self.assertGreater(with_held.deadline, with_sibling.deadline)
+
+    def test_unbound_held_publication_flags_without_valid_run_id_reset_to_failed(self):
+        env = dict(GITHUB_REPOSITORY="Hexalith/Hexalith.CiCd", GITHUB_REF="refs/heads/main",
+                   GITHUB_EVENT_NAME="schedule", GITHUB_SHA=CANDIDATE, GITHUB_RUN_ID="10", GITHUB_RUN_ATTEMPT="1",
+                   NIGHTLY_DIRECTORY=str(self.root), TARGET_TOKEN=TOKEN, GITHUB_OUTPUT=str(self.root / "output"))
+        runtime.atomic(self.root / "job.json", {"phase": "publish-ready", "started": 20})
+        for name in ALIASES:
+            for previous in ("published", "skipped"):
+                with self.subTest(repository=name, previous=previous):
+                    state = nightly.initial(self.identity, [name])
+                    state.update(phase="nightly", wait={"started": 1, "deadline": 18001},
+                                 builds={"tag": "v6.24.0", "sha": ACCEPTED})
+                    state["targets"][0].update(eligibility="failed", dispatch="failed", runId=0, runAttempt=0, link="",
+                                               publication=previous, reason="stale flag")
+                    runtime.validate_state(state, [name], self.identity, "nightly")
+                    runtime.atomic(self.root / "nightly.json", state)
+                    self.transport.reset_mock()
+                    with (patch.dict(os.environ, env, clear=True), patch.object(tempfile, "tempdir", str(self.root)),
+                          patch.object(nightly, "committed", return_value=(Mock(), [name]))):
+                        self.assertEqual(nightly.main(["publish", "--slot", "1", "--phase", "publish-ready"],
+                                                      transport=self.transport, clock=lambda: 30), 1)
+                    self.assertEqual(self.transport.mock_calls, [])
+                    saved = runtime.read_state(self.root / "nightly.json", [name], self.identity, "nightly")
+                    item = saved["targets"][0]
+                    self.assertEqual((item["publication"], item["verdict"], saved["result"]), ("failed", "fail", "fail"))
+                    self.assertIn(delivery.WORKS_HOLD, item["reason"])
+                    self.assertIn("stale flag", item["reason"])
+        for bad_run_id in (0, -1, True, None, "21"):
+            for previous in ("published", "skipped", "pending"):
+                with self.subTest(run_id=bad_run_id, previous=previous):
+                    row = dict(nightly.row(WORKS), runId=bad_run_id, publication=previous, reason="unbound")
+                    runtime.publication_failure(row, RuntimeError("withheld"))
+                    self.assertEqual((row["publication"], row["verdict"]), ("failed", "fail"))
+                    self.assertIn(delivery.WORKS_HOLD, row["reason"])
+                    self.assertIn("unbound", row["reason"])
+        bound_skipped = dict(completed(WORKS), publication="skipped", reason="already skipped")
+        runtime.publication_failure(bound_skipped, RuntimeError("withheld"))
+        self.assertEqual((bound_skipped["publication"], bound_skipped["verdict"]), ("skipped", "fail"))
+
 
 if __name__ == "__main__":
     unittest.main()
