@@ -496,6 +496,32 @@ def published_builds_bind_steps(checkout: str) -> list[dict]:
              "run": PUBLISHED_BUILDS_BIND}]
 
 
+WORKS_PARITY_ROOT = "${{ runner.temp }}/works-parity-dotnet"
+WORKS_PARITY_SDK = "11.0.100"
+
+
+def works_parity_sdk_steps(prepare: dict) -> list[dict]:
+    """Keep the exact Platform proof runtime separate from shared SDK roll-forward."""
+    pins = {step["uses"] for step in prepare.get("runs", {}).get("steps", [])
+            if step.get("uses", "").startswith("actions/setup-dotnet@")}
+    if len(pins) != 1 or not re.fullmatch(r"actions/setup-dotnet@[0-9a-f]{40}", next(iter(pins))):
+        raise RenderError("Works parity requires one pinned actions/setup-dotnet revision in Builds prepare")
+    return [
+        {"name": "Install the isolated Works parity SDK", "uses": pins.pop(),
+         "env": {"DOTNET_INSTALL_DIR": WORKS_PARITY_ROOT},
+         "with": {"dotnet-version": WORKS_PARITY_SDK, "skip-lts-prepass": True}},
+        {"name": "Verify the Works parity SDK in the checkout and scratch directory", "shell": "bash",
+         "env": {"EXPECTED_SDK": WORKS_PARITY_SDK},
+         "run": """set -euo pipefail
+test "$(jq -er '.sdk.version' global.json)" = "$EXPECTED_SDK"
+test "$DOTNET_ROOT" = "$RUNNER_TEMP/works-parity-dotnet"
+test "$(realpath "$(command -v dotnet)")" = "$DOTNET_ROOT/dotnet"
+test "$(dotnet --version)" = "$EXPECTED_SDK"
+test "$(cd "$RUNNER_TEMP" && dotnet --version)" = "$EXPECTED_SDK"
+"""},
+    ]
+
+
 def manual_dispatch_condition(targets: list[str], private_targets: set[str]) -> str:
     """Gate private manual targets on a non-empty authority digest."""
     private_selected = [target for target in targets if target in private_targets]
@@ -511,7 +537,8 @@ def manual_dispatch_condition(targets: list[str], private_targets: set[str]) -> 
 
 
 def execution_jobs(config: dict, schema: dict, interfaces: dict | None = None,
-                   published_builds_checkout: str | None = None) -> tuple[dict, dict, dict]:
+                   published_builds_checkout: str | None = None,
+                   works_prepare: dict | None = None) -> tuple[dict, dict, dict]:
     """Render fresh product jobs; private fixtures require green-source authority."""
     configured = config["jobs"]
     legacy, ci, qualification = {}, {}, {}
@@ -646,7 +673,11 @@ def execution_jobs(config: dict, schema: dict, interfaces: dict | None = None,
         bind = []
         if (published_builds_checkout and linux and not private and config.get("publishedBuilds")):
             bind = published_builds_bind_steps(published_builds_checkout)
-        job["steps"] = [*bind, prepare, action]
+        parity = []
+        if works_prepare is not None and name == "platform-parity" and trigger == "ci" and linux and not private:
+            parity = works_parity_sdk_steps(works_prepare)
+            action_environment["DOTNET_ROOT_X64"] = WORKS_PARITY_ROOT
+        job["steps"] = [*bind, prepare, *parity, action]
         (ci if trigger == "ci" else qualification)[identifiers[name]] = job
     platform_manual -= private_manual
     if private_manual or platform_manual or green_nightly:
@@ -717,7 +748,8 @@ def desired_tree(project: Path, registrations: list[tuple[str, Path]],
         if document.get("publishedBuilds") and not linux_prepare_binds_published_builds(contract.root):
             checkout = prepare_checkout_pin(contract.root)
         legacy, custom, qualification = execution_jobs(
-            document, contract.schemas["ci"], interfaces, published_builds_checkout=checkout)
+            document, contract.schemas["ci"], interfaces, published_builds_checkout=checkout,
+            works_prepare=prepare_declaration if repository == "Hexalith.Works" else None)
         context.update(legacy_jobs=legacy, ci_custom_jobs=custom, qualification_jobs=qualification)
         context["ci_arguments"] = shared_ci_call(document, interfaces).get("with", {})
         has_nightly, qualification_choices = qualification_dispatch(document)
