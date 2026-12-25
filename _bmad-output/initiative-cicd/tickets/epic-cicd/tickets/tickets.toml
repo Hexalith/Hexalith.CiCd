@@ -794,27 +794,27 @@ context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify
 id = 319
 type = "story"
 title = "Qualify Platform source with the released Tenants packages"
-description = "Platform uses the accepted delivery and Story 1.322’s local candidate to qualify a repaired main publication for Parties. The maintainer confirms any required owned pin change and Parties approves the exact replacement source."
-verify = "Match the complete qualification and both hosted attempts to one repaired main SHA, release tag, publication receipt and fresh Parties approval. Refuse either older publication."
+description = "Platform uses the delivery history from Story 1.321 and the qualified repair from Story 1.322 to verify a new main release for Parties. The maintainer confirms the publication and pin scope, and Parties approves the exact new tag and commit."
+verify = "Check the proposed release range, then match the local proof, latest hosted attempts, published tag and receipt to one repaired main SHA with fresh Parties approval."
 covers = ["R6", "R16"]
 after = [321, 322]
 hitl = true
 risk = "high"
 refine = true
-context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md", "_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-the-platform-cancellation-repair-locally.md"]
+context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md", "_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-the-platform-cancellation-repair-locally.md", "_bmad-output/specs/spec-cicd/evidence/26/platform-publication-2026-12-25.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-the-platform-cancellation-repair-locally-result.md"]
 
 [[entry]]
 id = 320
 type = "story"
 title = "Restore Parties native CI with the qualified Platform source"
-description = "Parties waits for accepted catalog delivery and an approved, newly published Platform repair before qualifying native CI. Green native CI returns one revision for final Nightly and scan acceptance."
-verify = "Verify both handoffs on the exact Parties tree, then check synthetic tenant creation, all native profiles, the shared build receipt and cleanup on green hosted main."
+description = "Parties verifies the accepted delivery and approved Platform replacement from Story 1.319 together in native CI. Green hosted CI returns one revision for final Nightly and scan acceptance."
+verify = "Match the delivered CLI and approved source on one Parties main commit, then check synthetic tenant operations, all three native profiles, the shared build receipt and cleanup."
 covers = ["R5", "R10", "R16"]
 after = [321, 319]
 hitl = false
 risk = "high"
 refine = true
-context = ["_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-verify-the-delivered-builds-catalog-for-tenants-8-2-4.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "setup/Hexalith.Parties.yml", "references/Hexalith.Parties/docs/ci.md", "docs/nightly.md"]
+context = ["_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-verify-the-delivered-builds-catalog-for-tenants-8-2-4.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "setup/Hexalith.Parties.yml", "references/Hexalith.Parties/docs/ci.md", "docs/nightly.md", "_bmad-output/specs/spec-cicd/evidence/26/platform-publication-2026-12-25.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages.md"]
 
 [[entry]]
 id = 21

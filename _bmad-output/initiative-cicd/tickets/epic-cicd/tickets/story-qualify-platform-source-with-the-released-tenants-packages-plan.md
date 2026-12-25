@@ -3,7 +3,7 @@ title: 'Qualify Platform source with the released Tenants packages'
 type: chore
 ticket: 319
 created: '2026-12-20'
-status: blocked
+status: in-progress
 baseline_revision: '64c4bc0573fca4495efe30f2bb7f2ff1cdff6621'
 route: oneshot
 route_source: auto
@@ -18,8 +18,6 @@ context:
   - _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md
   - _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md
   - docs/pre-adoption-publication.md
-blocked_at: "2026-12-24"
-blocked_reason: "Story 1.322 must resolve the Secrets Runtime and selector failures on the Platform cancellation repair. Require complete qualification, a new hosted main publication and fresh Parties approval before handoff."
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

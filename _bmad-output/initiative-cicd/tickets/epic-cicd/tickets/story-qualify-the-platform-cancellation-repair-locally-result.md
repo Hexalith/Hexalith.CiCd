@@ -1,7 +1,7 @@
 ---
 title: "Qualify the Platform cancellation repair locally"
 ticket: 322
-status: built
+status: done
 baseline_revision: "fc047cf3ecef89418838b367e7134e8e7d57abb5"
 interactive: true
 review: high
