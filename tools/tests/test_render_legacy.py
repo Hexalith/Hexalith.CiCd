@@ -79,7 +79,7 @@ def additive_schema_defaults(tag: str) -> dict:
 
 
 CURRENT_TAG = (ROOT / "builds-version").read_text().strip()
-CURRENT_DEFAULTS = additive_schema_defaults(CURRENT_TAG)
+CURRENT_DEFAULTS = additive_schema_defaults(CURRENT_TAG) | {"readmeSamples": False, "docsSuppressions": []}
 CURRENT_TEST_DEFAULTS = {"minimumExpectedTests": {}, "failSkips": False}
 
 

@@ -197,6 +197,31 @@ class ValidateTests(unittest.TestCase):
         global_call.assert_called_once_with(fixture.root)
         return verdict, status, diagnostic.getvalue()
 
+    def test_approval_record_requires_a_capable_tag_and_committed_valid_bytes(self):
+        with workspace() as fixture:
+            fixture.module()
+            fixture.module("Hexalith.Other")
+            path = fixture.root / "policies/maintainer-approvals/Hexalith.Fixture.json"
+            path.parent.mkdir(parents=True)
+            record = {"repository": "Hexalith/Hexalith.Fixture", "approvals": {"ab" * 20: "reviewer"}}
+            path.write_text(json.dumps(record))
+            git(fixture.root, "add", "policies")
+            fixture.commit()
+            reader = "Github/lib/maintainer_approvals.py"
+            fixture.change_tag({reader: None})
+            expected = ({"global": True, "modules": ["Hexalith.Other"]}, 1)
+            self.assertEqual(expected, self.verdict(fixture)[:2])
+            fixture.change_tag({reader: (
+                "import json, sys\n"
+                "assert sys.argv[1:] == ['--repository', 'Hexalith/Hexalith.Fixture']\n"
+                f"assert json.load(sys.stdin) == {record!r}\n").encode()})
+            self.assertEqual(0, self.verdict(fixture)[1])
+            path.write_text("{}")
+            git(fixture.root, "add", "policies")
+            fixture.commit()
+            path.write_text(json.dumps(record))
+            self.assertEqual(expected, self.verdict(fixture)[:2])
+
     def test_empty_registry_is_valid(self):
         with workspace() as fixture:
             fixture.commit()
