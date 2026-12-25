@@ -30,7 +30,7 @@ jobs:
       github.ref == 'refs/heads/main' && github.ref_protected && github.run_attempt == '1' &&
       inputs.phase == 'build' &&
       inputs.artifact-run == '' && inputs.artifact-id == '' && inputs.artifact-digest == ''
-    uses: "Hexalith/Hexalith.Builds/.github/workflows/container-backfill.yml@82ffd84987ea2acc46319bb44edcc413bae9404c"
+    uses: "Hexalith/Hexalith.Builds/.github/workflows/container-backfill.yml@6c46e86d4660713d3091757a8eeaebfdf6d234c4"
     permissions:
       contents: read
     with:
@@ -50,7 +50,7 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: "Hexalith/Hexalith.Builds/Github/publish-container-backfill@82ffd84987ea2acc46319bb44edcc413bae9404c"
+      - uses: "Hexalith/Hexalith.Builds/Github/publish-container-backfill@6c46e86d4660713d3091757a8eeaebfdf6d234c4"
         with:
           version: "8.2.0"
           sha: "8e5b12d4081e4c1ce9695d299fd028054745fcda"
