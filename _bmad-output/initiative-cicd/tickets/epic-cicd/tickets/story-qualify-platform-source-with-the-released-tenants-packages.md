@@ -6,7 +6,7 @@ parent: epic-cicd
 covers: [R6, R16]
 context: ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md", "_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-the-platform-cancellation-repair-locally.md", "_bmad-output/specs/spec-cicd/evidence/26/platform-publication-2026-12-25.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-the-platform-cancellation-repair-locally-result.md"]
 after: [321, 322]
-refined: false
+refined: true
 hitl: true
 risk: high
 ---
@@ -15,7 +15,7 @@ risk: high
 
 ## Description
 
-Platform uses the delivery history from Story 1.321 and the qualified repair from Story 1.322 to verify a new main release for Parties. The maintainer confirms the publication and pin scope, and Parties approves the exact new tag and commit.
+Platform uses the delivery history from Story 1.321 and the qualified repair from Story 1.322 to verify a new main release for Parties. Platform retains the confirmed Builds pins for qualification, and Parties approves the exact new tag and commit before handoff.
 
 **Resume with release eligibility.** The [qualified preparation branch](../../../../specs/spec-cicd/evidence/26/platform-publication-2026-12-25.md#qualified-preparation-branch) already contains the three repairs. Its sole test commit yields no release by itself. Parties currently approves v2.31.0, the parent. The replacement handoff stays closed.
 
@@ -39,7 +39,7 @@ Apply the [six resumption checks](../epic-cicd.md#resuming-platform-source-quali
 | Input | Evidence required |
 | --- | --- |
 | [Preparation branch and release history](../../../../specs/spec-cicd/evidence/26/platform-publication-2026-12-25.md#publication-boundary) | Compare fresh main and the latest published tag with `fix/platform-cancellation-1-322`. Confirm the three test repairs. Check the actual proposed range with the locked analyzer. Coordinate the repair with the next genuine releasable change if the range still yields no release. Preserve the test commit and release rules. |
-| [Current delivery](../../../../specs/spec-cicd/evidence/26/platform-publication-2026-12-25.md#platform-and-parties-inputs) | Obtain explicit maintainer confirmation before using Platform’s v6.23.4 pin with the v6.24.0 delivery. If alignment is required, verify the authorized pin update first. Recheck adoption and live refs. Compare both catalog selections and signed packages, including Tenants Client, Contracts and Server 8.2.6. Verify both distinct image indexes, the owner lock, tool identity, four source bindings, eight release declarations and append-only intake. Reject crossed receipts or unapproved pin changes. |
+| [Current delivery](../../../../specs/spec-cicd/evidence/26/platform-publication-2026-12-25.md#platform-and-parties-inputs) | Verify the [maintainer-confirmed pins](../epic-cicd.md#confirmed-builds-pins-for-platform-publication) against Platform’s v6.23.4 and Parties’ delivered v6.24.0. Any pin change requires separate authority. Recheck adoption and live refs. Compare both catalog selections and signed packages, including Tenants Client, Contracts and Server 8.2.6. Verify both distinct image indexes, the owner lock, tool identity, four source bindings, eight release declarations and append-only intake. Reject crossed receipts or unapproved pin changes. |
 | [Local qualification](story-qualify-the-platform-cancellation-repair-locally-result.md#verification--ac-proof) and [pushed candidate](../../../../specs/spec-cicd/evidence/26/platform-publication-2026-12-25.md#qualified-preparation-branch) | Use the repeated results only for `fddcc60e` and its exact inputs. Check the blocked reads, HTTP cancellation, late faults and recovered capacity. Keep the eight unverified Protection cases and overwritten control visible. Repeat complete checks on changed source, dependencies or locks. No combined retries. |
 | Proposed landing | Verify the actual range, base, tree, direct gitlinks, owned content and [pre-adoption checks](../../../../../docs/pre-adoption-publication.md#bind-qualification-to-the-proposed-source) under [Platform authority](story-migrate-platform-plan.md#intent). After adoption require the standalone Builds checker. A prior push grants no further write authority. |
 | Hosted Platform main | Require the latest tuple and Catalog Builder push attempts on the same repaired SHA to have succeeded. Check all jobs and the source publisher’s `published` receipt, tag target and GitHub release. Reject a branch, PR, v2.31.0 or earlier tag, skipped job or `no-release` result. |
