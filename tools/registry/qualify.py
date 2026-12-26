@@ -23,7 +23,7 @@ BASE = "8830803f4ce7a06e2b4b43254c44b8f5f63b3c1b28c974fa9fa186cdbfcd128a"
 TARGET = "8609da63015b37b419298d5613a45235f6c463efa93250b5be502833bceefdb8"
 PATCH = "ae2530788aae9776e19fb20d09c7fc33e41496e8791c63f66b4220ca53f05443"
 STOCK = "254297386ba43dec1368cc24ea28208afc64063ed5a279700d6e41726563e4b8"
-CANDIDATE = "0c9d308910860b7f5dfb01681c21d8e5c03e8a8f6c005158eccd4b8e84251640"
+CANDIDATE = "c7cd988a0ca8774a17038181647c5701a1f7ef8a53a200bac0ef544c3fc202bf"
 API = "tenants-api"
 TAG = "8.2.0"
 RELEASE = "hexalith-tenants-publish"
@@ -245,6 +245,7 @@ def race(port, headers, acl, *, stock, mode):
 
 def compare(original, candidate, access):
     check(hashlib.sha256(original.read_bytes()).hexdigest() == STOCK, "Unexpected stock binary")
+    check(hashlib.sha256(candidate.read_bytes()).hexdigest() == CANDIDATE, "Unexpected patched executable")
     print("Testing executable SHA256", hashlib.sha256(candidate.read_bytes()).hexdigest())
     for executable, is_stock in ((original, True), (candidate, False)):
         with registry(executable, access) as client:

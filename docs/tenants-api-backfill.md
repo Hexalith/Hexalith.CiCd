@@ -5,146 +5,51 @@ for Linux amd64. The [immutable release](https://github.com/Hexalith/Hexalith.Te
 and its five packages and domain image must be preserved. The
 [Option B1 verifier](verify-option-b1.md) does not approve the reader.
 
-## Registry clearance is pending
+## Registry clearance
 
-**Withhold build and publication clearance.** No production action is authorized by
-this packet. Obtain a separate explicit decision before each upload, credential
-or access change, deployment, delivery and Tenants operation. Never test a
-write against the production target. See the [redacted qualification record](tenants-api-registry-evidence.md).
-Enrollment is already enabled. Before either dispatch, verify that the
-delivered caller on protected Tenants main pins the same reviewed Builds
-commit for both phases and matches the [rendered workflow](../rendered/Hexalith.Tenants/.github/workflows/container-backfill.yml).
-Existing deliveries still use the ordinary publisher until the new caller lands.
-Withhold approval for those deliveries and their reruns.
-The new caller accepts only [first attempts on protected
-main](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#github-context).
-A mismatched phase or artifact field set can skip both jobs. Check that the
-intended job actually ran and produced the required evidence.
+Keep the backfill on hold until the live controls below are verified. Never
+dispatch an older caller using ordinary registry credentials. Reject reruns
+and verify the selected phase ran. Missing or extra artifact inputs may
+cause the caller to skip both jobs.
 
-The candidate uses one dedicated htpasswd account, `hexalith-tenants-api-backfill`.
-The username is fixed in the caller to prevent selecting the ordinary publisher.
-Only its publish step uses `HEXALITH_TENANTS_API_BACKFILL_PASSWORD`.
-A missing password fails closed in Builds. Leave the normal registry pair and
-pull-only credentials untouched.
+1. Match the delivered workflow to the [rendered caller](../rendered/Hexalith.Tenants/.github/workflows/container-backfill.yml).
+   Both phases require a first attempt on protected main and the same Builds
+   revision. Only publication uses the main-only hexalith-release environment,
+   independent approval and the fixed hexalith-tenants-api-backfill username.
+   Check that HEXALITH_TENANTS_API_BACKFILL_PASSWORD exists only in that
+   environment and that the ordinary release workflow is unchanged.
+2. Reserve that exact username across the identity provider and Zot.
+   Check the effective preferred_username mapping, including federation,
+   renames, existing sessions and API keys. If the mapping can issue this
+   name, withhold the ACL and password until it is excluded. Confirm that no
+   administrator or additional group access applies to the dedicated user.
+3. Check the [ACL patch](../tools/registry/tenants-api.json) against the
+   decoded config.json. The descendant pattern moves because the original
+   double-star also matched the root. Preserve all existing policy entries.
+   The new user can read and create only in tenants-api, including untagged
+   uploads for the OCI graph and just the approved tag. The pinned publisher
+   verifies the graph and its provenance.
+4. Require the [pinned Zot server](../tools/registry/deployment-self-hosted.json).
+   Native authorization alone accepted concurrent writes in isolation.
+   The two patches check each alias under the storage lock and protect
+   tagged manifests against deletion. Ordinary identical retries remain
+   valid. The dedicated writer can never repeat a tagged write.
+   This assumes one local writer, no sync and keep-all retention.
+5. Check the recovery copies and run the [offline checks](../tools/registry/verify_node.py)
+   for both the new and rollback server on node1. Use the independent OCI
+   archives if the node loses its cache. The registry cannot serve its own
+   image during an outage. Confirm a restorable copy of registry data, drain
+   writes and coordinate the single-replica Recreate restart.
+6. Run `run-with-temp python3 -B tools/registry/dry_run.py` before the
+   approved live change. Stop on revision drift. Preserve unrelated data
+   using resource-version checks. Restart for the ConfigMap subPath mount.
+   Check the running digest, mounted rules, OIDC, original domain digest
+   and pulls before adding only the dedicated password and matching htpasswd
+   entry. Preserve all other credential records. Never enable the account
+   on stock Zot. Suspend API writes and revoke backfill access before a
+   rollback. Remove the dedicated grant and credentials after use.
 
-The [Zot ACL patch](../tools/registry/tenants-api.json) is JSON Patch against
-the decoded `config.json` inside the ConfigMap. Zot matches `tenants-api/**`
-against the root too and chooses the longest match. Moving the identical child
-policy to `tenants-api/*/**` leaves the exact root rule in charge. The dedicated
-account gets read and create only there. Its condition allows untagged uploads
-for the OCI graph and just one tag, `8.2.0`. The ACL cannot authenticate an
-archive or restrict untagged bytes to one graph. The reviewed Builds action
-checks the run, archive, project, dependencies and graph. Keep the principal
-short-lived and withhold the password from all other jobs.
-
-[Zot authorization](https://zotregistry.dev/v2.1.19/articles/immutable-tags/)
-alone failed the overlapping write test. Apply the [base guard](../tools/registry/zot-v2.1.20.patch)
-and [create-only correction](../tools/registry/create-only.patch) in order
-to pinned Zot source in isolation. The combined guard checks the current index inside Zot's storage lock before a tag can change.
-It protects **all tags in the exact API repository**, including against
-ordinary, legacy and administrator writes. It allows identical release retries
-and new tags. The dedicated account cannot retry even identical bytes
-once a tag exists. Deletion by tag or digest cannot free a tagged manifest.
-Untagged cleanup, nested repositories and `tenants` retain their existing behavior.
-This relies on one Zot writer with local storage, keep-all retention and no
-external index writers. Requalify if those conditions change. A metadata
-failure after index commit can leave a protected tag in place. Stop and
-reconcile by digest instead of deleting it or retrying publication.
-
-## Registry server hosting decision
-
-**Hold both rollout paths.** The previous server image `6c4cdce3…`
-accepted overlapping identical backfill writes. The [evidence](tenants-api-registry-evidence.md)
-retires that digest. Leave any existing copy untouched. A new server image
-requires explicit build approval, full isolated qualification, an unused
-tag, and separate approval for hosting. This is independent of the Tenants
-application image.
-
-| Option | How recovery works | Benefit | Cost and open checks |
-| --- | --- | --- | --- |
-| Private Hexalith GHCR | A dedicated package reader pulls the pinned server digest even while Zot is unavailable. | A replacement node can start without a manual import. This matches the story. | A Hexalith owner must verify package inventory, reserve first use, approve a separate reader and own rotation. GHCR access is required at recovery time. |
-| Self-hosted Zot plus offline recovery | Store the server in Zot. Before restart, import verified server and rollback archives into the node runtime and prove both start with pulls disabled. Repeat on an empty replacement node with Zot offline. | Reuses the existing registry and avoids a new package credential if operators import offline. | Zot cannot serve its own image during an outage. A cache miss requires an authorized node operator and independent, off-workstation archives. The separate operator record reports a failed pull. This changes the story's hosting decision. |
-| Defer hosting to Registry Operations | Keep stock running with no backfill access while an owner supplies an existing independent host or recovery procedure. | No immediate infrastructure or credential change. | The blocker remains until an owner proves a digest-pinned cold start and rollback. No such alternative is verified. |
-
-**Recommend private GHCR** for the single-writer service. It removes the
-dependency on a running Zot instance during recovery. Retain separately
-stored recovery archives and test them. If ownership or access cannot be
-verified, keep the current service in place. Do not treat cached layers or
-two copies on one workstation as recovery proof.
-
-## Private GHCR hosting
-
-1. After approval to qualify a replacement, test the exact full server image
-   with the production extensions and the reviewed policy in isolation. Record
-   the new archive, manifest, executable and combined patch hashes. Review
-   new pins in the [hosting helper](../tools/registry/host.py) and substitute
-   only the verified lowercase 64-hex manifest hash in the [Deployment
-   template](../tools/registry/deployment.json.j2). The helper currently stops
-   before any external call. The proposed tag is
-   `ghcr.io/hexalith/zot:2.1.20-hexalith.2`.
-2. Before upload, obtain owner confirmation of private visibility, exclusive
-   package creation, a non-admin reader and a rotation contact. Stop on
-   incomplete inventory, drift or conflict. Use only a separately authorized
-   interactive profile for the helper's preflight. Never switch profiles to
-   resolve a refusal. Its package check cannot serialize writers.
-3. Only with explicit upload approval, use the helper with a short-lived
-   package-only writer and digest preservation. Check private visibility and
-   downloaded bytes, then revoke the writer. Reconcile interruptions before
-   any retry. Keep credentials out of arguments, logs and evidence.
-4. Obtain separate approvals for the reader grant, Secret creation and probe
-   before using the combined reader step. Grant Read on this package only and
-   use a separate `read:packages` token. Create `zot-ghcr-pull` once in
-   `registry-distribution`. Use it only on the registry pod template. Leave
-   the service account, Tenants release secrets and Zot reader intact.
-   Verify the disposable, volume-free `Always` probe on the actual registry
-   node and prove recovery from an empty cache separately. Reconcile a
-   partial Secret on failure and leave the Deployment untouched.
-
-## Operator sequence after separate approvals
-
-1. Registry Operations must match the newly qualified image
-   and patch to the reviewed artifacts. Confirm private hosting, a target node
-   pull and separate empty-cache recovery before scheduling any restart.
-   Reserve the new name across htpasswd, OIDC `preferred_username` and inherited
-   roles. Confirm provider compatibility. Drain writes and take restorable
-   copies of data, policy, authentication bindings and Deployment. Confirm
-   rollback image access, one local writer, keep-all retention and no sync.
-2. Review the [Deployment JSON Patch](../tools/registry/deployment.json.j2)
-   against `registry-distribution/distribution-registry` at resource version
-   `61811490`. Confirm the namespace UID with the hosting helper and verify
-   the pod has no existing pull secrets. Stop and re-review any drift.
-   Change only the image and pod pull secret, retaining Recreate. Keep the
-   baseline ACL and credentials until the new running digest, readiness,
-   OIDC and existing pulls are verified.
-   Then review the [ACL delta](../tools/registry/tenants-api.json) against the
-   decoded `data["config.json"]` of `distribution-registry-config`. Require
-   resource version `61004838` on the write and verify both [configuration
-   hashes](tenants-api-registry-evidence.md#initial-isolated-qualification).
-   Preserve unrelated data. Replace the pod for the subPath mount under
-   change control. Verify the mounted policy, image ID, readiness and existing
-   paths again before granting access. Never enable the principal on stock Zot.
-3. Confirm the new name is unused across authentication providers and has no
-   inherited privileges. After explicit credential approval, add only this
-   htpasswd entry and bind its password exclusively in the Tenants
-   `hexalith-release` environment. Confirm no same-name repository or
-   organization fallback. Require exactly the main branch, a separate
-   reviewer, no self-review and no administrator bypass. Keep the existing
-   [environment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
-   on ordinary releases. Never store credentials in evidence.
-4. Require passing full CiCd validation before controlled delivery. Compare
-   both hosted workflows with the reviewed blobs. Record the protected main
-   SHA and green CI, UTC time, independent reviewer and approval links.
-   Require Registry Operations to bind the active image, mounted policy,
-   writer count and effective grants to the isolated results. Confirm
-   unchanged reader and ordinary publisher access. Retain the December 24
-   owner confirmation and check for new provenance. Refresh the pull-only
-   check below immediately before requesting build approval.
-5. On trouble or completion, with approval revoke the dedicated binding and
-   principal, then remove its ACL grant. Retain the immutable-tag guard.
-   If a binary rollback is unavoidable, first suspend all API writes and
-   preserve the winning digests. Restore the reviewed baseline under change
-   control, recheck pulls and keep backfill blocked. Never roll back by
-   deleting or retagging an image.
+See the [redacted qualification record](tenants-api-registry-evidence.md).
 
 ## Check the tag before requesting a build
 

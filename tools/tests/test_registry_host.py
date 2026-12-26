@@ -1,14 +1,11 @@
-"""Private Zot handoff and registry protection checks. All network and cluster calls use fixtures."""
-from contextlib import nullcontext
+"""Self-hosted Zot recovery and registry protection checks. All network and cluster calls use fixtures."""
 from copy import deepcopy
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
 import json
-import os
 from pathlib import Path
 import sys
-import tempfile
 import threading
 from types import SimpleNamespace
 import unittest
@@ -24,7 +21,7 @@ def load_registry_module(name, filename):
     return module
 
 
-host = load_registry_module("registry_host", "host.py")
+host = load_registry_module("registry_host", "verify_node.py")
 qualify = load_registry_module("registry_qualify", "qualify.py")
 
 
@@ -33,48 +30,28 @@ def deployment():
             "spec": {"strategy": {"type": "Recreate"}, "replicas": 1,
                      "template": {"spec": {"serviceAccountName": "registry-sa",
                                            "securityContext": {"seccompProfile": {"type": "RuntimeDefault"}},
-                                           "nodeSelector": {"node": "registry"},
+                                           "nodeSelector": {"kubernetes.io/hostname": "node1"},
                                            "volumes": [{"name": "production"}],
-                                           "containers": [{"name": "zot", "image": host.SOURCE}]}}}}
+                                           "containers": [{"name": "zot", "image": host.SOURCE, "imagePullPolicy": "IfNotPresent"}]}}}}
 
 
-class HostTests(unittest.TestCase):
-    def test_retired_candidate_cannot_start_hosting(self):
-        for flag in ("--publish", "--reader", "--check"):
-            with self.subTest(flag=flag), patch("sys.argv", ["host.py", flag, "fixture"]), \
-                    patch.object(host.subprocess, "check_output") as run:
-                with self.assertRaisesRegex(SystemExit, "retired"):
-                    host.main()
-                run.assert_not_called()
 
-    def test_probe_must_run_on_the_ready_registry_node(self):
-        deploy = deployment()
-        deploy["spec"]["selector"] = {"matchLabels": {"app": "registry"}}
-        pod = {"metadata": {}, "spec": {"nodeName": "registry-a"},
-               "status": {"conditions": [{"type": "Ready", "status": "True"}]}}
-        for node in ("registry-b", "registry-a"):
-            with patch.object(host, "kubectl", side_effect=[
-                    json.dumps({"items": [pod]}), json.dumps({"spec": {"nodeName": node}})]):
-                if node == "registry-b":
-                    with self.assertRaisesRegex(SystemExit, "node"):
-                        host.verify_node(deploy, "pod/check")
-                else:
-                    host.verify_node(deploy, "pod/check")
+class OfflineChecks(unittest.TestCase):
+    def test_isolated_version_probes(self):
+        for image in (host.SOURCE, host.PATCHED):
+            pod = host.probe(deployment(), image)["spec"]
+            self.assertNotIn("volumes", pod)
+            self.assertNotIn("imagePullSecrets", pod)
+            self.assertFalse(pod["automountServiceAccountToken"])
+            container, = pod["containers"]
+            self.assertTrue(container["securityContext"]["runAsNonRoot"])
+            self.assertEqual(container["imagePullPolicy"], "Never")
+            self.assertEqual(container["image"], image)
+            self.assertEqual(container["args"], ["--version"])
+        with self.assertRaises(SystemExit):
+            host.probe(deployment(), host.TAG)
 
-    def test_pull_check_uses_only_the_pinned_image_and_reader(self):
-        pod = host.probe(deployment())["spec"]
-        self.assertNotIn("volumes", pod)
-        self.assertFalse(pod["automountServiceAccountToken"])
-        self.assertEqual(pod["imagePullSecrets"], [{"name": "zot-ghcr-pull"}])
-        self.assertEqual(pod["nodeSelector"], {"node": "registry"})
-        container, = pod["containers"]
-        self.assertEqual(container["image"], "ghcr.io/hexalith/zot@" + host.DIGEST)
-        self.assertEqual(container["imagePullPolicy"], "Always")
-        self.assertEqual(container["args"], ["--version"])
-        self.assertTrue(container["securityContext"]["runAsNonRoot"])
-        self.assertNotIn("volumeMounts", container)
-
-    def test_foreign_namespace_and_deployment_drift_stop(self):
+    def test_cluster_identity_and_single_writer_required(self):
         with patch.object(host, "kubectl", return_value=b'{"metadata":{"uid":"other"}}'):
             with self.assertRaises(SystemExit):
                 host.cluster()
@@ -85,103 +62,6 @@ class HostTests(unittest.TestCase):
             with patch.object(host, "kubectl", side_effect=[namespace, json.dumps(doc)]):
                 with self.assertRaises(SystemExit):
                     host.cluster()
-
-    def test_archive_mismatch_stops_before_upload(self):
-        with tempfile.TemporaryDirectory() as work:
-            path = Path(work) / "wrong.tar"
-            path.write_bytes(b"fixture")
-            with patch.object(host.subprocess, "check_output") as run:
-                with self.assertRaises(SystemExit):
-                    host.verify_archive(path)
-                run.assert_not_called()
-
-    def test_package_existing_or_appearing_during_login_stops_upload(self):
-        for checks in ([False], [True, False]):
-            with patch.object(host, "package_missing", side_effect=checks), \
-                    patch.object(host, "login", return_value=nullcontext(("file", {}))), \
-                    patch.object(host.subprocess, "run") as run:
-                with self.assertRaises(SystemExit):
-                    host.publish("oci-archive:fixture")
-                run.assert_not_called()
-
-    def test_foreign_or_personal_reader_rejected(self):
-        with patch.object(host.subprocess, "check_output", return_value="machine-account\n"):
-            for name in (host.PUBLISHER, "outside", "machine", ""):
-                with self.assertRaises(SystemExit):
-                    host.check_reader(name)
-            host.check_reader("Machine-account")
-
-    def test_private_package_required(self):
-        for visibility, user in (("public", "fixture"), ("internal", "fixture")):
-            with patch.object(host.subprocess, "check_output",
-                              return_value=json.dumps({"name": "zot", "visibility": visibility})), \
-                    patch.object(host, "check_reader"), patch.object(host, "login") as login:
-                with self.assertRaises(SystemExit):
-                    host.install_reader(user)
-                login.assert_not_called()
-
-    def test_login_requires_private_tmpdir_before_running_skopeo(self):
-        for env in ({}, {"TMPDIR": ""}, {"TMPDIR": "/nonexistent-hexalith-tmpdir"}):
-            with self.subTest(env=env), patch.dict(os.environ, env, clear=True), \
-                    patch.object(host.os, "isatty", return_value=True), \
-                    patch.object(host.subprocess, "run") as run:
-                with self.assertRaisesRegex(SystemExit, "TMPDIR"), host.login("fixture", True):
-                    self.fail("login accepted missing or invalid TMPDIR")
-                run.assert_not_called()
-
-    def test_reader_scope_and_identity_checked_before_handoff(self):
-        def fake_login(command, **kwargs):
-            path = Path(command[command.index("--compat-auth-file") + 1])
-            path.write_text(json.dumps({"auths": {"ghcr.io": {"auth": "fixture"}}}))
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            for login, scopes, accepted in (
-                ("other", "read:packages", False),
-                ("fixture", "read:packages, write:packages", False),
-                ("fixture", "repo, read:packages", False),
-                ("fixture", None, False),
-                ("fixture", "read:packages", True),
-            ):
-                with self.subTest(login=login, scopes=scopes), \
-                        patch.dict(os.environ, {"TMPDIR": tmpdir}), \
-                        patch.object(host.os, "isatty", return_value=True), \
-                        patch.object(host.subprocess, "run", side_effect=fake_login), \
-                        patch.object(host, "HTTPSConnection") as conn:
-                    response = conn.return_value.getresponse.return_value
-                    response.status = 200
-                    response.read.return_value = json.dumps({"login": login})
-                    response.getheader.return_value = scopes
-                    if accepted:
-                        with host.login("fixture", True) as (path, _):
-                            self.assertTrue(path.is_file())
-                        self.assertFalse(path.exists())
-                    else:
-                        with self.assertRaises(SystemExit), host.login("fixture", True):
-                            self.fail("unexpected reader accepted")
-
-    def test_pull_check_cleanup_when_build_id_is_wrong(self):
-        commands = []
-
-        def kube(*args, **kwargs):
-            commands.append(args)
-            return b"pod/fixture" if args[:2] == ("create", "-f") else b""
-
-        with patch.object(host, "check_reader"), patch.object(host, "check_private"), patch.object(host, "cluster", return_value=deployment()), \
-                patch.object(host, "login", return_value=nullcontext(("file", {}))), \
-                patch.object(host, "verify_remote"), patch.object(host, "kubectl", side_effect=kube):
-            with self.assertRaises(SystemExit):
-                host.install_reader("fixture")
-            self.assertEqual(commands[0][:4], ("create", "secret", "generic", "zot-ghcr-pull"))
-            self.assertEqual(commands[-1][:2], ("delete", "pod/fixture"))
-            self.assertFalse(any("deploy" in cmd for cmd in commands))
-
-    def test_wrong_digest_prevents_creating_secret(self):
-        with patch.object(host, "check_reader"), patch.object(host, "check_private"), patch.object(host, "kubectl") as kube, \
-                patch.object(host, "login", return_value=nullcontext(("file", {}))), \
-                patch.object(host.subprocess, "check_output", return_value=b"unexpected"):
-            with self.assertRaises(SystemExit):
-                host.install_reader("fixture")
-            kube.assert_not_called()
 
 
 def apply_rfc6902(document, operations):
@@ -292,37 +172,19 @@ class RegistryProtectionTests(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, "Unexpected role"):
                         qualify.policy({"data": {"config.json": admin_reader_raw}})
 
-    def test_deployment_template_pins_preconditions_and_excludes_retired_digest(self):
-        self.assertFalse((REGISTRY_DIR / "deployment.json").exists())
-        template_text = (REGISTRY_DIR / "deployment.json.j2").read_text(encoding="utf-8")
-        self.assertNotIn(host.RETIRED.removeprefix("sha256:"), template_text)
-        ops = json.loads(template_text)
-        tests = [op for op in ops if op["op"] == "test"]
-        mutations = [op for op in ops if op["op"] != "test"]
-        self.assertEqual(len(tests), 7)
-        self.assertEqual(
-            {(op["path"], json.dumps(op["value"], sort_keys=True)) for op in tests},
-            {
-                ("/metadata/namespace", '"registry-distribution"'),
-                ("/metadata/name", '"distribution-registry"'),
-                ("/metadata/resourceVersion", '"61811490"'),
-                ("/spec/replicas", "1"),
-                ("/spec/strategy/type", '"Recreate"'),
-                ("/spec/template/spec/containers/0/name", '"zot"'),
-                ("/spec/template/spec/containers/0/image", json.dumps(host.SOURCE)),
-            },
-        )
-        self.assertEqual(
-            mutations,
-            [
-                {"op": "add", "path": "/spec/template/spec/imagePullSecrets", "value": [{"name": "zot-ghcr-pull"}]},
-                {
-                    "op": "replace",
-                    "path": "/spec/template/spec/containers/0/image",
-                    "value": "ghcr.io/hexalith/zot@sha256:[[ qualified_manifest_sha256 ]]",
-                },
-            ],
-        )
+
+    def test_only_the_pinned_server_image_changes(self):
+        ops = json.loads((REGISTRY_DIR / "deployment-self-hosted.json").read_bytes())
+        self.assertEqual([o for o in ops if o["op"] != "test"],
+                         [{"op": "replace", "path": "/spec/template/spec/containers/0/image",
+                           "value": host.PATCHED}])
+        checks = {o["path"]: o["value"] for o in ops if o["op"] == "test"}
+        self.assertEqual(checks["/spec/template/spec/containers/0/image"], host.SOURCE)
+        self.assertEqual(checks["/metadata/resourceVersion"], "61811490")
+        self.assertEqual(checks["/spec/replicas"], 1)
+        self.assertEqual(checks["/spec/strategy/type"], "Recreate")
+        self.assertEqual(checks["/spec/template/spec/nodeSelector/kubernetes.io~1hostname"], "node1")
+        self.assertEqual(checks["/spec/template/spec/containers/0/imagePullPolicy"], "IfNotPresent")
 
     def test_zot_patch_bundle_and_qualification_pins_stay_consistent(self):
         base_patch = (REGISTRY_DIR / "zot-v2.1.20.patch").read_bytes()
@@ -342,11 +204,8 @@ class RegistryProtectionTests(unittest.TestCase):
         self.assertIn("create-only.patch", verify_sh)
         self.assertIn(f"-hexalith.{short}", verify_sh)
 
-        host_src = (REGISTRY_DIR / "host.py").read_text(encoding="utf-8")
-        self.assertIn(f"-hexalith.{short}", host_src)
-        self.assertEqual(host.TAG, "ghcr.io/hexalith/zot:2.1.20-hexalith.2")
-        self.assertEqual(host.DIGEST, host.RETIRED)
-        self.assertEqual(host.ARCHIVE, host.RETIRED_ARCHIVE)
+        self.assertEqual(host.PATCHED, "registry.hexalith.com/infrastructure/zot@sha256:"
+                         "be2be1bc574f9ce443c39890bdd5db6d07d01f3a01ac0db5eb3d0a981a3be8cf")
 
         base_text = base_patch.decode("utf-8")
         self.assertIn('immutableRepository      = "tenants-api"', base_text)

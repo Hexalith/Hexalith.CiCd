@@ -1,10 +1,7 @@
-"""Authenticate the retired archive to extract stock Zot and replay checks offline.
+"""Replay the registry checks offline from the qualified Linux amd64 archive.
 
-Use synthetic accounts and a minimal ACL with the documented grants. Pass
---fixture with a locally built binary carrying both reviewed patches to verify
-the create-only guard without containers; omitting --fixture replays against
-the retired binary and reproduces its identical-write race failure. This checks
-the executable and ACL delta, not the production configuration or pod.
+Use synthetic accounts and a minimal ACL with the documented grants. This
+checks the executable and ACL delta, not the production configuration or pod.
 """
 import argparse
 from copy import deepcopy
@@ -15,7 +12,7 @@ from pathlib import Path
 import tarfile
 import tempfile
 
-import host
+import verify_node as host
 import qualify as q
 
 
@@ -39,7 +36,7 @@ def binaries(path, work):
     # Authenticate the whole archive before parsing it. Never unpack arbitrary
     # filesystem entries. The base and final layers carry the two executables.
     with path.open("rb") as stream:
-        q.check(hashlib.file_digest(stream, "sha256").hexdigest() == host.RETIRED_ARCHIVE, "Unexpected archive")
+        q.check(hashlib.file_digest(stream, "sha256").hexdigest() == host.ARCHIVE, "Unexpected archive")
         stream.seek(0)
         with tarfile.open(fileobj=stream) as archive:
             def blob(digest):
@@ -48,10 +45,11 @@ def binaries(path, work):
                 return data
 
             descriptor, = json.load(archive.extractfile("index.json"))["manifests"]
-            q.check(descriptor["digest"] == host.RETIRED, "Unexpected manifest")
-            manifest = json.loads(blob(host.RETIRED))
+            q.check(descriptor["digest"] == host.DIGEST, "Unexpected manifest")
+            manifest = json.loads(blob(host.DIGEST))
             config = json.loads(blob(manifest["config"]["digest"]))
             patch = Path(__file__).with_name("zot-v2.1.20.patch").read_bytes()
+            patch += Path(__file__).with_name("create-only.patch").read_bytes()
             q.check(config["config"]["Labels"]["com.hexalith.zot.patch.sha256"]
                     == hashlib.sha256(patch).hexdigest(), "Source patch drift")
             paths = []
@@ -66,7 +64,7 @@ def binaries(path, work):
             original, candidate = paths
             q.check(hashlib.sha256(candidate.read_bytes()).hexdigest() == q.CANDIDATE,
                     "Unexpected archived executable")
-            print("Verified archive, source patch label and OCI blobs", host.RETIRED)
+            print("Verified archive, source patch label and OCI blobs", host.DIGEST)
             return original, candidate
 
 

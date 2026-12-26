@@ -49,7 +49,7 @@ SUMS
     mkdir image
     cp "$here/Dockerfile" image/
     cp candidate image/zot
-    docker buildx build --network none --platform linux/amd64 --build-arg SOURCE_DATE_EPOCH=1798070400 \
+    docker buildx build --provenance=false --network none --platform linux/amd64 --build-arg SOURCE_DATE_EPOCH=1798070400 \
         --output "type=oci,dest=$work/registry.oci.tar,rewrite-timestamp=true" image
 ) </dev/null
 if [[ $1 == --binary-only ]]; then
@@ -65,3 +65,4 @@ if ! docker image inspect "$digest" >/dev/null 2>&1; then
 fi
 python3 -B "$here/qualify_image.py" "$digest" < configmap.json
 sha256sum registry.oci.tar
+if [[ -n ${VERIFIED_OUTPUT:-} ]]; then install -m 600 -T registry.oci.tar "$VERIFIED_OUTPUT"; fi

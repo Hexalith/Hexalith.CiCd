@@ -1,0 +1,12 @@
+[
+  {"op":"test","path":"/metadata/namespace","value":"registry-distribution"},
+  {"op":"test","path":"/metadata/name","value":"distribution-registry"},
+  {"op":"test","path":"/metadata/resourceVersion","value":"61811490"},
+  {"op":"test","path":"/spec/replicas","value":1},
+  {"op":"test","path":"/spec/strategy/type","value":"Recreate"},
+  {"op":"test","path":"/spec/template/spec/nodeSelector/kubernetes.io~1hostname","value":"node1"},
+  {"op":"test","path":"/spec/template/spec/containers/0/name","value":"zot"},
+  {"op":"test","path":"/spec/template/spec/containers/0/imagePullPolicy","value":"IfNotPresent"},
+  {"op":"test","path":"/spec/template/spec/containers/0/image","value":"ghcr.io/project-zot/zot-linux-amd64@sha256:95a837a0afacf5b7edc0c92493f04beee6891989b8d2fd50a00cf65a1e6d4fd5"},
+  {"op":"replace","path":"/spec/template/spec/containers/0/image","value":"registry.hexalith.com/infrastructure/zot@sha256:be2be1bc574f9ce443c39890bdd5db6d07d01f3a01ac0db5eb3d0a981a3be8cf"}
+]
