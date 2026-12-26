@@ -3,7 +3,7 @@ title: 'Qualify Platform source with the released Tenants packages'
 type: chore
 ticket: 319
 created: '2026-12-20'
-status: in-progress
+status: built
 baseline_revision: '64c4bc0573fca4495efe30f2bb7f2ff1cdff6621'
 route: oneshot
 route_source: auto
