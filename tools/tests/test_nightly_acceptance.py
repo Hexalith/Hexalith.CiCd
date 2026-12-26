@@ -1028,7 +1028,7 @@ class ModuleVerdictTests(Harness):
 
     def test_historical_works_pass_cannot_authorize_a_new_receipt(self):
         control = "Hexalith.WorksTools"
-        for works in ("Hexalith.Works", "Hexalith.wOrKs"):
+        for works in ("Hexalith.Works", "Hexalith.wOrKs", "HEXALITH.WORKS", "hexalith.works"):
             for result in ("published", "ready", "nothing"):
                 with self.subTest(repository=works, result=result), tempfile.TemporaryDirectory() as directory:
                     world = World(modules=sorted((control, works)))
@@ -1057,6 +1057,32 @@ class ModuleVerdictTests(Harness):
                     self.assertIn("Works delivery and release withheld", modules[works]["reasons"])
                     self.assertNotIn("publicationProof", modules[works])
                     self.assertEqual(modules[control]["verdict"], "pass")
+
+    def test_works_alias_only_affects_the_held_receipt(self):
+        control = "Hexalith.WorksTools"
+        for recorded, requested in (("HEXALITH.WORKS", "Hexalith.Works"), ("Hexalith.Works", "hexalith.works")):
+            with self.subTest(recorded=recorded, requested=requested):
+                world = World(modules=(recorded, control))
+                world.rows[recorded].update(verdict="fail", reason=tool.WORKS_HOLD)
+                code, report = self.judge(world, control)
+                self.assertEqual(code, 0)
+                self.assertEqual(report["others"][recorded]["verdict"], "fail")
+                code, report = self.judge(world, requested, control)
+                self.assertEqual(code, 1)
+                self.assertEqual(self.verdicts(report), {requested: "fail", control: "pass"})
+                self.assertIn(tool.WORKS_HOLD, self.reasons(report, requested))
+                self.assertEqual(report["modules"][requested]["release"]["dispatchHead"], head(recorded))
+                self.assertNotIn(recorded, report["others"])
+                self.assertFalse(any("/hexalith.works/" in path.lower() for path in self.github_calls))
+
+    def test_works_alias_does_not_allow_ambiguous_or_malformed_identities(self):
+        for invalid in ("hexalith.workstools", "Hexalith.WorKs", "Hexalith.Workſ", "Hexalith.Works "):
+            with self.subTest(invalid=invalid):
+                self.assertEqual(self.judge(World(), invalid)[0], 2)
+                self.assertEqual(self.judge(World(modules=(MODULES[0], invalid)), MODULES[0])[0], 2)
+        world = World(modules=("Hexalith.Works", "Hexalith.works"))
+        self.assertEqual(self.judge(world, "Hexalith.Works")[0], 2)
+        self.assertIn("registry is malformed", self.stderr)
 
     def test_explicit_target_pass_remains_required_for_unheld_modules(self):
         target, control = MODULES[:2]

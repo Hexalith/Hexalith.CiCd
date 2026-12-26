@@ -71,28 +71,31 @@ class DeliveryHold(unittest.TestCase):
                 self.assertEqual(report["modules"][0]["application"], "failed")
                 self.assertFalse(report["modules"][1]["processed"])
 
+    def select(self, registry, passing, accepted):
+        context = dict(GITHUB_REPOSITORY="Hexalith/Hexalith.CiCd", GITHUB_REF="refs/heads/main",
+                       GITHUB_SHA=CANDIDATE, GITHUB_OUTPUT=str(self.output),
+                       DELIVERY_VERDICT=json.dumps({"global": passing, "modules": registry}))
+        self.output.write_text("")
+        with patch.object(bootstrap.rt, "Git") as store:
+            git = store.return_value
+            git.resolve.side_effect = [CANDIDATE, CANDIDATE, ACCEPTED]
+            git.ancestor.return_value = True
+            git.run.side_effect = [f"refs/heads/delivered/{accepted} {ACCEPTED}\n".encode(),
+                                   f"{CANDIDATE}\n{ACCEPTED}\n".encode()]
+            git.items.return_value = {f"setup/{repo}.yml": ("100644", "blob", CANDIDATE) for repo in registry}
+            self.assertEqual(bootstrap.select(self.root, context, transport=Mock()), 0)
+            git.export.assert_called_once_with(CANDIDATE if passing else ACCEPTED, "tools", self.root / "selected")
+        return dict(line.split("=", 1) for line in self.output.read_text().splitlines())
+
     def test_selection_retains_failed_row_and_independent_control_on_repair(self):
         for passing, setup in ((True, True), (False, True), (True, False), (False, False)):
             with self.subTest(passing=passing, setup=setup):
                 registry = [CONTROL, WORKS] if setup else [CONTROL]
-                context = dict(GITHUB_REPOSITORY="Hexalith/Hexalith.CiCd", GITHUB_REF="refs/heads/main",
-                               GITHUB_SHA=CANDIDATE, GITHUB_OUTPUT=str(self.output),
-                               DELIVERY_VERDICT=json.dumps({"global": passing, "modules": registry}))
-                self.output.write_text("")
-                with patch.object(bootstrap.rt, "Git") as store:
-                    git = store.return_value
-                    git.resolve.side_effect = [CANDIDATE, CANDIDATE, ACCEPTED]
-                    git.ancestor.return_value = True
-                    git.run.side_effect = [f"refs/heads/delivered/{WORKS} {ACCEPTED}\n".encode(),
-                                           f"{CANDIDATE}\n{ACCEPTED}\n".encode()]
-                    git.items.return_value = {f"setup/{repo}.yml": ("100644", "blob", CANDIDATE)
-                                              for repo in registry}
-                    bootstrap.select(self.root, context, transport=Mock())
-                    git.export.assert_called_once_with(CANDIDATE if passing else ACCEPTED, "tools", self.root / "selected")
+                outputs = self.select(registry, passing, WORKS)
                 state = delivery.read_state(self.state)
                 self.assertEqual(state["slots"], [CONTROL, WORKS])
-                outputs = dict(line.split("=", 1) for line in self.output.read_text().splitlines())
                 self.assertEqual((outputs["slot_01"], outputs["slot_02"]), (CONTROL, ""))
+                self.assertEqual(outputs["check_01"], "true" if passing else "false")
                 self.assertEqual(outputs["check_02"], "false")
                 self.assertEqual(self.permit(bootstrap, 1), "active=true\n")
                 self.assertEqual(self.permit(bootstrap, 2), "active=false\n")
@@ -116,6 +119,19 @@ class DeliveryHold(unittest.TestCase):
                 self.assertEqual(held["application"], "failed")
                 self.assertIn("withheld", " ".join(held["reasons"]))
                 self.assertIsNone(held["pushed_sha"])
+
+    def test_registered_works_without_a_ref_keeps_later_control_checks_and_permit(self):
+        later = "Hexalith.WorksTools"
+        for passing in (True, False):
+            with self.subTest(passing=passing):
+                outputs = self.select([WORKS, later], passing, later)
+                self.assertEqual((outputs["slot_01"], outputs["check_01"]), ("", "false"))
+                self.assertEqual((outputs["slot_02"], outputs["check_02"]), (later, "true" if passing else "false"))
+                self.assertEqual(self.permit(bootstrap, 1), "active=false\n")
+                self.assertEqual(self.permit(bootstrap, 2), "active=true\n")
+                held, control = delivery.read_state(self.report)["modules"]
+                self.assertEqual((held["accepted_sha"], held["application"]), (None, "failed"))
+                self.assertEqual((control["accepted_sha"], control["processed"]), (ACCEPTED, False))
 
     def test_older_bootstrap_with_successor_controller_denies_live_and_repair_slots(self):
         for name in ALIASES:
@@ -264,10 +280,13 @@ class NightlyHold(unittest.TestCase):
                                      {"active": "false"})
                 self.assertFalse(nightly.dispatch_target({}, pending, self.transport, TOKEN))
                 self.assertEqual(pending["dispatch"], "failed")
+                helpers = Mock()
+                helpers.outcome.validate_outcome.return_value = ready["outcome"]
                 for previous in ("pending", "published", "failed"):
                     row = dict(ready, publication=previous, reason="prior observation")
                     for _ in range(2):
-                        self.assertFalse(publisher.publish_target(row, Mock(), self.transport, self.root, Mock(), TOKEN))
+                        self.assertFalse(publisher.publish_target(row, helpers, self.transport, self.root, Mock(), TOKEN))
+                        helpers.outcome.validate_outcome.assert_not_called()
                         self.assertEqual(row["verdict"], "fail")
                         self.assertEqual(row["publication"], "published" if previous == "published" else "failed")
                         self.assertEqual(row["reason"].count(delivery.WORKS_HOLD), 1)
@@ -278,7 +297,9 @@ class NightlyHold(unittest.TestCase):
     def test_completed_and_skipped_handoffs_cannot_turn_the_aggregate_green(self):
         for result in ("published", "nothing", "disabled", "ready", "skipped"):
             with self.subTest(result=result):
-                held = dict(completed(WORKS, result), publication="published", verdict="pass")
+                held = dict(completed(WORKS, result), verdict="pass")
+                if result == "ready":
+                    held["publication"] = "published"
                 if result == "skipped":
                     held = dict(nightly.row(WORKS), eligibility="not-adopted", dispatch="skipped")
                 evidence = deepcopy(held)
