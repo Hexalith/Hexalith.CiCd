@@ -8,9 +8,8 @@ identity-only receipt.
 
 The run must be a completed ``nightly.yml`` run on ``main``, scheduled or
 dispatched, whose ``dispatch`` job ran (so ``qualify-bump`` was false). Each
-selected module needs an explicit passing target verdict. The Works hold
-also applies to receipts from older runs. For each other module check its
-nightly row, release run, release CodeQL jobs, scan row and, after a pushed Builds
+selected module's verdict comes from its own rows only: its nightly row and
+release run, its release CodeQL jobs, its scan row and, after a pushed Builds
 bump, its delivery-wait row. A failed scan row passes only when each of its
 errors is a reviewed coverage gap recorded for the module in CiCd's committed
 tools/scan-coverage-gaps.json at the scan's controller revision. Other targets,
@@ -44,9 +43,6 @@ import zlib
 OWNER = "Hexalith"
 CICD = "Hexalith.CiCd"
 BUILDS = "Hexalith.Builds"
-# Mirror the delivery stop for this standalone, isolated reader.
-WORKS = "Hexalith.Works"
-WORKS_HOLD = "Works delivery and release withheld"
 NIGHTLY_WORKFLOW = ".github/workflows/nightly.yml"
 SCAN_WORKFLOW = ".github/workflows/scan.yml"
 EVENTS = ("schedule", "workflow_dispatch")
@@ -373,11 +369,6 @@ def run_link(repository, run_id):
     return f"https://github.com/{OWNER}/{repository}/actions/runs/{run_id}"
 
 
-def target_key(name):
-    """Match only the held repository across ASCII case variants. Keep the recorded row intact."""
-    return WORKS if name.isascii() and name.casefold() == WORKS.casefold() else name
-
-
 def validate_nightly(value, run):
     """Run-level shape of nightly.json; per-row problems are judged per module."""
     if not isinstance(value, dict) or set(value) != STATE_KEYS:
@@ -390,9 +381,9 @@ def validate_nightly(value, run):
     if registry == [] and isinstance(value["errors"], list) and value["errors"]:
         # publish-ready's conservative seed: the controller never produced a state.
         raise Rejected("nightly.json is publish-ready's seed: " + clean(value["errors"][0]))
-    if (not isinstance(registry, list) or not all(isinstance(item, str) and REPOSITORY.fullmatch(target_key(item))
+    if (not isinstance(registry, list) or not all(isinstance(item, str) and REPOSITORY.fullmatch(item)
                                                   and item.casefold() != BUILDS.casefold() for item in registry)
-            or registry != sorted(registry) or len({item.casefold() for item in registry}) != len(registry)):
+            or registry != sorted(set(registry))):
         raise Rejected("nightly.json registry is malformed")
     targets = value["targets"]
     expected = [*registry, BUILDS]
@@ -401,7 +392,7 @@ def validate_nightly(value, run):
         raise Rejected("nightly.json targets do not follow its registry and Builds")
     if value["result"] not in ("pending", "pass", "fail") or not isinstance(value["errors"], list):
         raise Rejected("nightly.json aggregate result or errors are malformed")
-    return {target_key(row["repository"]): row for row in targets}
+    return {row["repository"]: row for row in targets}
 
 
 def row_problems(row):
@@ -443,8 +434,6 @@ def row_problems(row):
 def release_problems(row):
     """D2: eligible, dispatched, success, and published/nothing or a ready row published by this run."""
     problems = []
-    if row["verdict"] != "pass":
-        problems.append(f"nightly target verdict is {row['verdict']}: {clean(row['reason'], 120)}")
     if row["eligibility"] != "eligible":
         problems.append(f"release eligibility is {row['eligibility']}: {clean(row['reason'], 120)}")
     if row["dispatch"] != "dispatched":
@@ -1115,12 +1104,7 @@ def judge_module(github, name, row, scan, push, delivery, artifacts):
     verdict["release"] = {"outcome": clean(outcome.get("outcome", ""), 20),
                           "version": clean(outcome.get("version", ""), 40),
                           "publication": row["publication"], "dispatchHead": row["dispatchHead"]}
-    # A previous controller can report a genuine success from before the
-    # stop. Retain the observation without reauthorizing the held target.
-    if target_key(name) == WORKS:
-        if not any(WORKS_HOLD in reason for reason in reasons):
-            reasons.insert(0, WORKS_HOLD)
-    elif row["dispatch"] == "dispatched":
+    if row["dispatch"] == "dispatched":
         check_publication = not reasons and outcome.get("outcome") in {"published", "ready"}
         problems, detail = remote_release(github, name, row, artifacts, check_publication=check_publication)
         reasons.extend(problems)
@@ -1217,11 +1201,9 @@ def judge(run_id, modules, checkpoint=None, *, github, clock=time.time):
         except Unproven as error:
             delivery = error
     scan = ScanSource(github, run, jobs, artifacts, clock)
-    selected = {name: target_key(name) for name in modules}
-    verdicts = {name: judge_module(github, name, targets.get(key), scan, push, delivery, artifacts)
-                for name, key in selected.items()}
-    others = {row["repository"]: {"verdict": clean(row.get("verdict"), 20), "reason": clean(row.get("reason"))}
-              for key, row in targets.items() if key not in selected.values()}
+    verdicts = {name: judge_module(github, name, targets.get(name), scan, push, delivery, artifacts) for name in modules}
+    others = {name: {"verdict": clean(row.get("verdict"), 20), "reason": clean(row.get("reason"))}
+              for name, row in targets.items() if name not in verdicts}
     report = {
         "schema": REPORT_SCHEMA,
         "run": {"id": run_id, "attempt": attempt, "event": run["event"], "head": run["head_sha"],
@@ -1295,7 +1277,7 @@ def arguments(argv):
     for name in args.module:
         if name.casefold() == BUILDS.casefold():
             raise UsageError("Hexalith.Builds is reported, never judged as a module")
-        if not REPOSITORY.fullmatch(target_key(name)):
+        if not REPOSITORY.fullmatch(name):
             raise UsageError("--module must be a Hexalith module repository: " + clean(name))
         if name not in modules:
             modules.append(name)

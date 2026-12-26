@@ -123,17 +123,6 @@ def read_local(directory, phase, modules, expected):
     return rt.read_state(state_path(directory, phase), modules, identity=expected, phase=PHASES[phase])
 
 
-def save_state(path, state):
-    # The workflow can upload the last snapshot even if finalization never
-    # ran. Earlier phases must keep pending verdicts under the handoff schema.
-    if state["phase"] == "nightly":
-        for item in state["targets"]:
-            if rt.delivery.held_target(item["repository"]):
-                item.update(verdict="fail", reason=rt.held_reason(item))
-                state["result"] = "fail"
-    rt.atomic(path, state)
-
-
 def handoff(api, artifact, predecessor, expected, modules, token):
     identifier = positive(artifact)
     metadata = api.get(f"/repos/Hexalith/{rt.CICD}/actions/artifacts/{identifier}", token)
@@ -152,7 +141,7 @@ def initialize(phase, directory, project, expected, environment, transport, toke
     state = initial(expected, [])
     state["phase"] = PHASES[phase]
     fail(state, "nightly initialization did not complete")
-    save_state(state_path(directory, phase), state)
+    rt.atomic(state_path(directory, phase), state)
     started = clock()
     rt.atomic(directory / "job.json", {"phase": phase, "started": started})
     try:
@@ -161,7 +150,7 @@ def initialize(phase, directory, project, expected, environment, transport, toke
         state = initial(expected, modules)
         state["phase"] = PHASES[phase]
         fail(state, "nightly initialization did not complete")
-        save_state(state_path(directory, phase), state)
+        rt.atomic(state_path(directory, phase), state)
         if phase != "dispatch":
             predecessor = PREDECESSORS[phase]
             try:
@@ -199,23 +188,21 @@ def initialize(phase, directory, project, expected, environment, transport, toke
             if item["outcome"] is not None:
                 item["outcome"] = None
                 item["outcomeError"] = "trusted outcome validation did not complete"
-    save_state(state_path(directory, phase), state)
+    rt.atomic(state_path(directory, phase), state)
     if phase == "publish-ready":
         return {f"slot_{index:02d}": target["repository"] for index, target in enumerate(state["targets"], 1)
-                if publishable(target) and not rt.delivery.held_target(target["repository"])}
+                if publishable(target)}
     return {}
 
 
 def publishable(item):
-    """Check the ready outcome. The current hold applies independently."""
+    """One rule gates publication slots, write-scoped mints and target budgets."""
     return (item["eligibility"] == "eligible" and item["dispatch"] == "dispatched" and item["status"] == "completed"
             and item["conclusion"] == "success" and not item["outcomeError"] and isinstance(item["outcome"], dict)
             and item["outcome"].get("outcome") == "ready" and item["publication"] == "pending")
 
 
 def needs_poll(item):
-    if rt.delivery.held_target(item["repository"]):
-        return False
     # A failed dispatch's known run is observed for diagnostics until its
     # identity is shown irreconcilable; it can never pass either way.
     return item["runId"] > 0 and not (item["dispatch"] != "dispatched" and item["outcomeError"]) and (
@@ -236,8 +223,6 @@ def permit(state, phase, slot, budget, directory, clock):
         if not 1 <= slot <= len(state["targets"]):
             raise rt.NightlyError("invalid target slot")
         item = state["targets"][slot - 1]
-        if rt.delivery.held_target(item["repository"]):
-            return values
         active = (item["eligibility"] == "eligible" and item["dispatch"] == "pending" if phase == "dispatch" else
                   publishable(item))
     elif phase in WAIT_PHASES:
@@ -340,7 +325,6 @@ def select(state, transport, directory):
         transport.api.budget = target_budget
         cicd.budget = target_budget
         try:
-            rt.delivery.require_writable_target(item["repository"])
             if item["repository"] != rt.BUILDS:
                 accepted = transport.accepted(cicd, item["repository"])
                 if accepted is None:
@@ -408,12 +392,6 @@ def created_run_not_yet_visible(error):
 def dispatch_target(state, item, transport, token, persist=lambda: None, sleep=time.sleep):
     if item["eligibility"] != "eligible" or item["dispatch"] != "pending":
         raise rt.NightlyError("target is not eligible for a new dispatch")
-    try:
-        rt.delivery.require_writable_target(item["repository"])
-    except rt.NightlyError as error:
-        item.update(eligibility="failed", dispatch="failed")
-        fail(state, str(error), item)
-        return False
     if token and item["repository"] != rt.BUILDS:
         # The authenticated immutable-release setting completes eligibility;
         # an unverified setting is failed eligibility and nothing is dispatched.
@@ -550,7 +528,7 @@ def poll(state, transport, token, directory, persist, clock, sleep):
 
 def target_budget(parent, state, phase, slot):
     """Bound one target while keeping a fair share and report reserve for others."""
-    later = [item for item in state["targets"][slot:] if not rt.delivery.held_target(item["repository"])]
+    later = state["targets"][slot:]
     reserve = TARGET_REPORT_RESERVE
     if phase == "dispatch":
         remaining = sum(item["eligibility"] == "eligible" and item["dispatch"] == "pending" for item in later)
@@ -573,9 +551,7 @@ def finalize(state, phase, cancelled, summary, clock=time.time):
             if item["dispatch"] == "pending":
                 item["dispatch"] = "failed"
                 fail(state, "target dispatch did not complete", item)
-        failed = any(item["dispatch"] == "failed" or rt.delivery.held_target(item["repository"])
-                     for item in state["targets"])
-        return int(bool(state["errors"] or failed))
+        return int(bool(state["errors"] or any(item["dispatch"] == "failed" for item in state["targets"])))
     if phase in WAIT_PHASES:
         # The first job leaves a still-open aggregate wait to its continuation.
         # Any job ending at or after the deadline, cancelled or without a
@@ -644,7 +620,7 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep):
     if registry_error:
         fail(state, "committed registry unavailable: " + registry_error)
     path = state_path(directory, args.phase)
-    persist = lambda: save_state(path, state)
+    persist = lambda: rt.atomic(path, state)
     code, values = 0, {}
     try:
         if environment.get("NIGHTLY_CANCELLED") == "true" and args.operation != "finalize":
@@ -670,7 +646,6 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep):
             code = poll(state, transport, tokens.get("POLL_TOKEN", ""), directory, persist, clock, sleep)
         elif args.operation == "publish":
             item = state["targets"][args.slot - 1]
-            rt.delivery.require_writable_target(item["repository"])
             helpers = transport.cached_helpers(state["builds"]["tag"], state["builds"]["sha"], directory / "trusted")
             publisher = load("nightly_publish.py", "_nightly_controller_publisher")
             code = int(not publisher.publish_target(item, helpers, transport, directory / ("publication-" + str(args.slot)),
@@ -680,7 +655,7 @@ def main(argv=None, *, transport=None, clock=time.time, sleep=time.sleep):
                             environment.get("GITHUB_STEP_SUMMARY"), clock)
     except Exception as error:
         if args.operation == "publish" and args.slot is not None and 1 <= args.slot <= len(state["targets"]):
-            rt.publication_failure(state["targets"][args.slot - 1], error)
+            state["targets"][args.slot - 1].update(publication="failed", reason="publication failed: " + rt.clean(error))
         fail(state, args.operation + " failed: " + str(error))
         if args.operation == "finalize" and args.phase == "publish-ready":
             state["result"] = "fail"

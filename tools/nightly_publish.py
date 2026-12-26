@@ -14,9 +14,7 @@ import re
 import tempfile
 from types import SimpleNamespace
 
-from delivery_runtime import held_target, require_writable_target
-from nightly_runtime import (DIGEST, MAX_PUBLICATION, Git, NightlyError, clean, held_reason, name,
-                             positive, publication_failure, ready_artifact, run_identity)
+from nightly_runtime import DIGEST, MAX_PUBLICATION, Git, NightlyError, clean, name, positive, ready_artifact, run_identity
 
 PACKAGE_PUBLICATION = "hexalith-package-publication.v1.json"
 
@@ -72,7 +70,6 @@ class _ReleaseApi:
         return self.api.pages(path, self.token, deadline=deadline)
 
     def publish_draft(self, identity, document):
-        require_writable_target(self.row["repository"])
         if self.recheck_draft is None or self.write_requested:
             raise NightlyError("live draft verification unavailable")
         self.recheck_draft()
@@ -213,12 +210,11 @@ def publish_target(row, helpers, transport, scratch, budget, token):
     nightly state. A fresh ready row must authenticate a live draft; discovering
     a pre-existing published release cannot manufacture that verified record.
     """
+    if row.get("publication") == "published":
+        return True
+    if row.get("publication") == "failed":
+        return False
     try:
-        require_writable_target(row["repository"])
-        if row.get("publication") == "published":
-            return True
-        if row.get("publication") == "failed":
-            return False
         outcome = helpers.outcome.validate_outcome(row.get("outcome"))
         if (row.get("eligibility") != "eligible" or row.get("dispatch") != "dispatched"
                 or row.get("status") != "completed" or row.get("conclusion") != "success"
@@ -285,15 +281,12 @@ def publish_target(row, helpers, transport, scratch, budget, token):
     except Exception as error:
         # No retries follow an uncertain PATCH. Its draft/tag may now exist,
         # but that alone cannot turn this invocation's unverified row green.
-        publication_failure(row, error)
+        row["publication"] = "failed"
+        row["reason"] = "publication failed: " + clean(error)
         return False
 
 
 def _verdict(row):
-    # A handoff can predate the stop, including a completed or skipped row
-    # that does not pass through the publisher on this attempt.
-    if held_target(row["repository"]):
-        return "fail", held_reason(row)
     reason = clean(row.get("reason", ""))
     if row.get("eligibility") == "not-adopted" and row.get("dispatch") == "skipped":
         return "skip", reason or "not adopted"

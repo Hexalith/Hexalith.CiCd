@@ -138,16 +138,9 @@ def select(root, context, *, transport=None):
         state["slots"] = targets
         state["ready"] = True
         outputs.update(ready="true", checks="true" if state["global"] else "false")
-        # Keep the private ordinals stable for the selected controller. An
-        # empty workflow slot skips both the mint and the module step.
-        for i, repository in enumerate(targets, 1):
-            if rt.held_target(repository):
-                rt.withhold_delivery(refs[repository])
-                failure(report, rt.WORKS_HOLD)
-                continue
-            outputs[f"slot_{i:02}"] = repository
-            if state["global"] and repository in registry:
-                outputs[f"check_{i:02}"] = "true"
+        outputs.update({f"slot_{i:02}": value for i, value in enumerate(targets, 1)})
+        outputs.update({f"check_{i:02}": "true" if state["global"] and value in registry else "false"
+                        for i, value in enumerate(targets, 1)})
     except Exception as error:
         # Do not emit traceback, remote bodies, paths or arbitrary exception text.
         failure(report, str(error) if isinstance(error, rt.DeliveryError) else "delivery source setup failed: " + type(error).__name__)
@@ -165,12 +158,6 @@ def invoke(root, operation, slot=None, *, context=None):
             if operation == "finalize":
                 return fallback(root, "trusted controller unavailable")
             return 0
-        if operation == "module":
-            if type(slot) is not int or not 1 <= slot <= len(state["slots"]):
-                raise rt.DeliveryError("invalid module slot")
-            # Global validation failure may select a historical controller
-            # that predates the hold. Do not hand it this module or token.
-            rt.require_writable_target(state["slots"][slot - 1])
         rt.Budget(state["started"]).check()
         command = [sys.executable, "-I", str(root / "selected/tools/deliver.py"), operation,
                    "--state", str(root / "state.json")]
@@ -190,11 +177,6 @@ def invoke(root, operation, slot=None, *, context=None):
             report = rt.read_state(report_path(root))
             if "delivery did not finalize" in report.get("failures", []) or any(not r.get("processed") for r in report.get("modules", [])):
                 return fallback(root, "selected controller did not finalize")
-            for item in report["modules"]:
-                if rt.held_target(item["repository"]):
-                    rt.withhold_delivery(item)
-                    failure(report, rt.WORKS_HOLD)
-                    rt.atomic(report_path(root), report)
             return 1 if report.get("failed") or result.returncode else 0
         return 0
     except Exception as error:
@@ -246,7 +228,6 @@ def main(argv=None, *, transport=None):
             budget.check()
             if (state.get("ready") and type(args.slot) is int and 1 <= args.slot <= len(state["slots"])
                     and budget.clock() - budget.started < 35 * 60):
-                rt.require_writable_target(state["slots"][args.slot - 1])
                 active = "true"
         except Exception:
             pass
