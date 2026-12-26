@@ -794,21 +794,21 @@ context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify
 id = 319
 type = "story"
 title = "Qualify Platform source with the released Tenants packages"
-description = "Platform uses the delivery history from Story 1.321 and the qualified repair from Story 1.322 to verify a new main release for Parties. Platform retains the confirmed Builds pins for qualification, and Parties approves the exact new tag and commit before handoff."
-verify = "Check the proposed release range, then match the local proof, latest hosted attempts, published tag and receipt to one repaired main SHA with fresh Parties approval."
+description = "Platform uses the accepted Builds v6.24.3 delivery (c4c5ade6 / 558853d7 / 174f2e5e) and merged 1.322 repairs on pre-adoption Platform main (3fbbf9f3 / fresh origin/main) to qualify and publish a new main release (> v2.31.0) for Parties. Platform preserves Builds v6.24.3 under pre-adoption authority, and Parties approves the exact new tag and commit before handoff."
+verify = "Verify v6.24.3 alignment, append authenticated missing intake entries, resolve tuple test-7 and P05, then match local proof, latest passing hosted main attempts, published tag (> v2.31.0) and receipt to one repaired SHA with fresh Parties approval."
 covers = ["R6", "R16"]
 after = [321, 322]
 hitl = true
 risk = "high"
 refine = true
-context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md", "_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-the-platform-cancellation-repair-locally.md", "_bmad-output/specs/spec-cicd/evidence/26/platform-publication-2026-12-25.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-the-platform-cancellation-repair-locally-result.md"]
+context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md", "_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-the-platform-cancellation-repair-locally.md", "_bmad-output/specs/spec-cicd/evidence/26/platform-publication-2026-12-25.md", "_bmad-output/specs/spec-cicd/evidence/26/platform-correction-1-319-2026-12-25.md", "_bmad-output/specs/spec-cicd/evidence/26/platform-alignment-1-319-2026-12-25.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-the-platform-cancellation-repair-locally-result.md"]
 
 [[entry]]
 id = 320
 type = "story"
 title = "Restore Parties native CI with the qualified Platform source"
-description = "Parties verifies the accepted delivery and approved Platform replacement from Story 1.319 together in native CI. Green hosted CI returns one revision for final Nightly and scan acceptance."
-verify = "Match the delivered CLI and approved source on one Parties main commit, then check synthetic tenant operations, all three native profiles, the shared build receipt and cleanup."
+description = "Parties verifies the accepted Builds v6.24.3 delivery (126a4769) and approved Platform replacement (> v2.31.0) from Story 1.319 together in native CI. Green hosted CI returns one revision for final Nightly and scan acceptance under Story 1.21."
+verify = "Align the 6.24.3 CLI manifest and approved Platform replacement on one Parties main commit, then check synthetic tenant operations, all three native profiles, the shared build receipt and cleanup."
 covers = ["R5", "R10", "R16"]
 after = [321, 319]
 hitl = false

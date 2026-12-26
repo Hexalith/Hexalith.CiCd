@@ -3,7 +3,7 @@ title: 'Qualify Tenants main CI for release'
 type: bugfix
 ticket: 315
 created: '2026-12-19'
-status: built
+status: done
 baseline_revision: '1422c95fff3cac3f957390f4034b37af1db4a8f3'
 route: oneshot
 route_source: auto

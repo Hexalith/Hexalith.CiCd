@@ -3,7 +3,7 @@ title: 'Deliver the Builds catalog for Tenants'
 type: chore
 ticket: 318
 created: '2026-12-20'
-status: built
+status: done
 baseline_revision: '64c4bc0573fca4495efe30f2bb7f2ff1cdff6621'
 route: oneshot
 route_source: auto

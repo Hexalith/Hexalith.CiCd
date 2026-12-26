@@ -3,7 +3,7 @@ title: 'Release Tenants with the corrected stream proof'
 type: chore
 ticket: 317
 created: '2026-12-19'
-status: built
+status: done
 baseline_revision: '521297ea0e7869803f3c1c9707484cb9983c01b0'
 route: full
 route_source: auto
