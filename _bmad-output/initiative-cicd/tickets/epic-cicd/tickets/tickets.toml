@@ -807,14 +807,14 @@ context = ["_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve
 id = 320
 type = "story"
 title = "Restore Parties native CI with the qualified Platform source"
-description = "Parties verifies the accepted Builds v6.24.3 delivery (126a4769) and approved Platform replacement (> v2.31.0) from Story 1.319 together in native CI. Green hosted CI returns one revision for final Nightly and scan acceptance under Story 1.21."
-verify = "Align the 6.24.3 CLI manifest and approved Platform replacement on one Parties main commit, then check synthetic tenant operations, all three native profiles, the shared build receipt and cleanup."
+description = "Independently qualify Parties native CI on live main under the accepted Builds v6.24.3 delivery (5ed97e78) and approved Story 1.319 Platform v2.32.0 release (239c87ad). Return one verified green main commit SHA and audited native receipts for Story 1.21 acceptance."
+verify = "Match live Parties main HEAD to its green hosted push CI run, delivered v6.24.3 perimeter, and Platform v2.32.0, then inspect hosted hexalith-ci-results and ui-a11y-results to verify one shared nativeBuildReceiptSha256, zero-skip pass results, and empty cleanup across all three native profiles."
 covers = ["R5", "R10", "R16"]
 after = [321, 319]
 hitl = false
 risk = "high"
 refine = true
-context = ["_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-4-release-evidence.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-verify-the-delivered-builds-catalog-for-tenants-8-2-4.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "setup/Hexalith.Parties.yml", "references/Hexalith.Parties/docs/ci.md", "docs/nightly.md", "_bmad-output/specs/spec-cicd/evidence/26/platform-publication-2026-12-25.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages.md"]
+context = ["_bmad-output/specs/spec-cicd/evidence/26/platform-qualification-1-319-2026-12-26.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-qualify-platform-source-with-the-released-tenants-packages.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-shared-native-build-reuse-in-builds-module-cli-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-resolve-parties-release-codeql-alerts-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-parties-plan.md", "setup/Hexalith.Parties.yml", "references/Hexalith.Parties/docs/ci.md", "docs/nightly.md"]
 
 [[entry]]
 id = 21
