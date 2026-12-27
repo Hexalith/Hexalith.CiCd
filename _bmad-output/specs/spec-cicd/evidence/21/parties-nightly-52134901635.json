@@ -1,0 +1,54 @@
+{
+  "artifacts": [
+    {
+      "digest": "sha256:565372a85583de0cb094d630970244bb2e4e4fd11e1913d50b9bd6a8fd7d6f17",
+      "id": 17990858113,
+      "name": "hexalith-nightly-nightly-1"
+    },
+    {
+      "digest": "sha256:7d46af221b1dcc1dc0c0018415e94648f35b24d413216fe3419b63ad6f1747ea",
+      "id": 17988457339,
+      "name": "hexalith-release-outcome"
+    },
+    {
+      "digest": "sha256:3079513f5c62252da31c51c8d2f7ea5790e9036278485287a2eae8afd44ed56a",
+      "id": 17986938539,
+      "name": "hexalith-nightly-scan-1"
+    }
+  ],
+  "checkpoint": null,
+  "modules": {
+    "Hexalith.Parties": {
+      "publicationProof": {
+        "artifactDigest": "sha256:4f309d86ffb5e69fddb40c3d9a4ff179066dfbc9d39335303cbdbed6fb2bbead",
+        "artifactId": 17987645131,
+        "artifactRun": 52135222223,
+        "completionAttempt": 1,
+        "completionRun": 52135222223,
+        "dispatchHead": "6ab8ae75d79afec3f6d4c4c3f2d8c84813748c79",
+        "draftId": 499760203,
+        "outcomeArtifact": {
+          "digest": "sha256:7d46af221b1dcc1dc0c0018415e94648f35b24d413216fe3419b63ad6f1747ea",
+          "id": 17988457339,
+          "name": "hexalith-release-outcome"
+        },
+        "publicationAsset": {
+          "digest": "sha256:5d2d503092888b5d3847616cd9092a76cc1dbd0ca5411072658319a8345d9212",
+          "id": 953323658
+        },
+        "source": "6ab8ae75d79afec3f6d4c4c3f2d8c84813748c79",
+        "tag": "v4.2.1"
+      },
+      "reasons": [],
+      "scanObservations": 6,
+      "verdict": "pass"
+    }
+  },
+  "run": {
+    "attempt": 1,
+    "event": "workflow_dispatch",
+    "head": "8f1c46e4ffe3f7ebdaeb866abf5fd5bd80d85220",
+    "id": 52134901635
+  },
+  "schema": "hexalith.nightly-acceptance-receipt.v1"
+}
