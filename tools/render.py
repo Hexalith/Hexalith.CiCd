@@ -497,7 +497,7 @@ def published_builds_bind_steps(checkout: str) -> list[dict]:
 
 
 WORKS_PARITY_ROOT = "${{ runner.temp }}/works-parity-dotnet"
-WORKS_PARITY_SDK = "11.0.100"
+WORKS_PARITY_SDK = "11.0.101"
 
 
 def works_parity_sdk_steps(prepare: dict) -> list[dict]:
@@ -513,7 +513,7 @@ def works_parity_sdk_steps(prepare: dict) -> list[dict]:
         {"name": "Verify the Works parity SDK in the checkout and scratch directory", "shell": "bash",
          "env": {"EXPECTED_SDK": WORKS_PARITY_SDK},
          "run": """set -euo pipefail
-test "$(jq -er '.sdk.version' global.json)" = "$EXPECTED_SDK"
+jq -e '.sdk.version == "11.0.100" and .sdk.rollForward == "latestPatch"' global.json >/dev/null
 test "$DOTNET_ROOT" = "$RUNNER_TEMP/works-parity-dotnet"
 test "$(realpath "$(command -v dotnet)")" = "$DOTNET_ROOT/dotnet"
 test "$(dotnet --version)" = "$EXPECTED_SDK"
