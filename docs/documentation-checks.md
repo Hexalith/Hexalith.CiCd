@@ -15,7 +15,7 @@ From the CiCd root, export the same release as the workflow into private scratch
 ```bash
 run-with-temp bash <<'CHECK'
 set -euo pipefail
-git -C references/Hexalith.Builds archive refs/tags/v6.23.4 Github/lib schemas |
+git -C references/Hexalith.Builds archive refs/tags/v6.24.5 Github/lib schemas |
   tar -x -C "$TMPDIR"
 python3 -I "$TMPDIR/Github/lib/docs_check.py" --root . --repository Hexalith/Hexalith.CiCd
 CHECK
