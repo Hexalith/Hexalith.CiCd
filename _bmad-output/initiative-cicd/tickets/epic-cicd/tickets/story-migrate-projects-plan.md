@@ -2,7 +2,7 @@
 title: '18 — Migrate Projects'
 type: "chore"
 created: '2026-11-16'
-status: "in-progress"
+status: blocked
 baseline_commit: 'c74b5c8f5787fb33bfd85c1c4430b6de39674198'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -12,9 +12,16 @@ context:
 ticket: 18
 v6_key: "18"
 baseline_revision: "c74b5c8f5787fb33bfd85c1c4430b6de39674198"
+interactive: true
+review: "medium"
+review_model: "session model"
+blocked_at: "2026-12-27"
+blocked_reason: "Platform v2.33.0 refuses native preparation (HXW013) before sealing. Browser and AD-21 verification remain open."
 ---
 
 Derived from the unchanged, published [v6 approval record](../../../../implementation-artifacts/spec-18-migrate-projects.md). The original approval remains authoritative.
+
+See the [December 27 requalification](#local-release-requalification-2026-12-27) for current inputs and remaining gates.
 
 ## Migrated acceptance contract
 
@@ -65,7 +72,7 @@ Check the AD-21 maintainer preconditions first, including the hexalith-release e
 
 **Execution:**
 
-- [x] `evidence/18/` — refresh revisions and verify/provision AD-21 in order: App selection, stale analyses/drafts/orphans, rulesets, main-only environment, scoped Zot/NuGet, disabled scans, publish switch, retention and grants. Adopt only after pilot acceptance.
+- [ ] `evidence/18/` — refresh revisions and verify/provision AD-21 in order: App selection, stale analyses/drafts/orphans, rulesets, main-only environment, scoped Zot/NuGet, disabled scans, publish switch, retention and grants. Adopt only after pilot acceptance.
 - [ ] Projects `tests/Hexalith.Projects.PackageFixtures{,.AppHost}/`, `Hexalith.Projects.CI.slnx` — add nonpackable prebuilt fixture/driver; seed through authenticated product commands, verify independent durable state and complete browser phases. Test readiness/output/cleanup failures and production isolation.
 - [x] Folders `src/Hexalith.Folders.Server/{Hexalith.Folders.Server.csproj,FolderServerCatalogAdapterSource.cs}`, shared `src/Hexalith.Folders.EventStore/{FoldersCatalogAdapterSource,FoldersCatalogAdapters}.cs`, and `tests/Hexalith.Folders.Server.Tests/` — expose the actual owner's existing compiled command policies through the public SDK catalog seam from one module implementation; retain all Debug guards. Qualify exact declarations and all 36 retained canonical-intent cases, owner/server/gateway product suites and available required checks. Require the independently qualified corrected remote owner commit before delivered gitlinks or Projects adoption; this nonpackable executable repair needs no new Folder adapter NuGet package/version. Normal Folder checker/push prerequisites apply; no Folder push/publication is authorized by the Projects preparation exception.
 - [ ] Projects `src/Hexalith.Projects.UI.Contracts/*.csproj`, `tests/tools/run-*-gate.ps1`, `scripts/`, `.config/dotnet-tools.json`, `.github/actions/{after-unit-tests,nightly}/action.yml`, `tests/e2e/package.json` — retain generator output, use inspector 6.0.0 and no-rebuild package checks; run browser driver nightly. Preserve C# suites, OpenAPI assertions and owning cross-module tests. Delete workflow assertions and tool-only root npm files.
@@ -1575,6 +1582,34 @@ Platform `04392e660964cdba1bcda28d1baa18255f2b12fbabcc1bd871c856bfdd463cff`,
 Builds `8e881ed8ff76f7061f5a0f68df3965f375a209933cfb7d75ba0ecfc7ab1c072b`,
 and Projects `3c172b774851b920785662e115f8cfa5338a8d23eeec197a29f984a520a59ca1`.
 
+#### Local release requalification, 2026-12-27
+
+**Blocked before native sealing.** The [exact-input receipt](../../../../specs/spec-cicd/evidence/18/2026-12-27-projects.md) supersedes the December 5 blocker assessment for this candidate only. Earlier runs remain historical. No preparation push, registration, adoption, release or Nightly.
+
+- Fresh Projects main `d9b96d06` already contains both profiles and the unchanged two native cases. It reproduces HXW011, HXW009 and HXW010. Human approval covers local Platform v2.33.0 and exact module CLI 6.25.0 with rollForward false, Tenants `bb8d3fec` and the separate pending JWT repair and tests. The local Projects branch `build/projects-platform-2-33` ends at `129b32013e157a94302977096f1e5b826020e31b`. Neither Gateway nor the owned Builds link changed.
+- Platform v2.33.0 selects the existing Projects Builds v6.25.0. All 24 owner locks and eight declaration hashes matched. Builds v6.25.1 matches newer Platform main only. Do not select either unreleased main or advance restricted links without approval.
+- The released native producer now reaches the Platform companion and fails HXW013. Hexalith.Platform must make Projects preparation honor the generated Conversations realm inputs used by prepared launch, test that path and release compatible inputs. After approval, repeat preparation and the two native cases on one sealed build. Require a matching owner receipt, two distinct passing TRX rows and exact-run cleanup. No allocation occurred.
+- Both npm signature checks passed. Dependency audits reported 29 findings in the legacy root lock (one critical) and five in tests/e2e (four high). Keep both audit results visible pending remediation.
+- Preserve the full browser and persisted-state matrix. D2's historical 5.8.0 run cannot qualify EventStore 8.0.0. The current CLI, generator, AppHost checkouts and Folders owner revisions in the receipt replace the old execution assumptions for this candidate. Retain the source-only production guard, legacy callers and normal post-adoption checker.
+- The pilot checkpoint stands. AD-21 needs a live scope recheck and review of 106 CodeQL analyses since the prior cleanup. Keep legacy access through authenticated delivery. No approval here covers registration, cutover, access changes or a Folders push.
+
+## Verification & AC Proof
+
+| ID | Implementation (file:line) | Executed Test / Command | Observed Result |
+| --- | --- | --- | --- |
+| R10 | Projects module manifest and native suite, receipt § Native boundary | Released prepare-native-build and package admission controls | Blocked before sealing. Neither native case verified. |
+| R16 | Projects owned tree and legacy workflows, receipt § Committed local candidate | Compare recursive modes, paths and objects against origin/main | Unchanged. Shared workflow replacement and Dependabot NOT VERIFIED. |
+| AD-21 | Receipt § AD-21 readback | Read-only GitHub inventory | Partial. External scopes and stale analysis review pending. |
+| Projects-only pre-adoption | Receipt § Reproduction and limits | Released policy, message range, full audited restore/build, suites and both product hooks | Incomplete. No push. |
+| Accepted pilots and verified prerequisites | CiCd setup and rendered outputs | Offline render --check | Existing modules only. App delivery and foreign-content preservation after adoption NOT VERIFIED. |
+| Qualified package-mode hooks | Projects after-unit-tests and nightly actions | Prebuilt DLLs, Python hooks and npm test:package | Release build passed with explicit catalog propagation. 3,731 distinct ordinary tests passed including isolated restart. Six consumers passed. Five bootstrap failures and one startup timeout blocked browser qualification. Shared CI and checker NOT VERIFIED. |
+| CAP-13 | Post-adoption Nightly | No dispatch | NOT VERIFIED. Wait for a genuine post-adoption night. |
+| CAP-16 | Release or nothing-to-release, scan and delivery | No adopted run | NOT VERIFIED. |
+
+## Review
+
+Medium independent review on the session model covered the JWT repair, both AppHosts, shared callers, fixture issuers, pins and qualification record. Review confirmed that the Projects root lock selects a different commitlint version. Projects root 21.2.4 passed all four messages separately from the released guard. Fixed the signed boolean grant and domain-qualified Folders allowlist with regression tests. The Tenants default cohort still needs shared-build propagation. The Platform companion and end-to-end gates remain open.
+
 ## Spec Change Log
 
 - 2026-11-18 — Human approved the [on-demand nightly sprint change](../../../sprint-change-proposal-2026-11-18-on-demand-nightly/sprint-change-proposal-2026-11-18-on-demand-nightly.md) (section 4.5): a nightly run on `main`, scheduled or dispatched with `qualify-bump` false, satisfies this story's nightly criterion, judged on this module's own rows (CAP-13, CAP-16). Reworded the scheduled-night lines, including frozen ones; no other constraint changed.
@@ -1585,10 +1620,13 @@ and Projects `3c172b774851b920785662e115f8cfa5338a8d23eeec197a29f984a520a59ca1`.
 - 2026-11-26 — The user approved the shared Zot restart to establish the Projects-specific publishing scope. The rollout targets the existing deployment and the `projects` and `projects/**` policies.
 - 2026-11-26 — The user approved the separate v5.6.0 Gateway pin for package mode and retained the existing EventStore source-mode pin.
 - 2026-12-02 — The user approved moving Projects' package-mode Gateway pin from EventStore `v5.6.0` (`295b5a6ba584167f21cfef40787477b8814e32da`) to the latest released `v5.8.0` (`b100b81c756c257dd3b58fe21a465890323d1680`), aligning Blocker 1 across Builds, Tenants, Folders, and Projects, and subsequently authorized merging and pushing all verified branches to `main`. Existing acceptance conditions apply.
+- 2026-12-27 — The user approved local qualification and commits for Platform v2.33.0, exact module CLI 6.25.0 with rollForward false and Tenants `bb8d3fec`. Include the pending JWT repair and tests in a separate verified commit. Keep Builds and Gateway unchanged.
 
 ## Review Triage Log
 
 ## Verification
+
+The commands below describe the remaining delivery procedure. The [December 27 receipt](../../../../specs/spec-cicd/evidence/18/2026-12-27-projects.md) identifies which checks ran locally.
 
 - `run-with-temp uv run --locked --script tools/render.py --check` — reproducible render.
 - `run-with-temp uv run --locked --script tools/validate.py` — committed global/live-module verdict; authenticate privately using the intended profile.
