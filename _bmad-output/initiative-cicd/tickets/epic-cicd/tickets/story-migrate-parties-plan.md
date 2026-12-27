@@ -2,7 +2,7 @@
 title: '21: Migrate Parties'
 type: "chore"
 created: '2026-11-16'
-status: "in-progress"
+status: done
 route: 'dispatch'
 baseline_commit: '94b335c7483ba8fe76ad44de46ee3512017c9a11'
 review_loop_iteration: 0

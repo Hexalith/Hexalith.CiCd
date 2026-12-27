@@ -3,7 +3,7 @@ title: 'Restore Parties duplicate-scan discovery'
 type: bugfix
 ticket: 314
 created: '2026-12-15'
-status: built
+status: done
 baseline_revision: '0e120263260cb5a658cad20dede90eb4b2c19634'
 route: full
 route_source: auto

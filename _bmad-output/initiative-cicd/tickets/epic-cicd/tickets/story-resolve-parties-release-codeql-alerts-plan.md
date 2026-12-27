@@ -3,7 +3,7 @@ title: Resolve Parties release CodeQL alerts
 type: bugfix
 ticket: 313
 created: '2026-12-15'
-status: built
+status: done
 baseline_revision: '519c0d1df12ca8f4b2a074df11ea564b5a472657'
 route: full
 route_source: auto
