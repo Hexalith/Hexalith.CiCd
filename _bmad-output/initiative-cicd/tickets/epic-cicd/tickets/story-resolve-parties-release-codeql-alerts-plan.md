@@ -693,3 +693,21 @@ After green Tenants main CI, confirm [AD-21 pass 2](story-migrate-tenants-plan.m
 - **No committed Parties CI tests for `.agents/skills/bmad` and `_bmad` SemVer copies** (`false`): Epic R10 (product-only gates) forbids module CI gates that test agent tooling; BMAD tests belong in the canonical BMAD repository.
 - **`_bmad/scripts/` only modified `bmod_utils.py`** (`false`): `_bmad/scripts/` does not contain `setup.py` or `validate_manifests.py`.
 - **`test_inventory_runtime.py` is never run by Parties CI or `dotnet test`** (human decision — rejected): Preserves Epic R10 product-only gates by not wiring `_bmad-output/` story evidence into Parties CI; kept as a manual qualification check.
+
+## Verification & AC Proof
+
+On 27 December 2026, resumed 1.313 after the 7.3.0 sync. [The requalification record](../../../../specs/spec-cicd/evidence/21/parties-requalification-2026-12-27.md) binds the reproducer, revisions, digest checks and hosted runs. Story 1.320 remains accepted for its original inputs. The following update leaves the earlier plan and findings intact.
+
+| ID | Implementation (file:line) | Executed Test / Command | Observed Result |
+| --- | --- | --- | --- |
+| R13 — Alert identity | [Alert ledger](../../../../specs/spec-cicd/evidence/21/parties-codeql-triage.md) | Read the five individual alert records and compare original analyses | All five fixed, including the later Redis finding. |
+| R14 — Genuine findings | [Redis fixture](https://github.com/Hexalith/Hexalith.Parties/blob/a4e80c064b35c28d1a8f92f8d8053d70df739fe4/_bmad-output/initiative-parties/tests/five-owner-config-and-recovery-deferred-items-2026-10-23/inventory-runtime.py#L138) | 16 runner cases and live Release inventory | Passed both SDK versions with private credentials, denial, recovery and cleanup. |
+| R14 — Genuine findings | [Installed parser](https://github.com/Hexalith/Hexalith.Parties/blob/dfe8bbd6a1c5d7e5fadd70a638c14e5b4ebf49da/.agents/skills/bmad/scripts/bmod_utils.py#L592) | Canonical SemVer tests including manifest minimum | 7/7 plus 4/4 historical checks passed. |
+| R14 — Genuine findings | [Runtime parser](https://github.com/Hexalith/Hexalith.Parties/blob/dfe8bbd6a1c5d7e5fadd70a638c14e5b4ebf49da/_bmad/scripts/bmod_utils.py#L592) | Same checks and four renderer cases | Passed. Both copies match canonical blob `0ddb28d964cab88a099a823da63e6f4e2e82b613`. |
+| R14 — Genuine findings | [HTTPS fixture](https://github.com/Hexalith/Hexalith.Parties/blob/a4e80c064b35c28d1a8f92f8d8053d70df739fe4/tests/Hexalith.Parties.Ci.Tests/release_artifact_cases.py#L641) | Five downloader cases | Passed. TLS 1.2 minimum, trust, hostname and downgrade checks remain active. |
+| R14 — False positives | [Dispositions](../../../../specs/spec-cicd/evidence/21/parties-codeql-triage.md) | Checked dismissal fields | None proposed or dismissed. |
+| R14 — Release analysis | [Owned release caller](https://github.com/Hexalith/Hexalith.Parties/blob/a4e80c064b35c28d1a8f92f8d8053d70df739fe4/.github/workflows/release.yml#L1) | Compared caller, configuration and gate. Checked analyses 2493762654 and 2493780167 | Zero Python and C# results on `b4aa4628`. Fresh dispatch **NOT VERIFIED**. |
+
+## Review
+
+Independent medium two-pass reviews covered the canonical parser and callers, both synchronized copies, CLI and SDK selection, native UI, gateway, bearer validation and test hosts. Corrected stale CLI documentation, misleading test naming, missing symmetric algorithm declarations and missing Tenants OIDC configuration. All confirmed findings addressed. See the [requalification and release decision](../../../../specs/spec-cicd/evidence/21/parties-requalification-2026-12-27.md) for standalone versus managed versions, remaining hosted verification and Sofia's replan. No ticket closure or dispatch.
