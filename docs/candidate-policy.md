@@ -7,9 +7,9 @@ product interfaces. This supersedes the deletion row in the module inventory.
 It changes no adoption prerequisite, ordinary CI permission or publication gate.
 
 Only CiCd can opt a repository in. Add a candidate object to its setup with
-exactly module, release and commit. Use a lowercase module ID, the stable tag
-in builds-version and its independently approved full Builds commit. Update
-these together on a release advance. The renderer refuses absent support,
+only the lowercase module ID. The shared builds-version selects the stable
+tag. Global validation independently verifies its immutable release, tag object
+and resolved Builds commit. The nightly bump uses this same source. The renderer refuses absent support,
 different enrollment or different caller bytes. The entire workflows directory
 and Builds gitlink already belong to the delivered perimeter. Removing the
 object removes the caller on the next validated delivery. No current setup

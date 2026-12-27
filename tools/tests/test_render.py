@@ -168,22 +168,26 @@ class RenderTests(unittest.TestCase):
             fixture.setup()
             fixture.cli()
             ordinary = file_bytes(fixture.output(""))
-            option = {"module": "orders", "release": fixture.tag,
-                      "commit": git(fixture.builds, "rev-parse", fixture.tag + "^{commit}").decode().strip()}
+            option = {"module": "orders"}
             fixture.document({"candidate": option})
             self.assertNotEqual(fixture.cli(check=False).returncode, 0)
-            api = {"on": {"workflow_call": {}}, "jobs": {"integration": {
-                "permissions": renderer.CANDIDATE_PERMISSIONS, "runs-on": "ubuntu-latest"}}}
-            consumer = json.dumps(api).encode()
-            api["on"]["workflow_call"]["inputs"] = {"candidate-module": {"type": "string", "required": True}}
+            privileged = {"permissions": renderer.CANDIDATE_PERMISSIONS, "runs-on": "ubuntu-latest"}
+            api = {"on": {"workflow_call": {"inputs": {"candidate-module": {"type": "string", "required": True}}}},
+                   "permissions": {}, "jobs": {"issue": privileged | {"environment": "candidate-policy"}}}
+            isolated = {"permissions": {"contents": "read"}, "runs-on": "ubuntu-latest"}
+            consumer = {"on": {"workflow_call": {}}, "permissions": {},
+                        "jobs": {"isolated": isolated, "integration": privileged | {"needs": "isolated"}}}
+            entry = {"ModuleId": "orders", "PullRequests": False, "ReleaseActorId": 2, "ReviewerId": 1,
+                     "IsolatedProjects": ["tests/Orders.csproj"], "ToolVersion": "7.0.0", "Artifacts": [{"Id": "Orders"}]}
+            def enrollment(value):
+                return json.dumps({"Hexalith/Hexalith.Fixture": value}).encode()
             inputs = {
                 renderer.CANDIDATE_API[0]: json.dumps(api).encode(),
-                renderer.CANDIDATE_API[1]: consumer,
+                renderer.CANDIDATE_API[1]: json.dumps(consumer).encode(),
                 renderer.CANDIDATE_ROOT + "candidate-caller.yml.in": (fixture.root / "templates" / renderer.CANDIDATE).read_bytes(),
-                renderer.CANDIDATE_ROOT + "candidate-enrollment.json": json.dumps({
-                    "Hexalith/Hexalith.Fixture": {"ModuleId": "orders", "PullRequests": False}}).encode(),
+                renderer.CANDIDATE_ROOT + "candidate-enrollment.json": enrollment(entry),
             }
-            option["commit"] = fixture.change_tag(inputs)
+            fixture.change_tag(inputs)
             fixture.document({"candidate": option})
             fixture.cli()
             with renderer.pinned_contract(fixture.root) as contract:
@@ -198,6 +202,24 @@ class RenderTests(unittest.TestCase):
                            option | {"commit": "f" * 40}, option | {"extra": True}):
                 fixture.document({"candidate": change})
                 self.assertNotEqual(fixture.cli(check=False).returncode, 0)
+            fixture.document({"candidate": option})
+            enroll = renderer.CANDIDATE_ROOT + "candidate-enrollment.json"
+            inputs[enroll] = enrollment(entry | {"PullRequests": True})
+            fixture.change_tag(inputs)
+            fixture.document({"candidate": option})
+            fixture.cli()
+            self.assertIn("pull_request", fixture.yaml(".github/workflows/candidate.yml")["on"])
+            for job in (isolated | {"permissions": renderer.CANDIDATE_PERMISSIONS},
+                        isolated | {"strategy": {"matrix": {"version": [1, 2]}}}):
+                consumer["jobs"]["isolated"] = job
+                fixture.change_tag({renderer.CANDIDATE_API[1]: json.dumps(consumer).encode()})
+                fixture.document({"candidate": option})
+                self.assertNotEqual(fixture.cli(check=False).returncode, 0)
+            for invalid in ({"ReviewerId": True}, {"ToolVersion": "latest"}, {"Artifacts": []}):
+                fixture.change_tag(inputs | {enroll: enrollment(entry | invalid)})
+                fixture.document({"candidate": option})
+                self.assertNotEqual(fixture.cli(check=False).returncode, 0)
+            fixture.change_tag(inputs)
             fixture.document({"candidate": option})
             path = fixture.root / "templates" / renderer.CANDIDATE
             path.write_bytes(path.read_bytes() + b"# drift\n")

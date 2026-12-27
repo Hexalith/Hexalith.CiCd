@@ -8,7 +8,12 @@ Names must be unique without regard to case. `.` and `..`, symlinks and
 Builds is the runtime, never a registered module. Register a module only after onboarding approval. Synthetic inputs
 belong in `tools/tests/fixtures/render/`, never here.
 
-A setup file is the CI document without `schema` or `buildsTag`. Both are supplied
+The optional renderer-only key `candidate: {module: orders}` requires
+[separate authorization](../docs/candidate-policy.md). It selects an enrolled
+module in the pinned release. It adds a separate managed caller and stays out
+of the ordinary CI document. Omit it unless explicitly approved.
+
+The rest of the setup file is the CI document without `schema` or `buildsTag`. Both are supplied
 by the renderer. `{}` is valid: the pinned schema defaults to `solution: none`,
 false environment flags, and empty test, hook, job, CodeQL and submodule settings.
 A solution uses the `.slnx` extension. With a solution, omitted CodeQL defaults to

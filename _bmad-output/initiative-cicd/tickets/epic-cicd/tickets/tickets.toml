@@ -622,17 +622,31 @@ references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/s
 done_checkpoint = true
 
 [[entry]]
+id = 323
+type = "story"
+title = "Fix Platform native preparation for Projects"
+description = "Hexalith.Platform prepares the Projects package profile with the same generated Conversations realm inputs as authenticated launch. The maintainer approves an exact compatible Platform release for Story 1.18 to requalify."
+verify = "Reproduce HXW013 before the fix, verify the real companion outputs and retained refusals, then match the published Platform source receipt to passing hosted main, the released Builds and CLI inputs and explicit Projects approval."
+covers = ["R6", "R10", "R16"]
+after = []
+hitl = true
+risk = "high"
+refine = true
+context = ["_bmad-output/specs/spec-cicd/evidence/18/2026-12-27-projects.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md"]
+references = ["Evidence — _bmad-output/specs/spec-cicd/evidence/18/2026-12-27-projects.md#native-boundary", "Platform approval — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md#intent", "Projects gates — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md#local-release-requalification-2026-12-27", "Procedure — docs/pre-adoption-publication.md"]
+
+[[entry]]
 id = 18
 v6_key = "18"
 type = "story"
 title = "Migrate Projects"
-description = "Move Projects onto the shared pipelines, deleting its workflow-policy gate and story-named jobs and adding Dependabot (R10, R16).\n\nOriginal v6 acceptance and handoff (story 18)\n\nCheck the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Projects with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
-verify = "Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
+description = "After Story 1.323 supplies the approved Platform release, requalify Projects on that exact input. Move Projects onto the shared pipelines, deleting its workflow-policy gate and story-named jobs and adding Dependabot (R10, R16).\n\nOriginal v6 acceptance and handoff (story 18)\n\nCheck the AD-21 maintainer preconditions first, including the hexalith-release environment with this module's own Zot push identity and a nuget.org policy scoped to its package IDs, added beside the existing one. Product-side changes (custom actions, gate-rule deletions, deleting module NuGet audit waivers and a tool-only root package.json, its lockfile and .husky/) go in references/Hexalith.Projects with the module-agent token; never edit owned files there. A CiCd agent adds the waivers to Builds' Props/, and adoption waits for a builds-version that contains them. Then commit submodule + setup file + render here; delivery adopts the module. Right after adoption, the maintainer turns on immutable releases, deletes the other nuget.org policies, and removes the repo from the legacy org secrets, the NUGET_API_KEY scope, and the legacy Zot push."
+verify = "After the approved Story 1.323 handoff, repeat the full Projects requalification under Story 1.18, including both native cases on one sealed build and exact-run cleanup. Satisfy the original acceptance and handoff in this entry and retain the evidence in its plan."
 covers = ["R10", "R16"]
-after = []
+after = [323]
 hitl = false
 risk = "low"
-references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md"]
+references = ["v6 source — _bmad-output/initiative-cicd/archive-v6/spec-cicd/stories.yaml", "plan — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md", "Evidence — _bmad-output/specs/spec-cicd/evidence/18/2026-12-27-projects.md", "Requalification — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fix-platform-native-preparation-for-projects.md#projects-requalification"]
 
 [[entry]]
 id = 293
@@ -913,8 +927,8 @@ id = 271
 v6_key = "27-1"
 type = "story"
 title = "Delete legacy Builds CI/CD"
-description = "Once all 17 modules are adopted, delete everything in Builds outside the AD-20 end state (.github/workflows/ keeps only ci.yml, release.yml, builds-ci.yml, builds-release.yml, and ci-cd-standards.md; Github/ and Tools/ keep only what those and check.py use; the root package.json loses its legacy release configuration), and remove the frozen-path exclusions from dependabot.yml and the zizmor config (R1, R16; AD-20). Decide the fate of the HXP301 candidate gate.\n\nOriginal v6 acceptance and handoff (story 27-1)\n\nWork in references/Hexalith.Builds; commit and push there. The 14 unmanaged repos that run Github/package-release@main break on their next push (module-inventory.md); tell the maintainer before deleting."
-verify = "Verify the retained Builds workflow and runtime allowlist, and confirm the 17 managed modules are already on shared CI/CD before deleting legacy paths."
+description = "Once all 17 modules are adopted, delete everything in Builds outside the AD-20 end state (.github/workflows/ keeps only ci.yml, release.yml, builds-ci.yml, builds-release.yml, candidate-policy.yml, candidate-consumer.yml, and ci-cd-standards.md; Github/ and Tools/ keep only what those and check.py use; the root package.json loses its legacy release configuration), and remove the frozen-path exclusions from dependabot.yml and the zizmor config (R1, R16; AD-20). Apply the 2026-12-27 owner exception in docs/candidate-policy.md. Retain the HXP301 gate, both candidate workflows and their governed helpers, enrollment and caller template.\n\nOriginal v6 acceptance and handoff (story 27-1)\n\nWork in references/Hexalith.Builds; commit and push there. The 14 unmanaged repos that run Github/package-release@main break on their next push (module-inventory.md); tell the maintainer before deleting."
+verify = "Verify the retained Builds workflow and runtime allowlist including both candidate closures, and confirm the 17 managed modules are already on shared CI/CD before deleting legacy paths."
 covers = ["R1", "R16"]
 after = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 23, 25, 26]
 hitl = false

@@ -150,17 +150,17 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 | R3 | 6 |
 | R4 | 1, 4, 41, 42, 43, 7, 281, 282, 301, 303, 283, 284, 285, 318, 321 |
 | R5 | 8, 10, 293, 20, 311, 312, 320 |
-| R6 | 7, 82, 281, 285, 318, 321, 322, 319 |
+| R6 | 7, 82, 281, 285, 318, 321, 322, 319, 323 |
 | R7 | 1, 101, 303 |
 | R8 | 41, 51, 53, 7 |
 | R9 | 52, 9, 287, 314 |
-| R10 | 11, 13, 14, 15, 17, 18, 19, 20, 311, 21, 312, 22, 24, 23, 315, 320 |
+| R10 | 11, 13, 14, 15, 17, 323, 18, 19, 20, 311, 21, 312, 22, 24, 23, 315, 320 |
 | R11 | 102 |
 | R12 | 31, 32, 33, 34, 35, 36, 317, 318, 321 |
 | R13 | 34, 81, 82, 11, 291, 293, 20, 292, 313, 314, 317, 321 |
 | R14 | 32, 33, 52, 313, 316, 317 |
 | R15 | 2, 3, 10, 36, 37, 41, 81, 321 |
-| R16 | 1, 11, 291, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 23, 25, 26, 271, 272, 314, 315, 317, 322, 319, 320 |
+| R16 | 1, 11, 291, 12, 13, 14, 15, 16, 17, 323, 18, 19, 20, 21, 22, 24, 23, 25, 26, 271, 272, 314, 315, 317, 322, 319, 320 |
 
 ## Constraints
 
@@ -244,6 +244,11 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 - The numeric targets, such as main CI success ≥ 95% in every repository and p90 ≤ 10 min, are in `baseline-and-targets.md`, measured the same way as the 2026-11-07 baseline.
 
 ## Notes
+
+### Projects native preparation
+
+- Decision: 2026-12-27 — Take [1.323 Platform native preparation](tickets/story-fix-platform-native-preparation-for-projects.md) before [1.18 Migrate Projects](tickets/story-migrate-projects-plan.md#local-release-requalification-2026-12-27). This supersedes the earlier direction to resume Projects first. The [December 27 run](../../../specs/spec-cicd/evidence/18/2026-12-27-projects.md#native-boundary) stopped before sealing because the Platform companion required a Conversations authority supplied at authenticated launch. No native case ran.
+- Decision: 2026-12-27 — Keep Projects blocked until a compatible Platform source release and fresh Projects owner approval are recorded. The repair can proceed independently of [1.26 Platform adoption](tickets/story-migrate-platform-plan.md#intent). Coordinate changes to the same Platform revision. Preserve both started plans and all existing approval limits. The [Projects requalification](tickets/story-fix-platform-native-preparation-for-projects.md#projects-requalification) remains part of 1.18. Legacy deletion and remeasurement still wait for migration acceptance.
 
 ### Parties final acceptance
 

@@ -710,9 +710,9 @@ def qualification_dispatch(config: dict) -> tuple[bool, list[str]]:
 
 def candidate_caller(environment, contract, repository, option):
     """CiCd approves a specific release commit. Builds separately enrolls caller bytes."""
-    if (not isinstance(option, dict) or set(option) != {"module", "release", "commit"}
+    if (not isinstance(option, dict) or set(option) != {"module"}
             or not isinstance(option["module"], str) or not re.fullmatch("[a-z][a-z0-9-]*", option["module"])
-            or option["release"] != contract.tag or option["commit"] != contract.revision):
+            or not STABLE_TAG.fullmatch(contract.tag) or not re.fullmatch("[0-9a-f]{40}", contract.revision)):
         raise RenderError(f"{repository}: candidate requires an exact approved module, release and commit")
     root = contract.root / CANDIDATE_ROOT
     if not all((contract.root / path).is_file() for path in CANDIDATE_API) or not all(
@@ -721,7 +721,11 @@ def candidate_caller(environment, contract, repository, option):
     enrollment = json_document((root / "candidate-enrollment.json").read_bytes(), "candidate enrollment")
     entry = enrollment.get("Hexalith/" + repository) if isinstance(enrollment, dict) else None
     if (not isinstance(entry, dict) or entry.get("ModuleId") != option["module"]
-            or type(entry.get("PullRequests")) is not bool):
+            or type(entry.get("PullRequests")) is not bool
+            or any(type(entry.get(key)) is not int or entry[key] <= 0 for key in ("ReviewerId", "ReleaseActorId"))
+            or not isinstance(entry.get("ToolVersion"), str) or not STABLE_TAG.fullmatch("v" + entry["ToolVersion"])
+            or not isinstance(entry.get("IsolatedProjects"), list) or not entry["IsolatedProjects"]
+            or not isinstance(entry.get("Artifacts"), list) or not entry["Artifacts"]):
         raise RenderError(f"{repository}: missing candidate enrollment")
     trigger = "  pull_request:\n    types: [opened, synchronize, reopened, edited]\n" if entry["PullRequests"] else ""
     values = {"module": option["module"], "builds_tag": contract.tag, "pr_trigger": trigger}
@@ -739,7 +743,15 @@ def candidate_caller(environment, contract, repository, option):
     for name, path in zip(("issuer", "consumer"), CANDIDATE_API):
         job = jobs[name]
         api = yaml_document((contract.root / path).read_bytes(), path)
-        if (job.get("uses") != f"Hexalith/Hexalith.Builds/{path}@{contract.tag}"
+        expected = {"issue"} if name == "issuer" else {"isolated", "integration"}
+        if (api.get("permissions") != {} or set(api["jobs"]) != expected
+                or any(step.get("permissions") != ({"contents": "read"} if key == "isolated" else CANDIDATE_PERMISSIONS)
+                       or step.get("runs-on") != "ubuntu-latest" or "strategy" in step or "name" in step
+                       or step.get("environment") != ("candidate-policy" if key == "issue" else None)
+                       or step.get("needs") != ("isolated" if key == "integration" else None)
+                       or "if" in step or "continue-on-error" in step
+                       for key, step in api["jobs"].items())
+                or job.get("uses") != f"Hexalith/Hexalith.Builds/{path}@{contract.tag}"
                 or job.get("permissions") != CANDIDATE_PERMISSIONS or "secrets" in job
                 or permission_union(api) != CANDIDATE_PERMISSIONS
                 or set(api["on"]) != {"workflow_call"} or "secrets" in (api["on"]["workflow_call"] or {})):
