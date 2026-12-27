@@ -210,6 +210,15 @@ def check_interfaces(project: Path, repository: str, contract) -> None:
             manifests[optional_path] = renderer.yaml_document(
                 (contract.root / optional_path).read_bytes(), f"Builds {contract.tag}/{optional_path}")
     filenames = ["ci.yml", "release.yml"]
+    candidate = project / "rendered" / repository / ".github/workflows/candidate.yml"
+    if candidate.is_file():
+        setup = renderer.yaml_document(renderer.safe_path(project, f"setup/{repository}.yml").read_bytes(), repository)
+        expected = renderer.candidate_caller(renderer.templates(project), contract, repository, setup.get("candidate"))
+        if candidate.read_bytes() != expected:
+            raise CheckError(f"{repository}: candidate caller differs from protected template")
+        for path in renderer.CANDIDATE_API:
+            manifests[path] = renderer.yaml_document((contract.root / path).read_bytes(), path)
+        filenames.append("candidate.yml")
     if (project / "rendered" / repository / ".github/workflows/qualification.yml").is_file():
         filenames.append("qualification.yml")
     if (project / "rendered" / repository / ".github/workflows/container-backfill.yml").is_file():
@@ -248,7 +257,7 @@ def check_interfaces(project: Path, repository: str, contract) -> None:
                 if not separator or tag != expected_ref or target not in manifests or not target.startswith(".github/workflows/"):
                     raise CheckError(f"{source}/{name}: inconsistent Builds workflow tag or unsupported callable {reference}")
                 manifest = manifests[target]
-                api = manifest["on"]["workflow_call"]
+                api = manifest["on"]["workflow_call"] or {}
                 arguments_supplied(job.get("with", {}), api.get("inputs", {}), f"{source}/{name}/with")
                 arguments_supplied(job.get("secrets", {}), api.get("secrets", {}), f"{source}/{name}/secrets")
                 if job.get("permissions", document.get("permissions", {})) != permission_union(manifest):
@@ -290,6 +299,9 @@ def check_documents(project: Path, registrations, contract) -> None:
             perimeter = contract.validate("perimeter", renderer.safe_path(project, source).read_bytes(), source)
             if any(entry.get("buildsTag", contract.tag) != contract.tag for entry in perimeter["entries"]):
                 raise CheckError(f"{source}: perimeter gitlink tag differs from builds-version")
+            if (project / "rendered" / repository / ".github/workflows/candidate.yml").is_file() and not any(
+                    e.get("kind") == "whole-dir" and e.get("path") == ".github/workflows" for e in perimeter["entries"]):
+                raise CheckError(f"{source}: candidate workflow outside delivered perimeter")
             check_interfaces(project, repository, contract)
         except FAILURES as error:
             failures.append(f"{repository}: {error}")

@@ -45,11 +45,16 @@ TEMPLATES = {
     ".github/workflows/release.yml": ".github/workflows/release.yml.j2",
     ".github/dependabot.yml": ".github/dependabot.yml.j2",
 }
+CANDIDATE = ".github/workflows/candidate.yml.j2"
+CANDIDATE_API = (".github/workflows/candidate-policy.yml", ".github/workflows/candidate-consumer.yml")
+CANDIDATE_ROOT = "Github/governed-provenance/"
+CANDIDATE_PERMISSIONS = {"contents": "read", "actions": "read", "pull-requests": "read", "id-token": "write"}
 PERIMETER = "perimeter.json.j2"
 QUALIFICATION = ".github/workflows/qualification.yml.j2"
 CONTAINER_BACKFILL = ".github/workflows/container-backfill.yml.j2"
 PARTIALS = ("partials/ownership-block.txt.j2", "partials/deny-entries.json.j2")
 EXPORT_PATHS = (
+    *CANDIDATE_API, CANDIDATE_ROOT + "candidate-enrollment.json", CANDIDATE_ROOT + "candidate-caller.yml.in",
     "schemas", "Github/lib", ".github/workflows/ci.yml", ".github/workflows/release.yml",
     ".github/workflows/container-backfill.yml",
     "Github/prepare/action.yml", "Github/prepare/prepare_linux.py", "Github/publish/action.yml",
@@ -352,7 +357,7 @@ def registry(project: Path) -> list[tuple[str, Path]]:
 
 def templates(project: Path) -> Environment:
     sources = {}
-    for name in (*TEMPLATES.values(), QUALIFICATION, CONTAINER_BACKFILL, PERIMETER, *PARTIALS):
+    for name in (*TEMPLATES.values(), QUALIFICATION, CONTAINER_BACKFILL, CANDIDATE, PERIMETER, *PARTIALS):
         path = safe_path(project, f"templates/{name}")
         try:
             sources[name] = path.read_text(encoding="utf-8")
@@ -703,6 +708,45 @@ def qualification_dispatch(config: dict) -> tuple[bool, list[str]]:
     return has_nightly, (["nightly", *manual] if has_nightly else manual)
 
 
+def candidate_caller(environment, contract, repository, option):
+    """CiCd approves a specific release commit. Builds separately enrolls caller bytes."""
+    if (not isinstance(option, dict) or set(option) != {"module", "release", "commit"}
+            or not isinstance(option["module"], str) or not re.fullmatch("[a-z][a-z0-9-]*", option["module"])
+            or option["release"] != contract.tag or option["commit"] != contract.revision):
+        raise RenderError(f"{repository}: candidate requires an exact approved module, release and commit")
+    root = contract.root / CANDIDATE_ROOT
+    if not all((contract.root / path).is_file() for path in CANDIDATE_API) or not all(
+            (root / path).is_file() for path in ("candidate-enrollment.json", "candidate-caller.yml.in")):
+        raise RenderError(f"{repository}: unsupported candidate API")
+    enrollment = json_document((root / "candidate-enrollment.json").read_bytes(), "candidate enrollment")
+    entry = enrollment.get("Hexalith/" + repository) if isinstance(enrollment, dict) else None
+    if (not isinstance(entry, dict) or entry.get("ModuleId") != option["module"]
+            or type(entry.get("PullRequests")) is not bool):
+        raise RenderError(f"{repository}: missing candidate enrollment")
+    trigger = "  pull_request:\n    types: [opened, synchronize, reopened, edited]\n" if entry["PullRequests"] else ""
+    values = {"module": option["module"], "builds_tag": contract.tag, "pr_trigger": trigger}
+    caller = rendered_bytes(environment, CANDIDATE, values)
+    trusted = (root / "candidate-caller.yml.in").read_bytes()
+    for name, value in values.items():
+        trusted = trusted.replace(("[[ " + name + " ]]").encode(), value.encode())
+    if caller != trusted:
+        raise RenderError(f"{repository}: unexpected candidate caller bytes")
+    document = yaml_document(caller, CANDIDATE)
+    jobs = document["jobs"]
+    if (document.get("permissions") != {} or set(jobs) != {"issuer", "consumer"}
+            or jobs["consumer"].get("needs") != "issuer"):
+        raise RenderError(f"{repository}: unexpected candidate jobs")
+    for name, path in zip(("issuer", "consumer"), CANDIDATE_API):
+        job = jobs[name]
+        api = yaml_document((contract.root / path).read_bytes(), path)
+        if (job.get("uses") != f"Hexalith/Hexalith.Builds/{path}@{contract.tag}"
+                or job.get("permissions") != CANDIDATE_PERMISSIONS or "secrets" in job
+                or permission_union(api) != CANDIDATE_PERMISSIONS
+                or set(api["on"]) != {"workflow_call"} or "secrets" in (api["on"]["workflow_call"] or {})):
+            raise RenderError(f"{repository}: unexpected candidate workflow permissions or interface")
+    return caller
+
+
 def desired_tree(project: Path, registrations: list[tuple[str, Path]],
                  environment: Environment, contract: Contract) -> dict[str, bytes]:
     result = {}
@@ -717,6 +761,9 @@ def desired_tree(project: Path, registrations: list[tuple[str, Path]],
         setup = yaml_document(path.read_bytes(), str(path))
         if not isinstance(setup, dict):
             raise RenderError(f"{path}: $: expected an object")
+        if "candidate" in setup:
+            result[f"{repository}/.github/workflows/candidate.yml"] = candidate_caller(
+                environment, contract, repository, setup.pop("candidate"))
         for forbidden in ("schema", "buildsTag"):
             if forbidden in setup:
                 raise RenderError(f"{path}: $/{forbidden}: supplied by the renderer; forbidden in setup")

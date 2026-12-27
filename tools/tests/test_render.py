@@ -163,6 +163,50 @@ def workspace(*, tag: str = CURRENT_TAG):
 
 
 class RenderTests(unittest.TestCase):
+    def test_candidate_caller_requires_independent_opt_in(self):
+        with workspace() as fixture:
+            fixture.setup()
+            fixture.cli()
+            ordinary = file_bytes(fixture.output(""))
+            option = {"module": "orders", "release": fixture.tag,
+                      "commit": git(fixture.builds, "rev-parse", fixture.tag + "^{commit}").decode().strip()}
+            fixture.document({"candidate": option})
+            self.assertNotEqual(fixture.cli(check=False).returncode, 0)
+            api = {"on": {"workflow_call": {}}, "jobs": {"integration": {
+                "permissions": renderer.CANDIDATE_PERMISSIONS, "runs-on": "ubuntu-latest"}}}
+            consumer = json.dumps(api).encode()
+            api["on"]["workflow_call"]["inputs"] = {"candidate-module": {"type": "string", "required": True}}
+            inputs = {
+                renderer.CANDIDATE_API[0]: json.dumps(api).encode(),
+                renderer.CANDIDATE_API[1]: consumer,
+                renderer.CANDIDATE_ROOT + "candidate-caller.yml.in": (fixture.root / "templates" / renderer.CANDIDATE).read_bytes(),
+                renderer.CANDIDATE_ROOT + "candidate-enrollment.json": json.dumps({
+                    "Hexalith/Hexalith.Fixture": {"ModuleId": "orders", "PullRequests": False}}).encode(),
+            }
+            option["commit"] = fixture.change_tag(inputs)
+            fixture.document({"candidate": option})
+            fixture.cli()
+            with renderer.pinned_contract(fixture.root) as contract:
+                global_checks.check_documents(fixture.root, renderer.registry(fixture.root), contract)
+            files = file_bytes(fixture.output(""))
+            data = files.pop(".github/workflows/candidate.yml")
+            self.assertEqual(files, ordinary)
+            self.assertNotIn(b"pull_request:", data)
+            self.assertEqual(data.count(b"id-token: write"), 2)
+            self.assertNotIn(b"secrets:", data)
+            for change in (None, True, {}, option | {"module": "another"}, option | {"release": "main"},
+                           option | {"commit": "f" * 40}, option | {"extra": True}):
+                fixture.document({"candidate": change})
+                self.assertNotEqual(fixture.cli(check=False).returncode, 0)
+            fixture.document({"candidate": option})
+            path = fixture.root / "templates" / renderer.CANDIDATE
+            path.write_bytes(path.read_bytes() + b"# drift\n")
+            self.assertNotEqual(fixture.cli(check=False).returncode, 0)
+            fixture.setup()
+            fixture.cli()
+            self.assertEqual(file_bytes(fixture.output("")), ordinary)
+
+
     def test_reader_backfill_requires_support_and_separates_build_from_publication(self):
         module = "Hexalith.Tenants"
         policy = "Github/lib/tenants-api-backfill.json"
