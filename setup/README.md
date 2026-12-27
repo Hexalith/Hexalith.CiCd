@@ -263,11 +263,11 @@ Dapr profiles and unsafe workspace inputs. No historical runtime promotion is
 implied. Browser product startup and assertions remain in enabled actions.
 
 For the Linux `Hexalith.Works` CI job `platform-parity`, the renderer installs
-SDK `11.0.100` in a fresh runner directory after shared preparation. It reuses
-the setup action revision pinned by Builds and verifies the SDK against
-`global.json` in the checkout and in scratch space. Shared preparation can
-roll forward to a newer patch. Platform independently verifies both shared
-runtimes at `11.0.0` and the files loaded by the proof processes. Review the
+SDK `11.0.101` in a fresh runner directory after shared preparation. It reuses
+the setup action revision pinned by Builds. The checkout must declare SDK
+`11.0.100` with `latestPatch` in `global.json`. Both the checkout and scratch
+directory must select exactly `11.0.101`. Platform verifies both shared
+runtimes at `11.0.1` and the files loaded by the proof processes. Review the
 isolated SDK pin when Platform changes its qualified runtime.
 
 An enabled action can use Builds' `Github/qualification-tools` with a product-owned

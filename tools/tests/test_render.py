@@ -420,7 +420,7 @@ class RenderTests(unittest.TestCase):
         shared, install, verify, action = jobs["custom-platform-parity"]["steps"]
         self.assertEqual(baseline["custom-platform-parity"]["steps"][0], shared)
         self.assertEqual(pin, install["uses"])
-        self.assertEqual({"dotnet-version": "11.0.100", "skip-lts-prepass": True}, install["with"])
+        self.assertEqual({"dotnet-version": "11.0.101", "skip-lts-prepass": True}, install["with"])
         self.assertEqual(install["with"]["dotnet-version"], verify["env"]["EXPECTED_SDK"])
         self.assertEqual(install["env"]["DOTNET_INSTALL_DIR"], action["env"]["DOTNET_ROOT_X64"])
         self.assertEqual("./.github/actions/platform-parity", action["uses"])
@@ -442,18 +442,21 @@ class RenderTests(unittest.TestCase):
             checkout, sdk = root / "checkout", root / "works-parity-dotnet"
             checkout.mkdir()
             sdk.mkdir()
-            (checkout / "global.json").write_text(json.dumps({"sdk": {"version": "11.0.100"}}))
+            (checkout / "global.json").write_text(json.dumps({"sdk": {"version": "11.0.100", "rollForward": "latestPatch"}}))
             executable = sdk / "dotnet"
             executable.write_text('#!/bin/bash\nif [[ "$PWD" == "$RUNNER_TEMP" ]]; then echo "$SCRATCH"; '
-                                  'else echo 11.0.100; fi\n')
+                                  'else echo 11.0.101; fi\n')
             executable.chmod(0o755)
             env = {**verify["env"], "RUNNER_TEMP": str(root), "DOTNET_ROOT": str(sdk),
-                   "PATH": str(sdk) + os.pathsep + os.environ["PATH"], "SCRATCH": "11.0.100"}
+                   "PATH": str(sdk) + os.pathsep + os.environ["PATH"], "SCRATCH": "11.0.101"}
             command = ["bash", "-c", verify["run"]]
             run(command, cwd=checkout, env=env)
-            for mismatch in ({"SCRATCH": "11.0.101"}, {"DOTNET_ROOT": str(root)}):
+            for mismatch in ({"SCRATCH": "11.0.100"}, {"DOTNET_ROOT": str(root)}):
                 result = run(command, cwd=checkout, env=env | mismatch, check=False)
                 self.assertNotEqual(0, result.returncode)
+            for version, roll in (("11.0.100", "disable"), ("11.0.200", "latestPatch")):
+                (checkout / "global.json").write_text(json.dumps({"sdk": {"version": version, "rollForward": roll}}))
+                self.assertNotEqual(0, run(command, cwd=checkout, env=env, check=False).returncode)
 
     def test_current_contract_binds_published_builds_before_linux_custom_prepare(self):
         with workspace() as fixture, renderer.pinned_contract(fixture.root) as contract:
