@@ -57,6 +57,26 @@ def github(module, path):
         return json.load(response)
 
 
+def verify_declarations(body, pin, containers):
+    """Compare the immutable release's own declarations with the audited pins."""
+    expected = {
+        "hexalith-release": pin["revision"],
+        "hexalith-release-run": str(pin["release"]),
+        "hexalith-release-artifact": f"{pin['artifact']} {pin['digest']}",
+        "hexalith-release-containers": ",".join(sorted(containers)),
+    }
+    require(isinstance(body, str), "Missing release declarations")
+    seen = set()
+    for line in body.splitlines():
+        key, separator, value = line.partition(":")
+        # Count case and whitespace aliases as conflicts, never as valid markers.
+        if separator and key.strip().lower() in expected:
+            require(key in expected and key not in seen and value == " " + expected[key],
+                    "Conflicting release declarations")
+            seen.add(key)
+    require(seen == expected.keys(), "Missing release declarations")
+
+
 def release(module):
     pin = RELEASES[module]
     sha, tag = pin["revision"], "v" + pin["version"]
@@ -67,6 +87,8 @@ def release(module):
     require(published["tag_name"] == tag and published["target_commitish"] == sha
             and published["immutable"] is True and published["draft"] is False
             and published["prerelease"] is False and published["published_at"], "Wrong immutable release")
+    record = release_record(module)
+    verify_declarations(published.get("body"), pin, record["containers"])
     for kind, event in (("ci", "push"), ("release", "workflow_dispatch")):
         run = github(module, f"actions/runs/{pin[kind]}")
         require(run["id"] == pin[kind] and run["head_sha"] == sha and run["event"] == event
@@ -80,7 +102,7 @@ def release(module):
     require(payload["id"] == pin["artifact"] and payload["name"] == "release"
             and payload["workflow_run"]["id"] == pin["release"] and payload["workflow_run"]["head_sha"] == sha
             and payload["digest"] == pin["digest"] and payload["expired"] is False, "Wrong release payload")
-    return release_record(module)
+    return record
 
 
 def release_record(module):

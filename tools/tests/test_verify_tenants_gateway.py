@@ -15,6 +15,21 @@ import verify_tenants_gateway as verify
 
 shared = verify.shared
 
+RELEASE_BODIES = {
+    "Tenants": """hexalith-release: af1710e947f07d5ce9246f918215cc526302d271
+hexalith-release-run: 52159776151
+hexalith-release-artifact: 17996026881 sha256:aac4641ff2251e45c2348a5ac6663b21e328683f64e5c0a5647506974e946b24
+hexalith-release-packages: Hexalith.Tenants.Aspire,Hexalith.Tenants.Client,Hexalith.Tenants.Contracts,Hexalith.Tenants.Server,Hexalith.Tenants.Testing
+hexalith-release-containers: tenants,tenants-api
+""",
+    "EventStore": """hexalith-release: 9a7bdde3d0a35aca1f08101754628cdf54eaeacf
+hexalith-release-run: 52123890191
+hexalith-release-artifact: 17981629945 sha256:206cf261c5133ef49d4a5c0647fb14489073e407a227ed252f2d811e281cf56b
+hexalith-release-packages: Hexalith.EventStore.Contracts
+hexalith-release-containers: eventstore
+""",
+}
+
 
 def digest(body):
     return "sha256:" + hashlib.sha256(body).hexdigest()
@@ -53,7 +68,8 @@ class VerificationTests(unittest.TestCase):
         return {
             f"git/ref/tags/{tag}": dict(ref="refs/tags/" + tag, object=dict(type="commit", sha=p["revision"])),
             f"releases/tags/{tag}": dict(tag_name=tag, target_commitish=p["revision"], immutable=True,
-                                         draft=False, prerelease=False, published_at="2026-12-27"),
+                                         draft=False, prerelease=False, published_at="2026-12-27",
+                                         body=RELEASE_BODIES[module]),
             f"actions/runs/{p['ci']}": dict(green, id=p["ci"], path=".github/workflows/ci.yml", event="push"),
             f"actions/runs/{p['release']}": dict(green, id=p["release"], path=".github/workflows/release.yml",
                                                  event="workflow_dispatch"),
@@ -82,6 +98,24 @@ class VerificationTests(unittest.TestCase):
                     return self.api(m, path) | (change if fragment in path else {})
                 with self.subTest(module=module, field=fragment), patch.object(verify, "github", side_effect=drift):
                     self.assertRaises(shared.Mismatch, verify.release, module)
+
+    def test_release_declarations_must_match_even_when_actions_metadata_passes(self):
+        body = RELEASE_BODIES["Tenants"]
+        for bad in (None, "", body.replace("af1710", "bf1710"), body.replace("52159776151", "052159776151"),
+                    body.replace("17996026881", "17996026882"), body.replace("aac464", "abc464"),
+                    body.replace(",tenants-api", ""), body.replace("tenants-api", "tenants-api,extra"),
+                    body.replace("tenants-api", "tenants-api,tenants-api"),
+                    body + "hexalith-release-run: 52159776151\n",
+                    body + " HEXALITH-RELEASE-CONTAINERS: tenants\n"):
+            with self.subTest(body=bad), patch.dict(RELEASE_BODIES, Tenants=bad):
+                self.assertRaises(shared.Mismatch, verify.release, "Tenants")
+        verify.main("init")
+        with patch.dict(RELEASE_BODIES, EventStore=body):
+            self.assertFalse(verify.main("release"))
+        checks = json.loads(self.receipt.read_text())["checks"]
+        self.assertEqual("pass", checks["Tenants"]["status"])
+        self.assertEqual("failed", checks["EventStore"]["status"])
+        self.assertNotIn("containers", checks["EventStore"])
 
     def test_no_pull_without_approved_identity_and_no_fallback(self):
         verify.main("init")

@@ -12,7 +12,7 @@ Use [Verify Tenants 8.3.0 and EventStore 8.1.0 artifacts](../.github/workflows/v
 
 Download `tenants-gateway-<run ID>-<attempt>` within 30 days. It contains only `tenants-gateway.json`. Have Release Operations review the successful attempt independently.
 
-1. Match the attempt URL, UTC timestamp, workflow revision and hosted runner. Follow the receipt links to check both immutable tags, exact-source CI runs, publication jobs and release payload digests.
+1. Match the attempt URL, UTC timestamp, workflow revision and hosted runner. Follow the receipt links to check both immutable tags, exact-source CI runs and publication jobs. Compare each release's source, run, artifact ID, SHA-256 and exact container list with the receipt. Missing, duplicate or conflicting declarations fail verification.
 2. Confirm the empty-cache SDK 11.0.101 restore, both Tenants NuGet archive hashes, embedded revisions and all five resolved EventStore dependencies at 8.1.0.
 3. Check each tag against its published OCI index and unique Linux amd64 child. Verify platform, source, full revision, version, host entrypoint and layers. Require separate children for the domain and API hosts.
 4. Record the redacted reviewer reference, UTC time, run and artifact links and explicit verdict separately. Automation always withholds clearance. Any failed, skipped, missing or mismatched comparison blocks handoff. A new attempt starts from scratch.
