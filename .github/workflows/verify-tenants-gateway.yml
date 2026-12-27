@@ -1,0 +1,81 @@
+name: Verify Tenants 8.3.0 and EventStore 8.1.0 artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull_access_confirmed:
+        description: Registry Operations confirmed pull-only access to tenants, tenants-api and eventstore
+        type: boolean
+        default: false
+        required: true
+
+permissions: {}
+cache-mode: none
+
+jobs:
+  verify:
+    if: ${{ github.repository == 'Hexalith/Hexalith.CiCd' && github.ref == 'refs/heads/main' && inputs.pull_access_confirmed }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      PULL_ACCESS_CONFIRMED: ${{ inputs.pull_access_confirmed }}
+    steps:
+      - name: Seed a withheld receipt in case checkout fails
+        run: |
+          printf '%s\n' '{"clearance":"withheld","reason":"Verification did not start"}' > "$RUNNER_TEMP/tenants-gateway.json"
+
+      - name: Check out only the two verification scripts at this revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            /tools/verify_option_b1.py
+            /tools/verify_tenants_gateway.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          submodules: false
+
+      - name: Bind verification to this hosted attempt
+        id: init
+        run: python3 -I tools/verify_tenants_gateway.py init
+
+      - name: Check both immutable releases and audited payloads
+        run: python3 -I tools/verify_tenants_gateway.py release
+
+      - name: Resolve registry tags and verify the three Linux amd64 images
+        if: ${{ !cancelled() && steps.init.outcome == 'success' }}
+        timeout-minutes: 15
+        env:
+          REGISTRY_PULL_USERNAME: ${{ secrets.HEXALITH_REGISTRY_PULL_USERNAME }}
+          REGISTRY_PULL_PASSWORD: ${{ secrets.HEXALITH_REGISTRY_PULL_PASSWORD }}
+        run: python3 -I tools/verify_tenants_gateway.py images
+
+      - name: Install the approved SDK without package caching
+        if: ${{ !cancelled() && steps.init.outcome == 'success' }}
+        id: sdk
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.101'
+          cache: false
+
+      - name: Restore and verify Tenants Contracts and Server
+        if: ${{ !cancelled() && steps.sdk.outcome == 'success' }}
+        timeout-minutes: 8
+        run: python3 -I tools/verify_tenants_gateway.py packages
+
+      - name: Report all comparisons for independent review
+        if: ${{ always() && steps.init.outcome == 'success' }}
+        env:
+          PRIOR_STATUS: ${{ job.status }}
+        run: python3 -I tools/verify_tenants_gateway.py finish
+
+      - name: Upload the redacted receipt for this attempt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tenants-gateway-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tenants-gateway.json
+          retention-days: 30
+          if-no-files-found: error

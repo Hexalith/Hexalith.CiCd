@@ -85,22 +85,28 @@ def release():
     return {"revision": TENANTS}
 
 
-def fetch_oci(repository, digest, kind, size=None):
+INDEX_TYPE = "application/vnd.oci.image.index.v1+json"
+
+
+def fetch_oci(repository, digest, kind, size=None, *, tag=None):
     """Stream a single authenticated GET. Never follow redirects or use a local image store."""
     user = os.environ.get("REGISTRY_PULL_USERNAME", "")
     password = os.environ.get("REGISTRY_PULL_PASSWORD", "")
     require(user.strip() and password.strip() and ":" not in user, "Pull secrets missing or invalid")
     require(re.fullmatch(r"sha256:[0-9a-f]{64}", digest), "Invalid digest")
-    manifest = kind == "manifest"
-    path = f"/v2/{repository}/{'manifests' if manifest else 'blobs'}/{digest}"
+    manifest = kind in ("manifest", "index")
+    if tag is not None:
+        require(kind == "index" and re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", tag), "Invalid index tag")
+    path = f"/v2/{repository}/{'manifests' if manifest else 'blobs'}/{tag or digest}"
+    accept = INDEX_TYPE if kind == "index" else ", ".join(MANIFEST_TYPES)
     headers = {"Authorization": "Basic " + base64.b64encode(f"{user}:{password}".encode()).decode(),
-               "Cache-Control": "no-cache", "Accept": ", ".join(MANIFEST_TYPES) if manifest else "*/*"}
+               "Cache-Control": "no-cache", "Accept": accept if manifest else "*/*"}
     conn = http.client.HTTPSConnection(REGISTRY, timeout=60)
     try:
         conn.request("GET", path, headers=headers)
         with conn.getresponse() as response:
             require(response.status == 200, f"Registry {kind} HTTP {response.status}")
-            require(response.getheader("Docker-Content-Digest", digest) == digest, "Wrong digest header")
+            require(response.getheader("Docker-Content-Digest", None if tag else digest) == digest, "Wrong digest header")
             hashed = hashlib.sha256()
             count = 0
             data = bytearray()
@@ -126,7 +132,11 @@ def expected_labels(repository):
 
 def image(repository):
     sha = IMAGES[repository][0]
-    manifest = fetch_oci(repository, "sha256:" + sha, "manifest")
+    return verify_child(repository, "sha256:" + sha, expected_labels(repository))
+
+
+def verify_child(repository, digest, expected, *, size=None, entrypoint=None):
+    manifest = fetch_oci(repository, digest, "manifest", size)
     require(manifest.get("schemaVersion") == 2 and manifest.get("mediaType") in MANIFEST_TYPES
             and "manifests" not in manifest and isinstance(manifest.get("layers"), list)
             and manifest["layers"], "Expected a child manifest with layers")
@@ -134,12 +144,15 @@ def image(repository):
     details = fetch_oci(repository, config["digest"], "config", config["size"])
     require((details["os"], details["architecture"]) == ("linux", "amd64"), "Wrong platform")
     labels = details["config"]["Labels"]
-    expected = expected_labels(repository)
+    if entrypoint is not None:
+        command = (details["config"].get("Entrypoint") or []) + (details["config"].get("Cmd") or [])
+        require(command == entrypoint,
+                "Wrong container entrypoint")
     for key, value in expected.items():
         require(labels.get("org.opencontainers.image." + key) == value, f"Wrong OCI {key}")
     for layer in manifest["layers"]:
         fetch_oci(repository, layer["digest"], "layer", layer["size"])
-    return {"child": f"{REGISTRY}/{repository}@sha256:{sha}", "platform": "linux/amd64",
+    return {"child": f"{REGISTRY}/{repository}@{digest}", "platform": "linux/amd64",
             "labels": expected, "verified_layers": len(manifest["layers"])}
 
 
@@ -147,8 +160,8 @@ def dependencies(names, version):
     return {"Hexalith.EventStore." + name: version for name in names}
 
 
-def package(name, content):
-    version, revision, deps, approved_hash = PACKAGES[name]
+def package(name, content, *, packages=PACKAGES, eventstore=None):
+    version, revision, deps, approved_hash = packages[name]
     observed = hashlib.sha256(content).hexdigest()
     require(approved_hash is None or observed == approved_hash, "Wrong archive SHA-256")
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
@@ -160,7 +173,7 @@ def package(name, content):
     source = "https://github.com/Hexalith/" + ".".join(name.split(".")[:2])
     require(repo.get("commit") == revision and repo.get("url", "").rstrip("/").removesuffix(".git") == source,
             "Wrong nuspec repository or commit")
-    expected = dependencies(deps, "7.2.0" if revision == TENANTS else "7.1.0")
+    expected = dependencies(deps, eventstore or ("7.2.0" if revision == TENANTS else "7.1.0"))
     direct = [(d.attrib["id"], d.attrib["version"]) for d in metadata.findall(".//{*}dependency")
               if d.attrib["id"].lower().startswith("hexalith.eventstore")]
     require(sorted(direct) == sorted(expected.items()), "Wrong direct EventStore dependencies")
@@ -168,30 +181,29 @@ def package(name, content):
             "commit": revision, "direct": expected}
 
 
-def verify_assets(assets, cache):
+def verify_assets(assets, cache, *, tenants="8.2.0", eventstore="7.2.0"):
     require(set(assets["project"]["restore"]["sources"]) == {FEED}, "Unexpected package feed")
     require([Path(p).resolve() for p in assets["packageFolders"]] == [cache.resolve()],
             "Unexpected package cache or fallback folder")
     target = assets["targets"]["net11.0"]
-    for name in PACKAGES:
-        if name.startswith("Hexalith.Tenants."):
-            require(name + "/8.2.0" in target, "Wrong restored Tenants version")
+    for name in ("Hexalith.Tenants.Contracts", "Hexalith.Tenants.Server"):
+        require(f"{name}/{tenants}" in target, "Wrong restored Tenants version")
     resolved = sorted(p for p in target if p.lower().startswith("hexalith.eventstore"))
-    require(resolved == sorted(f"{k}/{v}" for k, v in dependencies(SERVER_DEPS, "7.2.0").items()),
+    require(resolved == sorted(f"{k}/{v}" for k, v in dependencies(SERVER_DEPS, eventstore).items()),
             "Wrong resolved EventStore closure")
     return {"target": "net11.0", "feed": FEED, "resolved": resolved}
 
 
-def restore(root):
+def restore(root, *, sdk="11.0.100", tenants="8.2.0", eventstore="7.2.0"):
     cache = root / "packages"
-    (root / "global.json").write_text(json.dumps({"sdk": {"version": "11.0.100", "rollForward": "disable"}}))
+    (root / "global.json").write_text(json.dumps({"sdk": {"version": sdk, "rollForward": "disable"}}))
     (root / "NuGet.Config").write_text(
         f'<configuration><packageSources><clear/><add key="nuget.org" value="{FEED}"/></packageSources>'
         '<fallbackPackageFolders><clear/></fallbackPackageFolders></configuration>')
     (root / "Check.csproj").write_text(
         '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net11.0</TargetFramework>'
-        '</PropertyGroup><ItemGroup><PackageReference Include="Hexalith.Tenants.Contracts" Version="[8.2.0]"/>'
-        '<PackageReference Include="Hexalith.Tenants.Server" Version="[8.2.0]"/></ItemGroup></Project>')
+        f'</PropertyGroup><ItemGroup><PackageReference Include="Hexalith.Tenants.Contracts" Version="[{tenants}]"/>'
+        f'<PackageReference Include="Hexalith.Tenants.Server" Version="[{tenants}]"/></ItemGroup></Project>')
     env = dict(os.environ, NUGET_PACKAGES=str(cache), NUGET_HTTP_CACHE_PATH=str(root / "http"),
                NUGET_SCRATCH=str(root / "scratch"), NUGET_PLUGINS_CACHE_PATH=str(root / "plugins"),
                DOTNET_CLI_HOME=str(root / "cli"), DOTNET_CLI_TELEMETRY_OPTOUT="1")
@@ -200,7 +212,8 @@ def restore(root):
                              "--no-http-cache", "--force", "--disable-parallel", "-p:Configuration=Release"],
                             cwd=root, env=env, timeout=300, capture_output=True)
     require(result.returncode == 0, "Clean NuGet.org restore failed")
-    return verify_assets(json.loads((root / "obj/project.assets.json").read_bytes()), cache)
+    return verify_assets(json.loads((root / "obj/project.assets.json").read_bytes()), cache,
+                         tenants=tenants, eventstore=eventstore)
 
 
 def download(name, root):
