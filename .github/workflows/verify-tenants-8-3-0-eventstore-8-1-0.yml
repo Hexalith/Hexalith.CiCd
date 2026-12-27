@@ -1,0 +1,75 @@
+name: Verify Tenants 8.3.0 and EventStore 8.1.0 artifacts
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+cache-mode: none
+
+jobs:
+  verify:
+    if: ${{ github.repository == 'Hexalith/Hexalith.CiCd' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Seed a withheld receipt before checkout
+        run: >-
+          python3 -I -c "import json,os,datetime,pathlib; e=os.environ; pathlib.Path(e['RUNNER_TEMP'],'tenants-8-3-0-eventstore-8-1-0.json').write_text(json.dumps(dict(clearance='withheld',reviewer='pending independent review',reason='Verification did not start',utc=datetime.datetime.now(datetime.UTC).isoformat(),run_url=e['GITHUB_SERVER_URL']+'/'+e['GITHUB_REPOSITORY']+'/actions/runs/'+e['GITHUB_RUN_ID']+'/attempts/'+e['GITHUB_RUN_ATTEMPT'])))"
+
+      - name: Check out the verification script at the dispatch revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: /tools/verify_tenants_8_3_0_eventstore_8_1_0.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          submodules: false
+
+      - name: Bind the receipt to this hosted attempt
+        id: init
+        run: python3 -I tools/verify_tenants_8_3_0_eventstore_8_1_0.py init
+
+      - name: Verify public immutable GitHub releases and provenance
+        if: ${{ !cancelled() && steps.init.outcome == 'success' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        timeout-minutes: 5
+        run: python3 -I tools/verify_tenants_8_3_0_eventstore_8_1_0.py release
+
+      - name: Pull and verify OCI images using the approved read-only identity
+        if: ${{ !cancelled() && steps.init.outcome == 'success' }}
+        env:
+          REGISTRY_PULL_USERNAME: ${{ secrets.HEXALITH_REGISTRY_PULL_USERNAME }}
+          REGISTRY_PULL_PASSWORD: ${{ secrets.HEXALITH_REGISTRY_PULL_PASSWORD }}
+        timeout-minutes: 15
+        run: python3 -I tools/verify_tenants_8_3_0_eventstore_8_1_0.py images
+
+      - name: Set up the exact consumer SDK
+        id: sdk
+        if: ${{ !cancelled() && steps.init.outcome == 'success' }}
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.101'
+          cache: false
+
+      - name: Restore and inspect fresh NuGet.org archives
+        if: ${{ !cancelled() && steps.sdk.outcome == 'success' }}
+        timeout-minutes: 8
+        run: python3 -I tools/verify_tenants_8_3_0_eventstore_8_1_0.py packages
+
+      - name: Require every comparison and summarize the review handoff
+        if: ${{ always() && steps.init.outcome == 'success' }}
+        env:
+          PRIOR_STATUS: ${{ job.status }}
+        run: python3 -I tools/verify_tenants_8_3_0_eventstore_8_1_0.py finish
+
+      - name: Retain only the redacted receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tenants-8-3-0-eventstore-8-1-0-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tenants-8-3-0-eventstore-8-1-0.json
+          if-no-files-found: error
+          retention-days: 30
