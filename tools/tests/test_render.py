@@ -1798,7 +1798,9 @@ print(json.dumps(dispatch_settings(git, "a" * 40, "Hexalith/Hexalith.McpCli")))
             }
             self.assertEqual(ci["name"], "CI")
             self.assertEqual(ci["on"], {"push": {"branches": ["main"]},
-                                       "pull_request": {"branches": ["main"]}, "workflow_dispatch": None})
+                                       "pull_request": {"branches": ["main"],
+                                                        "types": ["opened", "synchronize", "reopened", "edited"]},
+                                       "workflow_dispatch": None})
             self.assertEqual(ci["permissions"], {})
             self.assertEqual(ci["concurrency"], {
                 "group": "ci-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}",
