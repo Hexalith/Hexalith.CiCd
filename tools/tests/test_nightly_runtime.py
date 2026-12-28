@@ -703,6 +703,30 @@ class RuntimeTests(unittest.TestCase):
                 api.patch("/repos/Hexalith/Hexalith.Alpha/releases/8", changed, "inert")
             self.assertFalse(opener.requests)
 
+    def test_release_pages_keep_inventory_capacity_and_require_a_short_final_page(self):
+        path = "/repos/Hexalith/Hexalith.Alpha/releases"
+        releases = [{"id": i} for i in range(1999)]
+        api, opener, _ = self.api([releases[i:i+25] for i in range(0, len(releases), 25)])
+        self.assertEqual(api.pages(path, "inert"), releases)
+        self.assertEqual(len(opener.requests), 80)
+        self.assertTrue(opener.requests[-1][0].full_url.endswith("/releases?per_page=25&page=80"))
+        api, _, _ = self.api([[{}] * 25] * 80)
+        with self.assertRaisesRegex(rt.NightlyError, "pagination limit"):
+            api.pages(path, "inert")
+        api, _, _ = self.api([[{}] * 26])
+        with self.assertRaisesRegex(rt.NightlyError, "malformed paginated"):
+            api.pages(path, "inert")
+
+    def test_smaller_pages_are_limited_to_release_lists(self):
+        path = "/repos/Hexalith/Hexalith.Alpha/releases"
+        api, opener, _ = self.api([[{}] * 100, []])
+        self.assertEqual(len(api.pages(path + "/7/assets", "inert")), 100)
+        self.assertTrue(opener.requests[-1][0].full_url.endswith("/assets?per_page=100&page=2"))
+        for query in ("?per_page=25&page=81", "?per_page=100&page=21", "/7/assets?per_page=25&page=21"):
+            with self.subTest(query=query), self.assertRaises(rt.NightlyError):
+                api.get(path + query, "inert")
+        self.assertEqual(len(opener.requests), 2)
+
     def test_pagination_and_call_limits(self):
         api, _, _ = self.api([{"total_count": 101, "artifacts": [{}] * 100}, {"total_count": 101, "artifacts": [{}]}])
         self.assertEqual(len(api.pages("/repos/Hexalith/Hexalith.Alpha/actions/runs/9/artifacts", "inert", field="artifacts")), 101)

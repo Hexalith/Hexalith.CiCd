@@ -368,6 +368,36 @@ class NightlyControllerTests(_ControllerCase):
         self.assertEqual(workspace.outputs.read_text(), "")
         self.assertTrue(any("maximum wait" in error for error in workspace.state()["errors"]))
 
+    def test_publication_checks_the_whole_release_history_with_large_release_notes(self):
+        repository = "Hexalith.Alpha"
+        for conflict in (False, True):
+            with self.subTest(conflict=conflict):
+                workspace = self.fixture((repository,))
+                workspace.ready(repository)
+                self.dispatch(workspace)
+                workspace.next_phase("wait", workspace.artifact("dispatch"))
+                self.assertEqual(workspace.call("poll", phase="wait"), 0)
+                workspace.call("finalize", phase="wait")
+                workspace.next_phase("publish-ready", workspace.continue_wait())
+                releases = workspace.config["ready_releases"][repository]
+                draft = releases[0]
+                # The original 100-entry response exceeded the JSON bound.
+                history = [{"id": i, "draft": False, "body": "x" * 25000} for i in range(1, 101)]
+                releases[:] = [*history, draft]
+                if conflict:
+                    releases.insert(0, draft | {"id": 881})
+                code = workspace.call("publish", phase="publish-ready", slot=1)
+                row = workspace.state("publish-ready")["targets"][0]
+                writes = Path(workspace.config["publications"])
+                if conflict:
+                    self.assertEqual(code, 1)
+                    self.assertIn("multiple marked drafts", row["reason"])
+                    self.assertFalse(writes.exists())
+                else:
+                    self.assertEqual(code, 0, row["reason"])
+                    self.assertEqual(row["publication"], "published")
+                    self.assertEqual(json.loads(writes.read_text())["release_id"], draft["id"])
+
     def test_slow_dispatch_and_publication_slots_leave_healthy_siblings_time(self):
         workspace = self.fixture()
         workspace.call("barrier")
@@ -385,7 +415,7 @@ class NightlyControllerTests(_ControllerCase):
         self.assertEqual(workspace.call("poll", phase="wait"), 0)
         workspace.call("finalize", phase="wait")
         workspace.next_phase("publish-ready", workspace.continue_wait())
-        workspace.config["delays"] = {"GET /repos/Hexalith/Hexalith.Alpha/releases?per_page=100&page=1": 90}
+        workspace.config["delays"] = {"GET /repos/Hexalith/Hexalith.Alpha/releases?per_page=25&page=1": 90}
         # A failed publication slot step is red in Actions; a published one is green.
         self.assertEqual(workspace.call("publish", phase="publish-ready", slot=1), 1)
         self.assertEqual(workspace.call("publish", phase="publish-ready", slot=2), 0)

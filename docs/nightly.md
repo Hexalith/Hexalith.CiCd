@@ -110,6 +110,12 @@ producer and archive metadata through GitHub but never downloads the original
 archive. It checks the canonical asset against the target-verified asset ID,
 size and digest, even for an empty package inventory.
 
+Nightly checks the full release history for competing marked drafts. It reads
+25 releases per request to keep release notes and asset metadata within the
+2 MiB response limit. The scan must reach a short page within 80 requests
+(at most 1,999 releases). An oversized response or incomplete scan stops
+publication for that target.
+
 The pinned Builds finalizer performs the release update. Immediately before
 one PATCH, Nightly rechecks the marked draft and body, version tag, asset
 metadata, and then the successful attempt. After finalization it reads the

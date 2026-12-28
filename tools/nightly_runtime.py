@@ -37,6 +37,11 @@ MAX_ZIP = 8 * 1024 * 1024
 MAX_PUBLICATION = 2 * 1024 * 1024
 MAX_CALLS = 4096
 MAX_PAGES = 20
+PAGE_SIZE = 100
+# Release notes and embedded assets can exceed 2 MiB in a 100-release page.
+# Preserve the same inventory ceiling, including the final short page.
+RELEASE_PAGE_SIZE = 25
+MAX_RELEASE_PAGES = MAX_PAGES * PAGE_SIZE // RELEASE_PAGE_SIZE
 API_VERSION = "2026-03-10"
 SCHEMA = "hexalith.nightly.v1"
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}\Z")
@@ -251,11 +256,15 @@ class API:
         if not allowed:
             raise NightlyError("GitHub API operation outside nightly contract")
         query = parse_qsl(parsed.query, keep_blank_values=True, strict_parsing=True) if parsed.query else []
-        if len(query) != len(dict(query)):
+        parameters = dict(query)
+        if len(query) != len(parameters):
             raise NightlyError("duplicate GitHub API query key")
+        page_limit = MAX_PAGES
+        if suffix == "releases" and parameters.get("per_page") == str(RELEASE_PAGE_SIZE):
+            page_limit = MAX_RELEASE_PAGES
         for key, value in query:
-            if ((key == "page" and re.fullmatch(r"[1-9][0-9]?", value) and int(value) <= MAX_PAGES)
-                    or (key == "per_page" and re.fullmatch(r"[1-9][0-9]*", value) and int(value) <= 100)
+            if ((key == "page" and re.fullmatch(r"[1-9][0-9]?", value) and int(value) <= page_limit)
+                    or (key == "per_page" and re.fullmatch(r"[1-9][0-9]*", value) and int(value) <= PAGE_SIZE)
                     or (key == "branch" and value == "main")
                     or (key == "created" and re.fullmatch(r">=[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", value)
                         and re.fullmatch(r"actions/workflows/(?:ci|deliver)\.yml/runs", suffix))
@@ -464,10 +473,13 @@ class API:
 
     def pages(self, path, token=None, *, field=None, deadline=None, before_page=None):
         result, total = [], None
-        for page in range(1, MAX_PAGES + 1):
+        size, limit = PAGE_SIZE, MAX_PAGES
+        if urlsplit(path).path.endswith("/releases"):
+            size, limit = RELEASE_PAGE_SIZE, MAX_RELEASE_PAGES
+        for page in range(1, limit + 1):
             if before_page is not None:
                 before_page()
-            value = self.get(path + ("&" if "?" in path else "?") + f"per_page=100&page={page}", token,
+            value = self.get(path + ("&" if "?" in path else "?") + f"per_page={size}&page={page}", token,
                              deadline=deadline)
             observed_total = None
             if field is not None:
@@ -475,14 +487,14 @@ class API:
                     raise NightlyError("malformed paginated GitHub object")
                 observed_total = value["total_count"]
                 value = value.get(field)
-            if not isinstance(value, list) or len(value) > 100:
+            if not isinstance(value, list) or len(value) > size:
                 raise NightlyError("malformed paginated GitHub list")
             if observed_total is not None:
                 if total is not None and observed_total != total:
                     raise InventoryChanged("GitHub paginated inventory changed")
                 total = observed_total
             result.extend(value)
-            if len(value) < 100:
+            if len(value) < size:
                 if total is not None and total != len(result):
                     raise InventoryChanged("incomplete paginated GitHub inventory")
                 return result
