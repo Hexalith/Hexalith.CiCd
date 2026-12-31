@@ -7,10 +7,210 @@ review: medium
 review_model: "session model"
 baseline_revision: "0765fc3d40b62c146fce2268a9d6a51e8a44877b"
 blocked_at: "2026-12-27"
-blocked_reason: "Local Platform b7d0f596 needs compatible approved Builds and a verified stable release. Two reference declaration failures also reproduce on parent 50e49b3f. Story 1.18 stays blocked."
+blocked_reason: "Local Platform 55a8eb91 fixes both declaration failures. Custody failed once and nine live cases remain unverified. Platform v2.34.0 lacks the fix and selects Builds 6.25.1 against Projects 6.25.0. No publication, alignment or replacement approval. Keep Story 1.18 blocked pending requalification."
 ---
 
 # Story 1.323 · Platform native preparation for Projects
+
+## December 27 follow-up · Memories declaration checks
+
+**Both declaration failures are resolved locally. Keep Story 1.323 and [Story 1.18](story-migrate-projects-plan.md#local-release-requalification-2026-12-27) blocked.** The current local Platform candidate is `fix/projects-native-declarations` at `55a8eb91`. The user authorized a local declaration repair and requalification. No shared checkout edits, pushes, PRs, merges, releases, dispatches, pin changes, adoption, delivery or access changes. The first candidate and prior results remain below for traceability.
+
+### Source and scope
+
+| Platform revision | Commit | Tree | Full commit message SHA-256 |
+| --- | --- | --- | --- |
+| Fetched main | `699e58078831535134ff8c99ce4693928df799fd` | `c62fe40797c2c772b370fbaae2b26ff67f5061e6` | Outside range |
+| Reapplied native producer and tests | `14e296149f3510bac9218ea21d576c703831c11c` | `3fe7aa51bcc49c585ddbcbb860bf1a5a37c47342` | `57ef537bfbe1c3f29d619ec218f9ccf7463446894ff62ed3b3e8bcaf6468086d` |
+| Declaration checker and regressions | `55a8eb917d871f48e5b0a35c61cf778d812e595c` | `019902c1e54191cc3c3aaec4edf9fae71e4b0043` | `d81e39e5e1de0c9464d9f4ce1382426531da2d69a8797904f0af28ba55bee1a1` |
+
+I fetched Platform main without submodule recursion and reapplied only the earlier repair. Its two blobs match `b7d0f596`. The follow-up adds 21 checker lines and 48 test lines. All four changed paths are mode 100644. Every other entry matched the new parent. SHA-256 for the 33,343 unchanged `git ls-tree -rz` records including modes and all 18 gitlinks is `bbf97cd3190f2bb3b246389d85e9c805caf587c5fb39188ccdf442daaa5516d2`. The separate owned-tree digest on both sides remains `eeb6bd0479eb0ad64c49e1546e8325af1c1e4074808873f962baa4f433619444`. The earlier gitlink, locked catalog and declaration identities still apply.
+
+| File | Parent blob | Candidate blob |
+| --- | --- | --- |
+| `eng/test_reference_module_declarations.py` | `53ca892907776e7a2f17f457b790b8cdf5f5c4ab` | `48b20bb53e636ff1575e7789b4f2861e034e2969` |
+| `scripts/test-reference-module-declarations.py` | `7d7fb9c3ccceec68e09eaa9461dde4446d5743c3` | `089bfa3544603ab808494e117235e085fbd699c0` |
+| `src/Hexalith.Platform.Composition/PlatformNativeBuildProducer.cs` | `98d56565150db2a86b7f0ed3a3da958623d5711b` | `931511dccb5f67afb23b96ca447a019e1d32664a` |
+| `tests/Hexalith.Platform.Composition.Tests/PlatformProjectsCompanionTests.cs` | `new` | `5a6f8c35adaa2ed92700525da8ffd513198c523c` |
+
+### Verification & AC Proof
+
+| ID | Implementation (file:line) | Executed Test / Command | Observed Result |
+| --- | --- | --- | --- |
+| R16 · Reproduction | `scripts/test-reference-module-declarations.py` at `14e29614` | `python3 -B eng/test_reference_module_declarations.py` and the real checker | 3/5. Both optimized inventory inspection and end-to-end validation failed. The real validator reported Memories integration.secrets and integration.egress. |
+| R16 · Pinned declaration | `scripts/test-reference-module-declarations.py:28–32,55,63–64` | Compared source blobs at owner release and gitlink, then ran `Configuration=Release UseHexalithProjectReferences=false python3 -B scripts/test-reference-module-declarations.py` | 46 PASS lines including joint acceptance. Exact inventory rose from six to nine secret references and seven to nine outbound records. The public validator still checks the three owner declarations together. |
+| R16 · Negative controls | `eng/test_reference_module_declarations.py:263–310` | `python3 -B eng/test_reference_module_declarations.py` including optimized subprocesses | 5/5. Fifteen additional mutations cover all five omissions and duplicates, a changed destination, wrong proof and token bindings, a conflicting duplicate endpoint and split server declarations. |
+| R10 · Binding parity | `scripts/test-reference-module-declarations.py:495–507` and `PlatformLocalProfile.cs:30–57` | Checked the server's own configuration inputs against the pinned records and launch contract | Exactly one Memories.Server extension, no repeated keys, three exact secret mappings and the declared issuer endpoint. No secret values supplied. |
+| R10 · Native behavior | `PlatformNativeBuildProducer.cs:89–109` and `PlatformProjectsCompanionTests.cs:54–140` | Explicit focused, additional composition and realm selectors on this commit | See fresh counts below. The untagged companion fixture checks the audited reader, active Projects executable and package extensions. Signed Projects launch and both native TRX cases remain NOT VERIFIED. |
+| Invariants & Boundaries | All four files | Fresh Git identities, all direct checkout revisions, protected bytes and modes, package checks and full range commitlint | No owner manifest, existing validator rule, workflow, lock or dependency pin removed or relaxed. |
+| R6 · Compatible release | `hexalith-platform.json:3` and `eng/builds-tuple.json:3` | Compared the immutable producer against Projects `129b3201` | BLOCKED. Platform uses Builds 6.25.1 and Projects requires 6.25.0 with roll-forward disabled. |
+| R16 · Handoff | [Full Projects gates](story-migrate-projects-plan.md#tasks--acceptance) | Rechecked release metadata and existing authority | No approved compatible repaired release. All handoff gates below apply to the new candidate. |
+
+The pinned Memories checkout `a276183a4dcd3d92202ba6265d991620ff904448`, release 4.4.0 at `81860016d75228720fe197b6ba430e92a98f2a6c` and Platform snapshot all hash to `68e0bcec9ee9d57cb60745ed613297f7a2f78ff8697997c353cbfbde15860b65`. The checker now expects the stream-read and command proof key references, issuer client secret reference, and explicit and discovery-based HTTPS token destinations. It continues to compare the complete records independently of their order.
+
+### Declaration review
+
+A fresh medium two-pass review on the session model found that a second issuer endpoint could coexist with the expected one. The initial checker also accepted an endpoint split across two server extensions. Both cases reproduced. A new optimized regression failed before the correction. The final checker rejects both. Both findings were addressed. Platform launch retains its complete input contract. The checker covers the declared inventory and these bindings only.
+
+### Reproduce the local qualification
+
+Use the replay archive below from the CiCd root with `TMPDIR=/var/tmp run-with-temp bash /absolute/path/to/run.sh`. It restores the local Git bundle over the exact parent. The historical parent is fixed for replay only. The same toolchain, package-mode Release flags, policy sources, selector lists and required counts as in the original procedure below apply. This pass used a fresh standalone Platform clone with 13 direct checkouts, private caches and scratch outside any Git ancestor. Verify all result exits and XML counts. Recheck live inputs independently before any authorized publication.
+
+The static checker builds its own pinned declaration validator under the direct Builds checkout. Its initial default Debug invocation correctly failed Platform's Release gate. The real checker ran with explicit Release and package settings on both revisions. Projects native preparation still requires the released tool. The earlier HXW013 reproduction remains the baseline. This follow-up changed no Projects files and ran no new Projects consumer tests.
+
+### Qualification on the exact candidate
+
+Release restore and build succeeded with 12 CS0618 warnings and zero errors. All 54 focused cases passed including the three companion cases. The additional 27 composition and 100 realm cases passed. All 39 tuple selectors met their exact counts across 35 current groups (488), two base groups (29) and two extension groups (27). No skips in those selectors. Each collector and XML count was checked separately from graph-only preflight. Catalog Builder verified consumer binding. Owner package locks, all eight declaration identities, 34 project asset graphs, 355 SDK evaluations, released policy, full messages, actionlint, npm signatures and audit passed.
+
+All four changed paths and the 13 direct checkout revisions were checked before and after the run. Source receipts matched byte for byte. The two-commit bundle restored the exact candidate and tree from its recorded parent. The full range is 325 insertions and 24 deletions. The replay archive was checked for integrity against the scripts and bundle. The commands ran in independent batches. The combined serial replay was not run a second time.
+
+The separate XML inventory reconciled all 59 files including diagnostics. A pattern review of 185 log and XML files found no apparent generated credential values. The previous companion output review still applies to the unchanged producer and tests. No raw diagnostics, generated inputs or credential values are retained in this record.
+
+After release readback, I checked out the exact v2.34.0 commit in a second clean, detached clone with direct Builds, EventStore, Memories and Tenants at the recorded gitlinks. Both declaration commands above exited 1. The same two tests failed and the real checker again reported both Memories fields. This is a released-source baseline. The candidate itself remains unpublished.
+
+### Failures and diagnostic repeats
+
+- Custody passed 975/976 on the first run. In `DeletionCapabilitySigningActorTests.cs:687`, the stage-save case observed `Unavailable` in place of `Unknown` after suspended I/O. Three unchanged seven-case method runs and an unchanged complete run passed 976/976 on the same DLL. This repeats the earlier pattern. Cause unresolved. The first failure still blocks a clean result. No test, timeout or product change.
+- Works first passed 266/268. `WorksPreviewModelTests.cs:34–36` explicitly uses a sibling named `works` in two negative cases. A link to the direct checkout yielded 267/268 because `WorksPreviewModel.cs:684–692` resolves links to determine owner identity. A separate clean sibling checkout of the exact same gitlink `cb256c99c4d2cadc7c3fe92eca02196061f8ebb5` restored the intended unconfirmed-owner condition. All 268 passed with unchanged assertions. Other cases still used the verified direct paths. The replay now creates that separate checkout. The first two layouts remain in the table for diagnosis.
+- AttemptStore passed 48/49 with one hosted writer skip. Protection passed 686/694 with seven OpenBao skips and one real Dapr skip. All nine remain **NOT VERIFIED**. Strict validation checked the full tuple groups, then exited 1 on the original Custody result. A separate inventory checked every saved XML and command digest, including failures and repeats. No clean overall pass.
+
+### Current release and Projects decision
+
+Interactive AD-7 readback at 22:48 UTC on December 27 used only the verified `jpiquot` profile, command-local `GH_CONFIG_DIR`, both token overrides unset and the GitHub CLI HTTPS helper. Platform main was still the tested parent. CiCd main `46bd00d6f63725e1a44f13649f7eb2baa4cff30e` had no Platform or Projects setup. No delivered Platform ref or managed Platform configuration appeared. Projects main was `d9b96d0653338b6397c80a24be7492ef876bad7b`. This record uses the local CiCd base `8b816687ff1f4f8f918f8b7f078403785120fe5d`.
+
+**Reject [Platform v2.34.0](https://github.com/Hexalith/Hexalith.Platform/releases/tag/v2.34.0) for this handoff.** Release 500068016 appeared during testing at 22:20:35 UTC. Its stable mutable tag resolves to `699e58078831535134ff8c99ce4693928df799fd` and the parent tree above. The producer still has the original `98d56565` blob. Neither fix is present. The release points to the exact candidate parent, so the first reproduction and declaration failures remain relevant. No approved release contains the local changes.
+
+Both latest matching main push runs on that **unrepaired** SHA passed on attempt 1. I matched their IDs and attempts to the [source release](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52180184521) attempt 1 `published` receipt, verified the archive digest and checked the source, executing checkout and tag. Receipt SHA-256 `268b8e591bed0b87faff5e876b6434d24278bcdb48018f8e22484837c9893555`. It grants no native, candidate or story acceptance. A [later failed workflow](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52180702448) attempt 1 refused the earlier `50e49b3f` source for `main-advanced`. Its check JSON SHA-256 is `e8e9afa3948a186de51d2ddd8672d8885e2c236eb86910e49315517dcf32e4ab`.
+
+| Run and artifact | Archive SHA-256 from GitHub |
+| --- | --- |
+| [52180184521](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52180184521) · [source-release-52180184521-1](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52180184521/artifacts/18004306597) | `7d1dd913e03f9a385d8663e79f6c7bf523050dc092ca5cefcc5c08f83670397b` |
+| [52180184521](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52180184521) · [source-release-check-52180184521-1](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52180184521/artifacts/18003743045) | `1d787d4f140251c835b217dc4808f7f6275e528bf2d47dd7ea4ccf51e4d9eccd` |
+| [52180702448](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52180702448) · [source-release-check-52180702448-1](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52180702448/artifacts/18004147553) | `723984ada52ae7a3a13a760f710845f163f8b66c7f8045720cf44ef30a93e395` |
+| [52172323160](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52172323160) · [platform-tuple-52172323160-1](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52172323160/artifacts/18002454727) | `801fd7d3987dbc2ef68a10c0d8908788516add78336ee2f0e419c91f8ea41a8b` |
+| [52172323160](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52172323160) · [platform-host-evidence-52172323160-1](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52172323160/artifacts/18000603944) | `2c52bba1c617bdb0c6a0c97f8c3480661ea544bb8f4e28283e7df0d6c8f468e1` |
+| [52172323274](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52172323274) · [catalog-builder-consumer-binding](https://github.com/Hexalith/Hexalith.Platform/actions/runs/52172323274/artifacts/18001655149) | `5c293b7e3ec0d39afcf789a4b2fda12382b38c299b6405ece38491b5923b67f7` |
+
+Projects `129b32013e157a94302977096f1e5b826020e31b` still selects immutable [Builds 6.25.0](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.25.0) #499431199 at `4abb324547789db4f304f0a56fda67b3f90f1866`. Both v2.34.0 and the local candidate require `[6.25.1, 7.0.0-0)` and select immutable [6.25.1](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.25.1) #499522029 at `29b3dcba9735912b0e321dc5b2287313eb6d490e`. Latest immutable [6.26.0](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.26.0) #500041196 at Builds main `1d72b6423af72badf922eec5fa673f1051e550dd` is unselected. The previous v2.33.0 shares the Projects pin but lacks the repair.
+
+**Stop before publication or any change to a pin.** Resolve the remaining gates, confirm the applicable preparation route, obtain separate authority for any publication and centrally managed alignment, and repeat affected checks. Require the exact repaired main push pair, matching published receipt and stable release, released-source regression, compatible immutable inputs and explicit maintainer and Projects-owner approval. Follow all five steps under [Projects handoff](#projects-handoff--blocked) below. No signed native receipt, resource allocation, Projects TRX, browser, delivery or acceptance credit was established. Story 1.18 remains blocked pending its own requalification.
+
+### Local command results on 55a8eb91
+
+Counts overlap across selectors. The digest covers the command log, except graph rows which identify the JSON result. Each tuple log records each group’s result and output digest. The inventory digest covers every XML hash and outcome. A successful process exit does not clear a skip.
+
+| Replay name | Exit | Observation | SHA-256 |
+| --- | ---: | --- | --- |
+| `actionlint` | 0 | No findings | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `alignment` | 0 | AppHost, EventStore and Dapr pins | `b998d16b9d5dc095ddff622405b935827576bd2fbab510f840fb7b79453ead57` |
+| `assets` | 0 | 34 project asset graphs | `349cb263f1b0154ef01ff4aeaade4d2ed156d5cd36184593bcd5363c9c46bd1d` |
+| `AttemptStore` | 0 | 48/49 passed, 1 skipped | `98a1b8b943ddf0a93f7e129ae672d9b49ad60022eb9687e5f112e3ea58726188` |
+| `base` | 0 | 29 passes in 2 groups, 0 groups failed | `d33765c56d91e921bacaf0020d4c75c423083885a6fc116040e0af93bad73537` |
+| `bound_builds` | 0 | 12 tests, OK | `b17c18ddb405fdbe0ad282d2c0563203d91d55f8bc2e6c400c3926c836e1a481` |
+| `build` | 0 | Release driver, see restore and build below | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `builder` | 0 | Release CatalogBuilder | `1503023996a12d4cb2bf6bda3080831dcf7857b37fd045ce04c32a42cdae0162` |
+| `builds_publication` | 0 | 13 tests, OK | `b0906c137aaabea8c82b0734ce68aa6c0de4fe900dc5a892f751ffd05896f015` |
+| `builds_tool_lock` | 0 | 8 tests, OK | `77d39d232626e3e59e6a916819491f0ba13a87739af70ac3ae4468c1f8dea0c8` |
+| `builds_tuple` | 0 | 27 tests, OK | `0d0c18438f4a6a5380dd8149dddd466ba7355245417498849833ba592fde2c74` |
+| `catalog` | 0 | 15 cases, consumer binding verified | `7e7135020e25730b83abd2b0f44bfc87d3eee5e567963850d81a395144e20c7c` |
+| `collection` | 0 | 1 tests, OK | `b5fb85273092a05048ce10177d1171f1eb190750d859bf9dce6b7f4d821fa833` |
+| `composition-extra` | 0 | 27/27 passed | `97dd183b207e23f3202cd2970fd54c344dc400dbcf47794e3def8cd80c1d2c55` |
+| `contracts` | 0 | 4 tests, OK | `7926728658ddf2bf527023750a1a9bdaf2c602b4e4a723c944deea18276d56bb` |
+| `current` | 0 | 488 passes in 35 groups, 0 groups failed | `4c6cae1dd65a8169b79d987dab54799529de80d7d000a4747ab30f04abe8bd0a` |
+| `current_catalog_view` | 0 | 9 tests, OK | `457d237b9f6462c6bf7c461a47a1ea20ceb22743c89441169b4fbc92a1d0ea4f` |
+| `current_tuple_source` | 0 | 17 tests, OK | `ddf7f578f0264be8aa05ddb0ca8edb22e1a6543014476fb3157ea6bb2ff26a2d` |
+| `Custody` | 1 | 975/976 passed, 1 failed | `8f3204e30c54915200286360dd8fcc37f0cec2d425f848f15ca91695e673c7f4` |
+| `custody-boundary-1` | 0 | 7/7 passed | `d386cac5df2050cb1cd44c3d5187d45b9beda30fbd202073c66ed690ee403da3` |
+| `custody-boundary-2` | 0 | 7/7 passed | `98d0718c08fd995fab1c013099fc2e210595267077b43a40abd915ef421106e3` |
+| `custody-boundary-3` | 0 | 7/7 passed | `95e3c5daa7d506361ba2fd36a3f864eda2644bfd30573566fde30c612636dfab` |
+| `Custody-repeat` | 0 | 976/976 passed | `063e33b509c368273fa7eeb1b73e42ab6c0055d40a14f365ad3d151529c59a0c` |
+| `Custody.Component` | 0 | 9/9 passed | `fbff466d2759b4e67ae561bc49b62226ae2557a6a4f2b37e3e7c9ffe31121934` |
+| `extension-controls` | 0 | 14 passed | `015a041b7546fd8df140df320b8f352b5557729fe15f7a0d93d5f711ebb085a3` |
+| `extensions` | 0 | 27 passes in 2 groups, 0 groups failed | `04f20b2baba80dfbc9e9620dd9227a43f1a7eeb1f4795aecbe902406a257b0b0` |
+| `focused` | 0 | 54/54 passed | `ea2575bcfcaecad548171d87c332c43ea08c6bf36f3c285f9fa427cc6719e935` |
+| `graph-base` | 0 | graph-verified only | `d4f92c92e943537bb26ce808cafbdf01b7d60676f9dbb153bdee404ca279c180` |
+| `graph-current` | 0 | graph-verified only | `6350b45accf5cadbe3565e93aa42335124d39faa51b2307dd630934384821c92` |
+| `graph-extensions` | 0 | graph-verified only | `07f4214bba657bfb60f1289ad5ff1b16ddd0df471d384b349b06c0df1970d56b` |
+| `historical_security_packages` | 0 | 4 tests, OK | `cae4a723b8011c1ffe2a5da6008012fe99ad72cadce6d10ceed9974064738e8b` |
+| `host_builds_resolution` | 0 | 15 tests, OK | `be162497b0dd13580b61b319b7c659a4c032e8ef99600bd89be2e4ca0aa0903e` |
+| `Identity` | 0 | 360/360 passed | `f9d15fcc10677b014cc0c6c402dc068982559a335517606fdf7212d45f4430c7` |
+| `intake` | 0 | Module intake against parent | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `intake-tests` | 0 | 25 tests, OK | `8857a48880adcbb9c93c26bf43cef42f06fde467e1b0a50fcc070fab933dd939` |
+| `lock` | 0 | Matches recorded tool lock | `b0f752b3ab92a11877c7ffb9ea7643ac146dfbc438007f3fd3c88df468f22068` |
+| `npm-audit` | 0 | Zero vulnerabilities | `2df04f2328ac692c6996b7a2f0abf0a3c462a3cc385e8dd962406dec7ab50fca` |
+| `npm-install` | 0 | Locked install, scripts disabled | `614288c5bb6476347da9ed620335e9b8cb93e4becda18782329e37e977eca6b3` |
+| `npm-sign` | 0 | 315 registry signatures, 56 attestations | `be61ed78b50a4d669ac8d0898383d10a281b52500332831be242a7c1e90f1a18` |
+| `owner_packages_lock` | 0 | 12 tests, OK | `4aa9685a86d577d53ff49c2115698b4c5844a88db196c1632a3f29f18e96c709` |
+| `owners` | 0 | 24 locked owner packages | `5b462c0d2814d69874957cefad0573664d0d78592e0985b921997000acb5d9b5` |
+| `OwnerServices` | 0 | 2/2 passed | `5ecfb188443524c6d73f757b4a376d030af6f1241b2e24da57acbe30d832ab55` |
+| `package-controls` | 0 | 37 tests, OK | `9c5b5af59ecff58e1ec4994b62f23ecbcd7345d762f1bfca4581abe87dd28a99` |
+| `policy` | 0 | Released lint, guarded actions and messages | `6e0e0397d26ec615dc7d4a23494dddd2fc7451d0a1d3a92098048c1f289f6866` |
+| `Protection` | 0 | 686/694 passed, 8 skipped | `1d79e1719a41a75fc0e1dc1b1a1478d3722befa73bec368714cc76a4580ea8df` |
+| `publication` | 0 | Local identity only | `fcb463b4d0e6447ab49f3e93287345d04454856ab565780897c9dd7c88f0f369` |
+| `range` | 0 | Two complete messages | `41ad41b84b0ea3abf5f73b590f008e945a4d7685fc7682525002e4d965016bea` |
+| `reader-lock` | 0 | 22 cases | `57e526f225fafc30041d056365e65923a9c9de579a7523e52e870f3008f5f0b7` |
+| `realm` | 0 | 100/100 passed | `176e7d6e96ddcb84826913ae62873f35cdf36fe0476e59a89e7c2137140d54d5` |
+| `reference` | 0 | 5 tests, OK | `9da293af097c3d8354ef77bfbed55851f4f3ef5a6383e00de0fbbe74b819183b` |
+| `reference-real` | 0 | 46 PASS lines including joint acceptance | `41c9a0e1ddd302a5e204e41e0ab13c198ee565d365256105b54b4b6506dd7bf1` |
+| `release-controls` | 0 | 99 passed | `7ed7734bbebdbbd22e47559eeca63ce63d334003ef88895ebff9cf9a270f283d` |
+| `sdk` | 0 | 355 evaluations | `7268d74be668fa0b693d66389e95d50f1cd22540b32b14dc50e65d46e207990d` |
+| `Secrets.Authority` | 0 | 111/111 passed | `d05f952f31e4b8eed5cf1cdaf405c4b14a5b6ef5529ccd96e9c351037240e1f3` |
+| `Secrets.Custody` | 0 | 178/178 passed | `6f26555e18e186cadf4c64e2662776aeafe61592ac37d8e83ea235334565a0d4` |
+| `Secrets.Inventory` | 0 | 90/90 passed | `790487b0d281b063bb1fda22d2dc9bb77990b9a5a18f02d95c3c3ed82fe82b29` |
+| `Secrets.Runtime` | 0 | 967/967 passed | `f842163b291197f697752772bb4c1ebdfd1f3dcb565b088c85b0d4e74a3d01e2` |
+| `signed` | 0 | Released CLI signature | `528855921ee2e2c649998584a175552151d05cde2eff785e7938c1aa4cf5e93f` |
+| `source-sdk` | 0 | 30 tests, OK | `534f8d4524769e606d2a374bfa2628343b2cc2a5609acb1b7b2137349dbbab04` |
+| `test-lock` | 0 | 8 tests, OK | `389e01ee0077dce7ff8ae1df1438b65e14d6292ee9b9d485b644cb488f507f64` |
+| `tuple` | 0 | Producer binding | `aa47cf66d33f35d8b35c3d37100dc04e536910e1a907fe3bb564e6ce6e2d7471` |
+| `tuple-defs` | 0 | 8 tests, OK | `988ce78dcbc6ad958a909868f1540f1f8e04035fd67fb203dd52fc889230c6b1` |
+| `tuple_collectors` | 0 | 4 tests, OK | `56e03afda220e7ba78bbcecf9a2e53a0149cfc3e311fa10bbd01b25e8e5ba671` |
+| `tuple_output_identity` | 0 | 8 tests, OK | `d052c8e5db27d50fcf27d93c1378db3afabffcc76ba6286309d383883ff7d02e` |
+| `tuple_runtime_context` | 0 | 2 tests, OK | `fdcd374dea9c3b929c774ab5a1be7550f868a64de06022e61ec0ec563481b2eb` |
+| `verify_platform_pins` | 0 | 20 tests, OK | `850555044d322b97f3e0a6fb94376e5d4778656712632d263dfef9642b98d2cd` |
+| `works-catalog` | 0 | Exact direct catalog, no local override | `6a8cecf7d2909ffe7a4c388e8ea198fcf9d2f0e882fd1a6bb8f9871e5a25d69f` |
+| `works-distinct` | 0 | 268/268 passed | `f41b7d620c0bc66a29766114b93bd5b39ca5262c4747446a6837611acd84ebe4` |
+| `works-distinct-catalog` | 0 | Exact direct catalog, no local override | `6a8cecf7d2909ffe7a4c388e8ea198fcf9d2f0e882fd1a6bb8f9871e5a25d69f` |
+| `works-distinct-parent` | 0 | Package mode, EventStore 8.0.0 | `798faeee274a425afa1668f61f3e81cca1ae942a8d91bb38a6126a26b37f5367` |
+| `works-final` | 1 | 266/268 passed, 2 failed | `ec59c8edc0206233248bf26249935b404f263c3e8b9ddb943b322d41772aeb3c` |
+| `works-parent` | 0 | Package mode, EventStore 8.0.0 | `798faeee274a425afa1668f61f3e81cca1ae942a8d91bb38a6126a26b37f5367` |
+| `works-repeat-catalog` | 0 | Exact direct catalog, no local override | `6a8cecf7d2909ffe7a4c388e8ea198fcf9d2f0e882fd1a6bb8f9871e5a25d69f` |
+| `works-repeat-parent` | 0 | Package mode, EventStore 8.0.0 | `798faeee274a425afa1668f61f3e81cca1ae942a8d91bb38a6126a26b37f5367` |
+| `works-sibling` | 1 | 267/268 passed, 1 failed | `eb9a2ea710347dd3d81d5dfebfb0c1cabaa8a4b8248b804d2b30d647044f10d6` |
+
+### Reproduction files and checksums for 55a8eb91
+
+| File | Observation | SHA-256 |
+| --- | --- | --- |
+| `baseline.log` | 14e29614, two declaration failures | `d03625a382064a5f2196b09c77e84f00430ac1aeea032df8f348f502ead8446f` |
+| `released-tests.log` | v2.34.0, exit 1, same two failures | `d06636021bcb2f37448c92489bbef885de1927291bbcffb8853fd3281a6892bb` |
+| `released-check.log` | v2.34.0, exit 1, same two stale inventories | `a3d5799d299b1246056af893023808622e1dc87dd3d0a1c48f4b1f8f4d279dab` |
+| `original-checker.log` | Default Debug refused | `224bd98f0525545bb6185b01195158f3c77a68fd23fda6377bcc64c46c8ebb4f` |
+| `checker-red.log` | Release checker confirms stale inventory | `1b9a70a3e5533b25529d62fc021ab40a57cefcef5c56040e798a40d7178c9a69` |
+| `duplicate-red.log` | Intermediate duplicate mutation escaped | `1ecc256456afb71f88da54690b7057032c66b261eb46af89acf2801bfe16e137` |
+| `duplicate-green.log` | Optimized regression fixed | `d4c0f31fa1bf56d26159313f472393a94a597c35fecff26a5b05692113c210e1` |
+| `sources.log` | Fresh clone and final source checks match | `10d34252ecdf6e1637434c7592712a6a496126bc8ea51727f413a8011f0a8d34` |
+| `final-restore.log` | Package restore with audits | `dc84263e6042ebd084ba63a15999d3fe4f7778bc04679f9d1e6a7155063eb5ff` |
+| `final-build.log` | Release, 12 warnings, zero errors | `894b77882652549a9110a0e652ef213f08ad47fd5a5d8f329929a40d1608b10b` |
+| `artifact-identity.json` | Authenticated tool identity | `f126be3459de97e7443df94d43a7c200a2a6f771901a25dbd695a4c96ea819d9` |
+| `hexalith.builds.module.cli.6.25.1.nupkg` | Released tool archive | `cd36817032b87ece1ef2a9e0a4e27d410c275be50b5e73001b072f21ab8ea403` |
+| `candidate-lock.json` | Tool lock matches repository bytes | `fc3d7ddf9dc0ec8c9ebab4a07964b113c11a4ee5237c01a0b84853849fa0541c` |
+| `sdk.json` | SDK evaluations | `f7b283ab89878a9719d275c2596a3decc075f29f09a45966a9bd957a2809263b` |
+| `focused.xml` | Includes three companion cases | `80d73dec4258c0b6fc74c7bcc8a206b09f82abbb58160c3581f4eae641b3c5b5` |
+| `inventory.log` | All local test XML hashes and outcomes | `ed5c237ba2a08d49db998c7bb56f43dd0f3aa9d687ff2983ed2add956f2ba2a8` |
+| `validation.log` | Strict validation, see disposition | `326abcecadbda938bf29cd470f8700324f3c1d238bf2c720b61c3efbd8d040bd` |
+| `review.txt` | Diagnostic scan | `5e03e02707da7ceb6d67f01f12a056f0c5dff9b5d2603a53211c7434c08d5cde` |
+| `readback.log` | Interactive release and route readback | `26e5c13cbc070476824971fb244f9a958e867cc707acac50324434f4560950b2` |
+| `new-release.log` | Tag and main push identities at readback | `235226761032898be0ea18249839f63234e6e6a9429b01e5fe357669bff67f3a` |
+| `artifacts.log` | GitHub artifact metadata for release and qualification runs | `b80f80b25fa9ba4964570748742a0dcdf53e04cd8b9a514e25c4716e007c5e43` |
+| `recovery.log` | Restored commit and tree from parent | `814e3db7e878546b0b47ea8a66cb595a63b1f71ceb820ec3bfe81949e7adcb24` |
+| `Platform-1.323-55a8eb91.bundle` | Two local commits above 699e5807 | `3f7dc9ca597ff81845b1f052cad0be819946dfee786f0780e28a694a6b347f14` |
+| `Platform-1.323-55a8eb91-replay.zip` | Command scripts and bundle | `0546109309ac57b8fd76c3b049104a0031edfc51c2948d7a23dceda9df62b7cd` |
+
+---
+
+## Historical record · first candidate b7d0f596
+
+The remaining sections describe the earlier candidate and release state. The December 27 follow-up above supersedes its qualification results and release selection. The original Projects gates remain in force.
 
 **Blocked at publication and compatibility.** The local repair is on Platform branch `fix/projects-native-realm`. The [December 27 Projects inputs](../../../../specs/spec-cicd/evidence/18/2026-12-27-projects.md) still fail before sealing. No approved repaired Platform release matches the Projects Builds pin. Keep [Story 1.18](story-migrate-projects-plan.md#local-release-requalification-2026-12-27) blocked.
 
