@@ -1089,10 +1089,10 @@ class Discovery:
             raise DeliveryError(self.pin_errors[path])
         try:
             if self.builds_pin is None:
-                mode, kind, revision = self.items[path]
-                if (self.pinned_source is None or not hasattr(self.pinned_source, "builds")
-                        or (mode, kind) != ("160000", "commit")):
-                    raise DeliveryError("unsafe non-directory source path component: " + clean(path))
+                item = self.items.get(path)
+                if item is None or item[:2] != ("160000", "commit") or not hasattr(self.pinned_source, "builds"):
+                    raise DeliveryError("missing or unsafe Builds gitlink")
+                revision = item[2]
                 self.builds_pin = (self.pinned_source.builds(path, revision), revision)
             source, revision = self.builds_pin
             if catalog and not self.builds_catalog_checked:
@@ -1258,6 +1258,11 @@ class Discovery:
             else:
                 traversed.append(component)
                 prefix = "/".join(traversed)
+                if allow_builds_catalog and prefix == BUILDS_ROOT:
+                    suffix = components[index + 1:]
+                    if suffix in ([], ["Props"], BUILDS_CATALOG.split("/")):
+                        self.acquire_builds(catalog=bool(suffix))
+                        continue
                 item = self.items.get(prefix)
                 if item is None:
                     continue
@@ -1269,10 +1274,7 @@ class Discovery:
                         if allow_builds_catalog and prefix == BUILDS_ROOT:
                             self.pin_probe_errors.setdefault(prefix, message)
                         raise DeliveryError(message)
-                    if (allow_builds_catalog and prefix == BUILDS_ROOT
-                            and "/".join(remaining) in {"", "Props", BUILDS_CATALOG}):
-                        self.acquire_builds(catalog=bool(remaining))
-                    elif (allow_builds_tools and prefix == BUILDS_ROOT and remaining and remaining[0] == "Tools"):
+                    if allow_builds_tools and prefix == BUILDS_ROOT and remaining and remaining[0] == "Tools":
                         self.acquire_builds(tools=True)
                     else:
                         self.acquire(prefix, record_error=record_pin_error)
@@ -4035,7 +4037,11 @@ class Discovery:
                                 allow_builds_catalog=allow_builds_catalog)
 
         def source_parent(value):
-            if value == "." or value in self.pins or (value == BUILDS_ROOT and self.builds_pin is not None):
+            if value == BUILDS_ROOT and self.builds_pin is not None:
+                message = "source path escapes its committed root"
+                self.pin_probe_errors.setdefault(value, message)
+                raise ValueError(message)
+            if value == "." or value in self.pins:
                 raise ValueError("source path escapes its committed root")
             return str(PurePosixPath(value).parent)
 
@@ -4083,7 +4089,8 @@ class Discovery:
                 if (not node.args and isinstance(node.func, ast.Attribute) and node.func.attr == "resolve"):
                     value, anchored = resolve(node.func.value, stack)
                     if anchored:
-                        if value in self.items and value not in self.pins and not self.regular(value):
+                        builds_root = allow_builds_catalog and value == BUILDS_ROOT and self.builds_pin is not None
+                        if value in self.items and value not in self.pins and not builds_root and not self.regular(value):
                             raise ValueError("unsafe resolved source-path component")
                         return value, True
             if isinstance(node, ast.Attribute) and node.attr == "parent":

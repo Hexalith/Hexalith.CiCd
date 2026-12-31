@@ -4620,6 +4620,7 @@ class ScanTests(acceptance_tests.Harness):
             ({"origin": "https://github.com/Other/Hexalith.Builds.git"}, "origin or path mismatch"),
             ({"duplicate": True}, "ambiguous committed submodule declaration"),
             ({"declaration": False}, "missing regular committed .gitmodules"),
+            ({"gitlink": False}, "missing or unsafe Builds gitlink"),
         ):
             with self.subTest(options=options):
                 w, pin = self.pinned_workspace("python scripts/start.py", configured=False,
@@ -4639,6 +4640,11 @@ class ScanTests(acceptance_tests.Harness):
                     self.assertIn(diagnostic, row["errors"][0])
                     self.assertEqual(row["errorSources"], [None])
                     fetch.assert_not_called()
+                    if options.get("gitlink") is False:
+                        w.write(alpha, root + "/Props/Directory.Packages.props", "<Project/>")
+                        w.commit(module)
+                        directory = w.scan(self.factory)["modules"][0]
+                        self.assertIn(diagnostic, directory["errors"][0])
                     continue
                 self.assertEqual(row["errors"], [], row)
                 fetch.assert_called_once_with(mock.ANY, "Hexalith.Builds", pin)
@@ -4661,8 +4667,11 @@ class ScanTests(acceptance_tests.Harness):
         for suffix, present, diagnostic in (
             (' / "Props" / "Directory.Packages.props"', True, None),
             (' / "Props/Directory.Packages.props"', False, "missing or unsafe Builds package catalog"),
+            ('.resolve() / "Props/Directory.Packages.props"', False, "missing or unsafe Builds package catalog"),
             (' / "../outside.py"', True, "unsafe source path within pinned source"),
+            ('.parent / "outside.py"', True, "source path escapes its committed root"),
             (' / "eng/check.py"', True, "invalid module repository identity"),
+            ('.resolve() / "eng/check.py"', True, "invalid module repository identity"),
         ):
             with self.subTest(suffix=suffix):
                 w, pin = self.pinned_workspace("python scripts/start.py", configured=False,
