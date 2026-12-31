@@ -7,7 +7,7 @@ review: medium
 review_model: "session model"
 baseline_revision: "0765fc3d40b62c146fce2268a9d6a51e8a44877b"
 blocked_at: "2026-12-31"
-blocked_reason: "Platform main 18108769 contains 55a8eb91, latest stable v2.34.0 lacks it. Tuple source drift and Builds 6.27.1 gitlink versus 6.25.1 lock block release. Projects requires 6.25.0. Custody cause, nine live cases, central alignment, publication and exact replacement approval remain open. Keep 1.18 blocked."
+blocked_reason: "Custody fixture race proven for stage-save and terminal-save. Repair awaits approval. Four source mismatches, separate Builds conflict, Projects adb56b47 (14 gitlink changes), full local and nine live passes, Platform release beyond v2.34.0 and exact Projects handoff approval remain open. Keep 1.18 blocked."
 ---
 
 # Story 1.323 · Platform native preparation for Projects

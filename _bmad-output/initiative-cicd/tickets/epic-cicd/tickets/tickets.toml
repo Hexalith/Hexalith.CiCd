@@ -625,16 +625,16 @@ done_checkpoint = true
 id = 323
 type = "story"
 title = "Fix Platform native preparation for Projects"
-description = "Hexalith.Platform prepares the Projects package profile with the same generated Conversations realm inputs as authenticated launch. The maintainer approves an exact compatible Platform release for Story 1.18 to requalify."
-verify = "Verify the merged repair on released source, exact owner and Builds identities, Custody recovery and nine live passes. Match both successful main runs to the published receipt and explicit Projects approval."
+description = "Hexalith.Platform prepares the Projects package profile with the same generated Conversations realm inputs as authenticated launch. The maintainer and Projects owner approve an exact compatible Platform release for Story 1.18 to requalify."
+verify = "Check both Custody save orderings, four source bindings, exact Builds identity and all nine named live passes on the qualified candidate. Match both main runs to the published receipt, released-source regression and explicit Projects approval."
 covers = ["R6", "R10", "R16"]
 after = []
 hitl = true
 risk = "high"
 refine = true
-unknown = "Which direct owner revisions and exact Builds release will the maintainers approve, and what caused the Custody stage-save failure?"
-context = ["_bmad-output/specs/spec-cicd/evidence/323/2026-12-31-platform-projects.md", "_bmad-output/specs/spec-cicd/evidence/18/2026-12-27-projects.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md"]
-references = ["December 31 assessment — _bmad-output/specs/spec-cicd/evidence/323/2026-12-31-platform-projects.md", "Evidence — _bmad-output/specs/spec-cicd/evidence/18/2026-12-27-projects.md#native-boundary", "Platform approval — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md#intent", "Projects gates — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md#local-release-requalification-2026-12-27", "Procedure — docs/pre-adoption-publication.md"]
+unknown = "Will the Platform owner approve the fixture-only repair first, and which source revisions, central alignment route, consumer inputs and live runner will the owners authorize for later steps?"
+context = ["_bmad-output/specs/spec-cicd/evidence/323/Story-1.323-diagnostic-2026-12-31.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fix-platform-native-preparation-for-projects-result.md", "_bmad-output/specs/spec-cicd/evidence/323/2026-12-31-platform-projects.md", "_bmad-output/specs/spec-cicd/evidence/18/2026-12-27-projects.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md"]
+references = ["December 31 diagnostic — _bmad-output/specs/spec-cicd/evidence/323/Story-1.323-diagnostic-2026-12-31.md", "December 27 Platform qualification — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fix-platform-native-preparation-for-projects-result.md", "December 31 assessment — _bmad-output/specs/spec-cicd/evidence/323/2026-12-31-platform-projects.md", "Evidence — _bmad-output/specs/spec-cicd/evidence/18/2026-12-27-projects.md#native-boundary", "Platform approval — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md#intent", "Projects gates — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md#local-release-requalification-2026-12-27", "Procedure — docs/pre-adoption-publication.md"]
 
 [[entry]]
 id = 18
