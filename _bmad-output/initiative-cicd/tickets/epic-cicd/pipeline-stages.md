@@ -15,7 +15,7 @@ Edge cases become knobs in the setup file or custom actions:
 - Aspire AppHost tests: shared stage 4.
 - Windows: an extra job.
 
-## CI job (one job, fixed order)
+## Product CI job (one job, fixed order)
 
 | # | Stage | Typical cost |
 |---|---|---|
@@ -48,6 +48,14 @@ exports its path only after successful initialization and metadata inspection.
 Product consumers must verify the receipt against the current job and backend
 before provisioning private material; the receipt does not certify an empty
 database. These additions require a published compatible pin before adoption.
+
+## Isolated analysis for Builds qualification
+
+After the four product stages succeed, apply AD-7, AD-12, AD-14 and AD-21
+to the root Builds invocation only. Keep the product and sample jobs free
+of Sonar credentials. Run at most one analysis per verified project and
+trusted main revision. A skip supplies no qualification evidence. Keep
+the existing release requirement for successful CI at that revision.
 
 ## Hook points
 
