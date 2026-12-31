@@ -29,9 +29,9 @@ The [December 27 attempt](../../../../specs/spec-cicd/evidence/18/2026-12-27-pro
 
 ### Approval checklist and execution order
 
-Each decision is pending. Record the approver, scope, exact inputs and date separately. Approval of one step grants no later authority. Source review, dependency decisions and runner arrangements can proceed while the fixture is repaired. Combine the results only on a fresh candidate.
+The checkboxes track approvals only. Step 1 is approved. Steps 2–5 remain pending. Record the approver, scope, exact inputs and date separately. Approval of one step grants no later authority. Source review, dependency decisions and runner arrangements can proceed while the fixture is repaired. Combine the results only on a fresh candidate.
 
-- [ ] **1 · Custody fixture and regressions — approve first.** Platform owner authorizes local test-only work independently of steps 2 and 3 or live access. Stop after the [fixture checks](#verification) and a reviewable local change with evidence.
+- [x] **1 · Custody fixture and regressions — approved 2026-12-31.** The maintainer approved local test-only work on both save orderings. This step can proceed independently of source selection, Builds alignment and live access. Stop after the [fixture checks](#verification) and a reviewable local change with evidence.
 - [ ] **2 · Platform source binding — confirm the four revisions.** Platform owner approves the [source selection](#platform-source-selection) before binding regeneration. This can proceed independently of step 1. Recheck the binding after central alignment.
 - [ ] **3 · Central Builds and consumer alignment — prefer scoped v6.25.1.** CiCd maintainer and both owners agree on the [exact dependency scope](#dependency-scope) and a permitted central route. Establish the approved Platform base before step 4. Reserve all Projects changes for 1.18 after step 5 and separate authorization.
 - [ ] **4 · Local and live qualification — hold for steps 1–3.** Maintainer confirms the Platform preparation procedure with the adoption owner. Operator provides the pinned isolated runner and separately authorizes hosted writes, denial tests, scoped identities and retention. Require all [local and live checks](#qualification-on-one-candidate) on the same candidate.
@@ -130,10 +130,10 @@ Verify: Trace the failing companion case to its passing regression on the releas
 
 ## Next development prompt
 
-Use only after explicit approval of step 1. Sending this prompt grants that limited approval.
+Use this prompt in a fresh development session to start the approved work. Stop after step 1 for review.
 
 ```text
-$bmad-agent-dev Story 1.323 — Fix Platform native preparation for Projects. I approve only step 1, the local Custody fixture repair and regression tests. Keep 1.323 and 1.18 blocked. Read the story, December 27 result, December 31 assessment and linked diagnostic receipt.
+$bmad-agent-dev Story 1.323 — Fix Platform native preparation for Projects. Start only the approved step 1, the local Custody fixture repair and regression tests. Keep 1.323 and 1.18 blocked. Read the story, December 27 result, December 31 assessment and linked diagnostic receipt.
 
 Follow CiCd AGENTS.md. Use fresh Platform origin/main in an isolated run-with-temp clone with private caches and direct dependencies only. Preserve the reviewable fix outside scratch and leave shared module checkouts untouched.
 
@@ -152,5 +152,6 @@ Run the diagnostic Release build, all seven signing budget cases, ExportKeyDeliv
 ## Notes
 
 - Decision: 2026-12-31 — The controlled race resolves the diagnostic question for both saves. Repair and regression proof remain outstanding. Separate step 1 from source approval, superseding the combined first approval in the diagnostic receipt.
-- Unknown: Will the Platform owner approve the fixture-only repair first, and which source revisions, central alignment route, consumer inputs and live runner will the owners authorize for later steps?
+- Decision: 2026-12-31 — The maintainer approved step 1 only against the replan at `93620eb1`. Recheck the diagnostic baseline `18108769` against fresh Platform main. Approval covers the local fixture repair and regression tests for stage-save and terminal-save. Implementation and evidence review remain outstanding. Keep both stories blocked.
+- Unknown: Which source revisions, central alignment route, consumer inputs and live runner will the owners authorize for steps 2–4?
 - High risk because a broader realm exemption could mask missing authentication inputs. As an additional review check, inspect the companion output and retained diagnostics for leaked generated secrets without recording their values.

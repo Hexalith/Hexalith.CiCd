@@ -632,7 +632,7 @@ after = []
 hitl = true
 risk = "high"
 refine = true
-unknown = "Will the Platform owner approve the fixture-only repair first, and which source revisions, central alignment route, consumer inputs and live runner will the owners authorize for later steps?"
+unknown = "Which source revisions, central alignment route, consumer inputs and live runner will the owners authorize for steps 2–4?"
 context = ["_bmad-output/specs/spec-cicd/evidence/323/Story-1.323-diagnostic-2026-12-31.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fix-platform-native-preparation-for-projects-result.md", "_bmad-output/specs/spec-cicd/evidence/323/2026-12-31-platform-projects.md", "_bmad-output/specs/spec-cicd/evidence/18/2026-12-27-projects.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md"]
 references = ["December 31 diagnostic — _bmad-output/specs/spec-cicd/evidence/323/Story-1.323-diagnostic-2026-12-31.md", "December 27 Platform qualification — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fix-platform-native-preparation-for-projects-result.md", "December 31 assessment — _bmad-output/specs/spec-cicd/evidence/323/2026-12-31-platform-projects.md", "Evidence — _bmad-output/specs/spec-cicd/evidence/18/2026-12-27-projects.md#native-boundary", "Platform approval — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md#intent", "Projects gates — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md#local-release-requalification-2026-12-27", "Procedure — docs/pre-adoption-publication.md"]
 

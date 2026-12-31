@@ -7,7 +7,7 @@ review: medium
 review_model: "session model"
 baseline_revision: "0765fc3d40b62c146fce2268a9d6a51e8a44877b"
 blocked_at: "2026-12-31"
-blocked_reason: "Custody fixture race proven for stage-save and terminal-save. Repair awaits approval. Four source mismatches, separate Builds conflict, Projects adb56b47 (14 gitlink changes), full local and nine live passes, Platform release beyond v2.34.0 and exact Projects handoff approval remain open. Keep 1.18 blocked."
+blocked_reason: "Step 1 approved for local Custody fixture repair and regressions only. Proof for both saves is outstanding. Steps 2–5 await separate approvals covering four source mismatches, central Builds and Projects alignment, full local and nine live passes, release beyond v2.34.0 and exact consumer handoff. Keep 1.18 blocked."
 ---
 
 # Story 1.323 · Platform native preparation for Projects
