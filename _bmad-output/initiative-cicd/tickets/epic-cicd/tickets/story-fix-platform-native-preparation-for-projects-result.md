@@ -6,8 +6,8 @@ interactive: true
 review: medium
 review_model: "session model"
 baseline_revision: "0765fc3d40b62c146fce2268a9d6a51e8a44877b"
-blocked_at: "2026-12-27"
-blocked_reason: "Local Platform 55a8eb91 fixes both declaration failures. Custody failed once and nine live cases remain unverified. Platform v2.34.0 lacks the fix and selects Builds 6.25.1 against Projects 6.25.0. No publication, alignment or replacement approval. Keep Story 1.18 blocked pending requalification."
+blocked_at: "2026-12-31"
+blocked_reason: "Platform main 18108769 contains 55a8eb91, latest stable v2.34.0 lacks it. Tuple source drift and Builds 6.27.1 gitlink versus 6.25.1 lock block release. Projects requires 6.25.0. Custody cause, nine live cases, central alignment, publication and exact replacement approval remain open. Keep 1.18 blocked."
 ---
 
 # Story 1.323 · Platform native preparation for Projects
