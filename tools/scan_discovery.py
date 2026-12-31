@@ -1018,6 +1018,10 @@ def scalars(value, skip=()):
         yield value
 
 
+BUILDS_ROOT = "references/Hexalith.Builds"
+BUILDS_CATALOG = "Props/Directory.Packages.props"
+
+
 class Discovery:
     def __init__(self, git, revision, *, javascript_parser=None, pinned_source=None, module=None):
         self.git, self.revision = git, revision
@@ -1028,6 +1032,7 @@ class Discovery:
         self.pinned_source = pinned_source
         self.pins, self.pin_errors, self.pin_probe_errors = {}, {}, {}
         self.builds_pin = None
+        self.builds_catalog_checked = False
         self.files, self.errors, self.queue, self.visited = {}, [], deque(), set()
         self.headers, self.recipes = {}, {}
         self.total = 0
@@ -1077,19 +1082,26 @@ class Discovery:
             parts = item.split("/")
             self.directories.update("/".join(parts[:index]) for index in range(1, len(parts)))
 
-    def acquire_builds_runtime(self):
-        """Acquire only the Tools/ subtree of the module's committed references/Hexalith.Builds gitlink."""
-        path = "references/Hexalith.Builds"
-        if self.builds_pin is not None:
-            return
+    def acquire_builds(self, *, tools=False, catalog=False):
+        """Authenticate once. Only a runtime import can expose Tools/ to discovery."""
+        path = BUILDS_ROOT
         if path in self.pin_errors:
             raise DeliveryError(self.pin_errors[path])
         try:
-            mode, kind, revision = self.items[path]
-            if (self.pinned_source is None or not hasattr(self.pinned_source, "builds")
-                    or (mode, kind) != ("160000", "commit")):
-                raise DeliveryError("unsafe non-directory source path component: " + clean(path))
-            source = self.pinned_source.builds(path, revision)
+            if self.builds_pin is None:
+                mode, kind, revision = self.items[path]
+                if (self.pinned_source is None or not hasattr(self.pinned_source, "builds")
+                        or (mode, kind) != ("160000", "commit")):
+                    raise DeliveryError("unsafe non-directory source path component: " + clean(path))
+                self.builds_pin = (self.pinned_source.builds(path, revision), revision)
+            source, revision = self.builds_pin
+            if catalog and not self.builds_catalog_checked:
+                item = source.items(revision, BUILDS_CATALOG).get(BUILDS_CATALOG)
+                if item is None or item[:2] not in (("100644", "blob"), ("100755", "blob")):
+                    raise DeliveryError("missing or unsafe Builds package catalog")
+                self.builds_catalog_checked = True
+            if not tools or path in self.directories:
+                return
             entries = {
                 path + "/" + item_path: value
                 for item, value in source.items(revision).items()
@@ -1099,7 +1111,6 @@ class Discovery:
             self.items.update(entries)
             self.index_directories(entries)
             self.directories.add(path)
-            self.builds_pin = (source, revision)
         except (ValueError, UnicodeError) as error:
             self.pin_errors[path] = str(error)
             raise
@@ -1136,9 +1147,9 @@ class Discovery:
         return next((root for root in self.pins if path == root or path.startswith(root + "/")), None)
 
     def blob(self, path):
-        if self.builds_pin is not None and path.startswith("references/Hexalith.Builds/Tools/"):
+        if self.builds_pin is not None and path in self.items and path.startswith(BUILDS_ROOT + "/Tools/"):
             git, revision = self.builds_pin
-            return git.blob(revision, path.removeprefix("references/Hexalith.Builds/"))
+            return git.blob(revision, path.removeprefix(BUILDS_ROOT + "/"))
         root = self.source_root(path)
         if root is not None:
             git, revision = self.pins[root]
@@ -1228,7 +1239,7 @@ class Discovery:
         return value, anchored
 
     def resolve(self, value, *, path, cwd, action, allow_root=False, record_pin_error=True,
-                allow_builds_tools=False):
+                allow_builds_tools=False, allow_builds_catalog=False):
         if not isinstance(value, str):
             raise DeliveryError("unresolved local-script target")
         value, anchored = self.expand(value, path, action)
@@ -1241,7 +1252,7 @@ class Discovery:
                 continue
             if component == "..":
                 if (not traversed or "/".join(traversed) in self.pins
-                        or (self.builds_pin is not None and "/".join(traversed) == "references/Hexalith.Builds")):
+                        or (self.builds_pin is not None and "/".join(traversed) == BUILDS_ROOT)):
                     raise DeliveryError("source path escapes module")
                 traversed.pop()
             else:
@@ -1254,11 +1265,15 @@ class Discovery:
                 if (item[:2] == ("160000", "commit") and self.pinned_source is not None and (remaining or allow_root)
                         and prefix.startswith("references/") and prefix.count("/") == 1):
                     if any(item in {"", ".", "..", ".git"} for item in remaining):
-                        raise DeliveryError("unsafe source path within pinned source: " + clean(value))
-                    if (allow_builds_tools and prefix == "references/Hexalith.Builds"
-                            and remaining and remaining[0] == "Tools"
-                            and hasattr(self.pinned_source, "builds")):
-                        self.acquire_builds_runtime()
+                        message = "unsafe source path within pinned source: " + clean(value)
+                        if allow_builds_catalog and prefix == BUILDS_ROOT:
+                            self.pin_probe_errors.setdefault(prefix, message)
+                        raise DeliveryError(message)
+                    if (allow_builds_catalog and prefix == BUILDS_ROOT
+                            and "/".join(remaining) in {"", "Props", BUILDS_CATALOG}):
+                        self.acquire_builds(catalog=bool(remaining))
+                    elif (allow_builds_tools and prefix == BUILDS_ROOT and remaining and remaining[0] == "Tools"):
+                        self.acquire_builds(tools=True)
                     else:
                         self.acquire(prefix, record_error=record_pin_error)
                 elif remaining:
@@ -3679,9 +3694,10 @@ class Discovery:
         # All imports are traversed in all proven roots, including imports that
         # precede the insertion or live in a different branch. This deliberately
         # overapproximates order rather than allowing a path change to hide code.
-        def path_value(expression, visible=nodes, *, record_pin_error=True):
+        def path_value(expression, visible=nodes, *, probe=False):
             return self.python_source_path(
-                expression, path, cwd, action, visible, parents, roots=roots, record_pin_error=record_pin_error)
+                expression, path, cwd, action, visible, parents, roots=roots, record_pin_error=not probe,
+                allow_builds_catalog=probe)
 
         proven_paths = set()
 
@@ -3706,7 +3722,7 @@ class Discovery:
                 if (isinstance(entry, ast.Assign) and len(entry.targets) == 1
                         and isinstance(entry.targets[0], ast.Name)):
                     try:
-                        path_value(entry.value, prefix, record_pin_error=False)
+                        path_value(entry.value, prefix, probe=True)
                     except (ValueError, TypeError):
                         return nodes
                     continue
@@ -3751,7 +3767,7 @@ class Discovery:
                     or isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "with_name"):
                 continue
             try:
-                value = path_value(node, record_pin_error=False)
+                value = path_value(node, probe=True)
             except (ValueError, TypeError):
                 continue
             self.include([(node.lineno + offset, "$GITHUB_WORKSPACE/" + value)], path, cwd, action,
@@ -3959,7 +3975,8 @@ class Discovery:
                 or (isinstance(parent, (ast.FunctionDef, ast.AsyncFunctionDef)) and parent.returns is child)
                 or (isinstance(parent, ast.AnnAssign) and parent.annotation is child))
 
-    def python_source_path(self, expression, path, cwd, action, nodes, parents, *, roots=None, record_pin_error=True):
+    def python_source_path(self, expression, path, cwd, action, nodes, parents, *, roots=None, record_pin_error=True,
+                           allow_builds_catalog=False):
         """Resolve immutable pathlib paths anchored to this committed source.
 
         No cwd(), ambient environment, arbitrary factory, function return or
@@ -4014,10 +4031,11 @@ class Discovery:
             # conveniences from shell resolution for Python path components.
             if "\\" in value or any(character in value for character in "$`*?{}~"):
                 raise ValueError("unsupported source-path component")
-            return self.resolve(value, path=path, cwd=base, action=None, allow_root=True, record_pin_error=record_pin_error)
+            return self.resolve(value, path=path, cwd=base, action=None, allow_root=True, record_pin_error=record_pin_error,
+                                allow_builds_catalog=allow_builds_catalog)
 
         def source_parent(value):
-            if value == "." or value in self.pins:
+            if value == "." or value in self.pins or (value == BUILDS_ROOT and self.builds_pin is not None):
                 raise ValueError("source path escapes its committed root")
             return str(PurePosixPath(value).parent)
 

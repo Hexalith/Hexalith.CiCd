@@ -31,6 +31,14 @@ sources under the dependency path, and records its revision in the module's
 `pinnedSources` field. Nested gitlinks, symlinks and traversal through the
 dependency path fail discovery.
 
+For Python `pathlib` lookups of the Builds root or its package catalog
+(`references/Hexalith.Builds/Props/Directory.Packages.props`), discovery
+verifies the official declaration and exact gitlink commit and records it in
+`pinnedSources`. A catalog lookup also requires a regular catalog blob.
+These data lookups grant no script, working-directory or import access.
+Only supported relative JavaScript and TypeScript imports expose the shared
+`Tools/` subtree. Builds remains ineligible for module registration.
+
 A source blob is capped at 2 MiB; a module selects at most 2,000 files and 32 MiB; aggregate
 staging is capped at 128 MiB, reports at 16 MiB and findings at 1,000. Fetch, parsing, discovery, unsafe
 path, symlink, gitlink and capacity failures are explicit. A failed module cannot
