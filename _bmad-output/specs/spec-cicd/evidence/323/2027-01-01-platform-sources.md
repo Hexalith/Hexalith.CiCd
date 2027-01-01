@@ -1,6 +1,14 @@
 # Story 1.323 · Platform source readback · January 1, 2027
 
-**Both Platform preparation and Projects migration remain blocked.** The [story](../../../../initiative-cicd/tickets/epic-cicd/tickets/story-fix-platform-native-preparation-for-projects.md#step-2-approval-proposal) holds the pending decision. This receipt supersedes the moving inputs in the [December 31 diagnostic](Story-1.323-diagnostic-2026-12-31.md#readback). Its runs remain historical.
+**Both Platform preparation and Projects migration remain blocked.** The [story](../../../../initiative-cicd/tickets/epic-cicd/tickets/story-fix-platform-native-preparation-for-projects.md#step-2-approval-proposal) records the maintainer’s January 1 approval for Step 2 only. This receipt supersedes the moving inputs in the [December 31 diagnostic](Story-1.323-diagnostic-2026-12-31.md#readback). Its runs remain historical.
+
+## Approval readback
+
+At 11:57 UTC, using the same verified interactive profile and read-only procedure, Platform, Projects and Builds main still matched the snapshot below. The latest stable release IDs for all eight repositories were unchanged. Platform still selects the same four direct sources and the same Builds gitlink. Neither Platform nor Projects has adoption configuration or a delivered branch. The approval is for the four revisions in the proposal at `4f76c85e6b72ad5aa2fe8bf942872de4af1c7a50`. Implementation and verification remain pending.
+
+CiCd main advanced to [`f64f13f4e76b166fb82c92cc1c6f68651be5259e`](https://github.com/Hexalith/Hexalith.CiCd/commit/f64f13f4e76b166fb82c92cc1c6f68651be5259e), tree `1770b24de3ba6962ff4899fe575d6d5ce376861d`. Only `builds-version` (blob `9773035741c24cf54ed634d90156e6949a7367c5`) and rendered outputs changed. CiCd now selects v6.27.2. Platform’s v6.27.1 tuple still conflicts with its v6.27.2 link. Reassess alignment in Step 3. No dependency change was approved.
+
+All four owner branches moved since the original snapshot. EventStore reached `b3caa95ae28b5f036831d434ea7adfeb836cfd6d`, Parties `81df6015065463d74d103a76fb04a4fafe7d24cd`, Tenants `e277c55c56f27f8871fd98f5c5484d7033954a8e` and Memories `fb01f93cc2bf01ab5e0f816dc024b74a94d3bf36`. These heads are informational. Keep the approved Platform gitlinks fixed.
 
 ## Remote snapshot
 
@@ -29,7 +37,7 @@ Since that base, Platform added operational secrets verification and planning. M
 
 Compared each recorded `sourceRevision` with the corresponding 160000 entry under `references/`. Independently read `module/hexalith.module-manifest.v2.json` at **both** owner commits. SHA-256 covers canonical Git blob contents before checkout filters or JSON processing. For every row, both 100644 blobs are identical and both computed digests equal the recorded `declarationSha256`. All four revisions differ.
 
-| Owner | Bound revision | Direct gitlink proposed for Step 2 | Shared manifest blob | Bound and direct SHA-256 |
+| Owner | Bound revision | Direct gitlink approved for Step 2 | Shared manifest blob | Bound and direct SHA-256 |
 | --- | --- | --- | --- | --- |
 | EventStore | `23bcf15b2730e408a3cf2667663bda2960015d31` | `7790b3606e44b853e657155bbe679669b994816d` | `7873647635a027095fd1160ef3afd1dd5ce241f4` | `cc81780f0d8343e67387ee916c824df08f9a7eb0c805cedb8accd9de6c26bb53` |
 | Parties | `ede14d892381c76855c542430a1e5c346e0a73ef` | `eb242e26fec0f1c20308ccdae6d2083e65db72c0` | `f14d6c308108a7509cad1e35c88bb8255e17dea2` | `a02a5e6c2213841ef1f0a573f3b69c5077c39bc9fcdb754b262c74f4bfb9d625` |

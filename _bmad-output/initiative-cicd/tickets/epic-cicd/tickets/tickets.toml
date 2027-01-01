@@ -626,13 +626,13 @@ id = 323
 type = "story"
 title = "Fix Platform native preparation for Projects"
 description = "Hexalith.Platform prepares the Projects package profile with the same generated Conversations realm inputs as authenticated launch. The maintainer and Projects owner approve an exact compatible Platform release for Story 1.18 to requalify."
-verify = "Preserve the reviewed Step 1 tree 2ec90abd. After approval verify only four source revision changes in Step 2. Recheck both save orderings, source and package identities, exact Builds identity and all nine named live passes on the qualified candidate. Match both main runs to the published receipt, released-source regression and explicit Projects approval."
+verify = "Preserve the reviewed Step 1 tree 2ec90abd. Verify only the four approved Step 2 source revision changes on Platform f82b0a1c. Recheck both save orderings, source and package identities, exact Builds identity and all nine named live passes on the qualified candidate. Match both main runs to the published receipt, released-source regression and explicit Projects approval."
 covers = ["R6", "R10", "R16"]
 after = []
 hitl = true
 risk = "high"
 refine = true
-unknown = "Will the Platform owner approve the four January 1 direct revisions for Step 2? Central alignment, consumer inputs and runner authority remain separate decisions."
+unknown = "Which central Builds alignment route, Projects inputs and qualification runner will the owners authorize for Steps 3 and 4?"
 context = ["_bmad-output/specs/spec-cicd/evidence/323/2027-01-01-platform-sources.md", "_bmad-output/specs/spec-cicd/evidence/323/Story-1.323-diagnostic-2026-12-31.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fix-platform-native-preparation-for-projects-result.md", "_bmad-output/specs/spec-cicd/evidence/323/2026-12-31-platform-projects.md", "_bmad-output/specs/spec-cicd/evidence/18/2026-12-27-projects.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md", "_bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md", "docs/pre-adoption-publication.md"]
 references = ["January 1 source readback — _bmad-output/specs/spec-cicd/evidence/323/2027-01-01-platform-sources.md", "December 31 diagnostic — _bmad-output/specs/spec-cicd/evidence/323/Story-1.323-diagnostic-2026-12-31.md", "January 1 Custody review and December 27 Platform qualification — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-fix-platform-native-preparation-for-projects-result.md", "December 31 assessment — _bmad-output/specs/spec-cicd/evidence/323/2026-12-31-platform-projects.md", "Evidence — _bmad-output/specs/spec-cicd/evidence/18/2026-12-27-projects.md#native-boundary", "Platform approval — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-platform-plan.md#intent", "Projects gates — _bmad-output/initiative-cicd/tickets/epic-cicd/tickets/story-migrate-projects-plan.md#local-release-requalification-2026-12-27", "Procedure — docs/pre-adoption-publication.md"]
 

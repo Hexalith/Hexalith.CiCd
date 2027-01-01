@@ -21,27 +21,27 @@ The [December 27 attempt](../../../../specs/spec-cicd/evidence/18/2026-12-27-pro
 
 ## January 1 decision point
 
-**Step 1 complete and independently reviewed. Step 2 awaits explicit Platform owner approval. Keep 1.323 Platform preparation and 1.18 Projects migration blocked.** The [January 1 readback](../../../../specs/spec-cicd/evidence/323/2027-01-01-platform-sources.md) supersedes December’s revision choices and alignment recommendation. The [December 31 diagnostic](../../../../specs/spec-cicd/evidence/323/Story-1.323-diagnostic-2026-12-31.md) and [December 27 results](story-fix-platform-native-preparation-for-projects-result.md#qualification-on-the-exact-candidate) stand for their original inputs only.
+**Step 1 complete and independently reviewed. Step 2 approved for local work only. Implementation and review are pending. Keep 1.323 Platform preparation and 1.18 Projects migration blocked.** The [January 1 readback](../../../../specs/spec-cicd/evidence/323/2027-01-01-platform-sources.md) supersedes December’s revision choices and alignment recommendation. The [December 31 diagnostic](../../../../specs/spec-cicd/evidence/323/Story-1.323-diagnostic-2026-12-31.md) and [December 27 results](story-fix-platform-native-preparation-for-projects-result.md#qualification-on-the-exact-candidate) stand for their original inputs only.
 
 [Review finding F1](story-fix-platform-native-preparation-for-projects-result.md#code-review) is closed. Keep the [reviewed local tree](../../../../specs/spec-cicd/evidence/323/2027-01-01-platform-sources.md#reviewed-custody-evidence) `2ec90abd3fc114c20df10e6fc50777761513884c` over `afa3e99b` separate from Step 2. Both saves now prove persistence before completion. All 982 tests passed with zero skips. Reversing the callback and save order failed both targeted suites. The earlier `be0f7f37` tree is superseded. Main still lacks the local test repair. Preserve the three reviewed blobs for later integration and requalification. The two merged native and declaration fixes remain intact.
 
 ### Approval checklist and execution order
 
-Record approver, date, exact inputs and scope at each gate. Only Step 1 has approval. No approval transfers between steps.
+Record approver, date, exact inputs and scope at each gate. Steps 1 and 2 have approval. The checkboxes track approvals. No approval transfers between steps.
 
 - [x] **1 · Custody fixture and regressions.** Approved December 31. Local work completed and reviewed January 1. Retain the [result and replay evidence](story-fix-platform-native-preparation-for-projects-result.md#source-and-replay).
-- [ ] **2 · Platform source binding.** Await the [decision below](#step-2-approval-proposal). Stop at a reviewable local binding and evidence.
+- [x] **2 · Platform source binding.** Approved January 1 for the [exact selection below](#step-2-approval-proposal). Stop after isolated regeneration and verification for review. No implementation evidence yet.
 - [ ] **3 · Central Builds and consumer alignment.** CiCd maintainer and both owners must agree on [exact inputs and a compliant route](#dependency-scope). Recheck Step 2 on the centrally established base. Reserve Projects edits for 1.18 after Step 5 and separate authorization.
 - [ ] **4 · Combined local and live qualification.** Coordinate with 1.26 Platform adoption. Confirm the preparation procedure and separately authorize the pinned runner, hosted writes, denial tests, scoped identities and retention. Integrate the reviewed fixture and approved binding only on an approved base. Require [all checks](#qualification-on-one-candidate) on that same candidate.
 - [ ] **5 · Publication and Projects handoff.** Require separate maintainer authorization for publication after qualification. Require [release proof](#verification) and explicit maintainer and Projects owner acceptance of the exact tag, SHA, Builds identity and consumer inputs before handoff. No automatic unblock.
 
 ### Step 2 approval proposal
 
-**Decision requested from the Platform owner** — approve retaining the four direct gitlinks on Platform `f82b0a1c53e9224183223114d0c526cfff5d5687` (tree `e27be666b254da8b3b75fb804378d7b943710041`) and generating a local review candidate changing only the four `ownerSources.*.sourceRevision` values in `eng/current-tuple-source.json`. Include isolated local verification and a receipt. Approval would cover this table as a unit. Hold or revise the selection if any row is unacceptable. No work starts on this proposal until approved.
+**Approved by the maintainer on 2027-01-01.** The approval covers retaining the four direct gitlinks on Platform `f82b0a1c53e9224183223114d0c526cfff5d5687` (tree `e27be666b254da8b3b75fb804378d7b943710041`) and generating a local review candidate changing only the four `ownerSources.*.sourceRevision` values in `eng/current-tuple-source.json`. The maintainer approved the four rows together as proposed in CiCd `4f76c85e6b72ad5aa2fe8bf942872de4af1c7a50`, including isolated local verification and a receipt. Stop for review. Any different Platform base or source selection requires a new decision.
 
 #### Platform source selection
 
-| Owner | Current binding | Proposed revision, already selected by Platform |
+| Owner | Current binding | Approved revision, already selected by Platform |
 | --- | --- | --- |
 | EventStore | `23bcf15b` | `7790b3606e44b853e657155bbe679669b994816d` |
 | Parties | `ede14d89` | `eb242e26fec0f1c20308ccdae6d2083e65db72c0` |
@@ -52,7 +52,7 @@ The [four comparisons](../../../../specs/spec-cicd/evidence/323/2027-01-01-platf
 
 #### Step 2 verification after approval
 
-1. Reconfirm [the snapshot and adoption state](../../../../specs/spec-cicd/evidence/323/2027-01-01-platform-sources.md#remote-snapshot), the exact Platform base, tool scripts, gitlinks, bound commits and canonical manifest SHA-256 values. Capture the original EventStore refusal. Stop on drift, missing objects, permission refusal or an intervening repair. Never substitute checkout bytes, moving refs or a local tag.
+1. Reconfirm [the approval readback and adoption state](../../../../specs/spec-cicd/evidence/323/2027-01-01-platform-sources.md#approval-readback), the exact Platform base, tool scripts, gitlinks, bound commits and canonical manifest SHA-256 values. Capture the original EventStore refusal. Stop on drift in approved inputs or adoption, missing objects, permission refusal or an intervening repair. Never substitute checkout bytes, moving refs or a local tag.
 2. Follow [Platform source preparation](https://github.com/Hexalith/Hexalith.Platform/blob/f82b0a1c53e9224183223114d0c526cfff5d5687/eng/tuple-source-preparation.md) in a standalone scratch clone. From the clean index obtain the full tree with `git write-tree`. Run `python3 -B eng/prepare_tuple_sources.py binding --source <full-tree-sha> --output <fresh-file>`. Review before staging only the binding. Regenerate to separate fresh outputs from the staged tree and isolated local commit. Require byte equality with their Git blobs.
 3. Require exactly four revision replacements. Keep schema, keys, all four declaration hashes, package provenance SHA-256 `8c1ac8deaaef1b5ec455912b6ececdc84d382ea39583fd1d7c43a5048c16e4d2`, eight package snapshots and all other bytes, modes and links unchanged. Compare full trees including owned paths. Do not overlay Custody, edit dependencies, locks or intake, or change any other product file.
 4. Require `current_tuple_source.read_selection` on the staged tree and commit, then `verify_checkout` at that exact commit with direct owners initialized and all eight actual package tags and canonical release blobs authenticated. Run `python3 -B eng/test_current_tuple_source.py -v` (17 controls at readback). Require zero skips and failures, including wrong owner HEAD with unchanged bytes, crossed tags, missing tags, snapshot tampering and duplicate fields. No graph-only credit.
@@ -62,7 +62,7 @@ The [four comparisons](../../../../specs/spec-cicd/evidence/323/2027-01-01-platf
 
 **Step 3 remains undecided.** [Current release and package evidence](../../../../specs/spec-cicd/evidence/323/2027-01-01-platform-sources.md#builds-and-consumer-alignment) withdraws the scoped v6.25.1 recommendation. Platform has already advanced its tuple, CLI, range floor, tool lock, owner lock, snapshots and intake. Reverting would cross the new range floor and reverse 20/24 lock changes.
 
-- **Central decision.** Evaluate immutable v6.27.1 at `2d3665a65ca6647b57537dffa4351f0e4e8e659d` first. It matches CiCd policy and Platform metadata. Platform links v6.27.2, Projects and CiCd link untagged `7aba23eb`. Only the central owner may establish the approved module links through a compliant route. Moving the tuple to v6.27.2 would need separate tool, lock and policy decisions. No global rollback or module-side pin edits. Stop if no compliant route exists.
+- **Central decision.** The [approval readback](../../../../specs/spec-cicd/evidence/323/2027-01-01-platform-sources.md#approval-readback) supersedes the earlier preference for v6.27.1. CiCd policy now selects v6.27.2, matching the Platform gitlink. Platform metadata still requires v6.27.1 at `2d3665a65ca6647b57537dffa4351f0e4e8e659d`. Projects and CiCd link untagged `7aba23eb`. Step 3 must reassess the exact tool, range, lock and consumer choices. Only the central owner may establish the approved module links through a compliant route. No global rollback or module-side pin edits. Stop if no compliant route exists.
 - **Platform proof.** Reverify signed CLI, Tooling, disabled roll-forward, 24 packages including the run-built Parties closure, eight snapshots and intake. Recheck source bindings after alignment. Require explicit approval for any regeneration beyond Step 2. Investigate the [earlier signed fixture startup failure](../../../../specs/spec-cicd/evidence/323/2027-01-01-platform-sources.md#hosted-evidence) during qualification.
 - **Projects contract only.** Reassess the earlier 6.25.1 CLI, 6.0.5 McpCli and conditional EventStore, Tenants and Folders reversions against the new catalog. Under 6.27.1 assess the Module CLI and fixture property together from 6.25.0, PackageDownload and Tooling DLL, five EventStore rows from 8.0.0 to 8.2.0 and four McpCli rows from 6.0.4 to 6.0.6. Review both EventStore paths against released `73f7c664e8323be142acf45e5019de3c5e33e31b`. The current exact 8.0.0/`2ecaf16c` gate requires an explicit contract decision. Preserve it until then. Check all 14 link changes including Tenants and Folders executables, actual nuspecs, propagated catalog properties and six consumers. Keep Evidence CLI 6.23.2 and hosted G-6 separate. Only a qualified stable release may replace Projects’ Platform link.
 
@@ -137,12 +137,12 @@ Verify: Trace the failing companion case to its passing regression on the releas
 
 ## Next development prompt
 
-Use in a fresh session only after recording explicit Step 2 approval.
+Step 2 approval is recorded. Use this prompt in a fresh session to start implementation.
 
 ```text
-$bmad-agent-dev Story 1.323 — Platform source binding only. First verify the dated Platform owner approval for the exact Step 2 table. If absent or different, stop. Keep 1.323 and 1.18 blocked. Read the story, January 1 source receipt, result and review, and December 31 diagnostic. Follow CiCd AGENTS.md including command-local verified jpiquot, no GH_TOKEN or GITHUB_TOKEN, gh auth git-credential for HTTPS, and nonrecursive Git.
+$bmad-agent-dev Story 1.323 — Platform source binding only. First verify the dated maintainer approval for the exact Step 2 table. If absent or different, stop. Keep 1.323 and 1.18 blocked. Read the story, January 1 source receipt, result and review, and December 31 diagnostic. Follow CiCd AGENTS.md including command-local verified jpiquot, no GH_TOKEN or GITHUB_TOKEN, gh auth git-credential for HTTPS, and nonrecursive Git.
 
-Use a standalone run-with-temp clone under $TMPDIR. Confirm fresh Platform origin/main f82b0a1c53e9224183223114d0c526cfff5d5687 and tree e27be666b254da8b3b75fb804378d7b943710041, adoption and every input in the receipt. Retain the Step 2 table’s direct EventStore 7790b360, Parties eb242e26, Tenants 04835cd3 and Memories f816920c revisions using their full identities. Stop on input drift or access refusal.
+Use a standalone run-with-temp clone under $TMPDIR. Confirm fresh Platform origin/main f82b0a1c53e9224183223114d0c526cfff5d5687 and tree e27be666b254da8b3b75fb804378d7b943710041, adoption and the exact binding inputs in the January 1 receipt, including its approval readback. Retain the Step 2 table’s direct EventStore 7790b360, Parties eb242e26, Tenants 04835cd3 and Memories f816920c revisions using their full identities. Stop on input drift or access refusal.
 
 Follow “Step 2 verification after approval” exactly. Generate only eng/current-tuple-source.json from the exact Git tree. Prove the four revision-only changes and byte parity on the staged tree and scratch commit. Authenticate owner checkouts, package releases and snapshots. Run the isolated source controls. Record the separate Builds refusal without fixing it. Preserve a reviewable local result and evidence outside scratch. Stop for review.
 
@@ -170,5 +170,6 @@ Historical baseline. Use the [January 1 decision point](#january-1-decision-poin
 - Decision: 2026-12-31 — The controlled race resolves the diagnostic question for both saves. Repair and regression proof were pending at that point. Separate step 1 from source approval, superseding the combined first approval in the diagnostic receipt.
 - Decision: 2026-12-31 — The maintainer approved step 1 only against the replan at `93620eb1`. Recheck the diagnostic baseline `18108769` against fresh Platform main. Approval covers the local fixture repair and regression tests for stage-save and terminal-save. Implementation and evidence review followed under this approval. Keep both stories blocked.
 - Decision: 2027-01-01 — Record Step 1 complete on reviewed tree `2ec90abd`, superseding the outstanding proof above. Hold both stories for the [Step 2 decision](#step-2-approval-proposal). No later approval granted.
-- Unknown: Will the Platform owner approve the four January 1 direct revisions for Step 2? Central alignment, consumer inputs and runner authority remain separate decisions.
+- Decision: 2027-01-01 — The maintainer approved [Step 2 only](#step-2-approval-proposal) as proposed at `4f76c85e`. Keep both stories blocked through local verification and review. Steps 3–5 remain separately gated.
+- Unknown: Which central Builds alignment route, Projects inputs and qualification runner will the owners authorize for Steps 3 and 4?
 - High risk because a broader realm exemption could mask missing authentication inputs. As an additional review check, inspect the companion output and retained diagnostics for leaked generated secrets without recording their values.

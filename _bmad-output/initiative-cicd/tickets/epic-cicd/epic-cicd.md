@@ -247,6 +247,8 @@ The 17 managed modules receive the same CI/CD contract with fast feedback, polic
 
 ### Projects native preparation
 
+- Decision: 2027-01-01 — The maintainer approved [Step 2 of 1.323 Platform preparation](tickets/story-fix-platform-native-preparation-for-projects.md#step-2-approval-proposal) at `4f76c85e` for the four existing direct revisions on Platform `f82b0a1c`. Limit work to local binding regeneration, isolated verification and a receipt, then stop for review. Keep 1.323 and 1.18 Projects migration blocked. Reassess the new CiCd v6.27.2 pin separately in Step 3. No approval for Steps 3–5.
+
 - Decision: 2027-01-01 — Record [Step 1 Custody review](tickets/story-fix-platform-native-preparation-for-projects-result.md#code-review) complete on local tree `2ec90abd`. [Fresh main](../../../specs/spec-cicd/evidence/323/2027-01-01-platform-sources.md) advanced all four sources and superseded the v6.25.1 proposal. Keep 1.323 Platform preparation and 1.18 Projects migration blocked. Await the [Step 2 source decision](tickets/story-fix-platform-native-preparation-for-projects.md#step-2-approval-proposal) only. Steps 3–5 remain separately gated. Preserve both migration plans, independent Platform adoption and the downstream order.
 
 - Decision: 2026-12-31 — Maintainer approved [step 1 of 1.323 Platform preparation](tickets/story-fix-platform-native-preparation-for-projects.md#approval-checklist-and-execution-order) only. Local Custody fixture repair and regressions may proceed independently. Steps 2–5 await separate decisions. Keep Platform preparation and 1.18 Projects migration blocked.
