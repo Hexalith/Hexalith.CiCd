@@ -6,8 +6,8 @@ interactive: true
 review: medium
 review_model: "session model"
 baseline_revision: "0765fc3d40b62c146fce2268a9d6a51e8a44877b"
-blocked_at: "2026-12-31"
-blocked_reason: "Step 1 approved for local Custody fixture repair and regressions only. Proof for both saves is outstanding. Steps 2–5 await separate approvals covering four source mismatches, central Builds and Projects alignment, full local and nine live passes, release beyond v2.34.0 and exact consumer handoff. Keep 1.18 blocked."
+blocked_at: "2027-01-01"
+blocked_reason: "Step 1 complete and reviewed January 1 (local Custody tree 2ec90abd). Await Platform owner approval for Step 2 on f82b0a1c. All four source revisions differ despite matching declaration hashes. Steps 3–5 remain separate gates for Builds and consumer alignment, full qualification including nine live cases, publication and exact handoff. Keep 1.18 blocked."
 ---
 
 # Story 1.323 · Platform native preparation for Projects
