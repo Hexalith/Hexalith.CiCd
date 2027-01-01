@@ -94,23 +94,49 @@ Recognized forms supply the exact working directory, import roots and language:
   The prologue follows `set -euo pipefail` and may begin with a check for
   one optional argument from two literal values. The rejection branch can
   only print literal usage text and exit with a nonzero status.
-  Plain indexed array assignments containing only literal words are read
+  Plain indexed array assignments containing only literal words (and simple
+  parameter expansions in `arr=()` / `arr+=(...)` for Bash scripts) are read
   as data, including multiline lists. Each literal script reference in the
   array remains in scope.
-- A bounded Bash `[[ ... ]]` string test on one unchanged physical line
-  without carriage returns keeps its inner `&&` and `||` operators inside
-  the condition. Supported comparisons use `-n`, `-z`,
-  `=`, `==` or `!=`, with optional `!` and literal words or quoted simple
-  parameter expansions as operands. Literal references in the condition
-  stay in scope. Substitution and compound execution checks still apply,
-  and commands after the closing `]]` are discovered independently. Other
-  shell interpreters keep ordinary list splitting.
+  In standalone Bash scripts, `BASH_SOURCE[0]` directory assignments and
+  derived parent directory variables are tracked up to the first dynamic
+  control boundary, allowing `cd "$repo_root"` and static relative paths built
+  from those directory variables when they stay inside the module root.
+- A bounded Bash `[[ ... ]]` test (including multi-line `&&`/`||` conditions
+  without carriage returns) keeps its inner `&&` and `||` operators inside
+  the condition. Supported comparisons use `-n`, `-z`, file unary tests
+  (`-f`, `-d`, `-x`, `-r`, `-e`, `-s`, `-L`), `=`, `==`, `!=`, regex `=~`
+  (with safe capture groups), and numeric comparisons (`-eq`, `-ne`, `-lt`,
+  `-le`, `-gt`, `-ge`) only when both sides are literals, `BASH_REMATCH[N]`
+  from a matching numeric regex in the same condition, or proved numeric
+  variables (`(( ... ))` or `nproc` / `jq length` / `wc -l`). Operand forms
+  are literal words or quoted simple parameter expansions (including `${var:-default}`
+  and `${var:?msg}`). Literal references in the condition stay in scope.
+  Substitution and compound execution checks still apply, and commands after
+  the closing `]]` are discovered independently. Other shell interpreters keep
+  ordinary list splitting.
+- Bounded Bash substitutions (`$((...))` over proved numeric variables,
+  `$(...)` and `<(...)` over pure read-only data pipelines, assignment-only
+  `cd "$dir" && pwd`, standalone assignment `$(node <tracked>)` /
+  `$(python3 <tracked>)`, and `var="$(python3 - ... <<'PY' ... PY )"`),
+  error-exit brace groups (`|| { echo/printf ...; exit N; }`), pure data
+  utilities (`sed` without `-e`/`e`/`w`/`W`/`r`/`R`/`-f`/`-i`, `awk` without
+  `system`/`getline`/`|`, read-only `find` without `-exec`/`-ok`/`-delete`,
+  `sort` without `--compress-program`, `ps`, `curl` without `-K`/`--config`,
+  read-only `git rev-parse`/`diff`, bounded `docker` (`inspect`, `port`, `rm`,
+  and fixed `run --rm --detach --publish 127.0.0.1::6379 <image>`), `aspire`,
+  and `dapr`),
+  and multi-line top-level pure data or literal-command forwarding functions
+  are verified fail-closed without executing shell code. Non-resolution
+  `case`/`for` blocks are traversed while rejecting resolution-variable loop
+  targets (`PATH`, `PYTHONPATH`, etc.).
 - The `env`, `exec`, `command`, `builtin`, `coproc`, `time`, `nohup`, `nice`,
   `sudo`, `doas`, `setsid`, `stdbuf`, `ionice`, `unbuffer` and `xargs` wrappers,
   plus `timeout DURATION`, `flock FILE` and `chrt PRIORITY`, also when called by
-  absolute path. GNU `timeout` accepts literal durations and the supported
-  literal options `--signal=SIGNAL`, `--kill-after=DURATION`, `--foreground`,
-  `--preserve-status` and `--verbose`. `command -v` and `command -V` are
+  absolute path. GNU `timeout` accepts literal durations, digit-validated
+  variables proved by an earlier `[[ "$var" =~ ^[1-9][0-9]*$ ]]` guard, and the
+  supported literal options `--signal=SIGNAL`, `--kill-after=DURATION`,
+  `--foreground`, `--preserve-status` and `--verbose`. `command -v` and `command -V` are
   non-executing probes. The Linux `after-unit-tests` hook may run a literal
   Python script through the shared prepared virtual environment under a
   literal `timeout`. Discovery requires native preparation and the enabled
@@ -157,20 +183,31 @@ Recognized forms supply the exact working directory, import roots and language:
   An early top-level Python import-path insertion can prove its source root
   from the imports, source-relative assignments and previously proved
   insertions that precede it.
-  Source-relative `Path.with_name` can name a literal sibling. A
+  Source-relative `Path.with_name` can name a literal sibling, and `type=Path`
+  on a proved stdlib `argparse.ArgumentParser.add_argument`, `isinstance`/`issubclass(..., Path)`,
+  and read-only `Path.open` do not defeat `Path` proof checks. A
   source-relative path proof refuses class reflection anywhere in its
   source (`type(...)`, `__class__`, `__mro__` and `__subclasses__`), except
   a read of builtin `type(VALUE).__name__`, which yields a string. A direct
-  `subprocess` call through `sys.executable` with a proved Python file operand
-  can forward computed data after the file operand. Computed executable or
-  script operands, shell invocation and pre-execution callbacks remain failures.
+  `subprocess` call through `sys.executable` or literal `python3`/`python`
+  (when no tracked `python` executable shadows it) with a proved Python file
+  operand can forward computed data after the file operand. Computed
+  executable or script operands, shell invocation and pre-execution callbacks
+  remain failures. `importlib.util.spec_from_file_location(LITERAL_NAME, SOURCE_PATH)`
+  with a proved `Path(__file__)`-anchored regular Python source (optionally
+  with `module_from_spec`, `sys.modules[spec.name] = mod`, and
+  `spec.loader.exec_module(mod)`) selects the target and records exact
+  module attribute reachability. Syntax-only `bash -n` / `--noexec` checks
+  (with no `-c`, `-s`, `-i`, `-l`, `--rcfile`, or `BASH_ENV`) are recognized
+  as non-executing while still selecting literal script operands.
 - Python argv with a fixed `dotnet build`, `pack`, `restore`, `msbuild`,
   `nuget verify`, or `tool run NAME` prefix consumes project, output, package
   and property data at the compiled-language boundary. The executable,
   operation and tool name must be literal. Build, pack, restore and msbuild may
   expand proved immutable tuples or local lists of `-p:Name=Value` operands
-  with fixed property names (including `--artifacts-path` and literal-dict
-  property comprehensions) when any following operands are literal options.
+  with fixed property names (including `--artifacts-path`, literal-dict
+  property comprehensions, and function-local `.append('-p:Name=...')` calls)
+  when any following operands are literal options.
   `dotnet nuget verify` accepts exactly one package operand (either a single
   computed expression or a single non-flag literal string) plus literal verify
   flags (`--all`, `--certificate-fingerprint`, `-v`, `--verbosity`, with
@@ -210,23 +247,31 @@ Recognized forms supply the exact working directory, import roots and language:
   selects that SDK through `global.json` in the working directory and its
   parents, and the SDK resolves the operand as a `dotnet-`-prefixed command
   on `PATH`, where a relative entry resolves in the working directory, or as
-  a local tool. So the launch keeps a literal or inherited working directory,
-  every tracked `global.json` must meet the SDK selection rule above, and the
-  module may not track a `dotnet` host, a `dotnet-tools.json` manifest or a
+  a local tool. So the launch keeps a literal, inherited, or proved
+  `pathlib.Path` assembly-matching working directory (anchored to the same
+  proved `pathlib.Path` base as the `.dll` operand), every tracked `global.json`
+  must meet the SDK selection rule above, and the module may not track a
+  `dotnet` host, a `dotnet-tools.json` manifest (module-root, or inside a
+  pinned submodule when `cwd` enters it), or a
   file with a path component starting with `dotnet-` whose name ends in
   `.dll`, alone or before one more extension such as a Windows `PATHEXT`
   suffix. Names compare case-insensitively. The safeguards for the
   subprocess API, shell, pre-execution callback and environment of the
   fixed operations apply, and pinned sources acquired later are checked
-  again. A computed working directory, other suffixes, `dotnet exec` and
+  again. An unproved working directory, other suffixes, `dotnet exec` and
   computed executables fail.
   Bash `grep` accepts simple parameter expansion in its data operands and a
   literal trailing dollar in its pattern.
-- Python subprocess argv can pass data to four literal Docker forms used to
-  extract bytes from stopped containers. These are `pull --platform linux/amd64`,
-  `create --network none IMAGE /bin/true`, `cp SOURCE DESTINATION` and
-  `rm CONTAINER`. Discovery checks the command and argument positions, the
-  standard subprocess import and the absence of a tracked Docker executable.
+- Python subprocess argv can pass data to bounded literal Docker forms
+  (`pull --platform linux/amd64`, `create --network none IMAGE /bin/true`,
+  `create IMAGE /sentry`, `cp SOURCE DESTINATION`, `rm [-f|--force] CONTAINER`,
+  `stop --time 15 CONTAINER`, `inspect TARGET`, `volume inspect TARGET`,
+  `ps --all --quiet --no-trunc`, `exec CONTAINER redis-cli -n DB DBSIZE`,
+  `exec CONTAINER redis-cli --raw INFO server`, and hex64-validated
+  `inspect *ids`) and self-signed `openssl req -x509` (without `-config`,
+  `-engine`, or `-provider`). Discovery checks the command and argument
+  positions, the standard subprocess import and the absence of a tracked
+  executable.
   Shell invocation, alternate executables, callbacks and unproved environment
   changes fail. Literal script operands stay in discovery. Pinned sources
   acquired later are checked again.
@@ -285,24 +330,32 @@ Recognized forms supply the exact working directory, import roots and language:
   permit a shell, alternate executable, pre-execution callback or unresolved
   environment.
 - A subprocess `env` can be `os.environ.copy()`, `dict(os.environ, ...)`,
-  `{**os.environ, ...}`, a safe Git inspection environment stripping `GIT_*`
-  and setting only literal `GIT_NO_REPLACE_OBJECTS`, `GIT_NO_LAZY_FETCH`, or
-  `GIT_OPTIONAL_LOCKS` (inline, through a zero-argument local or imported
-  helper, or through a read-only forwarded `env` parameter verified across all
-  discovered callers), or a read-only allowlist dict comprehension
+  `{**os.environ, ...}`, `base_env | {...}` over a proved non-allowlist copy,
+  a zero-argument local copy helper, a safe Git inspection environment
+  stripping `GIT_*` and setting only literal `GIT_NO_REPLACE_OBJECTS`,
+  `GIT_NO_LAZY_FETCH`, or `GIT_OPTIONAL_LOCKS` (inline, through a zero-argument
+  local or imported helper, or through a read-only forwarded `env` parameter
+  verified across all discovered callers), a denylist dict comprehension
+  `{k: v for k, v in os.environ.items() if k not in DROP}` over a literal
+  collection of non-resolution keys, or a read-only allowlist dict comprehension
   `{k: v for k, v in os.environ.items() if k in ALLOWED}` over a literal
   string collection (`set`, `frozenset`, `tuple`, or `list`; immutable
   `frozenset`/`tuple` at module scope) without value transforms or added keys:
   inline, in a local bound once,
   through a proved wrapper parameter, or in one instance attribute. Changes use
-  literal keys or a loop over literal keys. Added values are built only from
-  names, reads, literals, f-strings, `+`, `/`, `%` and builtin `str`; other
+  literal keys or a loop over literal keys (including immutable module-level
+  tuples). Added values are built only from names, reads (including `.read_text()`),
+  literals, f-strings, `+`, `/`, `%` and builtin `str`; other
   calls fail. Keys can also be removed through a `startswith` filter over a
   `list` or `tuple` of the keys. Keys and removal prefixes cannot name
   resolution variables (`PATH`, `PYTHON*`, `NODE*`, `NPM_CONFIG_*`, `PS*`,
   `POWERSHELL*`, `BASH_ENV` and similar) or the Git (other than the three
-  safe literal flags above) and .NET variables above for those children. Home
-  and configuration roots need literal values. Other references may only read
+  safe literal flags above) and .NET variables above for those children
+  (except `NUGET_PACKAGES` as cache path data and literal
+  `DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER`, `MSBUILDDISABLENODEREUSE`,
+  `DOTNET_CLI_UI_LANGUAGE`). A private local file override for `GITHUB_ENV`
+  in a copied child environment is allowed outside the test boundary while
+  ambient `os.environ['GITHUB_ENV']` writes remain rejected. Home and configuration roots need literal values. Other references may only read
   the copy, check `is None`/`is not None`, pass it as the `env` (or
   conditional `**({"env": env} if env is not None else {})`) of a proved
   standard `subprocess` call, or pass it to a proved local or non-mutating
@@ -315,10 +368,10 @@ Recognized forms supply the exact working directory, import roots and language:
   discovered code imports its source, as the import index decides, unless every
   importer is a test source that keeps the test boundary. The source may not
   replace or write `os.environ`, or pass it or `os` to unknown code.
-  `patch.dict(os.environ, ...)` from `unittest.mock` is allowed because it
-  changes the process environment through the public mapping API. Aliases,
-  unknown mutations, reflection and other escapes fail. Each scope proof is
-  limited to 4,096 nodes.
+  `patch.dict(os.environ, ...)` from `unittest.mock` (including `from unittest import mock`)
+  is allowed because it changes the process environment through the public
+  mapping API. Aliases, unknown mutations, reflection and other escapes fail.
+  Each scope proof is limited to 16,384 nodes.
 
 ### Rule 1: literal references are included
 
@@ -985,7 +1038,12 @@ stdin and emits syntax facts. Relative imports (including verified relative
 imports into `references/Hexalith.Builds/Tools/` via the module's committed
 `.gitmodules` Builds gitlink, which are audited as shared runtime code without
 creating cross-module duplicates between modules that both reference Builds),
-literal tsconfig baseUrl/path aliases and supported cross-language process
+literal tsconfig baseUrl/path aliases, `createRequire(new URL('./.../package.json', import.meta.url))`
+verified against that target workspace's `package-lock.json` and `.npmrc`,
+`spawn`/`execFile` with `process.execPath` and `fileURLToPath(new URL('./...', import.meta.url))`,
+`page.evaluate` data-URL imports sourced directly from `readFile(new URL('./...', import.meta.url))`,
+single-bound `resolve(dirname(fileURLToPath(import.meta.url)), ...)` + literal-call
+`execFileSync('git', args, { cwd: root })` helpers, and supported cross-language process
 literals extend closure beyond the workspace. Bare package imports must be in
 its lock; Node builtins are external.
 Computed imports, process commands, process resolution changes, indirect

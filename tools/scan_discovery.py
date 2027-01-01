@@ -57,7 +57,7 @@ SCRIPTS = {"bash", "powershell", "python", "javascript", "typescript"}
 MAX_FILES = 2000
 MAX_BYTES = 32 * 1024 * 1024
 MAX_LITERAL = 4096
-MAX_PYTHON_PROOF_NODES = 4096
+MAX_PYTHON_PROOF_NODES = 16384
 # Environment variables that change which local Python sources are imported,
 # an environment-file selector that can set them, and the PowerShell module and
 # shell cd search paths, which redirect name-based module and directory lookup.
@@ -91,23 +91,49 @@ TASKKILL_OPERATIONS = (
 TASKKILL_EXECUTABLES = {"taskkill", "taskkill.exe", "taskkill.cmd", "taskkill.bat", "taskkill.com"}
 DOCKER_EXECUTABLES = {"docker", "docker.exe", "docker.cmd", "docker.bat", "docker.com"}
 GIT_EXECUTABLES = {"git", "git.exe", "git.cmd", "git.bat", "git.com"}
+ASPIRE_EXECUTABLES = {"aspire", "aspire.exe", "aspire.cmd", "aspire.bat", "aspire.com"}
+DAPR_EXECUTABLES = {"dapr", "dapr.exe", "dapr.cmd", "dapr.bat", "dapr.com"}
+OPENSSL_EXECUTABLES = {"openssl", "openssl.exe", "openssl.cmd", "openssl.bat", "openssl.com"}
+PYTHON_EXECUTABLES = {"python", "python3", "python.exe", "python3.exe", "python.cmd", "python3.cmd", "python.bat", "python3.bat"}
 # Distinct operand sets discovered for one (directory, recipe) npm invocation.
 MAX_NPM_OPERAND_SETS = 32
-# These Docker forms manage image data and stopped containers without running
-# a container. Match the literal operation and option positions in argv.
+# These Docker forms manage image data, read-only metadata, and stopped containers
+# without running arbitrary module code. Match the literal operation and option positions in argv.
 DOCKER_DATA_OPERATIONS = (
     ("docker", "pull", "--platform", "linux/amd64", None),
     ("docker", "create", "--network", "none", None, "/bin/true"),
+    ("docker", "create", None, "/sentry"),
     ("docker", "cp", None, None),
     ("docker", "rm", None),
+    ("docker", "rm", "-f", None),
+    ("docker", "rm", "--force", None),
+    ("docker", "stop", "--time", "15", None),
+    ("docker", "inspect", None),
+    ("docker", "volume", "inspect", None),
+    ("docker", "ps", "--all", "--quiet", "--no-trunc"),
+    ("docker", "exec", None, "redis-cli", "-n", None, "DBSIZE"),
+    ("docker", "exec", None, "redis-cli", "--raw", "INFO", "server"),
 )
 SIMPLE_SHELL_PARAMETER = r"\$(?:\{[A-Za-z_]\w*\}|[A-Za-z_]\w*)"
+SIMPLE_SHELL_PARAMETER_UNQUOTED = (
+    r"\$(?:\{[A-Za-z_]\w*(?:(?::-|-|:\?|\?)[A-Za-z0-9_./:+=-]*|(?:#{1,2}|%{1,2})[A-Za-z0-9_./:*?-]+|\[(?:[0-9]+|@|\*)\])?\}|"
+    r"\{[1-9](?:(?::-|-|:\?|\?)[A-Za-z0-9_./:+=-]*)?\}|[A-Za-z_]\w*|[1-9?#!@*])"
+)
+SIMPLE_SHELL_PARAMETER_READ = (
+    r"\$(?:\{[A-Za-z_]\w*(?:(?::-|-|:\?|\?)[A-Za-z0-9_./:+ =?-]*|(?:#{1,2}|%{1,2})[A-Za-z0-9_./:*?-]+|\[(?:[0-9]+|@|\*)\])?\}|"
+    r"\{[1-9](?:(?::-|-|:\?|\?)[A-Za-z0-9_./:+ =?-]*)?\}|\{[*@]:[ \t]+-[1-9][0-9]*\}|[A-Za-z_]\w*|[1-9?#!@*])"
+)
 BASH_STRING_OPERAND = (
-    rf'''(?:[A-Za-z0-9_./*?+-]+|'[^']*'|"(?:[^"\\$`]|{SIMPLE_SHELL_PARAMETER})*")'''
+    rf'''(?:[A-Za-z0-9_./*?+=:-]+|{SIMPLE_SHELL_PARAMETER_UNQUOTED}|'[^']*'|"(?:[^"\\$`]|{SIMPLE_SHELL_PARAMETER_READ})*")+'''
+)
+BASH_REGEX_OPERAND = (
+    rf'''(?:[^\s;&|`$()<>'"]|\$(?![({{A-Za-z0-9_@#?*!-])|\([A-Za-z0-9_\[\]{{\}}\.\*\+\?\^\$\-\|\:\\,]+\)|"(?:[^"\\$`]|{SIMPLE_SHELL_PARAMETER_READ})*"|'[^']*')+'''
 )
 BASH_STRING_COMPARISON = (
-    rf"(?:![ \t]+)?(?:-(?:n|z)[ \t]+{BASH_STRING_OPERAND}|"
-    rf"{BASH_STRING_OPERAND}[ \t]+(?:==|!=|=)[ \t]+{BASH_STRING_OPERAND})"
+    rf"(?:![ \t]+)?(?:-(?:n|z|e|f|d|L|h|r|w|x|s)[ \t]+{BASH_STRING_OPERAND}|"
+    rf"{BASH_STRING_OPERAND}[ \t]+(?:==|!=|=)[ \t]+{BASH_STRING_OPERAND}|"
+    rf"{BASH_STRING_OPERAND}[ \t]+(?:-(?:eq|ne|lt|le|gt|ge))[ \t]+{BASH_STRING_OPERAND}|"
+    rf"{BASH_STRING_OPERAND}[ \t]+=~[ \t]+{BASH_REGEX_OPERAND})"
 )
 BASH_STRING_TEST = re.compile(
     r"[ \t]*(?:(?:if|elif|then|do|else|while|until|!)[ \t]+)*\[\[[ \t]+"
@@ -133,14 +159,32 @@ SOURCE_RELATIVE_PROLOGUE = re.compile(
     r'(?P<parents>(?:/\.\.){1,8})" && pwd\)")\n'
     r'(?P<scratch>[a-z][a-z0-9_]*)="\$\(mktemp -d\)"\n'
     r'''trap 'rm -rf "\$(?P=scratch)"' EXIT\ncd "\$(?P=root)"$''', re.M)
+BASH_SOURCE_DIR_ASSIGN = re.compile(
+    r'^[ \t]*(?P<var>[A-Za-z_][A-Za-z0-9_]*)=(?P<q>"?)\$\(cd(?:[ \t]+--)?[ \t]+"'
+    r'\$\(dirname(?:[ \t]+--)?[ \t]+"\$\{BASH_SOURCE\[0\]\}"\)'
+    r'(?P<parents>(?:/\.\.){0,8})"[ \t]+&&[ \t]+pwd\)(?P=q)[ \t]*$'
+)
+BASH_DERIVED_DIR_ASSIGN = re.compile(
+    r'^[ \t]*(?P<var>[A-Za-z_][A-Za-z0-9_]*)=(?P<q>"?)\$\(cd(?:[ \t]+--)?[ \t]+"'
+    r'\$(?P<base>[A-Za-z_][A-Za-z0-9_]*)(?P<parents>(?:/\.\.){1,8})"[ \t]+&&[ \t]+pwd\)(?P=q)[ \t]*$'
+)
 BASH_LITERAL_ARRAY_START = re.compile(r"[ \t]*(?P<name>[a-z][a-z0-9_]*)=\(")
 BASH_LITERAL_ARRAY_LINE = re.compile(r"[A-Za-z0-9_./ \t-]*(?P<close>\)[ \t]*)?")
+BASH_SAFE_ARRAY_ASSIGN = re.compile(
+    r"^[ \t]*(?:local[ \t]+)?(?P<name>[A-Za-z_][A-Za-z0-9_]*)(?P<op>\+?=)\((?P<body>[^()`]*)\)[ \t]*$"
+)
 # After the stdin marker Python treats these words as arguments to the body.
 # Quoted parameter expansion cannot add shell words or redirect the input.
 PYTHON_HEREDOC = re.compile(
-    r"""[ \t]*python(?:3(?:\.\d+)?)?[ \t]+-"""
-    rf"""(?:[ \t]+(?:[A-Za-z0-9_./-]+|"{SIMPLE_SHELL_PARAMETER}"))*"""
-    r"""[ \t]+<<[ \t]*(?P<quote>['"])[A-Za-z_]\w*(?P=quote)[ \t]*""")
+    r"""[ \t]*(?:if[ \t]+)?python(?:3(?:\.\d+)?)?[ \t]+-"""
+    rf"""(?:[ \t]+(?:[A-Za-z0-9_./-]+|"(?:[^"\\$`]|{SIMPLE_SHELL_PARAMETER_READ})*"))*"""
+    r"""[ \t]+<<[ \t]*(?P<quote>['"])[A-Za-z_]\w*(?P=quote)"""
+    r"""(?:[ \t]+(?:>/dev/null|2>&1|>&2|[12]?>/dev/null))*[ \t]*""")
+PYTHON_HEREDOC_ASSIGN = re.compile(
+    r"""^[ \t]*(?P<var>[A-Za-z_][A-Za-z0-9_]*)=(?P<oq>"?)\$\(python(?:3(?:\.\d+)?)?[ \t]+-"""
+    rf"""(?:[ \t]+(?:[A-Za-z0-9_./-]+|"(?:[^"\\$`]|{SIMPLE_SHELL_PARAMETER_READ})*"))*"""
+    r"""[ \t]+<<[ \t]*(?P<quote>['"])(?P<delim>[A-Za-z_]\w*)(?P=quote)[ \t]*$"""
+)
 # Safe built-in PowerShell data/filesystem/pipeline cmdlets whose operands do
 # not execute commands or change script resolution (inner AST nodes of script
 # blocks and subexpressions are still visited by scan_powershell.ps1).
@@ -249,7 +293,21 @@ SHELL_SAFE_DATA_UTILITIES = frozenset({
     "tail", "head", "wc", "cut", "uniq", "tr", "basename",
     "dirname", "realpath", "readlink", "date", "mktemp", "true", "false",
     "exit", "return", "seq", "stat", "sha256sum", "jq",
+    "kill", "wait", "tee", "cmp", "pwd", "nproc", "uname", "lscpu",
 })
+SHELL_SUBSHELL_PURE_UTILITIES = frozenset({
+    "echo", "printf", "cat", "[", "[[", "test",
+    "tail", "head", "wc", "cut", "uniq", "tr", "basename",
+    "dirname", "realpath", "readlink", "date", "mktemp", "true", "false",
+    "seq", "stat", "sha256sum", "jq", "cmp", "pwd", "nproc", "uname", "lscpu",
+})
+BASH_UNSHADOWABLE_FUNCTIONS = (
+    SHELL_SAFE_DATA_UTILITIES | {"cd", "pushd", "popd", "eval", "exec", "source", ".", "export", "declare",
+                                 "typeset", "readonly", "local", "read", "trap", "find", "grep", "sed", "awk",
+                                 "sort", "ps", "curl", "git", "docker", "dotnet", "aspire", "dapr", "node",
+                                 "nodejs", "npm", "npx", "playwright", "python", "python3", "for", "case",
+                                 "if", "then", "else", "elif", "fi", "while", "until", "do", "done", "esac"}
+)
 
 
 def safe_powershell_member(event):
@@ -447,6 +505,14 @@ GIT_LOCAL_FLAGS = {
 GIT_ENV_PREFIXES = ("GIT_", "LD_", "DYLD_")
 # Git flags that only disable ambient replacements, lazy fetching or optional locks.
 SAFE_GIT_ENV_KEYS = frozenset({"GIT_NO_REPLACE_OBJECTS", "GIT_NO_LAZY_FETCH", "GIT_OPTIONAL_LOCKS"})
+# .NET/MSBuild switches that only disable server/node reuse or format output (never load code).
+SAFE_DOTNET_LITERAL_ENV_KEYS = frozenset({
+    "DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER", "DOTNET_CLI_USE_MSBUILD_SERVER",
+    "MSBUILDDISABLENODEREUSE", "DOTNET_CLI_UI_LANGUAGE",
+    "DOTNET_NOLOGO", "DOTNET_CLI_TELEMETRY_OPTOUT", "MSBUILDTERMINALLOGGER",
+})
+# Private NuGet restore cache directory location (cannot redirect tool/host lookup).
+SAFE_DOTNET_DATA_ENV_KEYS = frozenset({"NUGET_PACKAGES"})
 # A computed working directory can let the .NET host select another SDK or tool.
 DOTNET_ENV_PREFIXES = ("DOTNET_", "MSBUILD", "NUGET_", "COREHOST_", "CORECLR_", "COMPLUS_", "LD_", "DYLD_")
 DOTNET_EXECUTABLES = {"dotnet", "dotnet.exe", "dotnet.cmd", "dotnet.bat", "dotnet.com"}
@@ -682,7 +748,7 @@ def shell_words(text, powershell):
         return [word.strip("'\"") for word in text.split()]
 
 
-def bash_segments(line, structure, *, string_tests):
+def bash_segments(line, structure, *, string_tests, numeric_vars=frozenset(), numeric_placeholders=frozenset()):
     """Split Bash lists, keeping proved string tests as one data command."""
     def ordinary(text):
         lex = shlex.shlex(text, posix=True, punctuation_chars=";&|()")
@@ -704,7 +770,8 @@ def bash_segments(line, structure, *, string_tests):
     start = ordinary_start = 0
     while True:
         condition = BASH_STRING_TEST.match(line, start, min(len(line), start + MAX_LITERAL))
-        if condition and BASH_TEST_END.match(line, condition.end()):
+        if (condition and BASH_TEST_END.match(line, condition.end())
+                and bash_test_valid(condition[0], numeric_vars, numeric_placeholders)):
             yield from ordinary(line[ordinary_start:start])
             yield shlex.split(condition[0])
             start = ordinary_start = condition.end()
@@ -713,6 +780,749 @@ def bash_segments(line, structure, *, string_tests):
             yield from ordinary(line[ordinary_start:])
             return
         start = separator.end()
+
+
+def simple_param_only(word):
+    """Return whether a shell word contains no expansions beyond SIMPLE_SHELL_PARAMETER_READ."""
+    remaining = re.sub(SIMPLE_SHELL_PARAMETER_READ, "", word)
+    return not any(token in remaining for token in ("$", "`", "<(", ">("))
+
+
+def bash_test_valid(text, numeric_vars=frozenset(), numeric_placeholders=frozenset()):
+    """Verify a matched Bash [[ ... ]] test has no unvalidated arithmetic evaluation.
+
+    In Bash, -eq/-ne/-lt/-le/-gt/-ge evaluate operands as arithmetic expressions,
+    which can execute command substitutions inside untrusted array subscripts.
+    Only literal integers, proved numeric variables/placeholders, or BASH_REMATCH[N]
+    captured as pure digits earlier in the same && chain are accepted.
+    """
+    inner = re.sub(r"^[ \t]*(?:(?:if|elif|then|do|else|while|until|!)[ \t]+)*\[\[[ \t]+", "", text)
+    inner = re.sub(r"[ \t]+\]\][ \t]*$", "", inner)
+    try:
+        tokens = shlex.split(inner)
+    except ValueError:
+        return False
+    # Split into comparisons joined by && or ||.
+    clauses, current, op_before = [], [], None
+    for tok in tokens:
+        if tok in {"&&", "||"}:
+            clauses.append((op_before, current))
+            current, op_before = [], tok
+        else:
+            current.append(tok)
+    clauses.append((op_before, current))
+    digit_groups = set()
+    numeric_ops = {"-eq", "-ne", "-lt", "-le", "-gt", "-ge"}
+    for join_op, clause in clauses:
+        if join_op == "||":
+            digit_groups = set()
+        if clause and clause[0] == "!":
+            clause = clause[1:]
+        if len(clause) == 3 and clause[1] == "=~":
+            # Record 1-based capture groups that only match ASCII digits.
+            pattern = clause[2]
+            group_idx = 0
+            pos = 0
+            while pos < len(pattern):
+                if pattern[pos] == "\\":
+                    pos += 2
+                    continue
+                if pattern[pos] == "(":
+                    group_idx += 1
+                    end = pattern.find(")", pos + 1)
+                    if end != -1:
+                        body = pattern[pos + 1:end]
+                        if re.fullmatch(r"(?:\[0-9\]|\[1-9\]\[0-9\](?:\*|\+|\{\d+(?:,\d*)?\})?|[0-9]+)+", body):
+                            digit_groups.add(str(group_idx))
+                pos += 1
+            continue
+        if len(clause) == 3 and clause[1] in numeric_ops:
+            for operand in (clause[0], clause[2]):
+                if re.fullmatch(r"[0-9]+", operand):
+                    continue
+                if operand in numeric_placeholders:
+                    continue
+                m = re.fullmatch(r"\$\{?([A-Za-z_]\w*)\}?", operand)
+                if m and m[1] in numeric_vars:
+                    continue
+                rm = re.fullmatch(r"\$\{BASH_REMATCH\[([1-9][0-9]*)\]\}", operand)
+                if rm and rm[1] in digit_groups:
+                    continue
+                return False
+    return True
+
+
+def extract_bash_substitutions(line):
+    """Extract balanced $((...)), $(...) and <(...) spans outside single quotes.
+
+    Returns (cleaned_line, spans) or None if unbalanced or backticks appear.
+    Each span is (kind, placeholder, inner, start, end, in_double_quote).
+    """
+    single, double, escaped = False, False, False
+    out, spans = [], []
+    i, n = 0, len(line)
+    while i < n:
+        ch = line[i]
+        if escaped:
+            escaped = False
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "#" and not single and not double and (i == 0 or line[i - 1] in " \t;&|()<>"):
+            out.append(line[i:])
+            break
+        if ch == "\\" and not single:
+            escaped = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "'" and not double:
+            single = not single
+            out.append(ch)
+            i += 1
+            continue
+        if ch == '"' and not single:
+            double = not double
+            out.append(ch)
+            i += 1
+            continue
+        if not single and ch == "`":
+            return None
+        kind = None
+        prefix_len = 0
+        if not single and line[i:i + 3] == "$((":
+            kind, prefix_len = "arith", 3
+        elif not single and line[i:i + 2] == "$(":
+            kind, prefix_len = "sub", 2
+        elif not single and not double and line[i:i + 2] == "<(":
+            kind, prefix_len = "procsub", 2
+        elif not single and not double and line[i:i + 2] == ">(":
+            return None
+        if kind is not None:
+            start = i
+            j = i + prefix_len
+            depth = 2 if kind == "arith" else 1
+            s_q, d_q, esc = False, False, False
+            while j < n and depth > 0:
+                c = line[j]
+                if esc:
+                    esc = False
+                    j += 1
+                    continue
+                if c == "\\" and not s_q:
+                    esc = True
+                    j += 1
+                    continue
+                if c == "'" and not d_q:
+                    s_q = not s_q
+                elif c == '"' and not s_q:
+                    d_q = not d_q
+                elif not s_q:
+                    if c == "`":
+                        return None
+                    if kind == "arith":
+                        if not d_q and line[j:j + 2] == "))" and depth == 2:
+                            depth = 0
+                            j += 2
+                            break
+                        if not d_q and c == "(":
+                            depth += 1
+                        elif not d_q and c == ")":
+                            depth -= 1
+                    else:
+                        if line[j:j + 2] == "$(":
+                            depth += 1
+                            j += 2
+                            continue
+                        if not d_q and c == "(":
+                            depth += 1
+                        elif not d_q and c == ")":
+                            depth -= 1
+                            if depth == 0:
+                                j += 1
+                                break
+                        elif d_q and c == ")" and depth == 1:
+                            # Closing ) inside double quotes is literal, keep scanning
+                            pass
+                j += 1
+            if depth != 0:
+                return None
+            inner = line[start + prefix_len:j - (2 if kind == "arith" else 1)]
+            idx = len(spans)
+            placeholder = (f"__ARITH_{idx}__" if kind == "arith"
+                           else f"__SUB_{idx}__" if kind == "sub"
+                           else f"__PROCSUB_{idx}__")
+            spans.append((kind, placeholder, inner, start, j, double))
+            out.append(placeholder)
+            i = j
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out), spans
+
+
+def safe_bash_sed(args):
+    """Allow only read-only line-print or pure s///[gp]* sed expressions."""
+    remaining = list(args)
+    while remaining and remaining[0] in {"-n", "--quiet", "--silent"}:
+        remaining.pop(0)
+    if remaining and remaining[0] == "--":
+        remaining.pop(0)
+    if not remaining:
+        return False
+    script = remaining.pop(0)
+    if "$" in script or "`" in script:
+        return False
+    if not (re.fullmatch(r"[0-9]+(?:,[0-9]+)?p", script)
+            or re.fullmatch(r"s([/|#@])(?:(?!\1).)*\1(?:(?!\1).)*\1[gp]*", script)):
+        return False
+    return all(not a.startswith("-") and simple_param_only(a) for a in remaining)
+
+
+def safe_bash_awk(args, raw_text):
+    """Allow only single-quoted pure-expression awk scripts without system/getline/pipes/writes."""
+    remaining = list(args)
+    while len(remaining) >= 2 and remaining[0] == "-v":
+        remaining.pop(0)
+        assign = remaining.pop(0)
+        name, eq, value = assign.partition("=")
+        if not eq or not re.fullmatch(r"[A-Za-z_]\w*", name) or not simple_param_only(value):
+            return False
+    if not remaining:
+        return False
+    program = remaining.pop(0)
+    # Require the awk program to appear single-quoted in the source line so shell
+    # parameter expansion cannot inject code into the awk program.
+    if ("'" + program + "'") not in raw_text:
+        return False
+    if re.search(r"\b(?:system|getline|include|load)\b|[|>]|`|\$\(", program):
+        return False
+    return all(not a.startswith("-") and simple_param_only(a) for a in remaining)
+
+
+def safe_bash_find_readonly(args):
+    """Allow only read-only find queries without -exec/-ok/-delete/file-output actions."""
+    unsafe = {"-exec", "-ok", "-execdir", "-okdir", "-delete", "-fprint", "-fprint0", "-fprintf", "-fls"}
+    if any(a in unsafe for a in args):
+        return False
+    return all(simple_param_only(a) for a in args)
+
+
+def safe_bash_sort(args):
+    """Allow sort only with safe non-executing flags (never --compress-program)."""
+    safe_flags = {"-u", "-r", "-n", "-V", "-f", "-b", "-d", "-g", "-h", "-M", "-R", "-c", "-C",
+                  "--unique", "--reverse", "--numeric-sort", "--version-sort", "--"}
+    for a in args:
+        if a.startswith("-"):
+            if a not in safe_flags:
+                return False
+        elif not simple_param_only(a):
+            return False
+    return True
+
+
+def safe_bash_ps(args):
+    """Allow only read-only ps queries (-o, -p, etc.) with simple-param operands."""
+    value_flags = {"-o", "-p"}
+    bare_flags = {"-e", "-f", "-a", "-u", "-x", "--no-headers"}
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in value_flags:
+            i += 1
+            if i >= len(args) or not simple_param_only(args[i]):
+                return False
+        elif a in bare_flags:
+            pass
+        else:
+            return False
+        i += 1
+    return len(args) > 0
+
+
+def safe_bash_curl(args):
+    """Allow curl with fixed HTTP probe flags (never -K/--config) and simple-param data."""
+    value_flags = {"-o", "-w", "-X", "-H", "--max-time", "--connect-timeout", "--output", "--write-out"}
+    bare_flags = {"-s", "-S", "-sS", "-f", "-fsS", "-L", "-I", "--fail", "--silent", "--show-error", "--location"}
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in value_flags:
+            i += 1
+            if i >= len(args) or not simple_param_only(args[i]):
+                return False
+        elif a in bare_flags:
+            pass
+        elif a.startswith("-"):
+            return False
+        elif not simple_param_only(a):
+            return False
+        i += 1
+    return len(args) > 0
+
+
+def safe_bash_docker(args):
+    """Allow only read-only Docker metadata/port queries, rm, or fixed Redis container run."""
+    if not args or not all(simple_param_only(a) for a in args):
+        return False
+    sub = args[0]
+    if sub == "inspect":
+        i = 1
+        targets = 0
+        while i < len(args):
+            if args[i] in {"--type", "--format", "-f"}:
+                i += 2
+                if i > len(args):
+                    return False
+            elif args[i].startswith("-"):
+                return False
+            else:
+                targets += 1
+                i += 1
+        return targets >= 1
+    if sub == "port":
+        return len(args) == 3 and not args[1].startswith("-") and bool(re.fullmatch(r"[0-9]+/(?:tcp|udp)", args[2]))
+    if sub == "rm":
+        rest = args[1:]
+        if rest and rest[0] in {"-f", "--force"}:
+            rest = rest[1:]
+        return len(rest) == 1 and not rest[0].startswith("-")
+    if sub == "run":
+        # Strictly fixed isolated Redis container launch: no bind mounts, no entrypoint, no trailing command.
+        return (len(args) == 6 and args[1:5] == ["--rm", "--detach", "--publish", "127.0.0.1::6379"]
+                and not args[5].startswith("-"))
+    return False
+
+
+def safe_bash_aspire(args):
+    """Allow only fixed read-only Aspire CLI inspection, wait, certs trust, and version queries."""
+    if not args or not all(simple_param_only(a) for a in args):
+        return False
+    if args == ["--version"] or args == ["ps", "--format", "Json"] or args == ["certs", "trust", "--non-interactive"]:
+        return True
+    if args[0] == "describe":
+        return (len(args) == 6 and args[1] == "--apphost" and not args[2].startswith("-")
+                and args[3:6] == ["--format", "Json", "--non-interactive"])
+    if args[0] == "wait":
+        return (len(args) == 9 and re.fullmatch(r"[A-Za-z0-9_-]+", args[1]) is not None
+                and args[2] == "--status" and re.fullmatch(r"[A-Za-z0-9_-]+", args[3]) is not None
+                and args[4] == "--timeout" and re.fullmatch(r"[1-9][0-9]*", args[5]) is not None
+                and args[6] == "--apphost" and not args[7].startswith("-")
+                and args[8] == "--non-interactive")
+    return False
+
+
+def safe_bash_git(args):
+    """Allow only fixed read-only Git queries (rev-parse, diff) with no computed flags."""
+    if not args or not all(simple_param_only(a) for a in args):
+        return False
+    verb = args[0]
+    if verb == "rev-parse":
+        for a in args[1:]:
+            if a.startswith("-") and a not in GIT_READ_FLAGS["rev-parse"]:
+                return False
+        return len(args) >= 2
+    if verb == "diff":
+        rest = args[1:]
+        stop = rest.index("--") if "--" in rest else len(rest)
+        for a in rest[:stop]:
+            if a.startswith("-") and a not in GIT_READ_FLAGS["diff"]:
+                return False
+        return len(rest) >= 1
+    return False
+
+
+def safe_bash_grep(args):
+    """Allow grep with safe read-only flags and simple-param data operands."""
+    value_flags = {"-m", "--max-count", "-A", "-B", "-C"}
+    bare_flags = {"-o", "-q", "-E", "-F", "-i", "-v", "-c", "-n", "-h", "-H", "-l", "-L", "-s", "-w", "-x", "--"}
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "--":
+            i += 1
+            break
+        if a in value_flags:
+            i += 1
+            if i >= len(args) or not re.fullmatch(r"[0-9]+", args[i]):
+                return False
+        elif a in bare_flags or re.fullmatch(r"-[oqEFivcnhHlLsxw]+", a):
+            pass
+        elif a.startswith("-"):
+            return False
+        else:
+            rem = re.sub(SIMPLE_SHELL_PARAMETER_READ, "", a)
+            if rem.endswith("$") and not rem.endswith("$$"):
+                rem = rem[:-1]
+            if any(tok in rem for tok in ("$", "`", "<(", ">(")):
+                return False
+        i += 1
+    for a in args[i:]:
+        rem = re.sub(SIMPLE_SHELL_PARAMETER_READ, "", a)
+        if rem.endswith("$") and not rem.endswith("$$"):
+            rem = rem[:-1]
+        if any(tok in rem for tok in ("$", "`", "<(", ">(")):
+            return False
+    return len(args) > 0
+
+
+def strip_safe_bash_array_assigns(line, structure):
+    """Replace proved safe Bash array assignments var=(...) / var+=(...) with empty assignments."""
+    pattern = re.compile(r"(?:^|(?<=[;&| \t]))(?:local[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)\+?=\(([^()]*)\)(?=$|[ \t;&|])")
+    matches = list(pattern.finditer(structure))
+    if not matches:
+        return line, structure
+    out = []
+    pos = 0
+    changed = False
+    for m in matches:
+        snippet = line[m.start():m.end()]
+        if safe_bash_array_assign(snippet) is None:
+            continue
+        out.append(line[pos:m.start()])
+        # Keep the variable assignment prefix without parentheses.
+        eq_idx = snippet.index("=")
+        out.append(snippet[:eq_idx + 1] + '""')
+        pos = m.end()
+        changed = True
+    if not changed:
+        return line, structure
+    out.append(line[pos:])
+    new_line = "".join(out)
+    _, new_structure, _ = lexical(new_line, False)
+    return new_line, new_structure
+
+
+def strip_safe_error_brace(line, structure):
+    """Strip a proved trailing `|| { echo/printf ...; exit N; }` error-exit brace group."""
+    m = re.search(r"\|\|[ \t]*\{([^{}]*)\}[ \t]*$", structure)
+    if not m:
+        return line, structure
+    body = line[m.start(1):m.end(1)]
+    b_cut, b_struct, b_sub = lexical(body, False)
+    if b_sub or "(" in b_struct or ")" in b_struct or "{" in b_struct or "}" in b_struct:
+        return line, structure
+    if environment_names(body) or path_names(body):
+        return line, structure
+    # Split on unquoted semicolons (preserving redirections like >&2 intact).
+    stmts, start = [], 0
+    for idx, ch in enumerate(b_struct[:b_cut]):
+        if ch == ";":
+            part = body[start:idx].strip()
+            if part:
+                stmts.append(part)
+            start = idx + 1
+    tail = body[start:b_cut].strip()
+    if tail:
+        stmts.append(tail)
+    if not stmts:
+        return line, structure
+    segs = []
+    for stmt in stmts:
+        try:
+            segs.append(shlex.split(stmt))
+        except ValueError:
+            return line, structure
+    last, _ = redirections(segs[-1])
+    if not (last == ["exit"] or (len(last) == 2 and last[0] == "exit" and re.fullmatch(r"[1-9][0-9]*", last[1]))):
+        return line, structure
+    for seg in segs[:-1]:
+        clean_seg, stdin = redirections(seg)
+        if stdin or not clean_seg or clean_seg[0] not in {"echo", "printf"}:
+            return line, structure
+        if clean_seg[0] == "printf" and any(a.startswith("-v") for a in clean_seg[1:]):
+            return line, structure
+        if not all(simple_param_only(w) for w in clean_seg[1:]):
+            return line, structure
+    new_line = line[:m.start()]
+    _, new_structure, _ = lexical(new_line, False)
+    return new_line, new_structure
+
+
+def resolve_bash_path_vars(word, source_dirs, static_paths):
+    """Substitute proved source_dirs / static_paths variables inside a path operand."""
+    if "$" not in word:
+        return word
+    ok = True
+    def repl(match):
+        nonlocal ok
+        name = match[1] or match[2]
+        if name in static_paths:
+            return static_paths[name]
+        if name in source_dirs and source_dirs[name] is not None:
+            return source_dirs[name]
+        ok = False
+        return match[0]
+    resolved = re.sub(r"\$\{([A-Za-z_]\w*)\}|\$([A-Za-z_]\w*)", repl, word)
+    if not ok or "$" in resolved or "`" in resolved:
+        return None
+    return resolved
+
+
+def safe_bash_array_assign(line):
+    """Match a bounded empty or simple-data Bash array assignment (never BASH_ALIASES or subscripts)."""
+    m = BASH_SAFE_ARRAY_ASSIGN.fullmatch(line)
+    if not m:
+        return None
+    name, body = m["name"], m["body"].strip()
+    if name in {"auto_resume", "histchars", "BASH_ALIASES", "PATH"} or name.upper() in RESOLUTION:
+        return None
+    if not body:
+        return name, []
+    try:
+        words = shlex.split(body)
+    except ValueError:
+        return None
+    for w in words:
+        if w.startswith("[") or not simple_param_only(w):
+            return None
+    return name, words
+
+
+def analyze_bash_script(physical, path, source_root):
+    """Pre-scan a standalone Bash script for proved source anchors, digit guards, numeric vars, and local functions."""
+    info = {
+        "source_dirs": {},          # var -> repo-relative directory (e.g. '.' or 'tests/...')
+        "source_dir_lines": set(),  # 1-based lines holding proved source_dir assignments
+        "static_paths": {},         # var -> resolved static path string (e.g. 'src/.../AppHost.dll')
+        "digit_vars": {},           # var -> 1-based line after which var is proved ^[1-9][0-9]*$
+        "numeric_vars": set(),      # vars assigned ONLY from proved numeric producers
+        "func_headers": set(),      # 1-based lines of 'name() {'
+        "func_footers": set(),      # 1-based lines of '}'
+        "func_body_lines": set(),   # 1-based lines inside multi-line functions
+        "local_data_funcs": set(),  # multi-line local functions that never execute positional args
+        "local_forward_funcs": {},  # name -> (shift_n, body_timeout_line) for forwarding wrappers like run_chromium
+        "brace_open_lines": set(),  # 1-based lines of '... || {' multi-line error brace openers
+        "brace_close_lines": set(), # 1-based lines of matching '}'
+        "numeric_funcs": set(),     # local functions whose stdout is proved numeric (e.g. cpu_snapshot)
+    }
+    n = len(physical)
+    # 1. Count assignments per variable across the whole script (to prove single-assignment).
+    assign_lines = {}
+    def record_assign(var, lineno):
+        assign_lines.setdefault(var, []).append(lineno)
+
+    for idx, raw in enumerate(physical, 1):
+        stripped = raw.lstrip(" \t")
+        if not stripped or stripped.startswith("#"):
+            continue
+        m = re.match(r"^(?:export[ \t]+|local[ \t]+|readonly[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)\+?=", stripped)
+        if m:
+            record_assign(m[1], idx)
+        for fm in re.finditer(r"\bfor[ \t]+([A-Za-z_][A-Za-z0-9_]*)[ \t]+in\b", stripped):
+            record_assign(fm[1], idx)
+        rm = re.match(r"^read\b([^<#;]*)", stripped)
+        if rm:
+            for tok in rm[1].split():
+                if not tok.startswith("-") and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", tok):
+                    record_assign(tok, idx)
+
+    # 2. Identify multi-line top-level Bash functions: ^name() {$ ... ^}$
+    func_defs = {}
+    func_order = []
+    i = 0
+    while i < n:
+        hm = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\(\)[ \t]*\{[ \t]*", physical[i])
+        if hm:
+            fname = hm[1]
+            start = i
+            j = i + 1
+            while j < n and not re.fullmatch(r"\}[ \t]*", physical[j]):
+                j += 1
+            if j < n:
+                func_defs.setdefault(fname, []).append((start + 1, j + 1))
+                func_order.append((fname, start + 1, j + 1))
+                i = j + 1
+                continue
+        i += 1
+
+    for fname, ranges in func_defs.items():
+        if len(ranges) != 1 or fname.lower() in BASH_UNSHADOWABLE_FUNCTIONS or fname.lower() in SHELLS or fname.lower() in WRAPPERS or fname.lower() in PYTHON_RUNNERS:
+            continue
+        start_ln, end_ln = ranges[0]
+        body = physical[start_ln:end_ln - 1]
+        info["func_headers"].add(start_ln)
+        info["func_footers"].add(end_ln)
+        for ln in range(start_ln + 1, end_ln):
+            info["func_body_lines"].add(ln)
+        # Check if function body executes positional parameters ($@, $*, $1..$9) or eval/source/cd.
+        body_text = "\n".join(body)
+        if re.search(r"(?:^|[;&|])[ \t]*(?:eval|source|\.|cd)\b", body_text, re.M):
+            continue
+        # Detect forwarding wrapper: shift N + single timeout ... "$@"
+        shift_m = re.search(r"^[ \t]*shift[ \t]+([1-9][0-9]*)[ \t]*$", body_text, re.M)
+        timeout_at = [start_ln + 1 + k for k, bl in enumerate(body)
+                      if re.search(r'\btimeout\b[^;&|]*"\$@"', bl)]
+        exec_pos = any(re.search(r'(?:^|[;&|]|then|do|else|if)[ \t]*(?:![ \t]+)?(?:[A-Za-z_]\w*=\S+[ \t]+)*"?\$(?:@|\*|[1-9]|\{[1-9]\})"?', bl)
+                       for bl in body)
+        if shift_m and len(timeout_at) == 1 and not exec_pos:
+            info["local_forward_funcs"][fname] = (int(shift_m[1]), timeout_at[0])
+        elif not exec_pos and not timeout_at:
+            info["local_data_funcs"].add(fname)
+            # Check if body only prints numbers (e.g. awk printf "%.0f %.0f\n" /proc/stat)
+            non_empty = [bl.strip() for bl in body if bl.strip() and not bl.strip().startswith("#")]
+            if (len(non_empty) == 1 and non_empty[0].startswith("awk ")
+                    and 'printf "%.0f %.0f\\n"' in non_empty[0]):
+                info["numeric_funcs"].add(fname)
+
+    # 3. Multi-line error-exit brace groups: ... || {\n  echo/printf ... \n  exit N\n}
+    i = 0
+    while i < n:
+        if re.search(r"\|\|[ \t]*\{[ \t]*$", physical[i]):
+            j = i + 1
+            while j < n and not re.fullmatch(r"[ \t]*\}[ \t]*", physical[j]):
+                j += 1
+            if j < n and j - i <= 8:
+                body = [physical[k].strip() for k in range(i + 1, j) if physical[k].strip() and not physical[k].strip().startswith("#")]
+                if (body and re.fullmatch(r"exit(?:[ \t]+[1-9][0-9]*)?", body[-1])
+                        and all(re.match(r"^(?:echo|printf)\b", b) and "GITHUB_ENV" not in b and "GITHUB_PATH" not in b
+                                for b in body[:-1])):
+                    info["brace_open_lines"].add(i + 1)
+                    info["brace_close_lines"].add(j + 1)
+                    i = j + 1
+                    continue
+        i += 1
+
+    # 4. Source-relative directory bindings (before any cd, without unset/rebind of BASH_SOURCE).
+    cand_dirs = {}
+    cand_lines = {}
+    saw_cd_or_bad = False
+    for idx, raw in enumerate(physical, 1):
+        if idx in info["func_body_lines"]:
+            continue
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if re.search(r"\bunset\b.*\bBASH_SOURCE\b|\bBASH_SOURCE\+?=", stripped):
+            saw_cd_or_bad = True
+            break
+        if re.match(r"^(?:if[ \t]+|then[ \t]+|else[ \t]+)?(?:cd|eval|source|\.)\b", stripped) or "((" in stripped:
+            saw_cd_or_bad = True
+            break
+        m1 = BASH_SOURCE_DIR_ASSIGN.fullmatch(raw)
+        if m1 and len(assign_lines.get(m1["var"], ())) == 1:
+            parent = PurePosixPath(path).parent
+            depth = m1["parents"].count("/")
+            escaped = False
+            for _ in range(depth):
+                if str(parent) == source_root:
+                    escaped = True
+                    break
+                parent = parent.parent
+            cand_dirs[m1["var"]] = None if escaped else str(parent)
+            cand_lines[m1["var"]] = idx
+            continue
+        m2 = BASH_DERIVED_DIR_ASSIGN.fullmatch(raw)
+        if m2 and len(assign_lines.get(m2["var"], ())) == 1 and m2["base"] in cand_dirs:
+            base_dir = cand_dirs[m2["base"]]
+            if base_dir is None:
+                cand_dirs[m2["var"]] = None
+            else:
+                parent = PurePosixPath(base_dir)
+                depth = m2["parents"].count("/")
+                escaped = False
+                for _ in range(depth):
+                    if str(parent) == source_root:
+                        escaped = True
+                        break
+                    parent = parent.parent
+                cand_dirs[m2["var"]] = None if escaped else str(parent)
+            cand_lines[m2["var"]] = idx
+
+    # Only activate BASH_SOURCE dir bindings if at least one bound var is used in `cd "$var"`.
+    cd_targets = {m[1] for raw in physical for m in [re.fullmatch(r'[ \t]*cd[ \t]+"?\$([A-Za-z_][A-Za-z0-9_]*)"?[ \t]*', raw)] if m}
+    if any(v in cd_targets for v in cand_dirs):
+        info["source_dirs"] = cand_dirs
+        info["source_dir_lines"] = set(cand_lines.values())
+
+    # 5. Equality-validated literal variables (e.g. [[ "$target_framework" == "net11.0" ]] || { ... exit 1; })
+    literal_validated = {}
+    for idx, raw in enumerate(physical, 1):
+        if idx in info["func_body_lines"]:
+            continue
+        em = re.fullmatch(
+            r'[ \t]*\[\[[ \t]+"?\$([A-Za-z_][A-Za-z0-9_]*)"?[ \t]+==?[ \t]+"?([A-Za-z0-9_.-]+)"?[ \t]+\]\][ \t]+\|\|[ \t]+'
+            r'(?:\{[^`$;]*;[ \t]*exit[ \t]+[1-9][0-9]*;[ \t]*\}|exit[ \t]+[1-9][0-9]*)[ \t]*',
+            raw,
+        )
+        if em and all(ln <= idx for ln in assign_lines.get(em[1], ())):
+            literal_validated[em[1]] = em[2]
+
+    # Static paths derived from proved source_dirs + literal/validated segments (single-assigned).
+    if info["source_dirs"]:
+        for idx, raw in enumerate(physical, 1):
+            if idx in info["func_body_lines"]:
+                continue
+            pm = re.fullmatch(r'[ \t]*([A-Za-z_][A-Za-z0-9_]*)="([^"$`\\]*\$([A-Za-z_][A-Za-z0-9_]*)[^"`\\]*)"[ \t]*', raw)
+            if not pm or len(assign_lines.get(pm[1], ())) != 1:
+                continue
+            var, val = pm[1], pm[2]
+            ok = True
+            def subst(match):
+                nonlocal ok
+                vname = match[1] or match[2]
+                if vname in info["source_dirs"] and info["source_dirs"][vname] is not None:
+                    return info["source_dirs"][vname]
+                if vname in literal_validated:
+                    return literal_validated[vname]
+                ok = False
+                return match[0]
+            resolved = re.sub(r"\$\{([A-Za-z_]\w*)\}|\$([A-Za-z_]\w*)", subst, val)
+            if ok and "$" not in resolved and ".." not in resolved.split("/"):
+                info["static_paths"][var] = posixpath.normpath(resolved)
+
+    # 6. Digit-validated variables (for timeout durations and numeric tests).
+    for idx, raw in enumerate(physical, 1):
+        dm1 = re.fullmatch(
+            r'[ \t]*\[\[[ \t]+"?\$([A-Za-z_][A-Za-z0-9_]*)"?[ \t]+=~[ \t]+\^\[1-9\]\[0-9\]\*\$[ \t]+\]\][ \t]+\|\|[ \t]+'
+            r'(?:exit[ \t]+[1-9][0-9]*|\{[^`$;]*;[ \t]*exit[ \t]+[1-9][0-9]*;[ \t]*\})[ \t]*',
+            raw,
+        )
+        if dm1 and all(ln < idx for ln in assign_lines.get(dm1[1], ())):
+            info["digit_vars"][dm1[1]] = idx
+            continue
+        dm2 = re.fullmatch(
+            r'[ \t]*if[ \t]+\[\[[ \t]+![ \t]+"?\$([A-Za-z_][A-Za-z0-9_]*)"?[ \t]+=~[ \t]+\^\[1-9\]\[0-9\]\*\$[ \t]+\]\];[ \t]*then[ \t]*',
+            raw,
+        )
+        if dm2 and all(ln < idx for ln in assign_lines.get(dm2[1], ())):
+            # Look ahead for unconditional exit before fi
+            j = idx
+            exits = False
+            while j < n and not re.fullmatch(r"[ \t]*fi[ \t]*", physical[j]):
+                if re.fullmatch(r"[ \t]*exit[ \t]+[1-9][0-9]*[ \t]*", physical[j]):
+                    exits = True
+                j += 1
+            if j < n and exits:
+                info["digit_vars"][dm2[1]] = j + 1
+
+    # 7. Proven numeric variables (only ever assigned from proved numeric producers).
+    numeric_producers = {}
+    for idx, raw in enumerate(physical, 1):
+        stripped = raw.strip()
+        m_num = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)=\$\((nproc|awk[ \t]+'/[^']*'[ \t]+/proc/(?:stat|meminfo))\)", stripped)
+        if m_num:
+            numeric_producers.setdefault(m_num[1], set()).add(idx)
+            continue
+        m_read = re.fullmatch(r"read[ \t]+-r[ \t]+([A-Za-z_][A-Za-z0-9_ ]*)[ \t]+<[ \t]+<\(([A-Za-z_][A-Za-z0-9_]*)\)", stripped)
+        if m_read and m_read[2] in info["numeric_funcs"]:
+            for v in m_read[1].split():
+                numeric_producers.setdefault(v, set()).add(idx)
+    info["numeric_vars"] = {v for v, lns in numeric_producers.items() if set(assign_lines.get(v, ())) == lns}
+    info["numeric_vars"].update(info["digit_vars"].keys())
+    # Propagate single-assigned $(( ... )) over already-numeric vars.
+    for _ in range(4):
+        added = False
+        for idx, raw in enumerate(physical, 1):
+            ma = re.fullmatch(r"[ \t]*([A-Za-z_][A-Za-z0-9_]*)=\$\(\(([ \tA-Za-z0-9_+\-*/%()]+)\)\)[ \t]*", raw)
+            if ma and ma[1] not in info["numeric_vars"] and len(assign_lines.get(ma[1], ())) == 1:
+                idents = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", ma[2])
+                if idents and all(ident in info["numeric_vars"] for ident in idents):
+                    info["numeric_vars"].add(ma[1])
+                    added = True
+        if not added:
+            break
+    return info
 
 
 @lru_cache(maxsize=128)
@@ -1048,9 +1858,13 @@ class Discovery:
         self.dotnet_assembly_sites = []
         # Windows taskkill launches; rechecked if pinned sources acquired later add a shadow binary.
         self.taskkill_sites = []
-        # Fixed Docker and Git launches; rechecked the same way after later pins.
+        # Fixed Docker, Git, Aspire, Dapr, OpenSSL and Python launches; rechecked after later pins.
         self.docker_sites = []
         self.git_sites = []
+        self.aspire_sites = []
+        self.dapr_sites = []
+        self.openssl_sites = []
+        self.python_exec_sites = []
         self.forward_stack, self.forward_budget = (), 0
         # Sources other discovered code imports, the files importing each, and
         # proofs that only see callers and mutations inside their own source.
@@ -1963,20 +2777,46 @@ class Discovery:
         bash_literal_arrays = not powershell and "\r" not in text
         index = 0
         while index < len(physical):
-            number, line, data = index + 1 + offset, physical[index], []
+            number, line, raw_line, data = index + 1 + offset, physical[index], physical[index], []
             literal_heredoc_closed = False
             if bash_literal_arrays:
                 end = self.literal_bash_array(physical, index)
                 if end is not None:
-                    yield number, "\n".join(physical[index:end]), data, False, True
+                    joined = "\n".join(physical[index:end])
+                    yield number, joined, data, False, True, False, joined
                     index = end
                     continue
+                assign_m = PYTHON_HEREDOC_ASSIGN.fullmatch(physical[index])
+                if assign_m and assign_m["var"].upper() not in RESOLUTION | {"PATH"}:
+                    delim, oq = assign_m["delim"], assign_m["oq"]
+                    j = index + 1
+                    body_rows = []
+                    while j < len(physical) and physical[j] != delim:
+                        body_rows.append((j + 1 + offset, physical[j], False))
+                        j += 1
+                    if j + 1 < len(physical) and physical[j + 1].strip() == ")" + oq:
+                        yield number, physical[index], body_rows, True, False, True, physical[index]
+                        index = j + 2
+                        continue
             index += 1
             first_body_index = index
             while (line.endswith(continuation) and (len(line) - len(line.rstrip(continuation))) % 2
                    and index < len(physical)):
-                line = line[:-1] + " " + physical[index]
+                nxt = physical[index]
+                line = line[:-1] + " " + nxt
+                raw_line = raw_line[:-1] + nxt
                 index += 1
+            if (bash_literal_arrays and index < len(physical)
+                    and re.match(r"^[ \t]*(?:(?:if|elif|then|do|else|while|until|!)[ \t]+)*\[\[[ \t]", raw_line)):
+                joined_count = 0
+                while (index < len(physical) and joined_count < 16
+                       and not re.search(r"[ \t]\]\](?:[ \t;&|]|$)", raw_line)
+                       and raw_line.rstrip(" \t").endswith(("&&", "||"))):
+                    nxt = physical[index]
+                    line = line + " " + nxt
+                    raw_line = raw_line + " " + nxt
+                    index += 1
+                    joined_count += 1
             if powershell:
                 opener = re.search(r"@([\"'])\s*$", line)
                 if opener:
@@ -2011,7 +2851,7 @@ class Discovery:
                             literal_heredoc_closed = single_line_opener and not expands
                             break
                         data.append((body_number, body, expands))
-            yield number, line, data, literal_heredoc_closed, False
+            yield number, line, data, literal_heredoc_closed, False, False, raw_line
 
     def source_relative_launcher(self, path, text, cwd, action):
         """Follow a standalone Bash launcher that derives its child from BASH_SOURCE."""
@@ -2073,8 +2913,302 @@ class Discovery:
             self.error(path, lines[-1][0], "local-script discovery: " + clean(error))
         return True
 
+    def validate_bash_substitutions(self, raw_text, path, cwd, action, number, bash_ctx, *, standalone):
+        """Validate bounded safe Bash $((...)), $(...) and <(...) spans in a line.
+
+        Returns (cleaned_text, numeric_placeholders) or raises DeliveryError.
+        """
+        extracted = extract_bash_substitutions(raw_text)
+        if extracted is None:
+            raise DeliveryError("unsupported shell command substitution")
+        cleaned, spans = extracted
+        if not spans:
+            return cleaned, frozenset()
+        if environment_names(raw_text) or path_names(raw_text):
+            raise DeliveryError("unsupported shell command substitution")
+        # Inspect outer structure with safe array assignments stripped to classify each span's site.
+        c_cut, c_struct, c_sub = lexical(cleaned, False)
+        if c_sub:
+            raise DeliveryError("unsupported shell command substitution")
+        c_stripped, c_struct_stripped = strip_safe_bash_array_assigns(cleaned[:c_cut], c_struct)
+        numeric_vars = bash_ctx["numeric_vars"] if bash_ctx else frozenset()
+        local_data_funcs = bash_ctx["local_data_funcs"] if bash_ctx else frozenset()
+        source_dirs = bash_ctx["source_dirs"] if bash_ctx else {}
+        static_paths = bash_ctx["static_paths"] if bash_ctx else {}
+
+        # Determine whether the entire line is a pure non-resolution assignment (including export/local/readonly).
+        outer_segs_raw = None
+        if not ("(" in c_struct_stripped or ")" in c_struct_stripped
+                or re.search(r"(?:^|[;&|])\s*\{|(?:^|[;&|])\s*function\b", c_struct_stripped)):
+            try:
+                outer_segs_raw = list(bash_segments(c_stripped, c_struct_stripped, string_tests=True,
+                                                    numeric_vars=numeric_vars,
+                                                    numeric_placeholders={p for _, p, *_ in spans}))
+            except ValueError:
+                outer_segs_raw = None
+
+        # Determine which placeholders sit inside [[ ... ]], command position, or assignment context.
+        test_placeholders = set()
+        for m in BASH_STRING_TEST.finditer(cleaned[:c_cut]):
+            for _, ph, *_ in spans:
+                if ph in m[0]:
+                    test_placeholders.add(ph)
+
+        assign_placeholders = set()
+        if outer_segs_raw is not None:
+            for seg in outer_segs_raw:
+                seg_words, _ = redirections(seg)
+                idx = 0
+                while idx < len(seg_words) and seg_words[idx] in KEYWORDS:
+                    idx += 1
+                rest = seg_words[idx:]
+                if not rest:
+                    continue
+                if rest[0] in {"export", "local", "readonly"}:
+                    for w in rest[1:]:
+                        if w.startswith("-"):
+                            continue
+                        vname, eq, _ = w.partition("=")
+                        if eq and vname.removesuffix("+").upper() in RESOLUTION | {"PATH"}:
+                            for _, ph, *_ in spans:
+                                if ph in w:
+                                    raise DeliveryError("unsupported environment assignment affecting script resolution")
+                        elif eq:
+                            for _, ph, *_ in spans:
+                                if ph in w:
+                                    assign_placeholders.add(ph)
+                    continue
+                j = 0
+                while j < len(rest) and assignment(rest[j]):
+                    vname = rest[j].split("=", 1)[0].removesuffix("+")
+                    if vname.upper() in RESOLUTION | {"PATH"}:
+                        for _, ph, *_ in spans:
+                            if ph in rest[j]:
+                                raise DeliveryError("unsupported environment assignment affecting script resolution")
+                    else:
+                        for _, ph, *_ in spans:
+                            if ph in rest[j]:
+                                assign_placeholders.add(ph)
+                    j += 1
+                cmd_words = rest[j:]
+                if not cmd_words:
+                    continue
+                cmd_head = cmd_words[0]
+                for _, ph, *_ in spans:
+                    if ph in cmd_head:
+                        raise DeliveryError("unsupported shell command substitution")
+                outer_cmd = cmd_head.lower()
+                allowed_outer = (outer_cmd in SHELL_SAFE_DATA_UTILITIES or outer_cmd in {"for", "read"}
+                                 or cmd_head in local_data_funcs)
+                if not allowed_outer:
+                    for w in cmd_words[1:]:
+                        for kind, ph, *_ in spans:
+                            if ph in w:
+                                raise DeliveryError(
+                                    "unsupported shell compound/subshell execution"
+                                    if kind == "procsub" else "unsupported shell command substitution")
+        else:
+            # Check if any placeholder sits in an array append like arr+=("$(...)").
+            for _, ph, *_ in spans:
+                if re.search(rf"(?:^|[;&| \t])(?:local[ \t]+)?[A-Za-z_]\w*\+?=\([^()]*{re.escape(ph)}[^()]*\)", cleaned[:c_cut]):
+                    assign_placeholders.add(ph)
+
+        numeric_placeholders = set()
+        for kind, ph, inner, _, _, _ in spans:
+            if kind == "arith":
+                if not re.fullmatch(r"[ \tA-Za-z0-9_+\-*/%()]+", inner):
+                    raise DeliveryError("unsupported shell command substitution")
+                idents = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", inner)
+                if not all(ident in numeric_vars for ident in idents):
+                    raise DeliveryError("unsupported shell command substitution")
+                numeric_placeholders.add(ph)
+                continue
+            if kind == "procsub":
+                if ph in test_placeholders:
+                    raise DeliveryError("unsupported shell compound/subshell execution")
+                self._validate_bash_pure_pipeline(inner, path, cwd, action, number, bash_ctx,
+                                                  allow_local_funcs=True, allow_assignment_only=False,
+                                                  standalone=False, procsub=True)
+                continue
+            # kind == "sub"
+            in_assign = ph in assign_placeholders and ph not in test_placeholders
+            is_numeric = self._validate_bash_pure_pipeline(
+                inner, path, cwd, action, number, bash_ctx,
+                allow_local_funcs=False, allow_assignment_only=in_assign,
+                standalone=standalone and in_assign, procsub=False)
+            if is_numeric:
+                numeric_placeholders.add(ph)
+        return cleaned, frozenset(numeric_placeholders)
+
+    def _validate_bash_pure_pipeline(self, inner, path, cwd, action, number, bash_ctx, *,
+                                     allow_local_funcs, allow_assignment_only, standalone, procsub):
+        """Validate the body of a bounded safe $(...) or <(...) substitution.
+
+        Returns True when the pipeline's output is proved strictly numeric.
+        """
+        err_msg = "unsupported shell compound/subshell execution" if procsub else "unsupported shell command substitution"
+        stripped = inner.strip()
+        if not stripped:
+            raise DeliveryError(err_msg)
+        icut, istruct, isub = lexical(stripped, False)
+        if isub or "(" in istruct or ")" in istruct or "{" in istruct or "}" in istruct or ";" in istruct:
+            raise DeliveryError(err_msg)
+        if environment_names(stripped) or path_names(stripped):
+            raise DeliveryError(err_msg)
+        source_dirs = bash_ctx["source_dirs"] if bash_ctx else {}
+        static_paths = bash_ctx["static_paths"] if bash_ctx else {}
+        local_data_funcs = bash_ctx["local_data_funcs"] if bash_ctx else frozenset()
+        numeric_vars = bash_ctx["numeric_vars"] if bash_ctx else frozenset()
+
+        # Assignment-only canonicalization: `cd "$dir" && pwd` (never BASH_SOURCE, never nested $(...)).
+        if allow_assignment_only and "BASH_SOURCE" not in stripped:
+            cm = re.fullmatch(r'cd(?:[ \t]+--)?[ \t]+("[^"$`\\]*"|\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\}|"[^"`\\]*")[ \t]+&&[ \t]+pwd', stripped)
+            if cm and simple_param_only(cm[1].strip('"')):
+                return False
+
+        # Split on unquoted pipeline/list operators using istruct so escaped
+        # find parens `\(` `\)` stay attached to their command instead of splitting.
+        segs = []
+        pos = 0
+        body_text = stripped[:icut]
+        while pos < len(body_text):
+            m_test = BASH_STRING_TEST.match(body_text, pos)
+            if m_test and BASH_TEST_END.match(body_text, m_test.end()) and bash_test_valid(m_test[0], numeric_vars):
+                try:
+                    segs.append(shlex.split(m_test[0]))
+                except ValueError:
+                    raise DeliveryError(err_msg) from None
+                pos = m_test.end()
+                sep = BASH_LIST_OPERATORS.search(istruct, pos)
+                if sep is None:
+                    break
+                pos = sep.end()
+                continue
+            sep = BASH_LIST_OPERATORS.search(istruct, pos)
+            chunk = body_text[pos:sep.start()] if sep else body_text[pos:]
+            if chunk.strip():
+                try:
+                    segs.append(shlex.split(chunk))
+                except ValueError:
+                    raise DeliveryError(err_msg) from None
+            if sep is None:
+                break
+            pos = sep.end()
+        if not segs:
+            raise DeliveryError(err_msg)
+
+        # Standalone `.sh` assignment calling a tracked python3/node script: single command only.
+        if standalone and len(segs) == 1:
+            words, _ = redirections(segs[0])
+            if words and not assignment(words[0]):
+                cmd0 = PurePosixPath(words[0]).name.lower().removesuffix(".exe")
+                args0 = words[1:]
+                if cmd0 in {"node", "nodejs"} and args0 and not args0[0].startswith("-") and all(simple_param_only(a) for a in args0):
+                    resolved_arg = resolve_bash_path_vars(args0[0], source_dirs, static_paths)
+                    if resolved_arg is not None:
+                        target = self.resolve(resolved_arg, path=path, cwd=cwd, action=action)
+                        fmt = FORMATS.get(PurePosixPath(target).suffix.lower())
+                        if fmt in {"javascript", "typescript"} and self.regular(target):
+                            self.add(target, fmt, cwd, action)
+                            return False
+                if re.fullmatch(r"python(?:3(?:\.\d+)?)?", cmd0) and args0 and not args0[0].startswith("-") and all(simple_param_only(a) for a in args0):
+                    resolved_arg = resolve_bash_path_vars(args0[0], source_dirs, static_paths)
+                    if resolved_arg is not None:
+                        target = self.resolve(resolved_arg, path=path, cwd=cwd, action=action)
+                        if self.regular(target):
+                            self.language(target, "python")
+                            self.add(target, "python", cwd=cwd, action=action)
+                            return False
+
+        last_numeric = False
+        for seg in segs:
+            words, _ = redirections(seg)
+            while words and words[0] in KEYWORDS:
+                words = words[1:]
+            if not words or assignment(words[0]):
+                raise DeliveryError(err_msg)
+            cmd, args = words[0], words[1:]
+            if "$" in cmd or "`" in cmd:
+                raise DeliveryError(err_msg)
+            lower = cmd.lower()
+            last_numeric = False
+            if cmd == "[[":
+                if not bash_test_valid(" ".join(words), numeric_vars):
+                    raise DeliveryError(err_msg)
+                continue
+            if lower in SHELL_SUBSHELL_PURE_UTILITIES:
+                if lower == "printf" and any(a.startswith("-v") for a in args):
+                    raise DeliveryError(err_msg)
+                if not all(simple_param_only(a) for a in args):
+                    raise DeliveryError(err_msg)
+                if lower == "nproc" and not args:
+                    last_numeric = True
+                elif lower == "jq" and (args == ["length"] or (len(args) == 2 and args[0] == "length" and not args[1].startswith("-"))):
+                    last_numeric = True
+                elif lower == "wc" and args == ["-l"]:
+                    last_numeric = True
+                continue
+            if allow_local_funcs and cmd in local_data_funcs and all(simple_param_only(a) for a in args):
+                continue
+            if lower == "command" and len(args) == 2 and args[0] in {"-v", "-V"} and simple_param_only(args[1]):
+                continue
+            if lower == "grep" and safe_bash_grep(args):
+                continue
+            if lower == "sed" and safe_bash_sed(args):
+                continue
+            if lower == "awk" and safe_bash_awk(args, stripped):
+                continue
+            if lower == "find" and safe_bash_find_readonly(args):
+                continue
+            if lower == "sort" and safe_bash_sort(args):
+                continue
+            if lower == "ps" and safe_bash_ps(args):
+                continue
+            if lower == "curl" and safe_bash_curl(args):
+                continue
+            if lower == "git" and safe_bash_git(args):
+                self.git_sites.append((path, number, False))
+                err = self.git_error()
+                if err:
+                    raise DeliveryError(err)
+                continue
+            if lower == "docker" and safe_bash_docker(args):
+                self.docker_sites.append((path, number, False))
+                err = self.docker_error()
+                if err:
+                    raise DeliveryError(err)
+                continue
+            if lower == "aspire" and safe_bash_aspire(args):
+                self.aspire_sites.append((path, number, False))
+                err = self.aspire_error()
+                if err:
+                    raise DeliveryError(err)
+                continue
+            if lower == "dapr" and args == ["--version"]:
+                self.dapr_sites.append((path, number, False))
+                err = self.dapr_error()
+                if err:
+                    raise DeliveryError(err)
+                continue
+            if lower in {"node", "nodejs"} and args in (["--version"], ["-v"]):
+                continue
+            if lower == "dotnet":
+                if args == ["--version"]:
+                    err = self.dotnet_selection_error(directory=False)
+                    if err:
+                        raise DeliveryError(err)
+                    continue
+                if allow_assignment_only and args and args[0] in DOTNET_BUILD_OPERATIONS and all(simple_param_only(a) for a in args):
+                    self.dotnet_directory_sites.append((path, number, False))
+                    err = self.dotnet_selection_error()
+                    if err:
+                        raise DeliveryError(err)
+                    continue
+            raise DeliveryError(err_msg)
+        return last_numeric
+
     def commands(self, path, text, cwd, action, *, offset=0, powershell=False, sourced=False, unset=frozenset(),
-                 bash_syntax=False):
+                 bash_syntax=False, inherited_funcs=frozenset()):
         # Recognized calls carry the literal working directory. Literal words
         # naming tracked scripts are included afterwards from every base.
         # unset applies to the first simple command only: the argv a Python
@@ -2087,8 +3221,10 @@ class Discovery:
         if powershell:
             self.powershell(path, text, cwd, action, offset=offset, sourced=sourced)
             return
-        string_tests = bash_syntax and text.count("\n") + 1 == len(physical_lines)
+        string_tests = bash_syntax and "\r" not in text and text.count("\n") + 1 == len(physical_lines)
         prologue, first, guard_lines = None, None, range(0)
+        standalone_bash = bash_syntax and not sourced and not offset and "\r" not in text and self.files.get(path, {}).get("text") == text
+        bash_info = None
         if not sourced and not offset and self.files.get(path, {}).get("text") == text:
             if self.source_relative_launcher(path, text, cwd, action):
                 return
@@ -2098,12 +3234,25 @@ class Discovery:
                 if prologue["guard"]:
                     guard_start = text.count("\n", 0, prologue.start("guard")) + 1
                     guard_lines = range(guard_start, guard_start + prologue["guard"].count("\n"))
+            if standalone_bash:
+                bash_info = analyze_bash_script([ln.removesuffix("\r") for ln in physical_lines],
+                                                path, self.source_root(path) or ".")
+        elif inherited_funcs:
+            bash_info = {
+                "source_dirs": {}, "source_dir_lines": set(), "static_paths": {}, "digit_vars": {},
+                "numeric_vars": set(), "func_headers": set(), "func_footers": set(),
+                "func_body_lines": set(), "local_data_funcs": set(inherited_funcs),
+                "local_forward_funcs": {}, "brace_open_lines": set(), "brace_close_lines": set(),
+                "numeric_funcs": set(),
+            }
         # The shell treats CR as part of the delimiter. Do not use the
         # normalized logical lines to prove the boundary in mixed input.
         literal_heredoc = "\r" not in text
         cwds, literals, modules = [cwd], [], []
         source_directory_set = False
-        for number, line, data, literal_heredoc_closed, literal_array in self.logical(text, offset, powershell, path):
+        case_depth = 0
+        forward_body_lines = {ln for _, ln in bash_info["local_forward_funcs"].values()} if bash_info else set()
+        for number, line, data, literal_heredoc_closed, literal_array, heredoc_assign, raw_line in self.logical(text, offset, powershell, path):
             for body_number, body, expands in data:
                 words = shell_words(body, powershell)
                 literals.extend((body_number, word) for word in words)
@@ -2138,6 +3287,14 @@ class Discovery:
                     cwd = self.segment(["cd", "$GITHUB_WORKSPACE/" + str(parent)],
                                        path, cwd, action, cwds, number, False, False)
                     continue
+                if heredoc_assign and literal_heredoc and literal_heredoc_closed:
+                    body = "\n".join(word for _, word, _ in data)
+                    if len(body) > MAX_LITERAL:
+                        raise DeliveryError("execution literal coverage limit exceeded")
+                    body_offset = data[0][0] - 1 if data else number
+                    for candidate in dict.fromkeys(cwds):
+                        self.python(path, body, candidate, action, roots=(candidate,), offset=body_offset)
+                    continue
                 if literal_heredoc and literal_heredoc_closed and PYTHON_HEREDOC.fullmatch(line[:cut]):
                     # Every candidate cwd can also be a Python import root.
                     body = "\n".join(word for _, word, _ in data)
@@ -2147,20 +3304,146 @@ class Discovery:
                     for candidate in dict.fromkeys(cwds):
                         self.python(path, body, candidate, action, roots=(candidate,), offset=body_offset)
                     continue
+                if bash_info is not None:
+                    if (number in bash_info["source_dir_lines"] or number in bash_info["func_headers"]
+                            or number in bash_info["func_footers"] or number in bash_info["brace_close_lines"]):
+                        continue
+                    if number in forward_body_lines:
+                        # Structurally verify the timeout forwarding wrapper line (`timeout ... "$@"`)
+                        active_digits = {v for v, ln in bash_info["digit_vars"].items() if ln < number}
+                        raw_cut, raw_struct, raw_sub = lexical(raw_line, False)
+                        if not raw_sub and "(" not in raw_struct and ")" not in raw_struct:
+                            f_segs = list(bash_segments(raw_line[:raw_cut], raw_struct, string_tests=False))
+                            if f_segs:
+                                f_words, _ = redirections(f_segs[0])
+                                while f_words and f_words[0] in KEYWORDS:
+                                    f_words = f_words[1:]
+                                if (f_words and f_words[0] == "timeout"
+                                        and self.timeout_command(f_words[1:], digit_vars=active_digits) == ["$@"]):
+                                    continue
+
+                # Continuation joining uses line for normal tokenization, while
+                # BASH_STRING_TEST requires exact Bash continuation removal (raw_line)
+                # so `!\\\n[[` does not gain a synthetic word boundary.
+                work_line = raw_line if (bash_syntax and re.match(r"^[ \t]*(?:(?:if|elif|then|do|else|while|until|!)[ \t]+)*\[\[[ \t]", raw_line)) else line
+                w_cut, w_struct, w_sub = lexical(work_line, powershell)
+                work_text = work_line[:w_cut]
+
+                # Handle bounded safe Bash `case <simple> in` / `literal_pat) ... ;;` / `esac`.
+                if bash_syntax:
+                    if re.fullmatch(r"[ \t]*case[ \t]+(?:\"[^\"]*\"|[^\s;&|()$<>`]+)[ \t]+in[ \t]*", work_text):
+                        cm = re.fullmatch(r"[ \t]*case[ \t]+(.+?)[ \t]+in[ \t]*", work_text)
+                        if cm and simple_param_only(cm[1].strip('"')):
+                            case_depth += 1
+                            continue
+                    if case_depth > 0:
+                        if re.fullmatch(r"[ \t]*esac[ \t]*", work_text):
+                            case_depth -= 1
+                            continue
+                        if re.fullmatch(r"[ \t]*;;[ \t]*", work_text):
+                            continue
+                        arm_m = re.match(r"^[ \t]*[A-Za-z0-9_.*|?/-]+\)[ \t]*", work_text)
+                        if arm_m:
+                            work_text = work_text[arm_m.end():]
+                        work_text = re.sub(r"[ \t]*;;[ \t]*$", "", work_text)
+                        if not work_text.strip():
+                            continue
+                        w_cut, w_struct, w_sub = lexical(work_text, False)
+                        work_text = work_text[:w_cut]
+
+                # Handle proved multi-line `... || {` opener and inline `|| { echo/printf ...; exit N; }`.
+                if bash_info is not None and number in bash_info["brace_open_lines"]:
+                    work_text = re.sub(r"[ \t]*\|\|[ \t]*\{[ \t]*$", "", work_text)
+                    w_cut, w_struct, w_sub = lexical(work_text, False)
+                    work_text = work_text[:w_cut]
+                if bash_syntax:
+                    work_text, w_struct = strip_safe_error_brace(work_text, w_struct)
+                    _, w_struct, w_sub = lexical(work_text, False)
+
+                # Validate bounded safe Bash substitutions $((...)), $(...), <(...) before structural rejection.
+                numeric_placeholders = frozenset()
+                has_procsub = bash_syntax and ("<(" in w_struct or ">(" in w_struct)
+                if bash_syntax and (w_sub or has_procsub):
+                    work_text, numeric_placeholders = self.validate_bash_substitutions(
+                        work_text, path, cwd, action, number, bash_info, standalone=standalone_bash)
+                    _, w_struct, w_sub = lexical(work_text, False)
+
+                # Strip proved safe Bash array assignments (`arr=()`, `arr+=(val)`).
+                if bash_syntax:
+                    work_text, w_struct = strip_safe_bash_array_assigns(work_text, w_struct)
+
+                # Blank regex capture-group parens inside proved [[ ... ]] tests
+                # before the compound/subshell structural check runs.
+                active_numeric_vars = bash_info["numeric_vars"] if bash_info else frozenset()
+                raw_no_synthetic_space = (raw_line == line or raw_line.lstrip(" \t").startswith(("[[", "if [[", "elif [[", "while [[", "until [[")))
+                string_test = string_tests and "\r" not in work_text and raw_no_synthetic_space
+                if string_test and ("(" in w_struct or ")" in w_struct):
+                    struct_chars = list(w_struct)
+                    pos_t = 0
+                    while pos_t < len(work_text):
+                        tm = BASH_STRING_TEST.match(work_text, pos_t, min(len(work_text), pos_t + MAX_LITERAL))
+                        if (tm and BASH_TEST_END.match(work_text, tm.end())
+                                and bash_test_valid(tm[0], active_numeric_vars, numeric_placeholders)):
+                            for k in range(tm.start(), tm.end()):
+                                if struct_chars[k] in "()":
+                                    struct_chars[k] = " "
+                            pos_t = tm.end()
+                        sep_t = BASH_LIST_OPERATORS.search(w_struct, pos_t)
+                        if sep_t is None:
+                            break
+                        pos_t = sep_t.end()
+                    w_struct = "".join(struct_chars)
+
                 # Reject execution syntax outside literal quotes before shlex
                 # can discard its structure and certify the wrong scope.
-                if substitution:
+                if w_sub:
                     raise DeliveryError("unsupported shell command substitution")
-                if ("(" in structure or ")" in structure
-                        or re.search(r"(?:^|[;&|])\s*\{|(?:^|[;&|])\s*function\b", structure)):
+                if ("(" in w_struct or ")" in w_struct
+                        or re.search(r"(?:^|[;&|])\s*\{|(?:^|[;&|])\s*function\b", w_struct)):
                     raise DeliveryError("unsupported shell compound/subshell execution")
+
                 # Continuation joining can create a word boundary Bash never saw.
-                string_test = string_tests and "\r" not in line and line == physical_lines[number - offset - 1]
-                segments = list(bash_segments(line[:cut], structure, string_tests=string_test))
-                self.environment(segments, line[:cut], powershell)
+                segments = list(bash_segments(work_text, w_struct, string_tests=string_test,
+                                              numeric_vars=active_numeric_vars,
+                                              numeric_placeholders=numeric_placeholders))
+                self.environment(segments, work_text, powershell)
+                bash_ctx = None
+                if bash_info is not None:
+                    bash_ctx = {
+                        "source_dirs": bash_info["source_dirs"],
+                        "static_paths": bash_info["static_paths"],
+                        "active_digit_vars": {v for v, ln in bash_info["digit_vars"].items() if ln < number},
+                        "numeric_vars": bash_info["numeric_vars"],
+                        "numeric_placeholders": numeric_placeholders,
+                        "local_data_funcs": bash_info["local_data_funcs"],
+                        "local_forward_funcs": bash_info["local_forward_funcs"],
+                        "in_function": number in bash_info["func_body_lines"],
+                        "raw_line": work_text,
+                    }
+                elif bash_syntax:
+                    bash_ctx = {
+                        "source_dirs": {}, "static_paths": {}, "active_digit_vars": set(),
+                        "numeric_vars": frozenset(), "numeric_placeholders": numeric_placeholders,
+                        "local_data_funcs": frozenset(), "local_forward_funcs": {},
+                        "in_function": False, "raw_line": work_text,
+                    }
                 for words in segments:
+                    # Resolve `cd "$var"` against proved BASH_SOURCE directory bindings.
+                    if (bash_ctx and bash_ctx["source_dirs"] and not sourced and not bash_ctx["in_function"]
+                            and len(words) in (2, 3) and words[0] == "cd"
+                            and (len(words) == 2 or words[1] == "--")):
+                        cd_arg = words[-1]
+                        vm = re.fullmatch(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?", cd_arg)
+                        if vm and vm[1] in bash_ctx["source_dirs"]:
+                            resolved_dir = bash_ctx["source_dirs"][vm[1]]
+                            if resolved_dir is None:
+                                raise DeliveryError("source-relative launcher escapes its source root")
+                            cwd = self.segment(["cd", "$GITHUB_WORKSPACE/" + resolved_dir],
+                                               path, cwd, action, cwds, number, False, False)
+                            unset = frozenset()
+                            continue
                     cwd = self.segment(words, path, cwd, action, cwds, number, powershell, sourced, unset,
-                                       bash_syntax=bash_syntax)
+                                       bash_syntax=bash_syntax, bash_ctx=bash_ctx)
                     unset = frozenset()
             except (ValueError, RecursionError) as error:
                 self.error(path, number, "local-script discovery: " + clean(error))
@@ -2416,8 +3699,8 @@ class Discovery:
                             raise DeliveryError("unsupported environment assignment affecting script resolution")
 
     @staticmethod
-    def timeout_command(words):
-        """Take a literal GNU timeout duration and its following command."""
+    def timeout_command(words, *, digit_vars=frozenset()):
+        """Take a literal or digit-validated GNU timeout duration and its following command."""
         index = 0
         for word in words:
             if word == "--":
@@ -2430,12 +3713,17 @@ class Discovery:
                     or re.fullmatch(r"--kill-after=" + TIMEOUT_DURATION, word)):
                 raise DeliveryError("unsupported timeout options")
             index += 1
-        if index >= len(words) or not re.fullmatch(TIMEOUT_DURATION, words[index]):
+        if index >= len(words):
             raise DeliveryError("unresolved timeout duration")
+        duration = words[index]
+        if not re.fullmatch(TIMEOUT_DURATION, duration):
+            vm = re.fullmatch(r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))[smhd]?", duration)
+            if not (vm and (vm[1] or vm[2]) in digit_vars):
+                raise DeliveryError("unresolved timeout duration")
         return words[index + 1:]
 
     def segment(self, words, path, cwd, action, cwds, number, powershell, sourced, unset=frozenset(), *, safe_ps=False,
-                bash_syntax=False):
+                bash_syntax=False, bash_ctx=None):
         """Discover one simple command; return the working directory after it.
 
         unset holds the workflow command file variables that the caller proved
@@ -2447,10 +3735,12 @@ class Discovery:
         words, stdin = redirections(words)
         # The workflow command file variables this command's child provably starts without.
         removed = set(unset)
+        prefix_assigns = []
         while words and (words[0] in KEYWORDS or assignment(words[0])):
             if words[0] not in KEYWORDS:
                 # An assignment can give the command any variable again.
                 removed = set()
+                prefix_assigns.append(words[0])
             words = words[1:]
         if not words:
             return cwd
@@ -2492,12 +3782,14 @@ class Discovery:
                 # A non-executing lookup probe.
                 return cwd
             if name == "timeout":
-                words = self.timeout_command(words)
+                active_digits = bash_ctx["active_digit_vars"] if bash_ctx else frozenset()
+                words = self.timeout_command(words, digit_vars=active_digits)
                 continue
             if words and words[0].startswith("-"):
                 raise DeliveryError("unsupported shell wrapper options")
             words = words[WRAPPERS[name]:]
             while words and assignment(words[0]):
+                prefix_assigns.append(words[0])
                 words = words[1:]
         if not words:
             raise DeliveryError("unresolved wrapped script invocation")
@@ -2572,8 +3864,15 @@ class Discovery:
             if args[:1] == ["--"]:
                 args = args[1:]
             if args and args[0] != "-" and not args[0].startswith("-"):
-                self.commands(path, args[0], cwd, action, offset=number - 1, sourced=True, bash_syntax=bash_syntax)
+                self.commands(path, args[0], cwd, action, offset=number - 1, sourced=True, bash_syntax=bash_syntax,
+                              inherited_funcs=bash_ctx["local_data_funcs"] if bash_ctx else frozenset())
             return cwd
+        if builtin == "for" and not powershell:
+            if (len(args) >= 2 and re.fullmatch(r"[A-Za-z_]\w*", args[0]) and args[1] == "in"
+                    and args[0].upper() not in RESOLUTION | {"PATH"}
+                    and all(simple_param_only(w) for w in args[2:])):
+                return cwd
+            raise DeliveryError("unsupported shell for-loop header")
         if builtin == "find":
             for index, argument in enumerate(args):
                 if argument in {"-execdir", "-okdir"}:
@@ -2655,7 +3954,12 @@ class Discovery:
                 return cwd
             if not args or args[0].startswith("-"):
                 raise DeliveryError("unsupported JavaScript interpreter options")
-            target = self.resolve(args[0], path=path, cwd=cwd, action=action)
+            node_arg = args[0]
+            if not powershell and bash_ctx and "$" in node_arg:
+                resolved_arg = resolve_bash_path_vars(node_arg, bash_ctx["source_dirs"], bash_ctx["static_paths"])
+                if resolved_arg is not None:
+                    node_arg = resolved_arg
+            target = self.resolve(node_arg, path=path, cwd=cwd, action=action)
             for suffix in ("node_modules/@playwright/test/cli.js", "node_modules/playwright/cli.js"):
                 if target == suffix or target.endswith("/" + suffix):
                     directory = target[:-len(suffix)].rstrip("/") or "."
@@ -2672,7 +3976,7 @@ class Discovery:
             self.playwright(args, path, number, cwd, action)
             return cwd
         if cmd == "cd":
-            if sourced:
+            if sourced or (bash_ctx and bash_ctx.get("in_function")):
                 raise DeliveryError("sourced script changes caller working directory; coverage unsupported")
             if len(args) != 1 or args[0] == "-":
                 raise DeliveryError("unresolved local working directory")
@@ -2713,9 +4017,17 @@ class Discovery:
             target = remaining[0] if remaining else None
             if target in {None, "-"}:
                 raise DeliveryError("unsupported " + (stdin or "stdin") + "-fed interpreter; coverage unsupported")
+            if not powershell and bash_ctx and isinstance(target, str) and "$" in target:
+                resolved_arg = resolve_bash_path_vars(target, bash_ctx["source_dirs"], bash_ctx["static_paths"])
+                if resolved_arg is not None:
+                    target = resolved_arg
         elif base in SHELLS:
             fmt = SHELLS[base]
             mode, remaining = self.shell_options(args, fmt == "powershell")
+            if mode == "noexec":
+                if any(a.split("=", 1)[0].removesuffix("+").upper() in {"BASH_ENV", "ENV"} for a in prefix_assigns):
+                    raise DeliveryError("unsupported environment assignment affecting script resolution")
+                return cwd
             if mode == "inline":
                 inline = " ".join(remaining) if fmt == "powershell" else (remaining[0] if remaining else None)
                 if not inline:
@@ -2752,13 +4064,98 @@ class Discovery:
             target = cmd
         elif "$" in cmd or "`" in cmd:
             raise DeliveryError("unresolved computed command: " + clean(cmd))
-        elif not powershell and cmd == "dotnet" and args and args[0] in DOTNET_BUILD_OPERATIONS:
-            # The shell already rejected substitutions. Allow only simple
-            # parameter expansion in fixed SDK operations' data arguments.
-            for word in args:
-                remaining = re.sub(SIMPLE_SHELL_PARAMETER, "", word)
-                if "$" in remaining or "`" in remaining:
-                    raise DeliveryError("unsupported .NET shell substitution or computed operand")
+        elif not powershell and cmd == "dotnet":
+            # Reject dangerous host/hook prefix env assignments before any dotnet call.
+            for assign in prefix_assigns:
+                akey = assign.split("=", 1)[0].removesuffix("+").upper()
+                if (akey in RESOLUTION or akey == "PATH"
+                        or akey.startswith(("COREHOST_", "CORECLR_", "COMPLUS_", "LD_", "DYLD_"))
+                        or (akey.startswith("DOTNET_") and akey not in {
+                            "DOTNET_LAUNCH_PROFILE", "DOTNET_ENVIRONMENT", "DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER",
+                            "DOTNET_CLI_USE_MSBUILD_SERVER", "DOTNET_CLI_UI_LANGUAGE", "DOTNET_NOLOGO",
+                            "DOTNET_CLI_TELEMETRY_OPTOUT"})):
+                    raise DeliveryError("unsupported .NET prefix environment assignment: " + clean(akey))
+            if args == ["--version"]:
+                err = self.dotnet_selection_error(directory=False)
+                if err:
+                    raise DeliveryError(err)
+            elif args and args[0] in DOTNET_BUILD_OPERATIONS:
+                for word in args:
+                    if not simple_param_only(word):
+                        raise DeliveryError("unsupported .NET shell substitution or computed operand")
+            elif (len(args) >= 6 and args[0] == "run" and args[1] == "--project"
+                  and args[3:6] == ["--configuration", "Release", "--no-build"]
+                  and (len(args) == 6 or args[6] == "--")
+                  and all(simple_param_only(w) for w in args[7:])
+                  and bash_ctx is not None):
+                proj_word = resolve_bash_path_vars(args[2], bash_ctx["source_dirs"], bash_ctx["static_paths"])
+                if proj_word is None:
+                    raise DeliveryError("unresolved .NET run project operand")
+                proj_path = self.resolve(proj_word, path=path, cwd=cwd, action=action)
+                if not proj_path.endswith(".csproj") or not self.regular(proj_path):
+                    raise DeliveryError("missing or unsafe .NET run project: " + clean(proj_path))
+                self.dotnet_directory_sites.append((path, number, False))
+                err = self.dotnet_selection_error()
+                if err:
+                    raise DeliveryError(err)
+            elif (len(args) >= 1 and bash_ctx is not None and not args[0].startswith("-")
+                  and all(simple_param_only(w) for w in args[1:])):
+                dll_word = resolve_bash_path_vars(args[0], bash_ctx["source_dirs"], bash_ctx["static_paths"])
+                if dll_word is not None and dll_word.endswith(".dll") and ".." not in dll_word.split("/"):
+                    self.dotnet_assembly_sites.append((path, number, False))
+                    err = self.dotnet_command_error(cwd=cwd)
+                    if err:
+                        raise DeliveryError(err)
+                else:
+                    for word in args:
+                        expanded, _ = self.expand(word, path, action)
+                        if "$" in expanded or "`" in expanded:
+                            raise DeliveryError("unresolved computed operand of unknown command: " + clean(cmd))
+            else:
+                for word in args:
+                    expanded, _ = self.expand(word, path, action)
+                    if "$" in expanded or "`" in expanded:
+                        raise DeliveryError("unresolved computed operand of unknown command: " + clean(cmd))
+        elif not powershell and cmd == "dapr" and args == ["--version"]:
+            self.dapr_sites.append((path, number, False))
+            err = self.dapr_error()
+            if err:
+                raise DeliveryError(err)
+        elif not powershell and cmd == "sed" and safe_bash_sed(args):
+            pass
+        elif not powershell and cmd == "awk" and safe_bash_awk(args, bash_ctx["raw_line"] if bash_ctx else ""):
+            pass
+        elif not powershell and cmd == "sort" and safe_bash_sort(args):
+            pass
+        elif not powershell and cmd == "ps" and safe_bash_ps(args):
+            pass
+        elif not powershell and cmd == "curl" and safe_bash_curl(args):
+            pass
+        elif not powershell and cmd == "git" and safe_bash_git(args):
+            self.git_sites.append((path, number, False))
+            err = self.git_error()
+            if err:
+                raise DeliveryError(err)
+        elif not powershell and cmd == "docker" and safe_bash_docker(args):
+            self.docker_sites.append((path, number, False))
+            err = self.docker_error()
+            if err:
+                raise DeliveryError(err)
+        elif not powershell and cmd == "aspire" and safe_bash_aspire(args):
+            self.aspire_sites.append((path, number, False))
+            err = self.aspire_error()
+            if err:
+                raise DeliveryError(err)
+        elif not powershell and bash_ctx and cmd in bash_ctx["local_forward_funcs"]:
+            shift_n = bash_ctx["local_forward_funcs"][cmd][0]
+            forwarded = args[shift_n:]
+            if not forwarded:
+                raise DeliveryError("unresolved forwarded shell wrapper call: " + clean(cmd))
+            return self.segment(forwarded, path, cwd, action, cwds, number, powershell, sourced,
+                                bash_syntax=bash_syntax, bash_ctx=bash_ctx)
+        elif not powershell and bash_ctx and cmd in bash_ctx["local_data_funcs"]:
+            if not all(simple_param_only(w) for w in args):
+                raise DeliveryError("unresolved computed operand of local function: " + clean(cmd))
         elif not powershell and cmd in {"mkdir", "grep"}:
             # These fixed utilities consume file/regex data. Simple parameter
             # expansion cannot make an operand a program or a shell command.
@@ -2766,11 +4163,30 @@ class Discovery:
                 if cmd == "mkdir" and word.startswith("-") and word not in {"-p", "--parents", "-v", "--verbose", "--"}:
                     raise DeliveryError("unsupported mkdir option")
                 expanded, _ = self.expand(word, path, action)
-                remaining = re.sub(SIMPLE_SHELL_PARAMETER, "", expanded)
+                remaining = re.sub(SIMPLE_SHELL_PARAMETER_READ, "", expanded)
                 if cmd == "grep" and remaining.endswith("$") and not remaining.endswith("$$"):
                     remaining = remaining[:-1]
                 if any(value in remaining for value in ("$", "`", "<(", ">(")):
                     raise DeliveryError(f"unsupported {cmd} shell substitution or computed operand")
+        elif not powershell and cmd == "[[":
+            # Numeric comparisons inside Bash [[ ... ]] evaluate operands in arithmetic context;
+            # reject unproved numeric operands to prevent shell arithmetic injection.
+            num_ops = {"-eq", "-ne", "-lt", "-le", "-gt", "-ge"}
+            nvars = bash_ctx["numeric_vars"] if bash_ctx else frozenset()
+            nphs = bash_ctx["numeric_placeholders"] if bash_ctx else frozenset()
+            has_regex = "=~" in args
+            for i, word in enumerate(args):
+                if word in num_ops:
+                    sides = [args[i - 1] if i > 0 else "", args[i + 1] if i + 1 < len(args) else ""]
+                    for side in sides:
+                        if re.fullmatch(r"-?[0-9]+", side) or side in nphs:
+                            continue
+                        if has_regex and re.fullmatch(r"\$\{BASH_REMATCH\[[0-9]+\]\}", side):
+                            continue
+                        vm = re.fullmatch(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?", side)
+                        if vm and vm[1] in nvars:
+                            continue
+                        raise DeliveryError("unsupported Bash numeric test on unvalidated operand")
         elif not ((powershell and safe_ps) or (not powershell and builtin in SHELL_SAFE_DATA_UTILITIES)):
             # An unknown consumer cannot certify an unresolved operand as
             # nonexecuting data. Follow a visible execution tool through the
@@ -2993,30 +4409,52 @@ class Discovery:
             aliases = options.get("paths", {})
             if not isinstance(aliases, dict):
                 raise DeliveryError("unsupported TypeScript path aliases")
-        for number, imported in parsed["imports"]:
+        for entry in parsed["imports"]:
+            number, imported = entry[0], entry[1]
+            anchor_manifest = entry[2] if len(entry) > 2 else None
             try:
+                import_base = parent
+                lock_root = root
+                if anchor_manifest is not None:
+                    manifest_path = self.resolve(anchor_manifest, path=path, cwd=parent, action=action)
+                    if manifest_path != "package.json" and not manifest_path.endswith("/package.json"):
+                        raise DeliveryError("unsupported createRequire manifest target")
+                    lock_root = str(PurePosixPath(manifest_path).parent)
+                    import_base = lock_root
+                    for ancestor in (PurePosixPath(lock_root), *PurePosixPath(lock_root).parents):
+                        cfg = posixpath.normpath(posixpath.join(str(ancestor), ".npmrc"))
+                        if cfg in self.items and (not self.regular(cfg) or self.blob(cfg) not in {
+                                b"engine-strict=true", b"engine-strict=true\n", b"engine-strict=true\r\n"}):
+                            raise DeliveryError("unsupported tracked npm configuration affecting execution")
+                    pkg = self.json(manifest_path)
+                    lock_doc = self.json(posixpath.join(lock_root, "package-lock.json"))
+                    if (not isinstance(pkg, dict) or not isinstance(lock_doc, dict)
+                            or lock_doc.get("lockfileVersion") not in (2, 3)
+                            or not isinstance(lock_doc.get("packages"), dict)):
+                        raise DeliveryError("npm workspace requires a manifest and committed lock")
                 targets = []
                 if imported.startswith("."):
-                    targets = [self.resolve(imported, path=path, cwd=parent, action=action, allow_builds_tools=True)]
+                    targets = [self.resolve(imported, path=path, cwd=import_base, action=action, allow_builds_tools=True)]
                 elif imported.startswith(("/", "\\")) or re.match(r"[A-Za-z]:", imported):
                     raise DeliveryError("unsafe JavaScript import path")
                 else:
-                    for pattern, replacements in aliases.items():
-                        if not isinstance(pattern, str) or pattern.count("*") > 1 or not isinstance(replacements, list):
-                            raise DeliveryError("unsupported TypeScript alias")
-                        match = re.fullmatch(re.escape(pattern).replace(r"\*", "(.*)"), imported)
-                        if match:
-                            for replacement in replacements:
-                                if not isinstance(replacement, str) or replacement.count("*") > 1:
-                                    raise DeliveryError("unsupported TypeScript alias target")
-                                targets.append(self.resolve(replacement.replace("*", match[1] if match.lastindex else ""),
-                                                            path=path, cwd=base, action=action))
+                    if anchor_manifest is None:
+                        for pattern, replacements in aliases.items():
+                            if not isinstance(pattern, str) or pattern.count("*") > 1 or not isinstance(replacements, list):
+                                raise DeliveryError("unsupported TypeScript alias")
+                            match = re.fullmatch(re.escape(pattern).replace(r"\*", "(.*)"), imported)
+                            if match:
+                                for replacement in replacements:
+                                    if not isinstance(replacement, str) or replacement.count("*") > 1:
+                                        raise DeliveryError("unsupported TypeScript alias target")
+                                    targets.append(self.resolve(replacement.replace("*", match[1] if match.lastindex else ""),
+                                                                path=path, cwd=base, action=action))
                     if not targets:
                         # Bare imports must come from the locked workspace or Node's builtins.
                         if imported.startswith("node:") or imported in {"fs", "path", "url", "os", "util", "crypto", "assert", "child_process", "process"}:
                             continue
                         package = "/".join(imported.split("/")[:2]) if imported.startswith("@") else imported.split("/")[0]
-                        lock = self.json(posixpath.join(root, "package-lock.json"))
+                        lock = self.json(posixpath.join(lock_root, "package-lock.json"))
                         if "node_modules/" + package not in lock.get("packages", {}):
                             raise DeliveryError("unresolved unlocked JavaScript import: " + clean(imported))
                         continue
@@ -3042,8 +4480,22 @@ class Discovery:
             except (ValueError, UnicodeError) as error:
                 self.error(path, number, str(error))
         for command in parsed["commands"]:
-            directory = self.resolve(command["cwd"], path=path, cwd=cwd, action=action, allow_root=True) if "cwd" in command else cwd
-            self.commands(path, command.get("command", shlex.join(command.get("argv", []))), directory, action, offset=command["line"] - 1)
+            try:
+                cwd_base = parent if command.get("cwdBase") == "file" else cwd
+                directory = (self.resolve(command["cwd"], path=path, cwd=cwd_base, action=action, allow_root=True)
+                             if "cwd" in command else cwd)
+                if "command" in command:
+                    cmd_text = command["command"]
+                else:
+                    argv = list(command.get("argv", []))
+                    if (command.get("base") == "file" and len(argv) >= 2 and argv[0] == "node"
+                            and isinstance(argv[1], str) and argv[1].startswith(".")):
+                        resolved_target = self.resolve(argv[1], path=path, cwd=parent, action=action)
+                        argv[1] = "$GITHUB_WORKSPACE/" + resolved_target
+                    cmd_text = shlex.join(argv)
+                self.commands(path, cmd_text, directory, action, offset=command["line"] - 1)
+            except (ValueError, UnicodeError) as error:
+                self.error(path, command["line"], str(error))
 
     @staticmethod
     def uv_options(words, run=False):
@@ -3138,8 +4590,9 @@ class Discovery:
 
     @staticmethod
     def shell_options(args, powershell):
-        """Parse shell options before the operand; return (None|inline|stdin, remaining)."""
+        """Parse shell options before the operand; return (None|inline|stdin|noexec, remaining)."""
         remaining = list(args)
+        noexec, bad_noexec = False, False
         while remaining and remaining[0][:1] in {"-", "+"} and remaining[0] not in {"-", "+"}:
             option = remaining.pop(0)
             lower = option.lower()
@@ -3148,12 +4601,25 @@ class Discovery:
                     break
                 if option.split("=", 1)[0] in {"--rcfile", "--init-file"}:
                     raise DeliveryError("unsupported shell startup source option")
+                elif option == "--noexec":
+                    noexec = True
+                    continue
+                elif option in {"--login", "--interactive"}:
+                    bad_noexec = True
+                    continue
                 elif option.startswith("--"):
                     continue
                 elif "c" in option[1:] and option[0] == "-":
                     return "inline", remaining
                 elif "s" in option[1:] and option[0] == "-":
                     return "stdin", remaining
+                elif option[0] == "-":
+                    if "n" in option[1:]:
+                        noexec = True
+                    if any(ch in option[1:] for ch in "il"):
+                        bad_noexec = True
+                    if option[-1] in "oO":
+                        remaining = remaining[1:]
                 elif option[-1] in "oO":
                     remaining = remaining[1:]
                 continue
@@ -3170,6 +4636,8 @@ class Discovery:
                           "-configurationname", "-settingsfile", "-w", "-windowstyle"}
                     or (len(lower) > 2 and "-executionpolicy".startswith(lower))):
                 remaining = remaining[1:]
+        if not powershell and noexec and not bad_noexec and not remaining:
+            return "noexec", []
         return None, remaining
 
     def import_name(self, path, module, bound=None):
@@ -3250,10 +4718,36 @@ class Discovery:
             else:
                 self.import_record(path, call, "module", parts[:1], uses, root=call, full=parts)
 
-    def module_table_import(self, node, parents, nodes, path, offset, uses):
+    def module_table_import(self, node, parents, nodes, path, offset, uses, names=None):
         """sys.modules: a literal lookup imports that name; any other use can reach any module."""
         parent = parents.get(node)
         key = lookup = None
+        if isinstance(parent, ast.Subscript) and parent.value is node and isinstance(parent.ctx, ast.Store):
+            # Allow `sys.modules[SPEC.name] = MOD` immediately binding a proved
+            # importlib.util.spec_from_file_location spec and its module_from_spec result.
+            assign = parents.get(parent)
+            if (names is not None and isinstance(assign, ast.Assign) and len(assign.targets) == 1
+                    and assign.targets[0] is parent and isinstance(assign.value, ast.Name)
+                    and isinstance(parent.slice, ast.Attribute) and parent.slice.attr == "name"
+                    and isinstance(parent.slice.value, ast.Name)):
+                spec_name, mod_name = parent.slice.value.id, assign.value.id
+                scope, walk, s_binds = self.owning_scope(spec_name, parent.slice.value, parents, nodes)
+                m_scope, _, m_binds = self.owning_scope(mod_name, assign.value, parents, nodes)
+                if (scope is not None and m_scope is scope and len(s_binds) == 1 and len(m_binds) == 1
+                        and isinstance(s_binds[0], ast.Name) and isinstance(m_binds[0], ast.Name)):
+                    s_def, m_def = parents.get(s_binds[0]), parents.get(m_binds[0])
+                    if (isinstance(s_def, ast.Assign) and len(s_def.targets) == 1 and isinstance(s_def.value, ast.Call)
+                            and "importlib.util.spec_from_file_location" in names(ast.unparse(s_def.value.func))
+                            and len(s_def.value.args) == 2 and not s_def.value.keywords
+                            and isinstance(s_def.value.args[0], ast.Constant)
+                            and isinstance(s_def.value.args[0].value, str)
+                            and MODULE.fullmatch(s_def.value.args[0].value)
+                            and isinstance(m_def, ast.Assign) and len(m_def.targets) == 1
+                            and isinstance(m_def.value, ast.Call)
+                            and "importlib.util.module_from_spec" in names(ast.unparse(m_def.value.func))
+                            and len(m_def.value.args) == 1 and not m_def.value.keywords
+                            and isinstance(m_def.value.args[0], ast.Name) and m_def.value.args[0].id == spec_name):
+                        return
         if isinstance(parent, ast.Subscript) and parent.value is node and isinstance(parent.ctx, ast.Load):
             key, lookup = parent.slice, parent
         elif (isinstance(parent, ast.Attribute) and parent.value is node and parent.attr == "get"
@@ -3327,6 +4821,23 @@ class Discovery:
             "kind": kind, "refers": refers, "full": tuple(full or refers), "item": item, "package": package,
             "target": None, "escape": escape, "exposed": exposed, "uses": self.chain_uses(roots, parents, nodes)})
 
+    def file_module_record(self, path, anchor, target, mod_name, scope, walk, parents, nodes, reflection,
+                           *, ignore_reads=()):
+        """Record a structured importlib.util.spec_from_file_location binding for name_reachers."""
+        key = (path, "file_module", target, getattr(anchor, "lineno", 0), mod_name)
+        if key in self.import_record_keys:
+            return
+        self.import_record_keys.add(key)
+        ignored = set(ignore_reads)
+        reads = [entry for entry in self.scope_reads(mod_name, scope, walk, parents, nodes)
+                 if isinstance(entry.ctx, ast.Load) and id(entry) not in ignored]
+        exposed = mod_name.casefold() if isinstance(scope, ast.Module) else None
+        self.import_records.setdefault(path, []).append({
+            "kind": "file_module", "refers": (), "full": (), "item": None, "package": None,
+            "target": target, "escape": reflection or isinstance(scope, ast.ClassDef),
+            "exposed": exposed, "uses": self.chain_uses(reads, parents, nodes),
+        })
+
     def opaque_record(self, path, *, refers=None, target=None):
         """An import whose result discovery does not follow: a namespace dict, a loader or the source itself."""
         key = (path, "opaque", refers, target)
@@ -3384,6 +4895,8 @@ class Discovery:
         parent package runs; ("opaque",): discovery cannot tell.
         """
         if record["target"] is not None:
+            if record["kind"] == "file_module":
+                return [("bind", ())] if record["target"] == module else []
             return [("opaque",)] if record["target"] == module else []
         components = self.module_components(module)
         if components is None:
@@ -3813,7 +5326,9 @@ class Discovery:
                                        and node.lineno == 65 and self.works_platform_context(path, cwd, action, offset))
                     if (node.value in {"GITHUB_ENV", "GITHUB_PATH"} and not platform_export
                             and not self.unset_operand(node, parents)
-                            and not self.environment_removal_key(node, parents, nodes, names)):
+                            and not self.environment_removal_key(node, parents, nodes, names)
+                            and not (node.value == "GITHUB_ENV"
+                                     and self.private_github_env_override(node, parents, nodes, names))):
                         raise DeliveryError("unsupported Python access to " + node.value + "; coverage unsupported")
                 elif isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Load):
                     if proven_paths and any(search_path(candidate) for candidate in names(ast.unparse(node))):
@@ -3823,7 +5338,7 @@ class Discovery:
                             raise DeliveryError("unsupported Python search-path mutation or escape")
                     candidates = names(ast.unparse(node))
                     if "sys.modules" in candidates:
-                        self.module_table_import(node, parents, nodes, path, offset, uses)
+                        self.module_table_import(node, parents, nodes, path, offset, uses, names=names)
                     elif any(re.search(r"(?:\.sys|(?:import_module|__import__)\((['\"])sys\1\))\.modules\Z", candidate)
                              for candidate in candidates):
                         # The module table reached through another module or a dynamic import of sys.
@@ -3995,6 +5510,59 @@ class Discovery:
         if self.script_format(path) != "python" or self.proof_bindings("__file__", nodes):
             raise ValueError("untrusted Python source anchor")
 
+        def is_argparse_type_kw(entry, consumer):
+            """Allow `type=Path` on a proved stdlib argparse.ArgumentParser.add_argument() call."""
+            if not (isinstance(consumer, ast.keyword) and consumer.arg == "type" and consumer.value is entry):
+                return False
+            call = parents.get(consumer)
+            if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+                    and call.func.attr == "add_argument" and isinstance(call.func.value, ast.Name)):
+                return False
+            if self.import_module("argparse", path, cwd, action, roots=roots):
+                return False
+            pname = call.func.value.id
+            scope, walk, p_binds = self.owning_scope(pname, call.func.value, parents, nodes)
+            if scope is None or len(p_binds) != 1 or not isinstance(p_binds[0], ast.Name):
+                return False
+            p_def = parents.get(p_binds[0])
+            if not (isinstance(p_def, ast.Assign) and len(p_def.targets) == 1 and isinstance(p_def.value, ast.Call)):
+                return False
+            fn = p_def.value.func
+            if isinstance(fn, ast.Attribute) and fn.attr == "ArgumentParser" and isinstance(fn.value, ast.Name):
+                return self.proof_module(fn.value.id, "argparse", fn.value, nodes, parents)
+            if isinstance(fn, ast.Name):
+                fb = self.proof_bindings(fn.id, nodes)
+                decl = parents.get(fb[0]) if len(fb) == 1 else None
+                return (isinstance(decl, ast.ImportFrom) and decl.module == "argparse" and not decl.level
+                        and isinstance(fb[0], ast.alias) and fb[0].name == "ArgumentParser"
+                        and isinstance(parents.get(decl), ast.Module))
+            return False
+
+        def is_path_isinstance(entry, consumer):
+            return (isinstance(consumer, ast.Call) and isinstance(consumer.func, ast.Name)
+                    and consumer.func.id in {"isinstance", "issubclass"} and len(consumer.args) == 2
+                    and consumer.args[1] is entry and not consumer.keywords
+                    and self.unshadowed(consumer.func.id, nodes))
+
+        def is_safe_path_open_use(entry, consumer):
+            if (isinstance(consumer, ast.Attribute) and consumer.value is entry and consumer.attr == "open"
+                    and isinstance(consumer.ctx, ast.Load)):
+                return True
+            if (isinstance(consumer, ast.Call) and isinstance(consumer.func, ast.Attribute)
+                    and consumer.func.attr == "object" and len(consumer.args) >= 2
+                    and consumer.args[0] is entry and isinstance(consumer.args[1], ast.Constant)
+                    and consumer.args[1].value == "open"):
+                return True
+            return False
+
+        def safe_path_class_use(entry):
+            consumer = parents.get(entry)
+            return (isinstance(consumer, ast.Call) and consumer.func is entry
+                    or self.annotation(entry, parents)
+                    or is_argparse_type_kw(entry, consumer)
+                    or is_path_isinstance(entry, consumer)
+                    or is_safe_path_open_use(entry, consumer))
+
         def factory(node):
             if isinstance(node, ast.Name):
                 bindings = self.proof_bindings(node.id, nodes)
@@ -4008,8 +5576,7 @@ class Discovery:
                 # A class object that escapes can have its methods replaced.
                 for entry in nodes:
                     if isinstance(entry, ast.Name) and isinstance(entry.ctx, ast.Load) and entry.id == node.id:
-                        consumer = parents.get(entry)
-                        if not (isinstance(consumer, ast.Call) and consumer.func is entry or self.annotation(entry, parents)):
+                        if not safe_path_class_use(entry):
                             return False
                 return not self.import_module("pathlib", path, cwd, action, roots=roots)
             if (isinstance(node, ast.Attribute) and node.attr == "Path" and isinstance(node.value, ast.Name)
@@ -4018,8 +5585,7 @@ class Discovery:
                 for entry in nodes:
                     if (isinstance(entry, ast.Attribute) and entry.attr == "Path"
                             and isinstance(entry.value, ast.Name) and entry.value.id == node.value.id):
-                        consumer = parents.get(entry)
-                        if not (isinstance(consumer, ast.Call) and consumer.func is entry or self.annotation(entry, parents)):
+                        if not safe_path_class_use(entry):
                             return False
                 return not self.import_module("pathlib", path, cwd, action, roots=roots)
             return False
@@ -4255,6 +5821,10 @@ class Discovery:
         upper = key.upper()
         if upper in SAFE_GIT_ENV_KEYS and literal_value:
             return True
+        if upper in SAFE_DOTNET_LITERAL_ENV_KEYS and literal_value:
+            return True
+        if upper in SAFE_DOTNET_DATA_ENV_KEYS:
+            return True
         if upper in ENVIRONMENT_PROTECTED or upper.startswith((*ENVIRONMENT_PROTECTED_PREFIXES, *protected_process_prefixes)):
             return False
         # Home and configuration roots select user site and tool locations; keep them literal.
@@ -4364,10 +5934,15 @@ class Discovery:
         return found[0]
 
     @staticmethod
-    def scope_reads_safe(name, scope, walk, nodes):
-        """scope_reads is sound only without Global/Nonlocal on name or a nested ClassDef in walk."""
-        return (not any(isinstance(entry, (ast.Global, ast.Nonlocal)) and name in entry.names for entry in nodes)
-                and not any(isinstance(entry, ast.ClassDef) and entry is not scope for entry in walk))
+    def scope_reads_safe(name, scope, walk, nodes, parents=None):
+        """scope_reads is sound when name has no Global/Nonlocal and is not directly in a nested ClassDef body."""
+        if any(isinstance(entry, (ast.Global, ast.Nonlocal)) and name in entry.names for entry in nodes):
+            return False
+        if parents is not None:
+            return not any(isinstance(entry, ast.Name) and entry.id == name
+                           and isinstance(Discovery.scope_of(entry, parents), ast.ClassDef)
+                           for entry in walk)
+        return not any(isinstance(entry, ast.ClassDef) and entry is not scope for entry in walk)
 
     def literal_string_set(self, expression, parents, nodes, *, path=None, line=None, exports=None):
         """A non-empty literal set/frozenset/tuple/list of strings, inline or via a read-only binding."""
@@ -4423,8 +5998,8 @@ class Discovery:
                 return False
         return True
 
-    def environment_dict_comp(self, value, names, parents, nodes, *, path=None, line=None, exports=None):
-        """('git_strip' | 'allowlist', source) for safe os.environ.items() dict comprehensions."""
+    def environment_dict_comp(self, value, names, parents, nodes, *, path=None, line=None, exports=None, prefixes=()):
+        """('git_strip' | 'allowlist' | 'denylist', source) for safe os.environ.items() dict comprehensions."""
         if (not isinstance(value, ast.DictComp) or not isinstance(value.key, ast.Name)
                 or not isinstance(value.value, ast.Name) or value.key.id == value.value.id
                 or len(value.generators) != 1):
@@ -4464,6 +6039,34 @@ class Discovery:
                 and self.literal_string_set(condition.comparators[0], parents, nodes,
                                             path=path, line=line, exports=exports)):
             return "allowlist", source
+        # Safe denylist comprehension: `k != "SAFE"` / `k.lower() not in ("safe1", "safe2")`.
+        if isinstance(condition, ast.Compare) and len(condition.ops) == 1 and len(condition.comparators) == 1:
+            left = condition.left
+            key_match = (isinstance(left, ast.Name) and left.id == value.key.id) or (
+                isinstance(left, ast.Call) and not left.args and not left.keywords
+                and isinstance(left.func, ast.Attribute) and left.func.attr in {"lower", "upper", "casefold"}
+                and isinstance(left.func.value, ast.Name) and left.func.value.id == value.key.id)
+            if key_match:
+                op, comp = condition.ops[0], condition.comparators[0]
+                excluded = None
+                if isinstance(op, ast.NotEq) and isinstance(comp, ast.Constant) and isinstance(comp.value, str):
+                    excluded = [comp.value]
+                elif isinstance(op, ast.NotIn):
+                    if isinstance(comp, (ast.Tuple, ast.List, ast.Set)) and comp.elts:
+                        if all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in comp.elts):
+                            excluded = [e.value for e in comp.elts]
+                    elif isinstance(comp, ast.Name) and isinstance(comp.ctx, ast.Load):
+                        scope, _, binds = self.owning_scope(comp.id, comp, parents, nodes)
+                        if (scope is not None and len(binds) == 1 and isinstance(binds[0], ast.Name)):
+                            defn = parents.get(binds[0])
+                            if (isinstance(defn, ast.Assign) and len(defn.targets) == 1 and defn.targets[0] is binds[0]
+                                    and isinstance(defn.value, ast.Tuple) and defn.value.elts
+                                    and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in defn.value.elts)):
+                                excluded = [e.value for e in defn.value.elts]
+                                if isinstance(scope, ast.Module) and exports is not None:
+                                    exports.append(("module-level environment denylist", comp.id))
+                if excluded and all(self.environment_key(k, prefixes, literal_value=True) for k in excluded):
+                    return "denylist", source
         return None
 
     def safe_git_env_expr(self, value, names, parents, nodes, local_git_strips=None):
@@ -4504,8 +6107,9 @@ class Discovery:
                 return safe_pairs(pairs) and self.environment_source_proved(source, names, parents, nodes)
         return False
 
-    def safe_env_helper_function(self, function, names, parents, nodes, *, path=None, line=None, exports=None):
-        """'git_safe' or 'allowlist' for a zero-arg undecorated module helper returning a safe env."""
+    def safe_env_helper_function(self, function, names, parents, nodes, *, path=None, line=None, exports=None,
+                                 prefixes=()):
+        """'git_safe', 'allowlist' or 'copy' for a zero-arg undecorated module helper returning a safe env."""
         if (not isinstance(function, ast.FunctionDef) or function.decorator_list
                 or not isinstance(parents.get(function), ast.Module)
                 or function.args.posonlyargs or function.args.args or function.args.kwonlyargs
@@ -4521,9 +6125,12 @@ class Discovery:
             if self.safe_git_env_expr(body[0].value, names, parents, nodes):
                 return "git_safe"
             comp = self.environment_dict_comp(body[0].value, names, parents, nodes,
-                                              path=path, line=line, exports=exports)
-            if comp is not None and comp[0] == "allowlist" and self.environment_source_proved(comp[1], names, parents, nodes):
-                return "allowlist"
+                                              path=path, line=line, exports=exports, prefixes=prefixes)
+            if comp is not None and comp[0] in {"allowlist", "denylist"} and self.environment_source_proved(comp[1], names, parents, nodes):
+                return "allowlist" if comp[0] == "allowlist" else "copy"
+            copy = self.environment_copy(body[0].value, names, nodes)
+            if copy is not None and self.environment_additions(copy, lambda _: False, names, parents, nodes, prefixes):
+                return "copy"
             return None
         if (len(body) == 2 and isinstance(body[0], ast.Assign) and len(body[0].targets) == 1
                 and isinstance(body[0].targets[0], ast.Name)
@@ -4532,9 +6139,27 @@ class Discovery:
             if comp is not None and comp[0] == "git_strip":
                 if self.safe_git_env_expr(body[1].value, names, parents, nodes, {body[0].targets[0].id: comp[1]}):
                     return "git_safe"
+        # General local os.environ copy helper: `env = os.environ.copy(); ...; return env`.
+        if (body and isinstance(body[-1], ast.Return) and isinstance(body[-1].value, ast.Name)
+                and isinstance(body[0], ast.Assign) and len(body[0].targets) == 1
+                and isinstance(body[0].targets[0], ast.Name) and body[0].targets[0].id == body[-1].value.id):
+            var_name = body[-1].value.id
+            walk = list(ast.walk(function))
+            if len(walk) <= MAX_PYTHON_PROOF_NODES and self.scope_reads_safe(var_name, function, walk, nodes):
+                binds = [b for b in self.proof_bindings(var_name, walk) if self.scope_of(b, parents) is function]
+                copy = self.environment_copy(body[0].value, names, nodes)
+                if len(binds) == 1 and binds[0] is body[0].targets[0] and copy is not None:
+                    def carrier(entry):
+                        return isinstance(entry, ast.Name) and entry.id == var_name
+                    if (self.environment_additions(copy, carrier, names, parents, nodes, prefixes)
+                            and all(self.environment_use(entry, carrier, names, parents, nodes, prefixes, 0)
+                                    for entry in self.scope_reads(var_name, function, walk, parents, nodes)
+                                    if entry is not binds[0] and entry is not body[-1].value)):
+                        return "copy"
         return None
 
-    def resolve_env_helper_call(self, value, names, parents, nodes, path, cwd, roots, *, line=None, exports=None):
+    def resolve_env_helper_call(self, value, names, parents, nodes, path, cwd, roots, *, line=None, exports=None,
+                                prefixes=()):
         """(kind, def_path, func_name) for a zero-arg call to a local or imported safe env helper."""
         if not (isinstance(value, ast.Call) and not value.args and not value.keywords):
             return None
@@ -4547,7 +6172,7 @@ class Discovery:
             binding = bindings[0]
             if isinstance(binding, ast.FunctionDef):
                 kind = self.safe_env_helper_function(binding, names, parents, nodes,
-                                                     path=path, line=line, exports=exports)
+                                                     path=path, line=line, exports=exports, prefixes=prefixes)
                 return (kind, path, binding.name) if kind else None
             if isinstance(binding, ast.alias):
                 declaration = parents.get(binding)
@@ -4561,7 +6186,7 @@ class Discovery:
                     t_bindings = self.proof_bindings(binding.name, t_nodes)
                     if len(t_bindings) == 1 and isinstance(t_bindings[0], ast.FunctionDef):
                         kind = self.safe_env_helper_function(t_bindings[0], t_names, t_parents, t_nodes,
-                                                             path=target, line=t_bindings[0].lineno)
+                                                             path=target, line=t_bindings[0].lineno, prefixes=prefixes)
                         return (kind, target, binding.name) if kind else None
             return None
         if isinstance(value.func, ast.Attribute) and isinstance(value.func.value, ast.Name):
@@ -4578,7 +6203,7 @@ class Discovery:
                     t_bindings = self.proof_bindings(value.func.attr, t_nodes)
                     if len(t_bindings) == 1 and isinstance(t_bindings[0], ast.FunctionDef):
                         kind = self.safe_env_helper_function(t_bindings[0], t_names, t_parents, t_nodes,
-                                                             path=target, line=t_bindings[0].lineno)
+                                                             path=target, line=t_bindings[0].lineno, prefixes=prefixes)
                         return (kind, target, value.func.attr) if kind else None
         return None
 
@@ -4591,19 +6216,23 @@ class Discovery:
                 and not any(key.startswith(prefix.upper()) or prefix.upper().startswith(key) for key in prefixes))
 
     def environment_data(self, expression, carrier, nodes):
-        """A value built only from names, reads, literals, f-strings, +, / and %, and builtin str."""
+        """A value built only from names, reads, literals, f-strings, +, / and %, builtin str, and .read_text()."""
         for entry in ast.walk(expression):
             if carrier(entry):
                 return False
             if isinstance(entry, ast.Call):
-                if not (isinstance(entry.func, ast.Name) and entry.func.id == "str" and len(entry.args) <= 1
-                        and not entry.keywords and self.unshadowed("str", nodes)):
+                is_str = (isinstance(entry.func, ast.Name) and entry.func.id == "str" and len(entry.args) <= 1
+                          and not entry.keywords and self.unshadowed("str", nodes))
+                is_read_text = (isinstance(entry.func, ast.Attribute) and entry.func.attr == "read_text"
+                                and not entry.args
+                                and all(kw.arg in {"encoding", "errors"} for kw in entry.keywords))
+                if not (is_str or is_read_text):
                     return False
             elif isinstance(entry, ast.BinOp):
                 if not isinstance(entry.op, (ast.Add, ast.Div, ast.Mod)):
                     return False
             elif not isinstance(entry, (ast.Constant, ast.Name, ast.Attribute, ast.Subscript, ast.JoinedStr,
-                                        ast.FormattedValue, ast.Load, ast.Add, ast.Div, ast.Mod)):
+                                        ast.FormattedValue, ast.Load, ast.Add, ast.Div, ast.Mod, ast.keyword)):
                 return False
             if isinstance(entry, ast.Starred):
                 return False
@@ -4638,11 +6267,12 @@ class Discovery:
         return None
 
     def mock_patch(self, nodes, parents):
-        """The module-level name bound to unittest.mock.patch, used only to call it or its methods."""
+        """Module-level bindings of unittest.mock.patch or unittest.mock, used only to call patch/methods."""
         def compute():
             if any(PurePosixPath(item).name == "unittest.py" or item == "unittest" or item.startswith("unittest/")
                    or "/unittest/" in item or item.endswith("/unittest") for item in self.items):
-                return None
+                return None, None
+            patch_name, mock_name = None, None
             for entry in nodes:
                 if (isinstance(entry, ast.ImportFrom) and entry.module == "unittest.mock" and not entry.level
                         and isinstance(parents.get(entry), ast.Module)):
@@ -4655,8 +6285,19 @@ class Discovery:
                                 and not isinstance(parents[use].ctx, (ast.Store, ast.Del))
                                 or isinstance(parents.get(use), ast.Call) and parents[use].func is use)
                                for use in nodes):
-                            return name
-            return None
+                            patch_name = name
+                elif (isinstance(entry, ast.ImportFrom) and entry.module == "unittest" and not entry.level
+                      and isinstance(parents.get(entry), ast.Module)):
+                    for item in entry.names:
+                        name = item.asname or item.name
+                        if item.name != "mock" or len(self.proof_bindings(name, nodes)) != 1:
+                            continue
+                        if all(not (isinstance(use, ast.Name) and use.id == name) or isinstance(use.ctx, ast.Load) and (
+                                isinstance(parents.get(use), ast.Attribute) and parents[use].value is use
+                                and not isinstance(parents[use].ctx, (ast.Store, ast.Del)))
+                               for use in nodes):
+                            mock_name = name
+            return patch_name, mock_name
         return self.proof_memo(nodes, "mock.patch", compute)
 
     def environment_source_proved(self, source_name, names, parents, nodes):
@@ -4664,7 +6305,7 @@ class Discovery:
         def compute():
             if len(self.proof_bindings(source_name, nodes)) != 1:
                 return False
-            patch = self.mock_patch(nodes, parents)
+            patch, mock_mod = self.mock_patch(nodes, parents)
 
             def read(entry):
                 access = parents.get(entry)
@@ -4686,9 +6327,13 @@ class Discovery:
                 if isinstance(access, ast.Call) and access.args[:1] == [entry]:
                     if isinstance(access.func, ast.Name) and access.func.id == "dict" and self.unshadowed("dict", nodes):
                         return True
-                    # patch.dict changes and restores the mapping through its public API.
+                    # patch.dict / mock.patch.dict changes and restores the mapping through its public API.
                     if (patch and isinstance(access.func, ast.Attribute) and access.func.attr == "dict"
                             and isinstance(access.func.value, ast.Name) and access.func.value.id == patch):
+                        return True
+                    if (mock_mod and isinstance(access.func, ast.Attribute) and access.func.attr == "dict"
+                            and isinstance(access.func.value, ast.Attribute) and access.func.value.attr == "patch"
+                            and isinstance(access.func.value.value, ast.Name) and access.func.value.value.id == mock_mod):
                         return True
                 return False
 
@@ -4731,16 +6376,27 @@ class Discovery:
         return self.proof_memo(nodes, ("environ", source_name), compute)
 
     def environment_literal_keys(self, expression, parents, nodes):
-        """The literal names a key expression can take: a string, or a loop over literal strings."""
+        """The literal names a key expression can take: a string, or a loop over literal strings/immutable tuple."""
         if isinstance(expression, ast.Constant) and isinstance(expression.value, str):
             return [expression.value]
         if not isinstance(expression, ast.Name):
             return None
         loop = self.environment_loop(expression, parents, nodes)
-        if loop is None or not isinstance(loop.iter, (ast.Tuple, ast.List)) or not loop.iter.elts or not all(
-                isinstance(item, ast.Constant) and isinstance(item.value, str) for item in loop.iter.elts):
+        if loop is None:
             return None
-        return [item.value for item in loop.iter.elts]
+        seq = loop.iter
+        if isinstance(seq, ast.Name) and isinstance(seq.ctx, ast.Load) and self.proof_namespace_safe(nodes):
+            scope, walk, bindings = self.owning_scope(seq.id, seq, parents, nodes)
+            if (isinstance(scope, ast.Module) and len(bindings) == 1 and isinstance(bindings[0], ast.Name)
+                    and self.scope_reads_safe(seq.id, scope, walk, nodes, parents)):
+                defn = parents.get(bindings[0])
+                if (isinstance(defn, ast.Assign) and len(defn.targets) == 1 and defn.targets[0] is bindings[0]
+                        and isinstance(defn.value, ast.Tuple) and defn.value.elts):
+                    seq = defn.value
+        if not isinstance(seq, (ast.Tuple, ast.List)) or not seq.elts or not all(
+                isinstance(item, ast.Constant) and isinstance(item.value, str) for item in seq.elts):
+            return None
+        return [item.value for item in seq.elts]
 
     def environment_loop(self, name, parents, nodes):
         """The enclosing loop that alone binds a key name, within the same scope."""
@@ -4836,6 +6492,27 @@ class Discovery:
         if copy is None or not self.environment_source_proved(copy[0], names, parents, nodes):
             return None
         return definition
+
+    def private_github_env_override(self, node, parents, nodes, names):
+        """A literal 'GITHUB_ENV' key that only overrides a private child path inside a local os.environ copy."""
+        mapping = parents.get(node)
+        if not isinstance(mapping, ast.Dict) or not any(k is node for k in mapping.keys):
+            return False
+        assign = parents.get(mapping)
+        if not (isinstance(assign, ast.Assign) and len(assign.targets) == 1
+                and isinstance(assign.targets[0], ast.Name)):
+            return False
+        copy = self.environment_copy(mapping, names, nodes)
+        if copy is None or not self.environment_source_proved(copy[0], names, parents, nodes):
+            return False
+        idx = next(i for i, k in enumerate(mapping.keys) if k is node)
+        val = mapping.values[idx]
+        # Value must be private data (never reading os.environ or os.getenv).
+        for entry in ast.walk(val):
+            if isinstance(entry, (ast.Name, ast.Attribute)) and names(ast.unparse(entry)) & {"os.environ", "os.environb", "os.getenv"}:
+                return False
+        var = assign.targets[0]
+        return self.local_environment_copy(var, parents, nodes, names) is assign
 
     def environment_removal_key(self, node, parents, nodes, names):
         """A literal key that only removes a variable from a local os.environ copy, discarding its value.
@@ -4974,6 +6651,11 @@ class Discovery:
         def removal(keys):
             return bool(keys) and all(self.environment_key(key, prefixes, literal_value=True) for key in keys)
 
+        # Read-only dict spread `{**env, ...}` or dict merge `env | {...}` does not mutate env.
+        if not readonly and isinstance(parent, ast.Dict) and any(k is None and v is entry for k, v in zip(parent.keys, parent.values)):
+            return True
+        if not readonly and isinstance(parent, ast.BinOp) and isinstance(parent.op, ast.BitOr) and parent.left is entry and isinstance(parent.right, ast.Dict):
+            return True
         # Conditional **({"env": env} if env is not None else {}) passed to a standard subprocess call.
         if (isinstance(parent, ast.Dict) and len(parent.keys) == 1 and len(parent.values) == 1
                 and parent.values[0] is entry and isinstance(parent.keys[0], ast.Constant)
@@ -5151,7 +6833,8 @@ class Discovery:
             and self.environment_data(item, carrier, nodes) for key, item in additions))
 
     def copied_environment(self, value, invocation, parents, all_nodes, names, *, protected_process_prefixes=(),
-                           exports=None, path=None, cwd=".", roots=None, line=None, allow_forwarded_param=True):
+                           exports=None, path=None, cwd=".", roots=None, line=None, allow_forwarded_param=True,
+                           allow_allowlist=True):
         """Prove an environment that can differ from the inherited one only in literal safe keys.
 
         The copy is inline, a local bound once, an instance attribute whose
@@ -5167,8 +6850,9 @@ class Discovery:
         if self.safe_git_env_expr(value, names, parents, all_nodes):
             return True
         comp_exports = []
-        comp = self.environment_dict_comp(value, names, parents, all_nodes, path=path, line=line, exports=comp_exports)
-        if comp is not None and comp[0] == "allowlist":
+        comp = self.environment_dict_comp(value, names, parents, all_nodes, path=path, line=line,
+                                          exports=comp_exports, prefixes=prefixes)
+        if comp is not None and (comp[0] == "denylist" or (allow_allowlist and comp[0] == "allowlist")):
             if self.environment_source_proved(comp[1], names, parents, all_nodes):
                 if exports is not None:
                     exports.extend(comp_exports)
@@ -5176,17 +6860,30 @@ class Discovery:
             return False
         helper_exports = []
         helper = self.resolve_env_helper_call(value, names, parents, all_nodes, path, cwd, roots,
-                                              line=line, exports=helper_exports)
-        if helper is not None:
+                                              line=line, exports=helper_exports, prefixes=prefixes)
+        if helper is not None and (allow_allowlist or helper[0] != "allowlist"):
             if exports is not None:
                 exports.extend(helper_exports)
             if path is not None and line is not None:
                 self.env_helper_proofs.append((helper[1], path, line, helper[2], self.window == path))
             return True
+        # Inline merge `base_env | {literal safe keys...}` where base_env is itself a proved non-allowlist copy.
+        if (isinstance(value, ast.BinOp) and isinstance(value.op, ast.BitOr)
+                and isinstance(value.right, ast.Dict)
+                and all(isinstance(k, ast.Constant) and isinstance(k.value, str) for k in value.right.keys)):
+            additions = [(k.value, v) for k, v in zip(value.right.keys, value.right.values)]
+            if (all(self.environment_key(k, prefixes, literal_value=isinstance(v, ast.Constant) and isinstance(v.value, str))
+                    and self.environment_data(v, lambda _: False, all_nodes) for k, v in additions)
+                    and self.copied_environment(value.left, invocation, parents, all_nodes, names,
+                                                protected_process_prefixes=prefixes, exports=exports,
+                                                path=path, cwd=cwd, roots=roots, line=line,
+                                                allow_forwarded_param=allow_forwarded_param,
+                                                allow_allowlist=False)):
+                return True
         if isinstance(value, ast.Name) and isinstance(value.ctx, ast.Load):
             scope, walk, bindings = self.owning_scope(value.id, value, parents, all_nodes)
             if (scope is None or len(walk) > MAX_PYTHON_PROOF_NODES or len(bindings) != 1
-                    or not self.scope_reads_safe(value.id, scope, walk, all_nodes)):
+                    or not self.scope_reads_safe(value.id, scope, walk, all_nodes, parents)):
                 return False
             if (allow_forwarded_param and path is not None and line is not None
                     and isinstance(bindings[0], ast.arg) and isinstance(scope, ast.FunctionDef)
@@ -5236,14 +6933,27 @@ class Discovery:
                 origin_ok = True
             else:
                 comp = self.environment_dict_comp(definition.value, names, parents, all_nodes,
-                                                  path=path, line=line, exports=local_exports)
-                if comp is not None and comp[0] == "allowlist":
+                                                  path=path, line=line, exports=local_exports, prefixes=prefixes)
+                if comp is not None and (comp[0] == "denylist" or (allow_allowlist and comp[0] == "allowlist")):
                     origin_ok = self.environment_source_proved(comp[1], names, parents, all_nodes)
-                    readonly = True
+                    readonly = comp[0] == "allowlist"
+                elif (isinstance(definition.value, ast.BinOp) and isinstance(definition.value.op, ast.BitOr)
+                      and isinstance(definition.value.right, ast.Dict)
+                      and all(isinstance(k, ast.Constant) and isinstance(k.value, str) for k in definition.value.right.keys)):
+                    additions = [(k.value, v) for k, v in zip(definition.value.right.keys, definition.value.right.values)]
+                    origin_ok = (
+                        all(self.environment_key(k, prefixes, literal_value=isinstance(v, ast.Constant) and isinstance(v.value, str))
+                            and self.environment_data(v, carrier, all_nodes) for k, v in additions)
+                        and self.copied_environment(definition.value.left, invocation, parents, all_nodes, names,
+                                                    protected_process_prefixes=prefixes, exports=local_exports,
+                                                    path=path, cwd=cwd, roots=roots, line=line,
+                                                    allow_forwarded_param=allow_forwarded_param,
+                                                    allow_allowlist=False)
+                    )
                 else:
                     helper = self.resolve_env_helper_call(definition.value, names, parents, all_nodes, path, cwd, roots,
-                                                          line=line, exports=local_exports)
-                    origin_ok = helper is not None
+                                                          line=line, exports=local_exports, prefixes=prefixes)
+                    origin_ok = helper is not None and (allow_allowlist or helper[0] != "allowlist")
                     if helper is not None:
                         readonly = helper[0] == "allowlist"
                         helper_record = helper
@@ -5374,9 +7084,24 @@ class Discovery:
         """Reflection can replace bindings without a visible assignment; refuse that subset."""
         reflective = {"globals", "locals", "vars", "getattr", "setattr", "delattr", "exec", "eval", "__import__"}
         attributes = reflective | {"__dict__", "__globals__", "__code__", "__closure__", "__setattr__", "f_globals", "f_locals", "modules"}
-        return len(nodes) <= MAX_PYTHON_PROOF_NODES and not any(
+        if len(nodes) > MAX_PYTHON_PROOF_NODES:
+            return False
+        # Allow `sys.modules[SPEC.name] = MOD` stores immediately registering a spec_from_file_location module.
+        safe_modules_attrs = set()
+        for entry in nodes:
+            if (isinstance(entry, ast.Assign) and len(entry.targets) == 1
+                    and isinstance(entry.targets[0], ast.Subscript)
+                    and isinstance(entry.targets[0].value, ast.Attribute)
+                    and entry.targets[0].value.attr == "modules"
+                    and isinstance(entry.targets[0].value.value, ast.Name)
+                    and isinstance(entry.targets[0].slice, ast.Attribute)
+                    and entry.targets[0].slice.attr == "name"
+                    and isinstance(entry.targets[0].slice.value, ast.Name)
+                    and isinstance(entry.value, ast.Name)):
+                safe_modules_attrs.add(id(entry.targets[0].value))
+        return not any(
             isinstance(entry, ast.Call) and isinstance(entry.func, ast.Name) and entry.func.id in reflective
-            or isinstance(entry, ast.Attribute) and entry.attr in attributes
+            or isinstance(entry, ast.Attribute) and entry.attr in attributes and id(entry) not in safe_modules_attrs
             or isinstance(entry, ast.ImportFrom) and any(item.name == "*" or entry.module == "builtins"
                                                        and item.name in reflective for item in entry.names)
             for entry in nodes)
@@ -5685,15 +7410,17 @@ class Discovery:
             self.include([(line, word) for word in words if word is not None], path, directory, action,
                          self.bases(path, action, [cwd, directory]))
 
-    def discover_python_file_argv(self, first, node, call, path, cwd, action, roots, names, parents, nodes):
+    def discover_python_file_argv(self, first, node, call, path, cwd, action, roots, names, parents, nodes, offset=0):
         """Find a direct Python file operand before inspecting its data arguments."""
         if (not isinstance(first, (ast.List, ast.Tuple)) or len(first.elts) < 3
                 or call in {"subprocess.getoutput", "subprocess.getstatusoutput"}
                 or not isinstance(node.func, ast.Attribute) or not isinstance(node.func.value, ast.Name)):
             return False
         interpreter, *arguments = first.elts
-        if (not isinstance(interpreter, ast.Attribute) or not isinstance(interpreter.value, ast.Name)
-                or names(ast.unparse(interpreter)) != {"sys.executable"}):
+        is_sys_exec = (isinstance(interpreter, ast.Attribute) and isinstance(interpreter.value, ast.Name)
+                       and names(ast.unparse(interpreter)) == {"sys.executable"})
+        is_lit_python = isinstance(interpreter, ast.Constant) and interpreter.value in {"python3", "python"}
+        if not (is_sys_exec or is_lit_python):
             return False
 
         position = 0
@@ -5708,10 +7435,15 @@ class Discovery:
         # data. A computed value before the file operand cannot be forwarded.
         if position >= len(arguments) - 1 or all(isinstance(value, ast.Constant) for value in arguments[position + 1:]):
             return False
-        if (not self.proof_namespace_safe(nodes) or not self.proof_import(interpreter.value.id, "sys", nodes, parents)
+        if (not self.proof_namespace_safe(nodes)
+                or (is_sys_exec and not self.proof_import(interpreter.value.id, "sys", nodes, parents))
                 or not self.proof_import(node.func.value.id, "subprocess", nodes, parents)
                 or self.import_module("subprocess", path, cwd, action, roots=roots)):
             return False
+        if is_lit_python:
+            err = self.python_error()
+            if err:
+                raise DeliveryError(err)
         source = arguments[position]
         bases = self.bases(path, action, [cwd, *roots])
         if isinstance(source, ast.Constant):
@@ -5729,6 +7461,8 @@ class Discovery:
                                                            or keyword.arg == "shell" and keyword.value.value is False))
                for keyword in node.keywords):
             raise DeliveryError("unsupported shell or pre-execution callback for Python file invocation")
+        if is_lit_python:
+            self.python_exec_sites.append((path, node.lineno + offset, self.window == path))
         for resolved in self.targets(target, path=path, cwd=cwd, action=action, bases=bases):
             self.language(resolved, "python")
             self.add(resolved, "python", cwd, action)
@@ -5937,19 +7671,45 @@ class Discovery:
         if isinstance(scope, ast.Module):
             # Another source could import and change a module-level list.
             return None
-        # A list is mutable: every read hands it, or a concatenated copy, straight to a process API.
+        # A list is mutable: every read hands it, or a concatenated copy, straight to a process API,
+        # or appends an MSBuild -p:Name=... property switch when the list is a dotnet build operation.
+        is_dotnet_build = (len(definition.value.elts) >= 2
+                           and isinstance(definition.value.elts[0], ast.Constant)
+                           and definition.value.elts[0].value == "dotnet"
+                           and isinstance(definition.value.elts[1], ast.Constant)
+                           and definition.value.elts[1].value in DOTNET_BUILD_OPERATIONS)
+
+        def safe_msbuild_prop(arg):
+            if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                return bool(re.match(r"^-p:[A-Za-z_][A-Za-z0-9_]*=", arg.value))
+            if isinstance(arg, ast.JoinedStr) and arg.values and isinstance(arg.values[0], ast.Constant):
+                return isinstance(arg.values[0].value, str) and bool(re.match(r"^-p:[A-Za-z_][A-Za-z0-9_]*=", arg.values[0].value))
+            if isinstance(arg, ast.BinOp) and isinstance(arg.op, ast.Add):
+                return safe_msbuild_prop(arg.left)
+            return False
+
+        extra_elts = []
         for entry in self.scope_reads(expression.id, scope, walk, parents, nodes):
             if entry is bindings[0]:
                 continue
             argument = entry
             consumer = parents.get(entry)
+            if (is_dotnet_build and isinstance(consumer, ast.Attribute) and consumer.value is entry
+                    and consumer.attr == "append"):
+                call_node = parents.get(consumer)
+                if (isinstance(call_node, ast.Call) and call_node.func is consumer and not call_node.keywords
+                        and len(call_node.args) == 1 and isinstance(parents.get(call_node), ast.Expr)
+                        and safe_msbuild_prop(call_node.args[0])):
+                    extra_elts.append(call_node.args[0])
+                    continue
+                return None
             if (isinstance(consumer, ast.BinOp) and consumer.left is entry and isinstance(consumer.op, ast.Add)
                     and isinstance(consumer.right, (ast.List, ast.Tuple))):
                 argument, consumer = consumer, parents.get(consumer)
             if not (isinstance(consumer, ast.Call) and consumer.args and consumer.args[0] is argument
                     and self.standard_process_call(consumer, names, parents, nodes)):
                 return None
-        return list(definition.value.elts)
+        return [*definition.value.elts, *extra_elts]
 
     def dotnet_lookup(self, expression, path, cwd, action, roots, parents, nodes):
         """shutil.which('dotnet'), directly or through a once-bound local name, from the standard module."""
@@ -6050,6 +7810,30 @@ class Discovery:
             return "unproved Git executable: tracked Git command"
         return None
 
+    def aspire_error(self):
+        """A tracked Aspire binary would shadow the host Aspire CLI."""
+        if any(posixpath.basename(item).lower() in ASPIRE_EXECUTABLES for item in self.items):
+            return "unproved Aspire executable: tracked Aspire command"
+        return None
+
+    def dapr_error(self):
+        """A tracked Dapr binary would shadow the host Dapr CLI."""
+        if any(posixpath.basename(item).lower() in DAPR_EXECUTABLES for item in self.items):
+            return "unproved Dapr executable: tracked Dapr command"
+        return None
+
+    def openssl_error(self):
+        """A tracked OpenSSL binary would shadow the host OpenSSL CLI."""
+        if any(posixpath.basename(item).lower() in OPENSSL_EXECUTABLES for item in self.items):
+            return "unproved OpenSSL executable: tracked OpenSSL command"
+        return None
+
+    def python_error(self):
+        """A tracked Python binary would shadow the host Python interpreter."""
+        if any(posixpath.basename(item).lower() in PYTHON_EXECUTABLES for item in self.items):
+            return "unproved Python executable: tracked Python command"
+        return None
+
     def managed_assembly_argv(self, first, call, path, cwd, action, roots, names, parents, nodes):
         """Elements of a computed ['dotnet', ASSEMBLY, *data] whose ASSEMBLY ends in a literal .dll name.
 
@@ -6071,7 +7855,162 @@ class Discovery:
             return None
         return elements
 
-    def assembly_operand(self, operand, path, cwd, action, roots, parents, nodes):
+    def proved_pathlib_factory(self, path, cwd, action, roots, parents, nodes):
+        """Return a predicate recognizing proved stdlib pathlib.Path constructors, or None."""
+        if not self.proof_namespace_safe(nodes):
+            return None
+        if self.import_module("pathlib", path, cwd, action, roots=roots):
+            return None
+
+        def is_argparse_type_kw(entry, consumer):
+            if not (isinstance(consumer, ast.keyword) and consumer.arg == "type" and consumer.value is entry):
+                return False
+            call = parents.get(consumer)
+            if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+                    and call.func.attr == "add_argument" and isinstance(call.func.value, ast.Name)):
+                return False
+            if self.import_module("argparse", path, cwd, action, roots=roots):
+                return False
+            pname = call.func.value.id
+            scope, _, p_binds = self.owning_scope(pname, call.func.value, parents, nodes)
+            if scope is None or len(p_binds) != 1 or not isinstance(p_binds[0], ast.Name):
+                return False
+            p_def = parents.get(p_binds[0])
+            if not (isinstance(p_def, ast.Assign) and len(p_def.targets) == 1 and isinstance(p_def.value, ast.Call)):
+                return False
+            fn = p_def.value.func
+            if isinstance(fn, ast.Attribute) and fn.attr == "ArgumentParser" and isinstance(fn.value, ast.Name):
+                return self.proof_module(fn.value.id, "argparse", fn.value, nodes, parents)
+            if isinstance(fn, ast.Name):
+                fb = self.proof_bindings(fn.id, nodes)
+                decl = parents.get(fb[0]) if len(fb) == 1 else None
+                return (isinstance(decl, ast.ImportFrom) and decl.module == "argparse" and not decl.level
+                        and isinstance(fb[0], ast.alias) and fb[0].name == "ArgumentParser"
+                        and isinstance(parents.get(decl), ast.Module))
+            return False
+
+        def safe_use(entry):
+            consumer = parents.get(entry)
+            return (isinstance(consumer, ast.Call) and consumer.func is entry
+                    or self.annotation(entry, parents)
+                    or is_argparse_type_kw(entry, consumer)
+                    or (isinstance(consumer, ast.Attribute) and consumer.value is entry
+                        and consumer.attr in {"cwd", "home"}
+                        and isinstance(parents.get(consumer), ast.Call)
+                        and parents[consumer].func is consumer
+                        and not parents[consumer].args and not parents[consumer].keywords)
+                    or (isinstance(consumer, ast.Call) and isinstance(consumer.func, ast.Name)
+                        and consumer.func.id in {"isinstance", "issubclass"} and len(consumer.args) == 2
+                        and consumer.args[1] is entry and not consumer.keywords
+                        and self.unshadowed(consumer.func.id, nodes)))
+
+        def is_factory(node):
+            if isinstance(node, ast.Name):
+                bindings = self.proof_bindings(node.id, nodes)
+                if len(bindings) != 1 or not isinstance(bindings[0], ast.alias):
+                    return False
+                decl = parents.get(bindings[0])
+                if (not isinstance(decl, ast.ImportFrom) or decl.module != "pathlib" or decl.level
+                        or bindings[0].name != "Path" or not isinstance(parents.get(decl), ast.Module)):
+                    return False
+                return all(safe_use(e) for e in nodes
+                           if isinstance(e, ast.Name) and isinstance(e.ctx, ast.Load) and e.id == node.id)
+            if (isinstance(node, ast.Attribute) and node.attr == "Path" and isinstance(node.value, ast.Name)
+                    and self.proof_import(node.value.id, "pathlib", nodes, parents)):
+                return all(safe_use(e) for e in nodes
+                           if isinstance(e, ast.Attribute) and e.attr == "Path"
+                           and isinstance(e.value, ast.Name) and e.value.id == node.value.id)
+            return False
+        return is_factory
+
+    def is_proved_pathlib_expr(self, expr, path, cwd, action, roots, parents, nodes, *, depth=0, exports=None):
+        """Prove that an expression evaluates to a stdlib pathlib.Path instance."""
+        if depth > 16:
+            return False
+        factory = self.proved_pathlib_factory(path, cwd, action, roots, parents, nodes)
+        if factory is None:
+            return False
+        if isinstance(expr, ast.Call) and not expr.keywords and len(expr.args) == 1 and factory(expr.func):
+            return True
+        if (isinstance(expr, ast.Call) and not expr.keywords and not expr.args
+                and isinstance(expr.func, ast.Attribute) and expr.func.attr in {"cwd", "home"}
+                and factory(expr.func.value)):
+            return True
+        if isinstance(expr, ast.Attribute) and expr.attr == "parent":
+            return self.is_proved_pathlib_expr(expr.value, path, cwd, action, roots, parents, nodes,
+                                               depth=depth + 1, exports=exports)
+        if (isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute)
+                and expr.func.attr in {"resolve", "with_name", "with_suffix"}):
+            return self.is_proved_pathlib_expr(expr.func.value, path, cwd, action, roots, parents, nodes,
+                                               depth=depth + 1, exports=exports)
+        if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Div):
+            return self.is_proved_pathlib_expr(expr.left, path, cwd, action, roots, parents, nodes,
+                                               depth=depth + 1, exports=exports)
+        if isinstance(expr, ast.BoolOp) and isinstance(expr.op, ast.Or):
+            return all(self.is_proved_pathlib_expr(v, path, cwd, action, roots, parents, nodes,
+                                                   depth=depth + 1, exports=exports) for v in expr.values)
+        # argparse Namespace attribute registered with type=Path (`args.work_directory`).
+        if isinstance(expr, ast.Attribute) and isinstance(expr.value, ast.Name):
+            scope, walk, binds = self.owning_scope(expr.value.id, expr.value, parents, nodes)
+            if scope is not None and len(binds) == 1 and isinstance(binds[0], ast.Name):
+                defn = parents.get(binds[0])
+                if (isinstance(defn, ast.Assign) and len(defn.targets) == 1 and isinstance(defn.value, ast.Call)
+                        and isinstance(defn.value.func, ast.Attribute) and defn.value.func.attr == "parse_args"
+                        and isinstance(defn.value.func.value, ast.Name)):
+                    pname = defn.value.func.value.id
+                    for call in walk:
+                        if (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+                                and call.func.attr == "add_argument" and isinstance(call.func.value, ast.Name)
+                                and call.func.value.id == pname and call.args
+                                and isinstance(call.args[0], ast.Constant) and isinstance(call.args[0].value, str)):
+                            dest = call.args[0].value.lstrip("-").replace("-", "_")
+                            if dest == expr.attr and any(kw.arg == "type" and factory(kw.value) for kw in call.keywords):
+                                return True
+        # Local helper call whose every return yields a proved pathlib.Path.
+        if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name):
+            helper = self.proof_function(expr.func.id, nodes, parents, nested=True)
+            if helper is not None:
+                returns = [n for n in ast.walk(helper) if isinstance(n, ast.Return) and self.scope_of(n, parents) is helper]
+                if returns and all(r.value is not None and self.is_proved_pathlib_expr(
+                        r.value, path, cwd, action, roots, parents, nodes, depth=depth + 1, exports=exports)
+                        for r in returns):
+                    return True
+        if isinstance(expr, ast.Name) and isinstance(expr.ctx, ast.Load):
+            scope, walk, binds = self.owning_scope(expr.id, expr, parents, nodes)
+            if scope is None or len(binds) != 1:
+                return False
+            if isinstance(binds[0], ast.Name):
+                defn = parents.get(binds[0])
+                if isinstance(defn, (ast.Assign, ast.AnnAssign)) and defn.value is not None:
+                    targets = defn.targets if isinstance(defn, ast.Assign) else [defn.target]
+                    if len(targets) == 1 and targets[0] is binds[0]:
+                        return self.is_proved_pathlib_expr(defn.value, path, cwd, action, roots, parents, nodes,
+                                                           depth=depth + 1, exports=exports)
+            elif isinstance(binds[0], ast.arg) and isinstance(scope, ast.FunctionDef):
+                callers = self.wrapper_callers(scope, parents, nodes)
+                if not callers:
+                    return False
+                positional = [*scope.args.posonlyargs, *scope.args.args]
+                p_idx = next((i for i, a in enumerate(positional) if a is binds[0]), None)
+                for caller in callers:
+                    if any(isinstance(a, ast.Starred) for a in caller.args) or any(kw.arg is None for kw in caller.keywords):
+                        return False
+                    supplied = None
+                    if p_idx is not None and p_idx < len(caller.args):
+                        supplied = caller.args[p_idx]
+                    else:
+                        matches = [kw.value for kw in caller.keywords if kw.arg == binds[0].arg]
+                        if len(matches) == 1:
+                            supplied = matches[0]
+                    if supplied is None or not self.is_proved_pathlib_expr(
+                            supplied, path, cwd, action, roots, parents, nodes, depth=depth + 1, exports=exports):
+                        return False
+                if exports is not None and isinstance(parents.get(scope), ast.Module):
+                    exports.append(("managed-assembly path helper", scope.name))
+                return True
+        return False
+
+    def assembly_operand(self, operand, path, cwd, action, roots, parents, nodes, *, exports=None):
         """An application operand whose final literal text ends in .dll.
 
         An f-string ends in its last literal part. A division keeps its literal
@@ -6081,16 +8020,87 @@ class Discovery:
         if (isinstance(operand, ast.Call) and isinstance(operand.func, ast.Name) and operand.func.id == "str"
                 and len(operand.args) == 1 and not operand.keywords and self.unshadowed("str", nodes)):
             operand = operand.args[0]
+        if isinstance(operand, ast.Name) and isinstance(operand.ctx, ast.Load):
+            scope, _, binds = self.owning_scope(operand.id, operand, parents, nodes)
+            if scope is not None and not isinstance(scope, ast.Module) and len(binds) == 1 and isinstance(binds[0], ast.Name):
+                defn = parents.get(binds[0])
+                if isinstance(defn, ast.Assign) and len(defn.targets) == 1 and defn.targets[0] is binds[0]:
+                    operand = defn.value
         if isinstance(operand, ast.JoinedStr):
             operand = operand.values[-1] if operand.values else None
         elif isinstance(operand, ast.BinOp) and isinstance(operand.op, ast.Div):
+            source_ok = False
             try:
                 self.python_source_path(operand.left, path, cwd, action, nodes, parents, roots=roots,
                                         record_pin_error=False)
+                source_ok = True
             except (ValueError, TypeError):
+                pass
+            if not source_ok and not self.is_proved_pathlib_expr(
+                    operand.left, path, cwd, action, roots, parents, nodes, exports=exports):
                 return False
             operand = operand.right
         return isinstance(operand, ast.Constant) and isinstance(operand.value, str) and operand.value.endswith(".dll")
+
+    def assembly_base_dir(self, operand, path, cwd, action, roots, parents, nodes, names, *, exports=None):
+        """Return the leftmost proved pathlib base directory of a Path / ... / '*.dll' operand, or None."""
+        if (isinstance(operand, ast.Call) and isinstance(operand.func, ast.Name) and operand.func.id == "str"
+                and len(operand.args) == 1 and not operand.keywords and self.unshadowed("str", nodes)):
+            operand = operand.args[0]
+        if isinstance(operand, ast.Name) and isinstance(operand.ctx, ast.Load):
+            scope, _, binds = self.owning_scope(operand.id, operand, parents, nodes)
+            if scope is not None and not isinstance(scope, ast.Module) and len(binds) == 1 and isinstance(binds[0], ast.Name):
+                defn = parents.get(binds[0])
+                if isinstance(defn, ast.Assign) and len(defn.targets) == 1 and defn.targets[0] is binds[0]:
+                    operand = defn.value
+        if not (isinstance(operand, ast.BinOp) and isinstance(operand.op, ast.Div)):
+            return None
+        base = operand.left
+        while isinstance(base, ast.BinOp) and isinstance(base.op, ast.Div):
+            base = base.left
+        if any(isinstance(e, (ast.Name, ast.Attribute)) and names(ast.unparse(e)) & {"os.environ", "os.environb", "os.getenv"}
+               for e in ast.walk(base)):
+            return None
+        if self.is_proved_pathlib_expr(base, path, cwd, action, roots, parents, nodes, exports=exports):
+            return base
+        return None
+
+    def openssl_x509_argv(self, first, node, call, path, cwd, action, roots, names, parents, nodes):
+        """Validate self-signed certificate generation `openssl req -x509 ...` without config/engine loading."""
+        if (not isinstance(first, (ast.List, ast.Tuple)) or len(first.elts) < 3
+                or any(isinstance(item, ast.Starred) for item in first.elts)
+                or call in {"subprocess.getoutput", "subprocess.getstatusoutput"}):
+            return False
+        fixed = [item.value if isinstance(item, ast.Constant) and isinstance(item.value, str) else None
+                 for item in first.elts]
+        if fixed[:2] != ["openssl", "req"] or "-x509" not in fixed[2:]:
+            return False
+        value_flags = {"-newkey", "-keyout", "-out", "-days", "-subj", "-addext", "-key", "-in"}
+        bare_flags = {"-x509", "-nodes", "-noenc", "-batch", "-new", "-sha256", "-sha384", "-sha512"}
+        i = 2
+        while i < len(fixed):
+            flag = fixed[i]
+            if flag in bare_flags:
+                i += 1
+            elif flag in value_flags and i + 1 < len(fixed):
+                i += 2
+            else:
+                return False
+        if any(keyword.arg == "shell" and not (
+                isinstance(keyword.value, ast.Constant) and keyword.value.value in (False, None))
+               for keyword in node.keywords):
+            raise DeliveryError("unsupported shell execution of a fixed tool operation")
+        if any(keyword.arg == "preexec_fn" and not (
+                isinstance(keyword.value, ast.Constant) and keyword.value.value is None)
+               for keyword in node.keywords):
+            raise DeliveryError("unsupported subprocess pre-execution callback")
+        if (not self.standard_process_call(node, names, parents, nodes)
+                or self.import_module("subprocess", path, cwd, action, roots=roots)):
+            raise DeliveryError("unproved subprocess API for OpenSSL discovery")
+        err = self.openssl_error()
+        if err:
+            raise DeliveryError(err)
+        return True
 
     def dotnet_selection_error(self, *, directory=True):
         """Why the .NET host could start a module-supplied host or SDK.
@@ -6119,7 +8129,7 @@ class Discovery:
                 return "unproved .NET SDK selection: global.json declares SDK search paths: " + clean(item)
         return None
 
-    def dotnet_command_error(self):
+    def dotnet_command_error(self, *, cwd=None):
         """Why the SDK fallback for a missing application .dll could start module code.
 
         hostfxr runs an existing .dll operand as an application without SDK
@@ -6134,7 +8144,11 @@ class Discovery:
         for item in sorted(self.items):
             parts = item.casefold().split("/")
             if parts[-1] == "dotnet-tools.json":
-                return "unproved .NET command lookup: tracked local tool manifest: " + clean(item)
+                # A tool manifest inside an acquired pinned submodule is only
+                # visible to a dotnet process running inside that submodule.
+                pin_root = self.source_root(item)
+                if pin_root is None or (cwd is not None and (cwd == pin_root or cwd.startswith(pin_root + "/"))):
+                    return "unproved .NET command lookup: tracked local tool manifest: " + clean(item)
             if any(part.startswith("dotnet-") for part in parts) and DOTNET_COMMAND.search(parts[-1]):
                 return "unproved .NET command lookup: tracked dotnet-prefixed command: " + clean(item)
         return None
@@ -6351,7 +8365,7 @@ class Discovery:
         if self.proof_function(function.name, nodes, parents, nested=True) is function:
             return [entry for entry in nodes if isinstance(entry, ast.Call)
                     and isinstance(entry.func, ast.Name) and entry.func.id == function.name]
-        enclosing = parents.get(function)
+        enclosing = self.scope_of(function, parents)
         if (not isinstance(enclosing, ast.FunctionDef) or function.decorator_list
                 or not self.proof_namespace_safe(nodes)):
             return None
@@ -6433,15 +8447,35 @@ class Discovery:
         # Like a direct call, only argv may be positional: a later positional
         # (such as Popen's executable) would never be examined.
         if (not isinstance(function, ast.FunctionDef) or call in {"subprocess.getoutput", "subprocess.getstatusoutput"}
-                or len(node.args) != 1 or self.works_platform_context(path, cwd, action, offset)):
+                or len(node.args) != 1 or self.works_platform_context(path, cwd, action, offset)
+                or not self.standard_process_call(node, names, parents, nodes)
+                or self.import_module("subprocess", path, cwd, action, roots=roots)
+                or any(keyword.arg == "shell" and not (isinstance(keyword.value, ast.Constant)
+                                                       and keyword.value.value in (None, False))
+                       for keyword in node.keywords)):
             return False
         parameters = {item.arg: item for item in (*function.args.posonlyargs, *function.args.args,
                                                   *function.args.kwonlyargs)}
+        vararg_name = function.args.vararg.arg if function.args.vararg is not None else None
+        if vararg_name is not None:
+            parameters[vararg_name] = function.args.vararg
         first = node.args[0]
         slots = {}
         argv = self.transparent_argv(first, nodes)
+        vararg_template = False
         if argv is not None and argv.id in parameters and self.owning_scope(argv.id, argv, parents, nodes)[0] is function:
             slots["argv"] = argv.id
+        elif (vararg_name is not None and isinstance(first, (ast.List, ast.Tuple))
+              and sum(1 for item in first.elts if isinstance(item, ast.Starred)
+                      and isinstance(item.value, ast.Name) and item.value.id == vararg_name) == 1
+              and not any(isinstance(item, ast.Starred)
+                          and not (isinstance(item.value, ast.Name) and item.value.id == vararg_name)
+                          for item in first.elts)):
+            star_node = next(item.value for item in first.elts if isinstance(item, ast.Starred))
+            if self.owning_scope(vararg_name, star_node, parents, nodes)[0] is function:
+                slots["argv"] = vararg_name
+                argv = star_node
+                vararg_template = True
         for keyword in node.keywords:
             if (keyword.arg in {"cwd", "env"} and isinstance(keyword.value, ast.Name)
                     and keyword.value.id in parameters
@@ -6491,7 +8525,8 @@ class Discovery:
         for caller in callers:
             try:
                 self.forward_caller(call, node, function, caller, first, argv, slots, parameters, positional, defaults,
-                                    path, cwd, action, roots, offset, names, parents, nodes, sink_params=sink_params)
+                                    path, cwd, action, roots, offset, names, parents, nodes, sink_params=sink_params,
+                                    vararg_name=vararg_name, vararg_template=vararg_template)
             except ForwardedWrapperErrors as error:
                 failures.extend(error.messages)
             except DeliveryError as error:
@@ -6499,6 +8534,8 @@ class Discovery:
                 if self.forward_budget > MAX_FORWARDED_VARIANTS:
                     break
         if failures:
+            if vararg_template:
+                return False
             # One diagnostic per failing caller, each naming that caller's line.
             raise ForwardedWrapperErrors(failures)
         if isinstance(parents.get(function), ast.Module):
@@ -6509,11 +8546,92 @@ class Discovery:
                                          helper.name))
         return True
 
+    def expand_starred_varargs(self, args, caller, parents, nodes, path, offset, *, vararg_prefix=()):
+        """Expand safe starred sequences in a vararg wrapper call into finite argument lists.
+
+        Allows:
+        - module-level immutable Tuple of string literals (records exported_proofs),
+        - local once-bound List/Tuple of string literals (read-only),
+        - enclosing `for x in (literal_string_tuples...)` loop variable,
+        - hex64-validated container IDs in `docker inspect *identifiers`.
+        Returns list[list[ast.expr]] or None if any starred operand is unresolved.
+        """
+        variants = [[]]
+        is_docker_inspect = (
+            len(args) == 3 and not vararg_prefix
+            and isinstance(args[0], ast.Constant) and args[0].value == "docker"
+            and isinstance(args[1], ast.Constant) and args[1].value == "inspect"
+            and isinstance(args[2], ast.Starred)
+        )
+        for item in args:
+            if not isinstance(item, ast.Starred):
+                variants = [[*v, item] for v in variants]
+                continue
+            target = item.value
+            if not isinstance(target, ast.Name) or not isinstance(target.ctx, ast.Load):
+                return None
+            if not self.proof_namespace_safe(nodes):
+                return None
+            scope, walk, binds = self.owning_scope(target.id, target, parents, nodes)
+            if scope is None or len(walk) > MAX_PYTHON_PROOF_NODES or len(binds) != 1:
+                return None
+            choices = None
+            if isinstance(binds[0], ast.Name):
+                defn = parents.get(binds[0])
+                if (isinstance(defn, ast.Assign) and len(defn.targets) == 1 and defn.targets[0] is binds[0]):
+                    if isinstance(scope, ast.Module):
+                        if (isinstance(defn.value, ast.Tuple) and len(defn.value.elts) <= 64
+                                and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in defn.value.elts)):
+                            choices = [list(defn.value.elts)]
+                            self.exported_proofs.append(
+                                (path, caller.lineno + offset, "module-level command tuple", self.window == path, target.id))
+                    elif isinstance(defn.value, (ast.List, ast.Tuple)) and len(defn.value.elts) <= 64:
+                        if (all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in defn.value.elts)
+                                and all(not (isinstance(parents.get(r), (ast.Attribute, ast.Subscript))
+                                             and parents[r].value is r
+                                             and (isinstance(parents[r], ast.Subscript) and isinstance(parents[r].ctx, (ast.Store, ast.Del))
+                                                  or isinstance(parents[r], ast.Attribute) and parents[r].attr in {"append", "extend", "insert", "pop", "remove", "clear"}))
+                                        for r in self.scope_reads(target.id, scope, walk, parents, nodes) if r is not binds[0])):
+                            choices = [list(defn.value.elts)]
+                    elif is_docker_inspect and isinstance(scope, ast.FunctionDef):
+                        # Prove every element passed re.fullmatch(r"[0-9a-f]{64}", ...) in the enclosing function
+                        # and that the list is never mutated.
+                        fn_text = ast.unparse(scope)
+                        if (re.search(r'fullmatch\(\s*[\'"]\[0-9a-f\]\{64\}[\'"]', fn_text)
+                                and all(not (isinstance(parents.get(r), (ast.Attribute, ast.Subscript))
+                                             and parents[r].value is r
+                                             and (isinstance(parents[r], ast.Subscript) and isinstance(parents[r].ctx, (ast.Store, ast.Del))
+                                                  or isinstance(parents[r], ast.Attribute) and parents[r].attr in {"append", "extend", "insert", "pop", "remove", "clear"}))
+                                        for r in self.scope_reads(target.id, scope, walk, parents, nodes) if r is not binds[0])):
+                            choices = [[ast.Name(id=target.id, ctx=ast.Load())]]
+                elif isinstance(defn, ast.For) and defn.target is binds[0] and not defn.orelse:
+                    if (isinstance(defn.iter, (ast.Tuple, ast.List)) and defn.iter.elts
+                            and len(defn.iter.elts) <= 16
+                            and all(isinstance(t, (ast.Tuple, ast.List)) and len(t.elts) <= 32
+                                    and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in t.elts)
+                                    for t in defn.iter.elts)):
+                        choices = [list(t.elts) for t in defn.iter.elts]
+            if not choices:
+                return None
+            new_variants = []
+            for base in variants:
+                for ch in choices:
+                    new_variants.append([*base, *ch])
+            if len(new_variants) > 16:
+                return None
+            variants = new_variants
+        return variants
+
     def forward_caller(self, call, node, function, caller, first, argv, slots, parameters, positional, defaults,
-                       path, cwd, action, roots, offset, names, parents, nodes, *, sink_params=()):
+                       path, cwd, action, roots, offset, names, parents, nodes, *, sink_params=(),
+                       vararg_name=None, vararg_template=False):
         """Prove one direct call site of a forwarding wrapper as the same subprocess call."""
-        if (any(isinstance(item, ast.Starred) for item in caller.args)
-                or any(keyword.arg is None for keyword in caller.keywords)):
+        if any(keyword.arg is None for keyword in caller.keywords):
+            raise DeliveryError("unresolved forwarded wrapper options at line " + str(caller.lineno + offset))
+        uses_vararg = vararg_name is not None and slots.get("argv") == vararg_name
+        if not uses_vararg and any(isinstance(item, ast.Starred) for item in caller.args):
+            raise DeliveryError("unresolved forwarded wrapper options at line " + str(caller.lineno + offset))
+        if uses_vararg and any(isinstance(item, ast.Starred) for item in caller.args[:len(positional)]):
             raise DeliveryError("unresolved forwarded wrapper options at line " + str(caller.lineno + offset))
 
         def argument(name):
@@ -6532,43 +8650,75 @@ class Discovery:
         for sink_name in sink_params:
             if not self.proved_list_sink(argument(sink_name), names, parents, nodes):
                 raise DeliveryError("unresolved forwarded wrapper record sink at line " + str(caller.lineno + offset))
-        substitutes = {role: argument(name) for role, name in slots.items()}
-        if "argv" in substitutes and first is not argv and isinstance(substitutes["argv"], ast.Constant):
-            # list(...), tuple(...) and [*...] would split a string into one-character words.
-            raise DeliveryError("unresolved forwarded wrapper argv at line " + str(caller.lineno + offset))
-        keywords = [ast.keyword(arg=keyword.arg, value=substitutes[keyword.arg]) if keyword.arg in substitutes
-                    else keyword for keyword in node.keywords]
-        synthetic = ast.Call(func=node.func, args=[substitutes.get("argv", first)], keywords=keywords)
-        ast.copy_location(synthetic, caller)
-        self.forward_budget += 1
-        if self.forward_budget > MAX_FORWARDED_VARIANTS:
-            raise DeliveryError("forwarded wrapper expansion limit exceeded")
-        parents[synthetic] = caller
-        self.forward_stack += (function.name,)
-        prefix = f"forwarded wrapper call at line {caller.lineno + offset}: "
-        try:
-            self.python_call(call, synthetic, path, cwd, action, roots, offset, names, parents, nodes)
-            if "argv" in substitutes:
-                self.forwarded_argvs[id(substitutes["argv"])] = substitutes["argv"]
-        except ForwardedWrapperErrors as error:
-            # A wrapper this caller forwards through failed at several of its own callers.
-            raise ForwardedWrapperErrors([prefix + message for message in error.messages]) from None
-        except DeliveryError as error:
-            raise DeliveryError(prefix + clean(error)) from None
-        finally:
-            self.forward_stack = self.forward_stack[:-1]
-            del parents[synthetic]
-        directory = substitutes.get("cwd")
-        if "argv" in substitutes and isinstance(directory, ast.Constant) and isinstance(directory.value, str):
-            # Rule 1 also applies under the caller's literal working directory.
+        base_substitutes = {role: argument(name) for role, name in slots.items() if not (role == "argv" and uses_vararg)}
+        if uses_vararg:
+            extra_args = caller.args[len(positional):]
+            if any(isinstance(item, ast.Starred) for item in extra_args):
+                prefix_elts = first.elts if vararg_template else ()
+                expanded_lists = self.expand_starred_varargs(extra_args, caller, parents, nodes, path, offset,
+                                                             vararg_prefix=prefix_elts)
+                if expanded_lists is None:
+                    raise DeliveryError("unresolved forwarded wrapper options at line " + str(caller.lineno + offset))
+            else:
+                expanded_lists = [list(extra_args)]
+            argv_candidates = []
+            for extra_elts in expanded_lists:
+                if vararg_template:
+                    # Splice extra_elts in place of `*vararg` inside first.elts, also substituting fixed params.
+                    spliced = []
+                    for elt in first.elts:
+                        if isinstance(elt, ast.Starred) and isinstance(elt.value, ast.Name) and elt.value.id == vararg_name:
+                            spliced.extend(extra_elts)
+                        else:
+                            spliced.append(elt)
+                    cand = ast.List(elts=spliced, ctx=ast.Load())
+                else:
+                    cand = ast.List(elts=extra_elts, ctx=ast.Load())
+                ast.copy_location(cand, caller)
+                argv_candidates.append(cand)
+        else:
+            argv_candidates = [base_substitutes.get("argv", first)]
+            if "argv" in base_substitutes and first is not argv and isinstance(base_substitutes["argv"], ast.Constant):
+                # list(...), tuple(...) and [*...] would split a string into one-character words.
+                raise DeliveryError("unresolved forwarded wrapper argv at line " + str(caller.lineno + offset))
+
+        for argv_expr in argv_candidates:
+            substitutes = dict(base_substitutes)
+            if uses_vararg:
+                substitutes["argv"] = argv_expr
+            keywords = [ast.keyword(arg=keyword.arg, value=substitutes[keyword.arg]) if keyword.arg in substitutes
+                        else keyword for keyword in node.keywords]
+            synthetic = ast.Call(func=node.func, args=[argv_expr], keywords=keywords)
+            ast.copy_location(synthetic, caller)
+            self.forward_budget += 1
+            if self.forward_budget > MAX_FORWARDED_VARIANTS:
+                raise DeliveryError("forwarded wrapper expansion limit exceeded")
+            parents[synthetic] = caller
+            self.forward_stack += (function.name,)
+            prefix = f"forwarded wrapper call at line {caller.lineno + offset}: "
             try:
-                resolved = self.resolve(directory.value, path=path, cwd=cwd, action=action, allow_root=True,
-                                        record_pin_error=False)
-            except DeliveryError:
-                return
-            literals = [(entry.lineno + offset, entry.value) for entry in ast.walk(substitutes["argv"])
-                        if isinstance(entry, ast.Constant) and isinstance(entry.value, str)]
-            self.include(literals, path, resolved, action, self.bases(path, action, [cwd, resolved]))
+                self.python_call(call, synthetic, path, cwd, action, roots, offset, names, parents, nodes)
+                if "argv" in substitutes:
+                    self.forwarded_argvs[id(substitutes["argv"])] = substitutes["argv"]
+            except ForwardedWrapperErrors as error:
+                # A wrapper this caller forwards through failed at several of its own callers.
+                raise ForwardedWrapperErrors([prefix + message for message in error.messages]) from None
+            except DeliveryError as error:
+                raise DeliveryError(prefix + clean(error)) from None
+            finally:
+                self.forward_stack = self.forward_stack[:-1]
+                del parents[synthetic]
+            directory = substitutes.get("cwd")
+            if "argv" in substitutes and isinstance(directory, ast.Constant) and isinstance(directory.value, str):
+                # Rule 1 also applies under the caller's literal working directory.
+                try:
+                    resolved = self.resolve(directory.value, path=path, cwd=cwd, action=action, allow_root=True,
+                                            record_pin_error=False)
+                except DeliveryError:
+                    continue
+                literals = [(entry.lineno + offset, entry.value) for entry in ast.walk(substitutes["argv"])
+                            if isinstance(entry, ast.Constant) and isinstance(entry.value, str)]
+                self.include(literals, path, resolved, action, self.bases(path, action, [cwd, resolved]))
 
     def direct_python_call(self, call, node, path, cwd, action, roots, offset, names, parents, nodes):
         if self.works_platform_context(path, cwd, action, offset):
@@ -6587,6 +8737,79 @@ class Discovery:
         if (self.works_platform_export_context(path, cwd, action, offset)
                 and (path, node.lineno, call) in WORKS_PLATFORM_EXPORT_GIT_CALLS):
             return
+        if (call == "importlib.util.spec_from_file_location" and len(node.args) == 2 and not node.keywords
+                and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)
+                and MODULE.fullmatch(node.args[0].value)
+                and not self.import_module("importlib", path, cwd, action, roots=roots)):
+            try:
+                resolved = self.python_source_path(node.args[1], path, cwd, action, nodes, parents, roots=roots)
+            except (ValueError, TypeError):
+                resolved = None
+            if resolved is not None and self.regular(resolved):
+                self.language(resolved, "python")
+                self.import_edge(resolved, path)
+                self.add(resolved, "python", cwd, action, python_roots=roots)
+                # Track structured module binding `spec = spec_from_file_location(...); mod = module_from_spec(spec); spec.loader.exec_module(mod)`
+                # so name_reachers knows which attributes of the loaded module this importer actually reaches.
+                structured = False
+                assign = parents.get(node)
+                if (isinstance(assign, ast.Assign) and len(assign.targets) == 1
+                        and isinstance(assign.targets[0], ast.Name)):
+                    spec_var = assign.targets[0]
+                    scope, walk, s_binds = self.owning_scope(spec_var.id, spec_var, parents, nodes)
+                    if scope is not None and len(s_binds) == 1 and s_binds[0] is spec_var:
+                        mod_var = None
+                        spec_ok = True
+                        ignore_mod_reads = []
+                        for r in self.scope_reads(spec_var.id, scope, walk, parents, nodes):
+                            if r is spec_var:
+                                continue
+                            rp = parents.get(r)
+                            if (isinstance(rp, ast.Call) and len(rp.args) == 1 and rp.args[0] is r and not rp.keywords
+                                    and "importlib.util.module_from_spec" in names(ast.unparse(rp.func))):
+                                m_assign = parents.get(rp)
+                                if (isinstance(m_assign, ast.Assign) and len(m_assign.targets) == 1
+                                        and isinstance(m_assign.targets[0], ast.Name) and mod_var is None):
+                                    mod_var = m_assign.targets[0]
+                                    continue
+                                spec_ok = False
+                                break
+                            if isinstance(rp, ast.Compare) and rp.left is r:
+                                continue
+                            if isinstance(rp, ast.Attribute) and rp.value is r and rp.attr == "loader":
+                                lp = parents.get(rp)
+                                if isinstance(lp, ast.Compare) and lp.left is rp:
+                                    continue
+                                if (isinstance(lp, ast.Attribute) and lp.value is rp and lp.attr == "exec_module"
+                                        and isinstance(parents.get(lp), ast.Call) and parents[lp].func is lp
+                                        and len(parents[lp].args) == 1 and not parents[lp].keywords
+                                        and isinstance(parents[lp].args[0], ast.Name)):
+                                    ignore_mod_reads.append(id(parents[lp].args[0]))
+                                    continue
+                                spec_ok = False
+                                break
+                            if isinstance(rp, ast.Attribute) and rp.value is r and rp.attr == "name":
+                                np = parents.get(rp)
+                                if (isinstance(np, ast.Subscript) and np.slice is rp and isinstance(np.ctx, ast.Store)
+                                        and "sys.modules" in names(ast.unparse(np.value))):
+                                    n_assign = parents.get(np)
+                                    if isinstance(n_assign, ast.Assign) and isinstance(n_assign.value, ast.Name):
+                                        ignore_mod_reads.append(id(n_assign.value))
+                                    continue
+                                spec_ok = False
+                                break
+                            spec_ok = False
+                            break
+                        if spec_ok and mod_var is not None:
+                            m_scope, m_walk, m_binds = self.owning_scope(mod_var.id, mod_var, parents, nodes)
+                            if m_scope is scope and len(m_binds) == 1 and m_binds[0] is mod_var:
+                                reflection = path in self.namespace_reflection
+                                self.file_module_record(path, node, resolved, mod_var.id, m_scope, m_walk,
+                                                        parents, nodes, reflection, ignore_reads=ignore_mod_reads)
+                                structured = True
+                if not structured:
+                    self.opaque_record(path, target=resolved)
+                return
         if call.startswith(UNSUPPORTED_PREFIXES) or call in UNSUPPORTED_CALLS:
             if call in UNSUPPORTED_CALLS:
                 # A file loader or executed source text can import any module.
@@ -6617,10 +8840,14 @@ class Discovery:
                 nuget_verify = (None if git_argv or dotnet is not None else
                                 self.dotnet_nuget_verify_argv(first, call, path, cwd, action, roots,
                                                               names, parents, nodes))
-                # dotnet with an application .dll; a computed cwd stays unresolved.
+                # dotnet with an application .dll; a computed cwd requires matching a proved pathlib base dir.
+                assembly_exports = []
                 assembly = (None if git_argv or dotnet is not None or nuget_verify is not None else
                             self.managed_assembly_argv(first, call, path, cwd, action, roots, names, parents, nodes))
-                directory_data, literal_env, exports = False, None, []
+                assembly_dir = (self.assembly_base_dir(assembly[1], path, cwd, action, roots, parents, nodes, names,
+                                                       exports=assembly_exports)
+                                if assembly is not None else None)
+                directory_data, literal_env, exports = False, None, [*assembly_exports]
                 keywords = self.conditional_env_keywords(node.keywords) if git_argv else node.keywords
                 if any(keyword.arg is None for keyword in keywords):
                     raise DeliveryError("unresolved subprocess positional/options expansion")
@@ -6653,6 +8880,9 @@ class Discovery:
                                 # Git and fixed .NET operations treat the directory as data.
                                 directory_data = True
                                 continue
+                            if (assembly is not None and keyword.arg == "cwd" and assembly_dir is not None
+                                    and ast.unparse(keyword.value) == ast.unparse(assembly_dir)):
+                                continue
                             raise DeliveryError("unresolved computed subprocess " + keyword.arg) from None
                     if keyword.arg == "cwd" and option is not None:
                         if not isinstance(option, str):
@@ -6672,7 +8902,7 @@ class Discovery:
                         literal_env = option
                         if (not isinstance(option, dict) or any(not isinstance(key, str) or not isinstance(value, str)
                                                               for key, value in option.items())
-                                or any(key.upper() in RESOLUTION | {"PATH"} or
+                                or any(key.upper() in ENVIRONMENT_PROTECTED or
                                        git_argv and key.upper().startswith(GIT_ENV_PREFIXES)
                                        and key.upper() not in SAFE_GIT_ENV_KEYS
                                        for key in option)):
@@ -6704,7 +8934,10 @@ class Discovery:
                         raise DeliveryError("unsupported subprocess pre-execution callback")
                     self.include_git_operands(git_argv, path, target_cwd, action, node.lineno + offset)
                     return
-                if self.discover_python_file_argv(first, node, call, path, target_cwd, action, roots, names, parents, nodes):
+                if self.discover_python_file_argv(first, node, call, path, target_cwd, action, roots, names, parents, nodes, offset):
+                    return
+                if self.openssl_x509_argv(first, node, call, path, cwd, action, roots, names, parents, nodes):
+                    self.openssl_sites.append((path, node.lineno + offset, self.window == path))
                     return
             if isinstance(first, (ast.List, ast.Tuple)) and first.elts:
                 fixed = [item.value if isinstance(item, ast.Constant) else None for item in first.elts]
@@ -7062,7 +9295,7 @@ class Discovery:
                     if not unsafe_ref:
                         for call_node in calls:
                             total_callers += 1
-                            if (any(isinstance(a, ast.Starred) for a in call_node.args)
+                            if ((not kwonly and any(isinstance(a, ast.Starred) for a in call_node.args))
                                     or any(kw.arg is None for kw in call_node.keywords)):
                                 unsafe_ref = True
                                 break
@@ -7228,7 +9461,11 @@ class Discovery:
                              (self.dotnet_assembly_sites, self.dotnet_command_error),
                              (self.taskkill_sites, self.taskkill_error),
                              (self.docker_sites, self.docker_error),
-                             (self.git_sites, self.git_error)):
+                             (self.git_sites, self.git_error),
+                             (self.aspire_sites, self.aspire_error),
+                             (self.dapr_sites, self.dapr_error),
+                             (self.openssl_sites, self.openssl_error),
+                             (self.python_exec_sites, self.python_error)):
             message = error() if sites else None
             if message:
                 for path, line, site in sites:

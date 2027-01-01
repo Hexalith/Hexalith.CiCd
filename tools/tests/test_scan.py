@@ -814,6 +814,162 @@ fi"""
         self.assertEqual(errors, [])
         self.assertIn("scripts/probe.py", selected)
 
+    def test_bash_string_tests_file_regex_defaults_and_numeric_bounds(self):
+        good = (
+            "#!/usr/bin/env bash\n"
+            "set -euo pipefail\n"
+            '[[ "${1:-}" == daily ]] || exit 1\n'
+            'if [[ -n "${CHROMIUM_BIN:-}" && "${CHROMIUM_BIN}" != /* ]]; then\n'
+            "  echo relative\n"
+            "fi\n"
+            '[[ -f "$marker" && ! -d "$out_dir" ]] || exit 1\n'
+            '[[ "$addr" =~ ^127\\.0\\.0\\.1:([1-9][0-9]{0,4})$ && "${BASH_REMATCH[1]}" -le 65535 ]] || exit 1\n'
+            '[[ "$a" == "ok" &&\n'
+            '   "$b" != "bad" ]] || exit 1\n'
+            'count=$(nproc)\n'
+            '[[ "$count" -ge 1 && $((count + 1)) -gt 1 ]] || exit 1\n'
+            '[[ "$(jq length "$file")" -gt 0 ]] || exit 1\n'
+        )
+        _, errors, _ = self.discover([("bash", "bash scripts/check.sh", "")], {"scripts/check.sh": good})
+        self.assertEqual(errors, [], errors)
+
+        negatives = {
+            "execute_checked_var": 'if [[ -n "${CHROMIUM_BIN:-}" ]]; then "$CHROMIUM_BIN" --version; fi\n',
+            "unvalidated_numeric_cmp": '[[ "$untrusted" -eq 1 ]]\n',
+            "unvalidated_arith": 'x=$((untrusted + 1))\n',
+            "sub_in_test": '[[ "$(evil)" == "1" ]]\n',
+            "procsub_in_test": '[[ -f <(printf x) ]]\n',
+        }
+        for label, script in negatives.items():
+            with self.subTest(case=label):
+                _, errors, _ = self.discover([("bash", "bash scripts/check.sh", "")], {"scripts/check.sh": script})
+                self.assertTrue(errors, (label, errors))
+
+    def test_bash_source_root_cd_and_digit_checked_timeout(self):
+        good = (
+            "#!/usr/bin/env bash\n"
+            "set -euo pipefail\n"
+            'script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"\n'
+            'repo_root="$(cd "$script_dir/.." && pwd)"\n'
+            'cd "$repo_root"\n'
+            'timeout_seconds="${TIMEOUT:-30}"\n'
+            '[[ "$timeout_seconds" =~ ^[1-9][0-9]*$ ]] || exit 1\n'
+            'timeout 30s python3 scripts/helper.py\n'
+            'timeout "${timeout_seconds}s" python3 scripts/helper.py\n'
+        )
+        files = {"scripts/check.sh": good, "scripts/helper.py": "print('ok')\n"}
+        selected, errors, _ = self.discover([("bash", "bash scripts/check.sh", "")], files)
+        self.assertEqual(errors, [], errors)
+        self.assertIn("scripts/helper.py", selected)
+
+        negatives = {
+            "external_root": 'cd "$INPUT"\npython3 "$INPUT"\n',
+            "root_escape": (
+                'script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"\n'
+                'repo_root="$(cd "$script_dir/../.." && pwd)"\n'
+                'cd "$repo_root"\n'
+            ),
+            "unvalidated_timeout": 'timeout "${TIMEOUT}s" python3 scripts/helper.py\n',
+            "loose_timeout_regex": (
+                '[[ "$timeout_seconds" =~ ^.*$ ]] || exit 1\n'
+                'timeout "${timeout_seconds}s" python3 scripts/helper.py\n'
+            ),
+            "loop_dynamic_suite": 'for suite in a.py b.py; do python3 "tests/scripts/$suite"; done\n',
+            "external_suite": 'python3 "tests/scripts/$INPUT"\n',
+        }
+        for label, script in negatives.items():
+            with self.subTest(case=label):
+                _, errors, _ = self.discover(
+                    [("bash", "bash scripts/check.sh", "")],
+                    {"scripts/check.sh": script, "scripts/helper.py": "print('ok')\n"},
+                )
+                self.assertTrue(errors, (label, errors))
+
+    def test_bash_pure_substitutions_heredoc_assign_functions_and_safe_tools(self):
+        good = (
+            "#!/usr/bin/env bash\n"
+            "set -euo pipefail\n"
+            'value="$(printf \'%s\' "$name")"\n'
+            'py_out="$(python3 scripts/ver.py)"\n'
+            'heredoc_out="$(python3 - "$value" <<\'PY\'\n'
+            "import scripts.leaf\n"
+            "PY\n"
+            ')"\n'
+            'cmp -s "$file" <(printf \'expected\\n\') || { echo \'mismatch\' >&2; exit 1; }\n'
+            '[[ -n "$value" ]] || {\n'
+            '  echo "missing value" >&2\n'
+            "  exit 1\n"
+            "}\n"
+            "format_line() {\n"
+            '  printf \'%s\\n\' "$1"\n'
+            "}\n"
+            "run_helper() {\n"
+            '  python3 scripts/helper.py "$@"\n'
+            "}\n"
+            'format_line "$value"\n'
+            'run_helper --mode "$mode"\n'
+            'args=()\n'
+            'args+=("--tag" "$value")\n'
+            'case "$mode" in\n'
+            "  fast) echo fast ;;\n"
+            "  *) echo other ;;\n"
+            "esac\n"
+            'for item in alpha beta; do\n'
+            '  printf \'%s\\n\' "$item"\n'
+            "done\n"
+            'sed -n \'1p\' "$file"\n'
+            'awk \'{print $1}\' "$file"\n'
+            'find "$dir" -maxdepth 1 -type f\n'
+            'sort -u "$file"\n'
+            'ps -p "$pid" -o comm=\n'
+            'curl -fsS "$url"\n'
+            'sha="$(git rev-parse HEAD)"\n'
+            'git diff --name-only HEAD\n'
+            'docker run --rm --detach --publish 127.0.0.1::6379 "$image"\n'
+            'docker port "$cid" 6379/tcp\n'
+            'docker inspect --format \'{{.State.Running}}\' "$cid"\n'
+            'docker rm -f "$cid"\n'
+            'aspire --version\n'
+            'dapr --version\n'
+        )
+        files = {
+            "scripts/check.sh": good,
+            "scripts/helper.py": "print('ok')\n",
+            "scripts/ver.py": "print('1')\n",
+            "scripts/__init__.py": "",
+            "scripts/leaf.py": "pass\n",
+        }
+        selected, errors, _ = self.discover([("bash", "bash scripts/check.sh", "")], files)
+        self.assertEqual(errors, [], errors)
+        self.assertTrue({"scripts/helper.py", "scripts/ver.py", "scripts/leaf.py"} <= set(selected), selected)
+
+        negatives = {
+            "external_sub": ('value="$("$TOOL")"\n', {}),
+            "node_eval_sub": ('v="$(node -p "1+1")"\n', {}),
+            "path_assign_sub": ('PATH="$(printf \'%s\' "$x")"\n', {}),
+            "path_assign_heredoc": ('PATH="$(python3 - <<\'PY\'\nprint(".")\nPY\n)"\n', {}),
+            "for_path_var": ('for PATH in a b; do echo "$PATH"; done\n', {}),
+            "sed_exec_flag": ('sed \'s/a/b/e\' "$file"\n', {}),
+            "awk_system": ('awk \'BEGIN { system("id") }\' "$file"\n', {}),
+            "find_exec_sub": ('x="$(find "$dir" -exec echo {} \\;)"\n', {}),
+            "find_exec_dynamic": ('find "$dir" -exec "$TOOL" {} \\;\n', {}),
+            "curl_config": ('curl -K "$cfg" "$url"\n', {}),
+            "sort_compress_program": ('sort --compress-program=sh "$file"\n', {}),
+            "git_config_sub": ('x="$(git config --file .gitmodules --get submodule.a.path)"\n', {}),
+            "dotnet_startup_hook": ('DOTNET_STARTUP_HOOKS=evil.dll dotnet build app.csproj\n', {}),
+            "docker_exec_blocked": ('docker exec "$cid" sh -c id\n', {}),
+            "docker_run_bind_blocked": ('docker run --rm -v "$dir:/host" redis:7\n', {}),
+            "tracked_docker": ('docker run --rm --detach --publish 127.0.0.1::6379 redis:7\n', {"bin/docker": "#!/bin/sh\n"}),
+            "tracked_aspire": ('aspire --version\n', {"bin/aspire": "#!/bin/sh\n"}),
+            "tracked_dapr": ('dapr --version\n', {"bin/dapr": "#!/bin/sh\n"}),
+            "forward_dynamic_cmd": ("run_browser() {\n  \"$browser_path\" \"$@\"\n}\nrun_browser --version\n", {}),
+            "unsafe_error_brace": ('[[ -f "$x" ]] || { rm -rf /; exit 1; }\n', {}),
+        }
+        for label, (script, extra) in negatives.items():
+            with self.subTest(case=label):
+                _, errors, _ = self.discover([("bash", "bash scripts/check.sh", "")], {"scripts/check.sh": script, **extra})
+                self.assertTrue(errors, (label, errors))
+
 
 def discover_python(files, command="python3 entry.py"):
     """Discover one module directly, without the detector."""
@@ -2674,6 +2830,239 @@ class ComputedProcessContextTests(unittest.TestCase):
         self.assertTrue(any("inspection_environment" in obs for obs in observations), observations)
         self.assertTrue(any("unresolved computed subprocess env" in obs for obs in observations), observations)
 
+    def test_python_source_path_argparse_type_and_spec_from_file_location(self):
+        helper = (
+            "import subprocess\n"
+            "def normalize(v):\n"
+            "    return v.strip()\n"
+            "def run_wrapped(argv):\n"
+            "    return subprocess.run(argv)\n"
+            "run_wrapped(['python3', 'leaf.py'])\n"
+        )
+        good = (
+            "import argparse, importlib.util, sys\n"
+            "from pathlib import Path\n"
+            "parser = argparse.ArgumentParser()\n"
+            "parser.add_argument('directory', type=Path)\n"
+            "def check(x):\n"
+            "    return isinstance(x, Path)\n"
+            "SPEC = importlib.util.spec_from_file_location('helper_mod', Path(__file__).with_name('helper.py'))\n"
+            "MOD = importlib.util.module_from_spec(SPEC)\n"
+            "sys.modules[SPEC.name] = MOD\n"
+            "SPEC.loader.exec_module(MOD)\n"
+            "MOD.normalize(' ok ')\n"
+        )
+        selected, errors = discover_python(
+            {"scripts/check.py": good, "scripts/helper.py": helper, "leaf.py": "pass\n"},
+            command="python3 scripts/check.py",
+        )
+        self.assertEqual(errors, [], errors)
+        self.assertIn("scripts/helper.py", selected)
+
+        negatives = {
+            "external_spec_path": good.replace("Path(__file__).with_name('helper.py')", "os.environ['TARGET']"),
+            "non_literal_spec_name": good.replace("'helper_mod'", "mod_name"),
+            "shadowed_argument_parser": "class ArgumentParser:\n    def add_argument(self, *a, **k): pass\n" + good.replace("argparse.ArgumentParser()", "ArgumentParser()"),
+            "reaches_exported_wrapper": good.replace("MOD.normalize(' ok ')", "MOD.run_wrapped(['python3', 'leaf.py'])"),
+            "external_runpy": "import os, runpy\nrunpy.run_path(os.environ['TARGET'])\n",
+        }
+        for label, source in negatives.items():
+            with self.subTest(case=label):
+                _, errors = discover_python(
+                    {"scripts/check.py": source, "scripts/helper.py": helper, "leaf.py": "pass\n"},
+                    command="python3 scripts/check.py",
+                )
+                self.assertTrue(errors, (label, errors))
+
+    def test_python_bash_syntax_only_vs_executing_shell(self):
+        good = (
+            "import subprocess\n"
+            "def check(code):\n"
+            "    subprocess.run(['bash', '-n'], input=code, text=True, check=True)\n"
+            "    subprocess.run(['bash', '--noexec'], input=code, text=True, check=True)\n"
+            "    subprocess.run(['bash', '-n', 'scripts/target.sh'], check=True)\n"
+        )
+        selected, errors = discover_python({"entry.py": good, "scripts/target.sh": "echo ok\n"})
+        self.assertEqual(errors, [], errors)
+        self.assertIn("scripts/target.sh", selected)
+
+        for label, stmt in (
+            ("stdin_exec", "subprocess.run(['bash'], input=code)"),
+            ("dash_s", "subprocess.run(['bash', '-s'], input=code)"),
+            ("dash_n_interactive", "subprocess.run(['bash', '-n', '-i'], input=code)"),
+            ("dash_n_inline", "subprocess.run(['bash', '-n', '-c', code])"),
+            ("dash_n_rcfile", "subprocess.run(['bash', '-n', '--rcfile', rc], input=code)"),
+            ("dash_n_bash_env", "subprocess.run(['bash', '-n'], input=code, env={'BASH_ENV': 'evil.sh'})"),
+            ("dash_n_computed_operand", "subprocess.run(['bash', '-n', str(script)])"),
+        ):
+            with self.subTest(case=label):
+                _, errors = discover_python({"entry.py": f"import subprocess\ndef f(script, code, rc):\n    {stmt}\n"})
+                self.assertTrue(errors, (label, errors))
+
+    def test_python_dotnet_nuget_env_denylist_pipe_and_private_github_env(self):
+        good = (
+            "import os, subprocess, sys\n"
+            "from pathlib import Path\n"
+            "from unittest import mock\n"
+            "ROOT = Path(__file__).resolve().parent\n"
+            "DROP = ('TENANTS_TEMP', 'EXTRA_FLAG')\n"
+            "SWITCHES = ('DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER', 'MSBUILDDISABLENODEREUSE')\n"
+            "def base_copy():\n"
+            "    return os.environ.copy()\n"
+            "def run_all(cache, project, ver, certs, tmp):\n"
+            "    env1 = {k: v for k, v in os.environ.items() if k not in DROP}\n"
+            "    env1['NUGET_PACKAGES'] = str(cache)\n"
+            "    for key in SWITCHES:\n"
+            "        env1[key] = '1'\n"
+            "    env1['DOTNET_CLI_UI_LANGUAGE'] = 'en-US'\n"
+            "    cmd = ['dotnet', 'build', str(project)]\n"
+            "    cmd.append(f'-p:Version={ver}')\n"
+            "    subprocess.run(cmd, env=env1, check=True)\n"
+            "    base = base_copy()\n"
+            "    piped = base | {'CA_CERT': (certs / 'ca.crt').read_text(), 'DAPR_HOST_IP': '127.0.0.1'}\n"
+            "    subprocess.run(['dotnet', 'restore', str(project)], env=piped, check=True)\n"
+            "    env_path = tmp / 'github.env'\n"
+            "    priv = {**os.environ, 'GITHUB_ENV': str(env_path)}\n"
+            "    subprocess.run([sys.executable, str(ROOT / 'helper.py')], env=priv, check=True)\n"
+            "    with mock.patch.dict(os.environ, {'MODE': 'test'}, clear=False):\n"
+            "        pass\n"
+        )
+        selected, errors = discover_python({"entry.py": good, "helper.py": "pass\n"})
+        self.assertEqual(errors, [], errors)
+        self.assertIn("helper.py", selected)
+
+        negatives = {
+            "dotnet_root": "env = os.environ.copy(); env['DOTNET_ROOT'] = str(x); subprocess.run(['dotnet', 'build', p], env=env)",
+            "dotnet_startup_hooks": "env = os.environ.copy(); env['DOTNET_STARTUP_HOOKS'] = str(x); subprocess.run(['dotnet', 'build', p], env=env)",
+            "non_literal_ui_lang": "env = os.environ.copy(); env['DOTNET_CLI_UI_LANGUAGE'] = str(x); subprocess.run(['dotnet', 'build', p], env=env)",
+            "allowlist_pipe_two_step": (
+                "a = {k: v for k, v in os.environ.items() if k in {'PATH', 'HOME'}}\n"
+                "    b = a | {'EXTRA': '1'}\n"
+                "    subprocess.run(['dotnet', 'build', p], env=b)"
+            ),
+            "allowlist_spread_two_step": (
+                "a = {k: v for k, v in os.environ.items() if k in {'PATH', 'HOME'}}\n"
+                "    b = {**a, 'EXTRA': '1'}\n"
+                "    subprocess.run(['dotnet', 'build', p], env=b)"
+            ),
+            "ambient_github_env_write": "open(os.environ['GITHUB_ENV'], 'a').write('X=1\\n')",
+            "external_github_env_override": (
+                "priv = {**os.environ, 'GITHUB_ENV': os.environ['OUT']}\n"
+                "    subprocess.run([sys.executable, 'helper.py'], env=priv)"
+            ),
+            "dotnet_append_non_prop": "cmd = ['dotnet', 'build', p]; cmd.append(x); subprocess.run(cmd)",
+        }
+        for label, body in negatives.items():
+            with self.subTest(case=label):
+                source = f"import os, subprocess, sys\ndef f(x, p):\n    {body}\n"
+                _, errors = discover_python({"entry.py": source, "helper.py": "pass\n"})
+                self.assertTrue(errors, (label, errors))
+
+    def test_python_proved_pathlib_assembly_cwd_openssl_and_vararg_wrappers(self):
+        good = (
+            "import re, subprocess\n"
+            "from pathlib import Path\n"
+            "PROPS = ('-p:UseNuGetDeps=true', '-p:Configuration=Release')\n"
+            "def command(*args, env=None):\n"
+            "    return subprocess.run(args, check=True, env=env)\n"
+            "def run_all(certs, ids, extra_arg):\n"
+            "    root = Path.cwd() / 'work'\n"
+            "    dll = root / 'bin' / 'Release' / 'net11.0' / 'Consumer.dll'\n"
+            "    subprocess.run(['dotnet', str(dll)], cwd=root, check=True)\n"
+            "    subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048',\n"
+            "                    '-keyout', str(certs / 'a.key'), '-out', str(certs / 'a.crt'),\n"
+            "                    '-nodes', '-subj', '/CN=test'], check=True)\n"
+            "    subprocess.run(['python3', 'scripts/helper.py', extra_arg], check=True)\n"
+            "    local_flags = ['--no-restore']\n"
+            "    command('dotnet', 'build', 'app.csproj', *local_flags, *PROPS)\n"
+            "    for row in (('git', 'rev-parse', 'HEAD'), ('git', 'status', '--porcelain')):\n"
+            "        command(*row)\n"
+            "    clean = [item for item in ids if re.fullmatch('[0-9a-f]{64}', item)]\n"
+            "    command('docker', 'inspect', *clean)\n"
+        )
+        selected, errors = discover_python({"entry.py": good, "scripts/helper.py": "pass\n"})
+        self.assertEqual(errors, [], errors)
+        self.assertIn("scripts/helper.py", selected)
+
+        negatives = {
+            "mismatched_assembly_cwd": (
+                "from pathlib import Path\nimport subprocess\n"
+                "def f(other):\n"
+                "    root = Path.cwd() / 'work'\n"
+                "    dll = root / 'Consumer.dll'\n"
+                "    subprocess.run(['dotnet', str(dll)], cwd=other)\n",
+                {},
+            ),
+            "unproved_path_factory_assembly": (
+                "import subprocess\n"
+                "def f(fake):\n"
+                "    dll = fake() / 'Consumer.dll'\n"
+                "    subprocess.run(['dotnet', str(dll)], cwd=dll.parent)\n",
+                {},
+            ),
+            "openssl_config": (
+                "import subprocess\n"
+                "subprocess.run(['openssl', 'req', '-x509', '-config', c, '-keyout', k, '-out', o, '-nodes', '-subj', '/CN=a'])\n",
+                {},
+            ),
+            "openssl_engine": (
+                "import subprocess\n"
+                "subprocess.run(['openssl', 'req', '-x509', '-engine', e, '-keyout', k, '-out', o, '-nodes', '-subj', '/CN=a'])\n",
+                {},
+            ),
+            "openssl_tracked": (
+                "import subprocess\n"
+                "subprocess.run(['openssl', 'req', '-x509', '-keyout', k, '-out', o, '-nodes', '-subj', '/CN=a'])\n",
+                {"bin/openssl": "#!/bin/sh\n"},
+            ),
+            "tracked_python3": (
+                "import subprocess\n"
+                "def f(x):\n"
+                "    subprocess.run(['python3', 'scripts/helper.py', x])\n",
+                {"scripts/helper.py": "pass\n", "bin/python3": "#!/bin/sh\n"},
+            ),
+            "vararg_sys_argv": (
+                "import subprocess, sys\n"
+                "def command(*args):\n"
+                "    return subprocess.run(args)\n"
+                "command(*sys.argv[1:])\n",
+                {},
+            ),
+            "vararg_mutated_local": (
+                "import subprocess\n"
+                "def command(*args):\n"
+                "    return subprocess.run(args)\n"
+                "def f(x):\n"
+                "    flags = ['--no-restore']\n"
+                "    flags.append(x)\n"
+                "    command('dotnet', 'build', 'app.csproj', *flags)\n",
+                {},
+            ),
+            "docker_inspect_unvalidated": (
+                "import subprocess\n"
+                "def command(*args):\n"
+                "    return subprocess.run(args)\n"
+                "def f(ids):\n"
+                "    command('docker', 'inspect', *ids)\n",
+                {},
+            ),
+            "git_config_still_blocked": (
+                "import subprocess\n"
+                "def command(*args):\n"
+                "    return subprocess.run(args)\n"
+                "command('git', 'config', '--file', '.gitmodules', '--get', 'submodule.a.path')\n",
+                {},
+            ),
+            "exported_wrapper_reached": (
+                "import worker\nworker.command('git', 'status')\n",
+                {"worker.py": "import subprocess\ndef command(*args):\n    return subprocess.run(args)\ncommand('git', 'status')\n"},
+            ),
+        }
+        for label, (source, extra) in negatives.items():
+            with self.subTest(case=label):
+                _, errors = discover_python({"entry.py": source, **extra})
+                self.assertTrue(errors, (label, errors))
+
 
 class ErrorSourceTests(unittest.TestCase):
     """Per-error source details: reported and caller statement digests, or none for an unproved site."""
@@ -3060,6 +3449,111 @@ class ScanTests(acceptance_tests.Harness):
                 self.assertTrue(all(not row["errors"] for row in report["modules"]), report)
                 self.assertTrue(all("script.js" in {item["path"] for item in row["files"]} for row in report["modules"]), report)
                 self.assert_coverage(report, "script.js", None)
+
+    def test_javascript_bounded_create_require_exec_path_data_import_and_git_helper(self):
+        lock = json.dumps({
+            "name": "perf", "lockfileVersion": 3,
+            "packages": {"": {"dependencies": {"playwright": "1.0.0"}}, "node_modules/playwright": {"version": "1.0.0"}},
+        })
+        good_files = {
+            "perf/package.json": '{"name":"perf","dependencies":{"playwright":"1.0.0"}}\n',
+            "perf/package-lock.json": lock + "\n",
+            "tests/browser/helper.mjs": "export const ok = true;\n",
+            "tests/browser/focus.js": "export function focusHost() { return true; }\n",
+            "tests/browser/entry.mjs": (
+                "import { createRequire } from 'node:module';\n"
+                "import { spawn, execFileSync } from 'node:child_process';\n"
+                "import { readFile } from 'node:fs/promises';\n"
+                "import { dirname, resolve } from 'node:path';\n"
+                "import { fileURLToPath } from 'node:url';\n"
+                "const require = createRequire(new URL('../../perf/package.json', import.meta.url));\n"
+                "const pw = require('playwright');\n"
+                "spawn(process.execPath, [fileURLToPath(new URL('./helper.mjs', import.meta.url)), '--check']);\n"
+                "const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');\n"
+                "const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();\n"
+                "git('rev-parse', 'HEAD');\n"
+                "async function check(page) {\n"
+                "  const src = await readFile(new URL('./focus.js', import.meta.url), 'utf8');\n"
+                "  return page.evaluate(async (p) => {\n"
+                "    const m = await import(`data:text/javascript;charset=utf-8,${encodeURIComponent(p)}`);\n"
+                "    return m.focusHost();\n"
+                "  }, src);\n"
+                "}\n"
+            ),
+        }
+        report = self.coverage_case([("bash", "node tests/browser/entry.mjs", "")], good_files, modules=("Hexalith.Alpha",))
+        row = report["modules"][0]
+        self.assertEqual(row["errors"], [], row)
+        selected = {item["path"] for item in row["files"]}
+        self.assertTrue({"tests/browser/entry.mjs", "tests/browser/helper.mjs", "tests/browser/focus.js"} <= selected, selected)
+
+        negatives = {
+            "create_require_env_manifest": (
+                "import { createRequire } from 'node:module';\n"
+                "const r = createRequire(process.env.PKG);\n"
+                "r('playwright');\n",
+                {},
+            ),
+            "create_require_dynamic_spec": (
+                "import { createRequire } from 'node:module';\n"
+                "const r = createRequire(new URL('../../perf/package.json', import.meta.url));\n"
+                "r(process.env.MOD);\n",
+                {"perf/package.json": good_files["perf/package.json"], "perf/package-lock.json": good_files["perf/package-lock.json"]},
+            ),
+            "create_require_missing_lock": (
+                "import { createRequire } from 'node:module';\n"
+                "const r = createRequire(new URL('../../perf/package.json', import.meta.url));\n"
+                "r('playwright');\n",
+                {"perf/package.json": good_files["perf/package.json"]},
+            ),
+            "spawn_exec_path_env_arg": (
+                "import { spawn } from 'node:child_process';\n"
+                "spawn(process.execPath, [process.env.TARGET]);\n",
+                {},
+            ),
+            "spawn_argv_browser": (
+                "import { spawn } from 'node:child_process';\n"
+                "spawn(process.argv[2], ['--version']);\n",
+                {},
+            ),
+            "data_import_unproved": (
+                "async function f(page, raw) {\n"
+                "  return page.evaluate(async (p) => import(`data:text/javascript;charset=utf-8,${encodeURIComponent(p)}`), raw);\n"
+                "}\n",
+                {},
+            ),
+            "git_helper_config": (
+                "import { execFileSync } from 'node:child_process';\n"
+                "import { dirname, resolve } from 'node:path';\n"
+                "import { fileURLToPath } from 'node:url';\n"
+                "const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');\n"
+                "const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();\n"
+                "git('config', '--get', 'user.name');\n",
+                {},
+            ),
+            "git_helper_computed_verb": (
+                "import { execFileSync } from 'node:child_process';\n"
+                "import { dirname, resolve } from 'node:path';\n"
+                "import { fileURLToPath } from 'node:url';\n"
+                "const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');\n"
+                "const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();\n"
+                "git(process.env.VERB);\n",
+                {},
+            ),
+            "promisify_exec_file_escape": (
+                "import { execFile } from 'node:child_process';\n"
+                "import { promisify } from 'node:util';\n"
+                "const run = promisify(execFile);\n"
+                "run('git', ['status']);\n",
+                {},
+            ),
+        }
+        for label, (source, extra) in negatives.items():
+            with self.subTest(case=label):
+                report = self.coverage_case([("bash", "node tests/browser/entry.mjs", "")],
+                                            {"tests/browser/entry.mjs": source, **extra},
+                                            modules=("Hexalith.Alpha",))
+                self.assertTrue(report["modules"][0]["errors"], (label, report["modules"][0]["errors"]))
 
     def test_data_only_mkdir_accepts_parameters_but_not_execution(self):
         report = self.coverage_case([("bash", 'mkdir -p "$REPORT_DIRECTORY"\npython3 leaf.py', "")], {"leaf.py": COPY})
