@@ -7,7 +7,7 @@ review: medium
 review_model: "session model"
 baseline_revision: "0765fc3d40b62c146fce2268a9d6a51e8a44877b"
 blocked_at: "2027-01-01"
-blocked_reason: "Step 1 (Custody tree 2ec90abd) and Step 2 (Platform f82b0a1c source binding tree 4c93223e, local commit 55d707e7, blob 773edaf0) are complete and independently reviewed locally. Stop for review. Steps 3–5 require separate decisions for central Builds and consumer alignment (unresolved v6.27.1/v6.27.2 Builds refusal), combined local and nine-case live qualification, publication and Projects handoff. Keep 1.18 blocked."
+blocked_reason: "Steps 1 (Custody archive 2ec90abd, separate) and 2 (Platform f82b0a1c source binding tree 4c93223e, local commit 55d707e7, blob 773edaf0, 0-finding review) are complete locally. Live Platform main moved to 3bfe61806006 (story/3.20-alignment on v6.27.1 + EventStore 23bcf15b; Custody unfixed; no new release). Awaiting owner/maintainer decisions D3.1-D3.4 for Step 3 central Builds alignment (v6.27.2 vs v6.27.1) and Story 1.18 Projects contract, plus separate D4.1-D4.3 authorization for Step 4 qualification runner and nine live cases. Keep 1.18 blocked."
 ---
 
 # Story 1.323 · Platform native preparation for Projects
