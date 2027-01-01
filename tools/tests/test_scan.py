@@ -4613,6 +4613,90 @@ class ScanTests(acceptance_tests.Harness):
         self.assertTrue(any("not authorized by committed setup" in error for error in row["errors"]), row)
         self.assertEqual(row["errorSources"], [None] * len(row["errors"]))
 
+    def test_builds_pathlib_root_probe_authenticates_only_the_recorded_pin(self):
+        alpha, root = "Hexalith.Alpha", "references/Hexalith.Builds"
+        for options, diagnostic in (
+            ({}, None),
+            ({"origin": "https://github.com/Other/Hexalith.Builds.git"}, "origin or path mismatch"),
+            ({"duplicate": True}, "ambiguous committed submodule declaration"),
+            ({"declaration": False}, "missing regular committed .gitmodules"),
+            ({"gitlink": False}, "missing or unsafe Builds gitlink"),
+        ):
+            with self.subTest(options=options):
+                w, pin = self.pinned_workspace("python scripts/start.py", configured=False,
+                                               repository="Hexalith.Builds", **options)
+                w.write(alpha, "scripts/start.py",
+                        "from pathlib import Path\n"
+                        "REPOSITORY = Path(__file__).resolve().parents[1]\n"
+                        'candidates = (REPOSITORY / "references/Hexalith.Builds", REPOSITORY.parent / "Hexalith.Builds")\n'
+                        'other = REPOSITORY / "references" / "Hexalith.Builds"\n')
+                module = w.paths[alpha]
+                git(module, "add", "scripts/start.py")
+                git(module, "commit", "--quiet", "-m", "locate package catalog root")
+                with mock.patch.object(w.transport, "pinned_source", wraps=w.transport.pinned_source) as fetch:
+                    row = w.scan(self.factory)["modules"][0]
+                if diagnostic:
+                    self.assertEqual(row["result"], "fail", row)
+                    self.assertIn(diagnostic, row["errors"][0])
+                    self.assertEqual(row["errorSources"], [None])
+                    fetch.assert_not_called()
+                    if options.get("gitlink") is False:
+                        w.write(alpha, root + "/Props/Directory.Packages.props", "<Project/>")
+                        w.commit(module)
+                        directory = w.scan(self.factory)["modules"][0]
+                        self.assertIn(diagnostic, directory["errors"][0])
+                    continue
+                self.assertEqual(row["errors"], [], row)
+                fetch.assert_called_once_with(mock.ANY, "Hexalith.Builds", pin)
+                self.assertEqual(row["pinnedSources"], {root: {"repository": "Hexalith.Builds", "revision": pin}})
+                self.assertEqual({f["path"] for f in row["files"]},
+                                 {".github/actions/dormant/action.yml", "scripts/start.py"})
+
+                # The dependency's main has advanced. A fetch of that commit cannot satisfy this probe.
+                new_head = git(w.root / "Hexalith.Builds", "rev-parse", "HEAD")
+                acquire = w.transport.pinned_source
+                with mock.patch.object(w.transport, "pinned_source",
+                                       side_effect=lambda target, repo, rev: acquire(target, repo, new_head)):
+                    failed = w.scan(self.factory)["modules"][0]
+                self.assertIn("pinned-source acquisition failed", failed["errors"][0])
+                self.assertNotIn("pinnedSources", failed)
+
+    def test_builds_catalog_probe_does_not_authorize_traversal_or_execution(self):
+        alpha, root = "Hexalith.Alpha", "references/Hexalith.Builds"
+        catalog = "Props/Directory.Packages.props"
+        for suffix, present, diagnostic in (
+            (' / "Props" / "Directory.Packages.props"', True, None),
+            (' / "Props/Directory.Packages.props"', False, "missing or unsafe Builds package catalog"),
+            ('.resolve() / "Props/Directory.Packages.props"', False, "missing or unsafe Builds package catalog"),
+            (' / "../outside.py"', True, "unsafe source path within pinned source"),
+            ('.parent / "outside.py"', True, "source path escapes its committed root"),
+            (' / "eng/check.py"', True, "invalid module repository identity"),
+            ('.resolve() / "eng/check.py"', True, "invalid module repository identity"),
+        ):
+            with self.subTest(suffix=suffix):
+                w, pin = self.pinned_workspace("python scripts/start.py", configured=False,
+                                               repository="Hexalith.Builds",
+                                               dependency_files={catalog: "<Project/>"} if present else {})
+                w.write(alpha, "scripts/start.py",
+                        "from pathlib import Path\nROOT = Path(__file__).resolve().parents[1]\n"
+                        f'BUILDS = ROOT / "{root}"\nDATA = BUILDS{suffix}\n')
+                module = w.paths[alpha]
+                git(module, "add", "scripts/start.py")
+                git(module, "commit", "--quiet", "-m", "probe package catalog")
+                row = w.scan(self.factory)["modules"][0]
+                if diagnostic:
+                    self.assertEqual(row["result"], "fail", row)
+                    self.assertIn(diagnostic, row["errors"][0])
+                    continue
+                self.assertEqual(row["errors"], [], row)
+                self.assertEqual(row["pinnedSources"][root]["revision"], pin)
+                w.action(alpha, f"python scripts/start.py\npython {root}/eng/check.py")
+                git(module, "add", ".github/actions/dormant/action.yml")
+                git(module, "commit", "--quiet", "-m", "attempt execution outside Tools")
+                blocked = w.scan(self.factory)["modules"][0]
+                self.assertTrue(any("invalid module repository identity" in e for e in blocked["errors"]), blocked)
+                self.assertNotIn(root + "/eng/check.py", [f["path"] for f in blocked["files"]])
+
     def test_non_executing_pathlib_probe_into_unconfigured_gitlink_preserves_error_sources(self):
         alpha = "Hexalith.Alpha"
         original_call = sc.PinnedSources.__call__
@@ -4627,6 +4711,7 @@ class ScanTests(acceptance_tests.Harness):
                     repository=repository,
                     declaration=True,
                     origin=origin,
+                    dependency_files={"Props/Directory.Packages.props": "<Project/>"},
                 )
                 module = workspace.paths[alpha]
                 pin_path = "references/" + repository
@@ -4850,6 +4935,7 @@ class ScanTests(acceptance_tests.Harness):
         check = dependency / "eng/check.py"
         (dependency / "eng/helper.py").write_text("print('pinned helper')\n")
         for name, text in (dependency_files or {}).items():
+            (dependency / name).parent.mkdir(parents=True, exist_ok=True)
             (dependency / name).write_text(text)
         if symlink:
             check.symlink_to("helper.py")
