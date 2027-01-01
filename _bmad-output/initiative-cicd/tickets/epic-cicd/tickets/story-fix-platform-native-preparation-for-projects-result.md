@@ -7,10 +7,65 @@ review: medium
 review_model: "session model"
 baseline_revision: "0765fc3d40b62c146fce2268a9d6a51e8a44877b"
 blocked_at: "2027-01-01"
-blocked_reason: "Step 1 complete and reviewed (Custody tree 2ec90abd). Step 2 approved January 1 for the four exact Platform f82b0a1c source revisions only. Local binding regeneration, verification and review remain pending. Steps 3–5 require separate decisions for Builds and consumer alignment, qualification including nine live cases, publication and Projects handoff. Keep 1.18 blocked."
+blocked_reason: "Step 1 (Custody tree 2ec90abd) and Step 2 (Platform f82b0a1c source binding tree 4c93223e, local commit 55d707e7, blob 773edaf0) are complete and independently reviewed locally. Stop for review. Steps 3–5 require separate decisions for central Builds and consumer alignment (unresolved v6.27.1/v6.27.2 Builds refusal), combined local and nine-case live qualification, publication and Projects handoff. Keep 1.18 blocked."
 ---
 
 # Story 1.323 · Platform native preparation for Projects
+
+## January 1 · Step 2 · Platform source binding
+
+**Reviewed local change (2027-01-01 `medium` independent two-pass review clean — 0 findings). Stories 1.323 and 1.18 remain blocked.** Maintainer approval recorded on 2027-01-01 for the four-revision proposal at CiCd `4f76c85e6b72ad5aa2fe8bf942872de4af1c7a50` (approval commit `b81056f01996d7566bdfbe671d09357a3c33c8f3`, rebased onto `f64f13f4` as `bd2b6684`; working base `248f337ae5106335315d5ffd255e318bf130b64f`). Covers retaining the four direct gitlinks on Platform `f82b0a1c53e9224183223114d0c526cfff5d5687` and regenerating only `eng/current-tuple-source.json`. Reviewed Step 1 Custody archive `Platform-1.323-Custody-afa3e99b.zip` (tree `2ec90abd`, SHA-256 `7db600c47d59eadd129274a2f4b65d480e47c33358a85b8d2b7ae3878b18db0e`) stays separate and untouched. Steps 3–5 remain separately gated.
+
+### Verification & AC Proof
+
+All Platform paths refer to the standalone scratch candidate over `f82b0a1c53e9224183223114d0c526cfff5d5687` (tree `e27be666b254da8b3b75fb804378d7b943710041`).
+
+| ID | Implementation (file and lines) | Executed test or command | Observed result |
+| --- | --- | --- | --- |
+| Step 2 · Readback & adoption | Platform `f82b0a1c`, Projects `83ca69af`, Builds `159ebf90`, CiCd `f64f13f4` | Verified `jpiquot` (`GH_TOKEN`/`GITHUB_TOKEN` unset, command-local `GH_CONFIG_DIR`), `git ls-remote`, `gh api releases/latest` and tag peel, shallow nonrecursive tree checks | All 4 remote main heads, trees, 8 latest stable release IDs (and 4 peeled commits), CiCd `builds-version` blob `97730357`, 13 delivered refs excluding Platform/Projects, absent `.github/hexalith-ci.json`, script/lock/provenance blobs, Custody trees, 18 gitlinks and all 4 bound+approved canonical owner manifests matched the January 1 readback with zero drift. |
+| Step 2 · Original refusal | `eng/current_tuple_source.py:54-77` | `current_tuple_source.read_selection(Path('.'), 'f82b0a1c53e9224183223114d0c526cfff5d5687')` | Exit 1. `ValueError: Current owner gitlink differs from the committed source binding: Hexalith.EventStore`. |
+| R16 · Exact tree generation & parity | `eng/current-tuple-source.json:5,9,13,17` | Clean index `git write-tree` (`e27be666...`), `python3 -B eng/prepare_tuple_sources.py binding --source <base-tree\|staged-tree\|candidate-commit> --output <fresh>` | Exit 0 on all 3 runs. All 3 generated outputs, staged Git blob, commit Git blob and working file are byte-identical (929 bytes, LF, mode `100644`, blob `773edaf0723b3b73afc60cf6dc5215294c52263a`, SHA-256 `6e7fc060ad0a251aa19118f188ccad44f2fe13ffbbf7f9c37c09d2e4e44c7f6f`). |
+| R16 · Four revision-only diff & full tree | `eng/current-tuple-source.json:1-22` | `git diff --binary --full-index`, `--numstat`, `git ls-tree -rz` full/gitlink/owned comparison | Exactly 1 path changed (`4+/4-`), replacing only `ownerSources.{eventstore,parties,tenants,memories}.sourceRevision` with the 4 approved revisions. Schema, keys, 4 `declarationSha256`, `packageProvenanceSha256` (`8c1ac8de...`), 8 snapshots, 33,419 unchanged entries, 18 gitlinks, 88 owned entries and Custody prod/test trees (`3396e51d...`/`b878a653...`) unchanged. |
+| R16 · Selection, checkout & package releases | `eng/current_tuple_source.py:54-131` | `read_selection` on staged tree `4c93223e...` and commit `55d707e7...`; `verify_checkout` and `verify_package_release_identities` on `55d707e7...` with 4 direct owners initialized and 8 package tags fetched | All exit 0 (`qualificationCredit: false`). Staged-tree and commit `read_selection` outputs matched identically. All 4 direct owner checkouts and all 8 actual package release tags (`v8.2.0`, `v4.2.1`, `v8.3.0`, `v4.6.0`, `v2.7.6`, `v2.2.0`, `v6.0.6`, `v2.6.1`) and canonical release blobs authenticated. |
+| R16 · Isolated source controls | `eng/test_current_tuple_source.py` | `python3 -B eng/test_current_tuple_source.py -v` | Exit 0. 17/17 passed, 0 skips, 0 failures, including wrong owner HEAD with unchanged manifest, crossed tags, missing tags, snapshot tampering, self-consistent forged snapshot and duplicate fields at every depth. |
+| R6 / R16 · Separate Builds refusal | `eng/builds_publication.py:44-62`, `eng/builds-tuple.json` | `builds_tuple.validate_owner_pins` + `builds_publication.verify_release` on `55d707e7...` via `gh api` reader | Exit 1 (expected Step 3 blocker). `ValueError: Builds release tag v6.27.1 names commit 2d3665a65ca6647b57537dffa4351f0e4e8e659d, but the recorded Builds gitlink is a075c39633016a6fd249d6afef4a844c9b009f50.` Left unfixed per Step 2 scope. |
+| Steps 3–5 · Alignment, qualification, live cases, publication & Projects handoff | Outside Step 2 | Not executed | NOT VERIFIED. No dependency, lock, intake, owned-file, Custody overlay, shared checkout, Projects or remote changes. |
+
+### Source and replay (Step 2)
+
+| Input or candidate | Commit, tree or blob | Detail |
+| --- | --- | --- |
+| Fresh Platform `origin/main` | `f82b0a1c53e9224183223114d0c526cfff5d5687` | Tree `e27be666b254da8b3b75fb804378d7b943710041` |
+| Base `eng/current-tuple-source.json` | Blob `c8bc97df33680ab4647de2401cb6884856bcada3` | SHA-256 `cb623d2f048f247f5780bda1d2c3538cfbc2e1d3cd9c86268b8692935422d4fc` |
+| Candidate staged & commit tree | `4c93223e42a49b67b584507630ee3c97824894fe` | Isolated local commit `55d707e7d411be2f6be8b62c8587294217ae1b98` |
+| Candidate `eng/current-tuple-source.json` | Blob `773edaf0723b3b73afc60cf6dc5215294c52263a` | 929 bytes, 100644 LF, SHA-256 `6e7fc060ad0a251aa19118f188ccad44f2fe13ffbbf7f9c37c09d2e4e44c7f6f` |
+| Unchanged tree entries (33,419 of 33,420) | NUL-delimited `git ls-tree -rz` | SHA-256 `9dbd8ce7a4898202a88227b885179b443bf73941e7a6a90f472c11866ad841a6` |
+| Direct gitlinks (18) | NUL-delimited `160000` records | SHA-256 `c9fbb7af1f230eeec762019c6f02237a68a43655d79d339b6da946d490d2c410` |
+| Owned entries (88) | Gitlinks, `.github`, `.claude`, `.codex`, `.gitmodules`, `AGENTS.md`, `CLAUDE.md` | SHA-256 `90a9e73699367279742d1fbbb39c1c94dfac66fa1398bcdc37eca187ddbff078` |
+
+Preserved reviewable artifacts outside scratch (independent zip-to-tree, patch-apply, and bundle-replay verified):
+- `/mnt/data/Platform-1.323-Step2-f82b0a1c-current-tuple-source.json` (929 B, SHA-256 `6e7fc060ad0a251aa19118f188ccad44f2fe13ffbbf7f9c37c09d2e4e44c7f6f`)
+- `/mnt/data/Platform-1.323-Step2-f82b0a1c.patch` (1385 B, SHA-256 `eb9db534fa4ad7981628a23be22585fb7723b4d4780c4d1abdec2f9fb49330c6`)
+- `/mnt/data/Platform-1.323-Step2-f82b0a1c.zip` (1085 B, SHA-256 `60036bf7d394d2bcf9170c985daa3758524287a5d6c5ed585c42e83a5fd323b9`)
+- `/mnt/data/Platform-1.323-Step2-f82b0a1c.bundle` (821 B, SHA-256 `be371760d5816df871a660dbf5b2036e1a48bc83e76e44443613c9982ee9400d`)
+- `/mnt/data/Platform-1.323-Step2-f82b0a1c.md` (SHA-256 `3065b314797fea727940eba92e34819ae8a42365f1ffe3fbb40a1c59e6c960e9`)
+
+### Result digests (Step 2)
+
+Executed in standalone scratch under `TMPDIR=/var/tmp run-with-temp` (Git 2.53.0, Python 3.14.4, 2027-01-01T12:15:45Z). Raw logs remained private in `$TMPDIR` and were deleted on exit.
+
+| Check | Exit | Result | Log SHA-256 |
+| --- | ---: | --- | --- |
+| `original_eventstore_refusal` | 1 | `ValueError: Current owner gitlink differs from the committed source binding: Hexalith.EventStore` | `7febe45dc32d54e10da8d915a025559f40081f191abb0970ed187f7895efbee5` |
+| `generate_from_base_tree` | 0 | 929 B output (`6e7fc060...`) | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `generate_from_staged_tree` | 0 | Byte-identical output (`6e7fc060...`) | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `generate_from_commit` | 0 | Byte-identical output (`6e7fc060...`) | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `read_selection_staged_tree` | 0 | Accepted staged tree `4c93223e...` (4 owners, 8 provenance entries) | `21b4b63f83f142f82f7229d6d5ddbdbbbdb2c0ca7bbf41a1ec46b2c169248a27` |
+| `read_selection_commit` | 0 | Identical acceptance on commit `55d707e7...` | `21b4b63f83f142f82f7229d6d5ddbdbbbdb2c0ca7bbf41a1ec46b2c169248a27` |
+| `verify_checkout` | 0 | 4 direct owner checkouts + 8 package tags/blobs authenticated (`qualificationCredit: false`) | `1130909be58214d02420bde346807fc644183044731c61939d74a232f5b31139` |
+| `verify_package_release_identities` | 0 | 8/8 actual package release tags & canonical manifest blobs authenticated | `6d524595933b062222545b39d583c76927b5b7ee340532c7cdd21a1547511306` |
+| `test_current_tuple_source` | 0 | 17/17 passed, 0 skipped, 0 failed | `62e1bb2016b091975d37c2c5780887a4ebca500480b26260ff043f86ad7a322d` |
+| `builds_publication_refusal` | 1 | `ValueError: Builds release tag v6.27.1 names commit 2d3665a65ca6647b57537dffa4351f0e4e8e659d, but the recorded Builds gitlink is a075c39633016a6fd249d6afef4a844c9b009f50.` | `cb2cf8765cb296c3c20868fb54424633c3e824e7e74c1ac58c486359d41ee343` |
 
 ## December 31 · Step 1 · Custody save completion
 
@@ -611,7 +666,13 @@ Each row gives a private log digest unless a result file is named. The three sel
 
 ## Code Review
 
-### 2027-01-01
+### 2027-01-01 · Step 2 · Platform source binding
+
+**Code review complete (`medium`, fresh independent subagent on session model `b59a4061-6de5-4e6c-8c8a-62332ae79438`).** Clean — 0 `decision-needed`, 0 `patch`, 0 `defer`, 0 rejected, 0 unreadable assignments.
+
+Reviewed local Step 2 Platform candidate (`eng/current-tuple-source.json` over `f82b0a1c53e9224183223114d0c526cfff5d5687`, tree `4c93223e42a49b67b584507630ee3c97824894fe`, commit `55d707e7d411be2f6be8b62c8587294217ae1b98`, blob `773edaf0723b3b73afc60cf6dc5215294c52263a`) and all preserved `/mnt/data/Platform-1.323-Step2-f82b0a1c*` artifacts across Pass 1 (spec-blind diff, artifact reconstruction, 33,420-entry tree check, direct owner & 8-tag package provenance objects, caller trace across `.github/workflows/tuple-ci.yml`, `eng/test-extension-release/verify-package.py`, `eng/prepare_tuple_sources.py`, `eng/owner_packages_lock.py`, `eng/builds_publication.py`) and Pass 2 (Step 2 approval at `4f76c85e`, Step 1 Custody archive separation, pre-adoption boundaries and repo `AGENTS.md`). Live network API calls and runtime script execution were settled by the builder's logged scratch runs with underlying Git objects and SHA-256 digests statically verified.
+
+### 2027-01-01 · Step 1 · Custody save completion
 
 **Code review complete.** 0 `decision-needed`, 1 `patch`, 0 `defer`, 0 rejected.
 
