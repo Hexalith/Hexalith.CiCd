@@ -12,6 +12,97 @@ blocked_reason: "Step 1 approved for local Custody fixture repair and regression
 
 # Story 1.323 · Platform native preparation for Projects
 
+## December 31 · Step 1 · Custody save completion
+
+**Reviewed local change (2027-01-01 `medium` review patch applied and verified). Stories 1.323 and 1.18 remain blocked.** Maintainer approval `1307e8be501b62a93abf98da11f5cecf8d4ce603` covers the fixture and regressions only. CiCd working base `529ffbd87420bdca4d73b02cb452f59f638b897d`. The December 27 records below retain their original scope.
+
+### Verification & AC Proof
+
+All line numbers refer to the tested Platform tree under `tests/Hexalith.Platform.Custody.Tests/`.
+
+| ID | Implementation (file and lines) | Executed test or command | Observed result |
+| --- | --- | --- | --- |
+| R10 · Pending save | ActorPendingFixture.cs 27–54, DeletionCapabilitySigningActorTests.cs 663–704 | WholeSigningActorBudgetPreservesOriginalAndStateIoBoundary, stage-save and terminal-save | Entry left release pending and backend uncommitted (empty for stage-save, pending transition present for terminal-save). After the backend saved, a second gate held the callback, committed state was asserted directly (AnchoredStateTransition for stage-save, signed outcome with pending key removed for terminal-save), Finished stayed pending, and lookup and signing returned Unavailable with no new state calls or admissions. |
+| R10 · Completion | ActorPendingFixtureTests.cs 10–77 | FinishedIsSelectedSave, ordinals 1 and 4 | 6/6. Finished and the returned task have reference identity. Each succeeded, faulted with the original exception or canceled with the original token, and verified selected state committed before afterSave ran while pre-release committed state remained prior-save. Earlier saves did not signal entry or completion. |
+| R10 · Completed stage save | DeletionCapabilitySigningActorTests.cs 703–722 | stage-save | After joining Finished, lookup reached state I/O and returned Unavailable. Pending bytes and journal count held. Signing recovered Unknown with the original payload and request ID, zero signatures and durable Unknown after restart. |
+| R10 · Completed terminal save | DeletionCapabilitySigningActorTests.cs 725–730 | terminal-save | Lookup and restart retained the original Signed outcome with exactly one signature. |
+| R10 · Regression coverage | DeletionCapabilitySigningActorTests.cs 645–733, ExportKeyDeliveryActorTests.cs 345, CustodyKeyLifecycleTests.cs 300 | Fresh reviewed candidate runs below | Seven budget cases, six fixture cases, both other Suspended callers and the full suite passed (982/982). Swapping ActorPendingFixture.cs 51–52 failed 2/7 in signing budget and 6/6 in fixture tests. Original 30-second virtual deadline, wait bounds and recovery assertions retained. No sleeps or retry credit. |
+| Invariants & Boundaries | All three test files | Git tree comparison, source archive reconstruction and DLL hashes | Production +0/−0, tests +137/−14. No other changes in Platform. |
+| R6 · Compatible release and R16 · Qualification and handoff | Outside step 1 | No qualification or publication | NOT VERIFIED. No binding, dependency, owned-file, Projects or shared module edits. No live cases, remote writes, adoption or approval for steps 2–5. |
+
+The fixture creates the selected task once. `Entered` passes the invocation's cancellation token to that task and `Release` permits persistence. The substitute returns the task itself without another async wrapper. The optional post-save callback lets tests control the last interval before completion. The other fixture callers need no extra gate. A wrapper would break the identity guarantee.
+
+### First observations
+
+1. **Baseline** passed 7/7 without intervention. This does not resolve the historical failures.
+2. **Early** kept the original notification and held the callback immediately after it. In scratch only, inspection of the actor's pending task confirmed that it remained incomplete after Finished. Both lookup and signing were excluded without new calls or admissions. Original stage signing then observed Unavailable instead of Unknown and terminal lookup observed Unavailable instead of Signed. Exit 1, 5/7. This demonstrates a sufficient cause. The December 27 failures lack a task trace.
+3. **Red** ran the final regressions against that same early notification with the post-save gate. Both pending checks and all six task identity checks failed. Exit 1, 5/13. The disposable actor inspection is absent from the candidate.
+4. **Initial candidate (`be0f7f37`)** changed the fixture only from red. The first Release build had zero warnings and errors and the first full run passed 982/982 with zero skips.
+5. **Reviewed candidate (`2ec90abd`, 2027-01-01)** addressed `medium` code review finding F1 by asserting pre-release uncommitted state and post-persistence committed state before `completeSave.SetResult()` in `DeletionCapabilitySigningActorTests.cs` and inside `afterSave` in `ActorPendingFixtureTests.cs`. Fresh Release build had zero warnings and errors; all five suites passed (`seven` 7/7, `fixture` 6/6, `export` 28/28, `lifecycle` 43/43, `full` 982/982; 0 skips, 0 errors). A swap mutation placing `afterSave()` before `backend.SaveStateAsync(token)` failed `mut-seven` (5/7, exit 1) and `mut-fixture` (0/6, exit 1).
+
+### Source and replay
+
+Interactive AD-7 readback used verified `jpiquot`, command-local GitHub CLI configuration and HTTPS helper, with both token overrides absent. CiCd main `33d284fc629d55a2d4e1b0f397afad559a03a40d` had no Platform setup or delivered branch. Platform lacked managed CI JSON. The fresh main SHA still matched at readback.
+
+| Input | Commit or tree | Tree or detail |
+| --- | --- | --- |
+| Diagnostic Platform | `18108769542bc8f9d2a1c9230cbd734b5892d78f` | `70c8b1c429d2962d516e845c690c067b6ead3fdc` |
+| Fresh Platform origin/main | `afa3e99b2dd04702b88c1671a1c8a7d910f94eb0` | `c0ea89088bf3a235a2f91703a8504eefc0406382` |
+| Direct Builds gitlink | `a075c39633016a6fd249d6afef4a844c9b009f50` | `c43094681bfbca0dacbed84612da79972d25e95f` |
+| Reviewed Platform candidate (2027-01-01) | `2ec90abd3fc114c20df10e6fc50777761513884c` | Custody tests tree `f4a309167d0cd7c7e67a46ba15162a5ff259736c` |
+| Prior pre-review candidate (2026-12-31) | `be0f7f37be3b4fffc7a3f0138171f757907a8495` | Custody tests tree `2f8640ba8bf9f74e209dd5a23b6163135712f661` |
+
+Both Platform baselines share Custody production tree `3396e51d1d56136fe2534b54390f3afb00334cf0`, tests tree `b878a6536dbe4ad226276fea82edb18ae25b3a0f` and the four merged native and declaration repair blobs. Other inputs have changed since the diagnostic. Its Builds gitlink advanced from `2d3665a6` to `a075c396` while the tuple now names 6.27.1. No alignment attempted. Reassess sources and dependencies on the separately approved base.
+
+| File (100644, CRLF) | Base blob | Tested blob (`2ec90abd`) |
+| --- | --- | --- |
+| ActorPendingFixture.cs | `9f25c044cebff260186f3dd189d113e4c41eab1c` | `7eea79369701c0a05e180bc7aa8693077be79390` |
+| ActorPendingFixtureTests.cs | New | `a59e4f13368387a8e613f0bc3a208ef488f4eee7` |
+| DeletionCapabilitySigningActorTests.cs | `62c44b890500906f4b85a0cc4b30c84f1d343c97` | `bf8c5e5ac92baddb76fb275298913df1e66e1a0a` |
+
+SHA-256 over unchanged NUL-terminated `git ls-tree -rz` records including modes and paths matched on both sides. All 33,390 other entries hash to `64709560e6ffc6611ffd7f54d13330c5d505d161b1b334f1dd28eae8f587057d`. The 18 gitlinks hash to `c9fbb7af1f230eeec762019c6f02237a68a43655d79d339b6da946d490d2c410`. The 88 entries covering gitlinks, .github, .claude, .codex, .gitmodules, AGENTS.md and CLAUDE.md hash to `90a9e73699367279742d1fbbb39c1c94dfac66fa1398bcdc37eca187ddbff078`.
+
+The local review archive `Platform-1.323-Custody-afa3e99b.zip` contains only the three tested source files. SHA-256 `7db600c47d59eadd129274a2f4b65d480e47c33358a85b8d2b7ae3878b18db0e`. Rebuilding a separate Git index from the fresh parent and the archive bytes and modes gave the exact tested tree `2ec90abd3fc114c20df10e6fc50777761513884c`. The companion HTML comparison hashes to `4e60deeee77f511da2f06a991f4342d612a9cd65476efd70b423d490e4d976bb`.
+
+Use a standalone Linux clone at the fresh base under `TMPDIR=/var/tmp run-with-temp` with private CLI and package caches, recursion disabled, only direct Builds at its recorded gitlink and the archive overlaid at the root. Git 2.53.0, SDK 11.0.101, runtime 11.0.1. From Platform run the following with a fresh private output directory in `out`.
+
+```bash
+export CI=true DOTNET_PROCESSOR_COUNT=6
+s=Hexalith.Platform.Custody.Tests
+dotnet build "tests/$s/$s.csproj" -c Release -p:UseHexalithProjectReferences=false --disable-build-servers -m:4
+dll="$PWD/tests/$s/bin/Release/net11.0/$s.dll"
+dotnet "$dll" -result-xml "$out/seven.xml" -method "$s.DeletionCapabilitySigningActorTests.WholeSigningActorBudgetPreservesOriginalAndStateIoBoundary"
+dotnet "$dll" -result-xml "$out/fixture.xml" -class "$s.ActorPendingFixtureTests"
+dotnet "$dll" -result-xml "$out/export.xml" -class "$s.ExportKeyDeliveryActorTests"
+dotnet "$dll" -result-xml "$out/lifecycle.xml" -class "$s.CustodyKeyLifecycleTests"
+dotnet "$dll" -result-xml "$out/full.xml"
+```
+
+### Result digests
+
+All diagnostic and reviewed builds had zero warnings and errors. Production tree stayed `3396e51d1d56136fe2534b54390f3afb00334cf0` (original December 31 production DLL SHA-256 `8c7685901f7e1fc58f62b54a42df023b36a767a0750be8ef136f53e2c3bffda6`; reviewed 2027-01-01 scratch build production DLL SHA-256 `5a572d1ecf2b3c8432318633ef563bb4672853a7d1d1b0d57838dc88691a3289` across distinct `TMPDIR` paths). SHA-256 of `git diff --binary --full-index` including the new file where applicable was `88d38f11140f21eb7748dfcd30e9dd9944b3ecc62b476ebedd3ffbd5a16d7465` for early, `ae07291b04aea39b10a8553b674d6b844baf4c53f27572d5a2b1aa13b8a6d457` for red, `c902c9f61c7c1b3d910d14dfe2f5e064837ee322da76035fd8c0184ab4989ca7` for initial candidate (`be0f7f37`), and `1353797093c826f2753459eee4acdd137e6297b76e4c1ca5e633babcdcd6395b` for reviewed candidate (`2ec90abd`). Raw logs, diagnostic instrumentation, generated diffs and XML stayed private in scratch.
+
+| Release build | Exit | Log SHA-256 | Test DLL SHA-256 |
+| --- | ---: | --- | --- |
+| baseline | 0 | `9d9cc4a81607722d98e5dcc29f5515990a04f68b01abae7d84a0b7fa79f53610` | `c8e7dd591398220422ad6d16934b10bce8794a9ade166dfe075feda1d936d573` |
+| early | 0 | `3e17187670fcdaa4ac3ebb518b35bd3780bf3b263220617c817bab396da9c97b` | `d67004c77b44216c95a81c893cb9218fd0329445b1ca59d6c01e83e66ee2c8b6` |
+| red | 0 | `212a723b0bd9479643862b54da079dd9888f4cc0b4b39c6499ec909948dae88c` | `8c5689c6ac054740831b1d072e3ecc11f0d9269192fdff9bc650ebbb9e2b619c` |
+| candidate (`be0f7f37`) | 0 | `17e51512e4b69a12da70a8d4c0f858756875084b6213adcdf44a590f47ee2b2f` | `9dc930bb9d11826ef1677f6d1ee1a7c1c12ca068085bdde9129771d1959ca6a8` |
+| reviewed (`2ec90abd`) | 0 | `025f4e6e6daa7a8e0db5fd4b089a45eada09e4f606aff5416ef2e02efa54af0c` | `d9c4a7039f6cd3854e41306db6d46ec2f1e7db4eef89cf644457424b17d363e6` |
+
+| Run | Exit | Passed/total | Failed | XML SHA-256 | Log SHA-256 |
+| --- | ---: | ---: | ---: | --- | --- |
+| baseline-seven | 0 | 7/7 | 0 | `00739ffa1a2740a871aff5603caaaef3038fcf923958892f433d009908cdc53e` | `53e3cfe665f7ffb0b5e2290f23e755d44ce608dbfdd42eb700060664cf1a1986` |
+| early-seven | 1 | 5/7 | 2 | `4e2b828aa1d1d86ae39b879e70cbf039552496daf9c1fdafcb548f829ed05cba` | `e32ea28ea53e44cbcdda4f93e28a116551ab0446aac5152f67c4db3821867c13` |
+| red-tests | 1 | 5/13 | 8 | `b56d408ad378927791df1bcd827706140b330b860d1877d81d6831983b7d702d` | `a276f6f8e07ac100c24fc8292f064d6c4a1dc24704575d9199198abd84b2ab02` |
+| reviewed-seven | 0 | 7/7 | 0 | `1da88bfadd2e401a0e53584b60d82546a65c7047dc3cf9ad92012c552f0e82a3` | `6ebdcfd89ec0fe15ecce67abd55ae0017813105594ef8803356d87a3204d2f86` |
+| reviewed-fixture | 0 | 6/6 | 0 | `d97200154637c92332151be59aacbc4e4e17b5eb2c711f2ec9c8b59e72888206` | `9d6dfd88be0b4dd76edb9a4b8e07db97fbbecc3ed16052b075f9a5f8e9efe1ee` |
+| reviewed-export | 0 | 28/28 | 0 | `788912cd764e9ef0c9fe505bc558bb0c695d0ecee3a3196d14f44ee7bc53d2ae` | `45848864f769c866546e28c6a0879d095743e054a70f87e866183e5e2a0868ea` |
+| reviewed-lifecycle | 0 | 43/43 | 0 | `f05b39aedb713bcb064c7f69a1d381110522f1e520408270492c9e03ed515b0b` | `373c0e3fa427fca45dd5f3e320a73ae9d5204fde6616a46d8ca36e4a4da491d8` |
+| reviewed-full | 0 | 982/982 | 0 | `b6d8f19c0088a9981cfda47e9988c9f8c761849682d4419a1501299835dac80f` | `6e2cb023f313b612531e67e365cd33082bb922794746cecfeb672f606520d85d` |
+| mut-swap-seven | 1 | 5/7 | 2 | `2f8cb1368f7ec28d448f39700e5933ac994a5f05615882bc94e58aa05560191b` | `5ef0f795ec977041d6b4e80b245d04a25d56f7f6e10ddf55876d12cadcc03cfe` |
+| mut-swap-fixture | 1 | 0/6 | 6 | `13e7e61f8160a2839ac50bdafb8a2c1ad73f2ce13c38e6a40b854d03a1ffa3df` | `5816871e484e7b766df03e89de11d540bf0c0decc0939381761f8d94fd8673db` |
+
 ## December 27 follow-up · Memories declaration checks
 
 **Both declaration failures are resolved locally. Keep Story 1.323 and [Story 1.18](story-migrate-projects-plan.md#local-release-requalification-2026-12-27) blocked.** The current local Platform candidate is `fix/projects-native-declarations` at `55a8eb91`. The user authorized a local declaration repair and requalification. No shared checkout edits, pushes, PRs, merges, releases, dispatches, pin changes, adoption, delivery or access changes. The first candidate and prior results remain below for traceability.
@@ -516,3 +607,21 @@ Each row gives a private log digest unless a result file is named. The three sel
 | `base` | 0 | 29 passed in 2 groups | `2f5c22f5a6d300d74185b7b5679162c84b45731f4536a18a958dcd42dcfd4246` |
 | `extensions` | 0 | 27 passed in 2 groups | `a50034c5ee99ca9cfc8c7391549f92d9b350e4cd93bdb3b9688d96ff0e094f95` |
 | `Protection` | 0 | 686/694 passed, 8 skipped | `ac8074706a4230bd16f3256e14408317bacdba8b6ca2c189f099c505d891b0d6` |
+
+
+## Code Review
+
+### 2027-01-01
+
+**Code review complete.** 0 `decision-needed`, 1 `patch`, 0 `defer`, 0 rejected.
+
+Reviewed Step 1 local Platform archive (`Platform-1.323-Custody-afa3e99b.zip` over `afa3e99b2dd04702b88c1671a1c8a7d910f94eb0`, tree `be0f7f37be3b4fffc7a3f0138171f757907a8495`) at `medium` depth (`change` / `focused`, isolated scratch clone; shared Platform checkout untouched). Independent `run-with-temp` Release verification passed with 0 warnings and 0 errors (`seven` 7/7, `fixture` 6/6, `export` 28/28, `lifecycle` 43/43, `full` 982/982; 0 skips, 0 errors).
+
+- [x] [Review][Patch] Regression tests do not assert that backend persistence committed before `afterSave` holds `io.Finished` pending [tests/Hexalith.Platform.Custody.Tests/DeletionCapabilitySigningActorTests.cs:689-698]
+  - Also applies to [tests/Hexalith.Platform.Custody.Tests/ActorPendingFixtureTests.cs:23-64].
+  - Evidence (`CONFIRMED`, `medium`, `two-pass`): `backend.CommittedState` is never checked between `await persisted.Task` and `completeSave.SetResult()` (only read at lines 706, 713, 716, 720, and 723 after `await io.Finished`), and `ActorPendingFixtureTests.cs:23` discards `new InMemoryStateManager()` without staging or reading `CommittedState`. Swapping `ActorPendingFixture.cs:51-52` violates R10 while leaving all 7 signing budget cases and all 6 fixture cases green.
+  - Applied and verified (2027-01-01, reviewed tree `2ec90abd3fc114c20df10e6fc50777761513884c`, archive SHA-256 `7db600c47d59eadd129274a2f4b65d480e47c33358a85b8d2b7ae3878b18db0e`): Added pre-release and post-persistence `backend.CommittedState` assertions in `DeletionCapabilitySigningActorTests.cs:685-696` and staged/committed assertions in `ActorPendingFixtureTests.cs:23-76`. Fresh Release build passed (0 warnings, 0 errors); `seven` 7/7, `fixture` 6/6, `export` 28/28, `lifecycle` 43/43, `full` 982/982 (0 skips, 0 errors). Swapping `ActorPendingFixture.cs:51-52` now fails `mut-seven` (5/7, exit 1) and `mut-fixture` (0/6, exit 1).
+
+#### Rejected
+
+None.
