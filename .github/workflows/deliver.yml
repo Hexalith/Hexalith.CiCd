@@ -217,7 +217,7 @@ jobs:
         timeout-minutes: 3
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 03d130f82366dec8ed70a21a14177ae55ea09ca1
+          ref: 9b61126415f55253a60c7f14ba31a0ae440ef20e
           path: .delivery-bootstrap
           sparse-checkout: |
             tools/delivery_bootstrap.py

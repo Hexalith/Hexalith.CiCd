@@ -130,11 +130,15 @@ def select(root, context, *, transport=None):
             if repository not in refs:
                 refs[repository] = row(repository)
         report["modules"] = [refs[key] for key in sorted(refs)]
-        # Export only regular trusted tools blobs; reject missing controller
-        # rather than trying the rejected candidate as a fallback.
-        for required in ("tools/deliver.py", "tools/delivery_runtime.py"):
-            git.blob(source, required)
-        git.export(source, "tools", root / "selected")
+        # Export only the required regular trusted controller blobs; reject a
+        # missing controller rather than trying the rejected candidate fallback.
+        required = ("tools/deliver.py", "tools/delivery_runtime.py")
+        entries = git.items(source, required)
+        for path in required:
+            item = entries.get(path)
+            if item is None or item[:2] not in (("100644", "blob"), ("100755", "blob")):
+                raise rt.DeliveryError("missing regular committed source: " + rt.clean(path))
+        git.export(source, required, root / "selected")
         state["slots"] = targets
         state["ready"] = True
         outputs.update(ready="true", checks="true" if state["global"] else "false")
