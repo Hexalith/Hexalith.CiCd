@@ -9910,6 +9910,18 @@
     },
     {
       "module": "Hexalith.Tenants",
+      "path": ".github/actions/after-integration-tests/action.yml",
+      "diagnostic": "local-script discovery: unsupported Bash numeric test on unvalidated operand",
+      "line_sha256": "6a8729bfc9cf6801f01889485f3ea54a4be8ab6fdcb745889846368abbd5154a",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
       "path": "scripts/prepare-source-catalog-profile.py",
       "diagnostic": "local-script discovery: forwarded wrapper call at line N: unsupported Git mode or unresolved Git options",
       "line_sha256": "0841d12cd7e151721385d08f5a04281274baa2594ec728f1be1a74b4fffa9952",
@@ -9984,9 +9996,165 @@
     },
     {
       "module": "Hexalith.Tenants",
+      "path": "scripts/run-aspire-integration-tier.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: --project",
+      "line_sha256": "b1fc799e3408a670f100ef7eac9eadb933a6409debca9068ec90f02a8a796021",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-aspire-integration-tier.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: dotnet",
+      "line_sha256": "b2a1f05939db4627d18e163b0af49a8497a5cf59d755160cc832bb5a8ad1f617",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-aspire-integration-tier.sh",
+      "diagnostic": "local-script discovery: unsupported Bash numeric test on unvalidated operand",
+      "line_sha256": "3b4eb378c532e6e2ff9a5cba11cf991bb0e07d83c23c81ec1a83d6a72864d76b",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-aspire-integration-tier.sh",
+      "diagnostic": "local-script discovery: unsupported shell compound/subshell execution",
+      "line_sha256": "146b419a156998758ed9c940c1ba39dde1b907aa6789a600fb59e580ead52c1f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-aspire-integration-tier.sh",
+      "diagnostic": "local-script discovery: unsupported shell compound/subshell execution",
+      "line_sha256": "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-aspire-integration-tier.sh",
+      "diagnostic": "local-script discovery: unsupported shell for-loop header",
+      "line_sha256": "ecdbc30b877afd9e170461bff8e5cb4b7ff8e727de3d375527efffd995b784ea",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-aspire-integration-tier.sh",
+      "diagnostic": "local-script discovery: unsupported shell for-loop header",
+      "line_sha256": "fe313e5cf382c24f9bda4f8c6816ec761972540adcc7a72e4b541cd6b3903f8f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
       "path": "scripts/run-product-integration.py",
       "diagnostic": "local-script discovery: unresolved computed subprocess env",
       "line_sha256": "b01e5264ec5065276459edf46caebea5d8a5eb365eca00351ecda7bc8e7db876",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-product-unit-checks.sh",
+      "diagnostic": "local-script discovery: unresolved computed command: $@",
+      "line_sha256": "3135d2fd06dc5f2f58ffd0b5e270fc18120212099add4425c763f703d915f0e5",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-product-unit-checks.sh",
+      "diagnostic": "local-script discovery: unresolved computed command: task_pids[$i]=",
+      "line_sha256": "cc71379ab37ee9943e4c3899ba7e64334ac9469c4a6409ae648ff599e6442c79",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-product-unit-checks.sh",
+      "diagnostic": "local-script discovery: unresolved computed command: task_statuses[$i]=$status",
+      "line_sha256": "f2fd29b81b3d86b6405ddae9a489cdc95394424d419c337ab5cfc098c074ebfc",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-product-unit-checks.sh",
+      "diagnostic": "local-script discovery: unsupported Bash numeric test on unvalidated operand",
+      "line_sha256": "3b4eb378c532e6e2ff9a5cba11cf991bb0e07d83c23c81ec1a83d6a72864d76b",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-product-unit-checks.sh",
+      "diagnostic": "local-script discovery: unsupported shell for-loop header",
+      "line_sha256": "b7965e4ec2a510470272f92b8517151e2edda2c43aaee1131ff3d84ebfd54854",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-product-unit-checks.sh",
+      "diagnostic": "local-script discovery: unsupported shell for-loop header",
+      "line_sha256": "c224f68ce14174efd2d32653c9c6ff86b770b3b6a63e7d0aba6d27d2f02d7fcc",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
@@ -10213,8 +10381,8 @@
     {
       "module": "Hexalith.Tenants",
       "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
-      "diagnostic": "local-script discovery: unresolved computed command: $browser_path",
-      "line_sha256": "30a2e0461aadf33654e2b357f7af818296684047b3124b857146558684d628fb",
+      "diagnostic": "local-script discovery: unresolved computed command: $@",
+      "line_sha256": "86472051082644f935e608a13c0418cbcb9d992a341c5f8d0a03ab54e253ea0b",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
@@ -10226,67 +10394,7 @@
       "module": "Hexalith.Tenants",
       "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
       "diagnostic": "local-script discovery: unresolved computed command: $start_test_executable",
-      "line_sha256": "0d05a4211f4de79f4fefcf662ab4ee3995d97a6d1ff1860a436bba4ef28faea5",
-      "caller_sha256": [],
-      "occurrences": 1,
-      "decision": {
-        "story": "23",
-        "date": "2027-01-02"
-      }
-    },
-    {
-      "module": "Hexalith.Tenants",
-      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
-      "diagnostic": "local-script discovery: unresolved computed command: $start_test_executable",
-      "line_sha256": "2322c11749edce29eb91cfdeb3c19ed44011c9bc99e4dbc411b07e877a4f59a6",
-      "caller_sha256": [],
-      "occurrences": 1,
-      "decision": {
-        "story": "23",
-        "date": "2027-01-02"
-      }
-    },
-    {
-      "module": "Hexalith.Tenants",
-      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
-      "diagnostic": "local-script discovery: unresolved computed command: $start_test_executable",
-      "line_sha256": "54f1901ed7981a8756ce45b76edb931f361ef1150cc053b0f4f86f4e9c2de5dd",
-      "caller_sha256": [],
-      "occurrences": 1,
-      "decision": {
-        "story": "23",
-        "date": "2027-01-02"
-      }
-    },
-    {
-      "module": "Hexalith.Tenants",
-      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
-      "diagnostic": "local-script discovery: unresolved computed command: $start_test_executable",
-      "line_sha256": "a28be4f17f408a65f42f06a2a7fefec9ed7c5993dce08db29c662f16d8e5601d",
-      "caller_sha256": [],
-      "occurrences": 1,
-      "decision": {
-        "story": "23",
-        "date": "2027-01-02"
-      }
-    },
-    {
-      "module": "Hexalith.Tenants",
-      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
-      "diagnostic": "local-script discovery: unresolved computed command: $start_test_executable",
-      "line_sha256": "ac2f37ec8a03c81cbc2a0dbfdea60af0af880f76a3abd4e41a2cfdfbda98e13e",
-      "caller_sha256": [],
-      "occurrences": 4,
-      "decision": {
-        "story": "23",
-        "date": "2027-01-02"
-      }
-    },
-    {
-      "module": "Hexalith.Tenants",
-      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
-      "diagnostic": "local-script discovery: unresolved computed command: $start_test_executable",
-      "line_sha256": "d02d537e300e4738da7f37472b22688009efc399366669752fef3a3c707ea810",
+      "line_sha256": "00284d09d669351277ece466e38880a8c6d77f3458d18c0ccfb0674567598905",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
@@ -10301,6 +10409,354 @@
       "line_sha256": "f80048597d81e22b06afc2e13f34360acf89865b2bb2463760b27ceb88b39374",
       "caller_sha256": [],
       "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "07264353c60ed77b5746507ca5de90ca996b7abf678adead1091756e6be4ed4c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "1b6da298c0e0aa7acbbcbb672fe21cc1f574dd69421acb3fb2a87e7e6653b55a",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "1e062cdbd1cd289025841c0c8005dad90069b32a22cb0cd7de444e2169eb1291",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "20cfa209d50bc699e3717c8d63868c18c19a6d51bf0bb454e83c36848111a640",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "2d2bd88d46e57cd10b39cf10ba3d6e6bc90c140573512dc052fa4dbea31d90d4",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "35bb34502047e90919ba666928e62456250f234c47573babc2b602a1b886810d",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "36d6f17beba2546035917eab7d507fba021dd59e8b7bee18b4eee84119cae89f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "4435532c04fff3d63a96b12b0c2f55721bcd5408b025860fceb9d8c6d55067bc",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "4541d78aafea876e14841ee49fd719184982fb3e428225bdec2ac00984ad57f3",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "5b2f3c2fb5b694072420b1c3cbbecda5d142650ee185bac827361d976d0772a6",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "5f0c71f0687f305da67a2e41ef9e291b90a880e7450a86e1fb5cb8f5704b70e9",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "6ccac646ed551f27cb356b4c6247ef044d807494ae82556b8e98b79d859a0855",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "7e020a92a1b96e18b9352fec523ae4be8ae9ab990d67c529f28d29ca49888fa1",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "c5e9450c67c0b2ece657011b33fb43e2f191ba831bd359a9752ee0b20ef27bcf",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "d0696a4d0f32e8effd2e3580be8f3e4bf1da0550c84b48e3391bd3410ae1c876",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "d2c2d59e999a814773f7e8a241dd3b729a267e337ba24d20c0214aa753715221",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "da6553c38c64a2435f70633a91f30745a1e818e8479c93187b4d8eeec630bbda",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "db31d690486d3f67de0eee2bf26ce1c9215a9028fbcad5fc87c99a8c5b2aa70a",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "f02f922d736b938f0e2e89cf11b76f5c5ddf236b9d62a6676725fdb5326733ef",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "f5ab36d4f16ea3a7cc73a29bda6feba6eadc9a4e3a701e2b07c8ab4b817f7583",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "fa9f0768865d95eb134461a50706912901c8d34e155d1ce98a0ceb205be1bc90",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed operand of unknown command: queue_browser_job",
+      "line_sha256": "fd556c5910d21160d74bc21507b3ef23e0dc5f6ebbe9a31a46be45c6aa038d98",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unsupported shell command substitution",
+      "line_sha256": "657d278d3403ca23755aff875d0b99dec29e4f21aef9195c9d0fd63260a7c82d",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unsupported shell compound/subshell execution",
+      "line_sha256": "163fb7abdcb36004544d9b7ab18d9b193289fce0e5c2dd3601f556b0a2d76b8f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unsupported shell compound/subshell execution",
+      "line_sha256": "2422b34d741f1a83d0ad067acb5dde9e261be2ee964c09c352e9d19308bbe9ac",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unsupported shell compound/subshell execution",
+      "line_sha256": "726f4a41d1662726e12f4952ec9caca53e33ee821baee8726272251977f77365",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unsupported shell compound/subshell execution",
+      "line_sha256": "bb752c5ff57078dd17ab947d881237f5d272fec00aa1dfa20b3c82355910c3dc",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unsupported shell for-loop header",
+      "line_sha256": "696f11a7c6640588b4b559cc085d8a9a8002a4f6fd355fc7b158e92e68114ce7",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unsupported shell for-loop header",
+      "line_sha256": "741220dd20290e44be7490be52ea59441fba681c6bebcd1f01cac49097c3292c",
+      "caller_sha256": [],
+      "occurrences": 2,
       "decision": {
         "story": "23",
         "date": "2027-01-02"
@@ -10382,7 +10838,7 @@
       "module": "Hexalith.Tenants",
       "path": "tests/integration/qualify-dapr-read-retries.py",
       "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed Python script invocation",
-      "line_sha256": "5b7c75bcd3bf9374264d2a6186b46c2fcf51ef6e2e33f22f07eb3920b6b410a8",
+      "line_sha256": "0c80c3014168c9fb9973b178b343abc48a55e04c74132731562c167f80688611",
       "caller_sha256": [
         "e80bfd28bed69e773208779045d3b11db07ec3f8afb755901e75a55c29ec3c82"
       ],
@@ -10396,7 +10852,7 @@
       "module": "Hexalith.Tenants",
       "path": "tests/integration/qualify-dapr-read-retries.py",
       "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed Python script invocation; unsafe or unresolved forwarding",
-      "line_sha256": "5b7c75bcd3bf9374264d2a6186b46c2fcf51ef6e2e33f22f07eb3920b6b410a8",
+      "line_sha256": "0c80c3014168c9fb9973b178b343abc48a55e04c74132731562c167f80688611",
       "caller_sha256": [
         "b810d8d722e419bead842310c948f529c47297063e6a01a3a81dd82f1e7019c8"
       ],
@@ -10422,7 +10878,7 @@
       "module": "Hexalith.Tenants",
       "path": "tests/integration/qualify-dapr-read-retries.py",
       "diagnostic": "local-script discovery: unresolved computed subprocess env",
-      "line_sha256": "5b7c75bcd3bf9374264d2a6186b46c2fcf51ef6e2e33f22f07eb3920b6b410a8",
+      "line_sha256": "0c80c3014168c9fb9973b178b343abc48a55e04c74132731562c167f80688611",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
@@ -10470,7 +10926,7 @@
       "module": "Hexalith.Tenants",
       "path": "tests/scripts/test_catalog_artifact_guards.py",
       "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
-      "line_sha256": "7290902cfcc94cf8b149e780bfff67a81f99f341d04e8588e2a068d1ea6b961f",
+      "line_sha256": "b32b4641d044f891610c4dabecf60d74e2d0b92ccc5cf67bd4271454e1b9b7b2",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
@@ -10553,8 +11009,8 @@
     {
       "module": "Hexalith.Tenants",
       "path": "tests/scripts/test_eventstore_cohort_compilation.py",
-      "diagnostic": "local-script discovery: unresolved computed subprocess env: _clean_environment can be modified by other code",
-      "line_sha256": "350868473650d3ca0b9997b4231c965cefb00e1784c9d6f13cb577eea743fc93",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "80c27337e4ea54ec90dd7721f2c395bc1e6c95cd4d612372a96fcbe9c2ad325a",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
@@ -10566,7 +11022,7 @@
       "module": "Hexalith.Tenants",
       "path": "tests/scripts/test_eventstore_cohort_compilation.py",
       "diagnostic": "local-script discovery: unresolved computed subprocess env: _clean_environment can be modified by other code",
-      "line_sha256": "4f7b0ee6b24533b5011cd6c2e684f941bfefaf666c21d75f3b7f347e0d8e80d8",
+      "line_sha256": "80c27337e4ea54ec90dd7721f2c395bc1e6c95cd4d612372a96fcbe9c2ad325a",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
@@ -10578,7 +11034,7 @@
       "module": "Hexalith.Tenants",
       "path": "tests/scripts/test_eventstore_cohort_compilation.py",
       "diagnostic": "local-script discovery: unresolved computed subprocess env: _clean_environment can be modified by other code",
-      "line_sha256": "6139b4eb284d1d6ab32482541da80d4b38062d134ac4b63b80ac830300af7487",
+      "line_sha256": "fa9532163320b764a93faf0c1b0465963237b86d74519b6389f83dc68375bc3c",
       "caller_sha256": [],
       "occurrences": 1,
       "decision": {
