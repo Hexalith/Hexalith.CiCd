@@ -6,8 +6,8 @@ interactive: true
 review: medium
 review_model: "session model"
 baseline_revision: "0765fc3d40b62c146fce2268a9d6a51e8a44877b"
-blocked_at: "2027-01-01"
-blocked_reason: "Steps 1 (Custody archive 2ec90abd, separate) and 2 (Platform f82b0a1c source binding tree 4c93223e, local commit 55d707e7, blob 773edaf0, 0-finding review) are complete locally. Live Platform main moved to 3bfe61806006 (story/3.20-alignment on v6.27.1 + EventStore 23bcf15b; Custody unfixed; no new release). Awaiting owner/maintainer decisions D3.1-D3.4 for Step 3 central Builds alignment (v6.27.2 vs v6.27.1) and Story 1.18 Projects contract, plus separate D4.1-D4.3 authorization for Step 4 qualification runner and nine live cases. Keep 1.18 blocked."
+blocked_at: "2027-01-02"
+blocked_reason: "Steps 1 (Custody 2ec90abd) and 2 (f82b0a1c/4c93223e/773edaf0) complete and reviewed locally. On 2027-01-02 maintainer approved Step 3 (Option B: Builds v6.27.1 on published Platform v2.35.0 3bfe61806006, Story 1.18 Projects contract deferred after Step 5) and Step 4 local qualification on v2.35.0 (receipt 18404000307, full local + 8 local-container OpenBao 2.6.2/Dapr 1.18.7 cases, Custody 2ec90abd verification + local test commit prep; 1 hosted AttemptStore case deferred to 1.26). Step 4 execution/review and separate Step 5 Custody push & Projects handoff acceptance remain pending. Keep 1.18 blocked."
 ---
 
 # Story 1.323 · Platform native preparation for Projects
