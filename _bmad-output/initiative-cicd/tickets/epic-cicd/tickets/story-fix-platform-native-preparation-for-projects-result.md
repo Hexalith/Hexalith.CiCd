@@ -1,16 +1,26 @@
 ---
 title: "Fix Platform native preparation for Projects"
 ticket: 323
-status: blocked
+status: done
 interactive: true
 review: medium
 review_model: "session model"
 baseline_revision: "0765fc3d40b62c146fce2268a9d6a51e8a44877b"
-blocked_at: "2027-01-02"
-blocked_reason: "Steps 1 (Custody 2ec90abd) and 2 (f82b0a1c/4c93223e/773edaf0) complete and reviewed locally; Step 3 approved (Option B: Builds v6.27.1 on published Platform v2.35.0 3bfe61806006); Step 4 local qualification executed and independently reviewed on 2027-01-02 (0f7839b5-85b5-4f66-be2e-a585ce620923; 0 Custody code defects, 3 receipt-accuracy patches applied and verified). Step 5 Custody push authorized and completed on 2027-01-02: re-overlaid 2ec90abd onto drifted Platform main 80daece91748 (v2.36.0, Builds v6.28.0 50bc1e26), passed full exact-revision pre-adoption qualification, and pushed test-only commit 2614e69c0c6cb6b73fcca9026732bb9708bd3a48 (no tag) via gh-module-agent. TWO published-v2.35.0 findings remain open for Step 5 disposition (stale Tenants tenant-api list in scripts/test-reference-module-declarations.py:620 and GHSA-2xrw-5p2q-h55j on transitive node_modules/cosmiconfig/node_modules/js-yaml@4.3.2), and explicit maintainer + Projects-owner handoff acceptance remains pending. Keep 1.323 and 1.18 blocked."
 ---
 
 # Story 1.323 · Platform native preparation for Projects
+
+## January 2 · Step 5 (complete) · Maintainer + Projects-owner handoff acceptance
+
+**Accepted on 2027-01-02 (`apply Bottom-Line Recommendation` — Option A across all Step 5 items). Story 1.323 is marked `done` and Story 1.18 is unblocked (`in-progress`) for Projects requalification.**
+
+- **Accepted handoff target:** Published [`Platform v2.35.0`](https://github.com/Hexalith/Hexalith.Platform/releases/tag/v2.35.0) (`#506495126`, commit `3bfe61806006ffb907b5b9c7d316111f5bdb865a`, tree `5e21bc9bf866c38b23e34de383f713645d723b1f`, authenticated source-release artifact `18404000307` correlating `tuple-ci` `53137650844 · 1` and `catalog-builder` `53137650851 · 1`) + immutable [`Builds v6.27.1`](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.27.1) (`2d3665a65ca6647b57537dffa4351f0e4e8e659d`, `#505166127`, Platform range `[6.27.1, 7.0.0-0)` admitting `v6.28.0` post-adoption via `ConsumerBuildsIdentity`) + approved D3.4 Story 1.18 consumer contract.
+- **Custody `2ec90abd` push:** Already completed under separate Step 5 authorization (`2614e69c0c6cb6b73fcca9026732bb9708bd3a48` on `Hexalith.Platform` `main`, recorded below).
+- **Finding 1 disposition (`scripts/test-reference-module-declarations.py:620`, stale 13-operation `tenant-api` set):** Accepted for `v2.35.0` handoff; tracked as a separate post-handoff Platform follow-up (not executed by `tuple-ci.yml`, Platform runtime, or Projects native preparation; Memories checks pass).
+- **Finding 2 disposition (`npm audit` High `GHSA-2xrw-5p2q-h55j` on transitive devDependency `node_modules/cosmiconfig/node_modules/js-yaml@4.3.2`):** Accepted for `v2.35.0` handoff; tracked as a separate post-handoff Platform devDependency follow-up (dev-only CI tooling; root `js-yaml@5.5.0` unaffected; `315/315` signatures pass).
+- **Ruling 3 disposition (OpenBao per-case `--case` isolation + `TMPDIR=/tmp` scoped to `probe_erc_native.py`):** Accepted based on two independent 8/8 local-container live passes (`0f7839b5` and `05eb8273`).
+- **D4.3 deferral retained:** `HostedWriterSerializesAcquisitionAndProviderEnforcesScope` remains explicitly deferred to Story 1.26 (`0/7` `ATTEMPT_STORE_LIVE_*` settings present).
+- **Boundaries preserved:** Story 1.18 owns Projects requalification, AD-21 verification, separate Projects push/PR/adoption approvals, and central-owned `Hexalith.Projects` `references/Hexalith.Builds` pin updates.
 
 ## January 2 · Step 5 (partial) · Authorized Custody 2ec90abd push to Platform main
 

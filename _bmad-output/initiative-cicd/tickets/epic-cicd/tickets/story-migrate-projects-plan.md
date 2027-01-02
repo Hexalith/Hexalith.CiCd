@@ -2,7 +2,7 @@
 title: '18 — Migrate Projects'
 type: "chore"
 created: '2026-11-16'
-status: blocked
+status: in-progress
 baseline_commit: 'c74b5c8f5787fb33bfd85c1c4430b6de39674198'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -15,8 +15,6 @@ baseline_revision: "c74b5c8f5787fb33bfd85c1c4430b6de39674198"
 interactive: true
 review: "medium"
 review_model: "session model"
-blocked_at: "2026-12-27"
-blocked_reason: "Platform v2.33.0 refuses native preparation (HXW013) before sealing. Browser and AD-21 verification remain open."
 ---
 
 Derived from the unchanged, published [v6 approval record](../../../../implementation-artifacts/spec-18-migrate-projects.md). The original approval remains authoritative.
@@ -1621,6 +1619,7 @@ Medium independent review on the session model covered the JWT repair, both AppH
 - 2026-11-26 — The user approved the separate v5.6.0 Gateway pin for package mode and retained the existing EventStore source-mode pin.
 - 2026-12-02 — The user approved moving Projects' package-mode Gateway pin from EventStore `v5.6.0` (`295b5a6ba584167f21cfef40787477b8814e32da`) to the latest released `v5.8.0` (`b100b81c756c257dd3b58fe21a465890323d1680`), aligning Blocker 1 across Builds, Tenants, Folders, and Projects, and subsequently authorized merging and pushing all verified branches to `main`. Existing acceptance conditions apply.
 - 2026-12-27 — The user approved local qualification and commits for Platform v2.33.0, exact module CLI 6.25.0 with rollForward false and Tenants `bb8d3fec`. Include the pending JWT repair and tests in a separate verified commit. Keep Builds and Gateway unchanged.
+- 2027-01-02 — Maintainer + Projects owner accepted Story 1.323 Step 5 handoff ([result](story-fix-platform-native-preparation-for-projects-result.md#january-2--step-5-complete--maintainer--projects-owner-handoff-acceptance)): `Platform v2.35.0` (`3bfe61806006`, `#506495126`, artifact `18404000307`) + `Builds v6.27.1` (`2d3665a6`, `#505166127`; Platform range `[6.27.1, 7.0.0-0)` admits `v6.28.0` post-adoption via `ConsumerBuildsIdentity`) + approved D3.4 consumer contract (`6.27.1` CLI/fixture, `EventStore 8.2.0`/`73f7c664` on `PackageMode` only keeping source `7f5f4b8b`, `McpCli 6.0.6`, retain `Tenants d1bb6180` & `Folders 8f3f1481`). Story 1.323 closed `done` and Story 1.18 unblocked (`in-progress`) for Projects requalification; separate Projects push/PR/adoption/pin approvals remain governed by Story 1.18.
 
 ## Review Triage Log
 
