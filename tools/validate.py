@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import json
 import os
@@ -179,28 +180,46 @@ def validate(project: Path, scope="full", event_name=None) -> tuple[dict, int]:
         scope = "full"
     if scope == "none" and event_name in ("pull_request", "push"):
         return {"global": True, "modules": []}, 0
-    global_passed = global_checks(project) if scope == "full" else global_checks(project, scope)
     passed = []
-    try:
-        registrations = renderer.registry(project)
-    except checks.FAILURES as error:
-        checks.log(f"registry: {error}")
-        return {"global": False, "modules": []}, 1
-    all_modules = True
-    try:
-        with checks.selected_contract(project) as contract:
-            for repository, _ in registrations:
-                try:
-                    check_module(project, repository, contract)
-                    passed.append(repository)
-                    checks.log(f"module {repository}: passed")
-                except checks.FAILURES as error:
-                    all_modules = False
-                    checks.log(f"module {repository}: {error}")
-    except checks.FAILURES as error:
-        global_passed = False
-        all_modules = False
-        checks.log(f"selected contract/prerequisite: {error}")
+    with ThreadPoolExecutor(max_workers=1) as global_worker:
+        global_future = (global_worker.submit(global_checks, project) if scope == "full"
+                         else global_worker.submit(global_checks, project, scope))
+        try:
+            registrations = renderer.registry(project)
+        except checks.FAILURES as error:
+            global_future.result()
+            checks.log(f"registry: {error}")
+            return {"global": False, "modules": []}, 1
+        all_modules = True
+        contract_failed = False
+        try:
+            with checks.selected_contract(project) as contract:
+                def verify_module(repository: str):
+                    try:
+                        check_module(project, repository, contract)
+                        return repository, None
+                    except checks.FAILURES as error:
+                        return repository, error
+
+                if len(registrations) > 1:
+                    with ThreadPoolExecutor(max_workers=min(4, len(registrations))) as workers:
+                        outcomes = list(workers.map(verify_module, [repository for repository, _ in registrations]))
+                else:
+                    outcomes = [verify_module(repository) for repository, _ in registrations]
+                for repository, error in outcomes:
+                    if error is None:
+                        passed.append(repository)
+                        checks.log(f"module {repository}: passed")
+                    else:
+                        all_modules = False
+                        checks.log(f"module {repository}: {error}")
+        except checks.FAILURES as error:
+            contract_failed = True
+            all_modules = False
+            checks.log(f"selected contract/prerequisite: {error}")
+        global_passed = global_future.result()
+        if contract_failed:
+            global_passed = False
     verdict = {"global": global_passed, "modules": sorted(set(passed))}
     return verdict, int(not (global_passed and all_modules))
 

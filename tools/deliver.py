@@ -6,6 +6,7 @@ under python -I. No renderer, validator, YAML parser, or module code is loaded.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import importlib.util
 import os
@@ -32,51 +33,65 @@ def app_checks(transport, repository, token):
     """Closed AD-3 checks; do not infer compliance from generic 403/404."""
     prefix = "/repos/Hexalith/" + rt.name(repository)
     api = transport.api
-    repositories = api.pages("/installation/repositories", token, field="repositories")
-    if not any(isinstance(r, dict) and r.get("full_name") == "Hexalith/" + repository for r in repositories):
-        raise rt.DeliveryError("App installation accessibility check failed")
-    metadata = api.get(prefix, token)
-    if not isinstance(metadata, dict) or metadata.get("full_name") != "Hexalith/" + repository or metadata.get("default_branch") != "main":
-        raise rt.DeliveryError("App repository/main identity check failed")
-    rulesets = api.pages(prefix + "/rulesets?includes_parents=true", token)
-    actual = set()
-    for summary in rulesets:
-        if not isinstance(summary, dict) or type(summary.get("id")) is not int or summary["id"] <= 0:
-            raise rt.DeliveryError("malformed ruleset inventory")
-        detail = api.get(prefix + "/rulesets/" + str(summary["id"]), token)
-        if not isinstance(detail, dict) or detail.get("enforcement") != "active":
-            raise rt.DeliveryError("rulesets must be exactly active AD-21 rulesets")
-        conditions = detail.get("conditions")
-        if not isinstance(conditions, dict) or set(conditions) != {"ref_name"}:
-            raise rt.DeliveryError("AD-21 ruleset conditions check failed")
-        refs = conditions["ref_name"]
-        if (not isinstance(refs, dict) or set(refs) != {"include", "exclude"}
-                or not isinstance(refs["include"], list) or refs["exclude"] != []
-                or not all(isinstance(v, str) for v in refs["include"])):
-            raise rt.DeliveryError("AD-21 ruleset ref conditions check failed")
-        rules = detail.get("rules")
-        if (not isinstance(rules, list) or any(not isinstance(r, dict) or not isinstance(r.get("type"), str)
-                or set(r) - {"type", "parameters"} or r.get("parameters", {}) != {} for r in rules)):
-            raise rt.DeliveryError("AD-21 ruleset rules check failed")
-        value = (detail.get("target"), tuple(sorted(set(refs["include"]))), tuple(sorted({r["type"] for r in rules})))
-        if value in actual:
-            raise rt.DeliveryError("duplicate AD-21 ruleset")
-        actual.add(value)
-    expected = {("branch", ("refs/heads/main",), ("deletion", "non_fast_forward")),
-                ("tag", ("refs/tags/v*",), ("deletion", "update"))}
-    if actual != expected:
-        raise rt.DeliveryError("AD-21 main/v* rulesets check failed")
-    # This Administration-protected read must succeed before interpreting the
-    # security-updates endpoint's legacy disabled=404 response.
-    retention = api.get(prefix + "/actions/permissions/artifact-and-log-retention", token)
-    if not isinstance(retention, dict) or type(retention.get("days")) is not int or retention["days"] != 90:
-        raise rt.DeliveryError("artifact/log retention check failed: expected 90 days")
-    setup = api.get(prefix + "/code-scanning/default-setup", token)
-    if not isinstance(setup, dict) or setup.get("state") != "not-configured":
-        raise rt.DeliveryError("code-scanning default setup check failed")
-    updates = api.get(prefix + "/automated-security-fixes", token, absent=True)
-    if updates is not None and (not isinstance(updates, dict) or updates.get("enabled") is not False):
-        raise rt.DeliveryError("Dependabot security updates check failed: enabled or malformed response")
+    # Issue independent preflight reads concurrently, then validate in order so
+    # an Administration failure aborts before reading automated-security-fixes.
+    with ThreadPoolExecutor(max_workers=5) as workers:
+        f_repositories = workers.submit(api.pages, "/installation/repositories", token, field="repositories")
+        f_metadata = workers.submit(api.get, prefix, token)
+        f_rulesets = workers.submit(api.pages, prefix + "/rulesets?includes_parents=true", token)
+        f_retention = workers.submit(api.get, prefix + "/actions/permissions/artifact-and-log-retention", token)
+        f_setup = workers.submit(api.get, prefix + "/code-scanning/default-setup", token)
+        repositories = f_repositories.result()
+        if not any(isinstance(r, dict) and r.get("full_name") == "Hexalith/" + repository for r in repositories):
+            raise rt.DeliveryError("App installation accessibility check failed")
+        metadata = f_metadata.result()
+        if not isinstance(metadata, dict) or metadata.get("full_name") != "Hexalith/" + repository or metadata.get("default_branch") != "main":
+            raise rt.DeliveryError("App repository/main identity check failed")
+        rulesets = f_rulesets.result()
+        ruleset_ids = []
+        for summary in rulesets:
+            if not isinstance(summary, dict) or type(summary.get("id")) is not int or summary["id"] <= 0:
+                raise rt.DeliveryError("malformed ruleset inventory")
+            ruleset_ids.append(summary["id"])
+        # This Administration-protected read must succeed before interpreting the
+        # security-updates endpoint's legacy disabled=404 response.
+        retention = f_retention.result()
+        if not isinstance(retention, dict) or type(retention.get("days")) is not int or retention["days"] != 90:
+            raise rt.DeliveryError("artifact/log retention check failed: expected 90 days")
+        setup = f_setup.result()
+        if not isinstance(setup, dict) or setup.get("state") != "not-configured":
+            raise rt.DeliveryError("code-scanning default setup check failed")
+    with ThreadPoolExecutor(max_workers=min(4, len(ruleset_ids) + 1)) as workers:
+        f_details = [workers.submit(api.get, prefix + "/rulesets/" + str(identifier), token) for identifier in ruleset_ids]
+        f_updates = workers.submit(api.get, prefix + "/automated-security-fixes", token, absent=True)
+        actual = set()
+        for future in f_details:
+            detail = future.result()
+            if not isinstance(detail, dict) or detail.get("enforcement") != "active":
+                raise rt.DeliveryError("rulesets must be exactly active AD-21 rulesets")
+            conditions = detail.get("conditions")
+            if not isinstance(conditions, dict) or set(conditions) != {"ref_name"}:
+                raise rt.DeliveryError("AD-21 ruleset conditions check failed")
+            refs = conditions["ref_name"]
+            if (not isinstance(refs, dict) or set(refs) != {"include", "exclude"}
+                    or not isinstance(refs["include"], list) or refs["exclude"] != []
+                    or not all(isinstance(v, str) for v in refs["include"])):
+                raise rt.DeliveryError("AD-21 ruleset ref conditions check failed")
+            rules = detail.get("rules")
+            if (not isinstance(rules, list) or any(not isinstance(r, dict) or not isinstance(r.get("type"), str)
+                    or set(r) - {"type", "parameters"} or r.get("parameters", {}) != {} for r in rules)):
+                raise rt.DeliveryError("AD-21 ruleset rules check failed")
+            value = (detail.get("target"), tuple(sorted(set(refs["include"]))), tuple(sorted({r["type"] for r in rules})))
+            if value in actual:
+                raise rt.DeliveryError("duplicate AD-21 ruleset")
+            actual.add(value)
+        expected = {("branch", ("refs/heads/main",), ("deletion", "non_fast_forward")),
+                    ("tag", ("refs/tags/v*",), ("deletion", "update"))}
+        if actual != expected:
+            raise rt.DeliveryError("AD-21 main/v* rulesets check failed")
+        updates = f_updates.result()
+        if updates is not None and (not isinstance(updates, dict) or updates.get("enabled") is not False):
+            raise rt.DeliveryError("Dependabot security updates check failed: enabled or malformed response")
 
 
 def nightly(transport, token, *, now=None):
@@ -121,12 +136,19 @@ def nightly(transport, token, *, now=None):
 
 
 def trusted_state(git, revision, repository, transport, directory):
-    tag = git.blob(revision, "builds-version").decode("utf-8").strip()
+    perimeter_path = f"rendered/{repository}.perimeter.json"
+    header_items = git.items(revision, ("builds-version", perimeter_path))
+    for path in ("builds-version", perimeter_path):
+        item = header_items.get(path)
+        if item is None or item[:2] not in (("100644", "blob"), ("100755", "blob")):
+            raise rt.DeliveryError("missing regular committed source: " + rt.clean(path))
+    git.prefetch_blobs([header_items["builds-version"][2], header_items[perimeter_path][2]])
+    tag = git.blob_by_oid(header_items["builds-version"][2]).decode("utf-8").strip()
     if not rt.TAG.fullmatch(tag):
         raise rt.DeliveryError(f"accepted Builds {rt.clean(tag)}: version is not an exact stable tag")
     builds, root = transport.builds(tag, directory)
     library = rt.load_library(root, transport.budget)
-    document = library.config.load_bytes(git.blob(revision, f"rendered/{repository}.perimeter.json"),
+    document = library.config.load_bytes(git.blob_by_oid(header_items[perimeter_path][2]),
                                          source="accepted perimeter")
     if any(entry["kind"] == "gitlink" and entry["buildsTag"] != tag for entry in document["entries"]):
         mismatches = sorted({entry["buildsTag"] for entry in document["entries"]
@@ -135,14 +157,25 @@ def trusted_state(git, revision, repository, transport, directory):
     expected = library.Snapshot(library.Git(git.root), revision)
     # Preload bounded regular expected blobs before any mutation. Never read a
     # symlink render or obtain executable content from the module.
+    whole_paths = []
     for entry in document["entries"]:
         if entry["kind"] in {"whole", "whole-dir"}:
             prefix = f"rendered/{repository}/" + entry["path"]
             paths = [prefix] if entry["kind"] == "whole" else [p for p in expected.items if p.startswith(prefix + "/")]
             if not paths:
                 raise rt.DeliveryError("accepted whole source is missing")
-            for path in paths:
-                git.blob(revision, path)
+            whole_paths.extend(paths)
+    if whole_paths:
+        whole_items = git.items(revision, whole_paths)
+        oids = []
+        for path in whole_paths:
+            item = whole_items.get(path)
+            if item is None or item[:2] not in (("100644", "blob"), ("100755", "blob")):
+                raise rt.DeliveryError("missing regular committed source: " + rt.clean(path))
+            oids.append(item[2])
+        git.prefetch_blobs(oids)
+        for oid in dict.fromkeys(oids):
+            git.blob_by_oid(oid)
     return library, document, expected, builds
 
 
@@ -194,10 +227,32 @@ def apply_module(git, repository, transport, token, root, item):
             head = transport.module(actual, repository)
             actual.run("read-tree", head)
             # v5.1.0 builds an attribute-only tree with mktree, which does not
-            # lazily fetch promised blobs. Acquire those regular blobs first.
-            for path, (mode, kind, _) in actual.items(head).items():
+            # lazily fetch promised blobs. Batch-prefetch .gitattributes and
+            # every regular module blob referenced by the perimeter so apply
+            # avoids one lazy HTTPS fetch per owned file.
+            head_items = actual.items(head)
+            prefetch_oids = []
+            gitattributes = []
+            for path, (mode, kind, oid) in head_items.items():
                 if Path(path).name == ".gitattributes" and mode in {"100644", "100755"} and kind == "blob":
-                    actual.blob(head, path)
+                    gitattributes.append(oid)
+                    prefetch_oids.append(oid)
+            for entry in document["entries"]:
+                entry_path = entry.get("path")
+                if not isinstance(entry_path, str):
+                    continue
+                if entry["kind"] == "whole-dir":
+                    prefix = entry_path + "/"
+                    for path, (mode, kind, oid) in head_items.items():
+                        if path.startswith(prefix) and mode in {"100644", "100755"} and kind == "blob":
+                            prefetch_oids.append(oid)
+                elif entry["kind"] != "gitlink":
+                    item_entry = head_items.get(entry_path)
+                    if item_entry and item_entry[:2] in (("100644", "blob"), ("100755", "blob")):
+                        prefetch_oids.append(item_entry[2])
+            actual.prefetch_blobs(prefetch_oids)
+            for oid in dict.fromkeys(gitattributes):
+                actual.blob_by_oid(oid)
             engine_git = library.Git(actual.root, index_file=directory / "index")
             library.apply(document, engine_git, expected=expected, rendered_root=f"rendered/{repository}",
                           builds=library.Git(builds.root))

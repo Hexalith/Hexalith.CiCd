@@ -462,9 +462,22 @@ def run_tool_tests(project: Path, selection="all") -> None:
             return f"{label}: {error}"
         return None
 
-    # Each suite owns its fixtures and deadline. Collect failures in registry order.
-    with ThreadPoolExecutor(max_workers=2) as workers:
-        failures = [failure for failure in workers.map(run_suite, commands) if failure is not None]
+    # Each suite owns its fixtures and deadline. Start the heaviest suites first
+    # across up to four workers while collecting failures in registry order.
+    def suite_size(entry):
+        try:
+            return entry[0].stat().st_size
+        except OSError:
+            return 0
+
+    ordered = sorted(enumerate(commands), key=lambda item: (-suite_size(item[1]), item[0]))
+    worker_count = max(2, min(3, os.cpu_count() or 2))
+    results = [None] * len(commands)
+    with ThreadPoolExecutor(max_workers=worker_count) as workers:
+        futures = [(index, workers.submit(run_suite, entry)) for index, entry in ordered]
+        for index, future in futures:
+            results[index] = future.result()
+    failures = [failure for failure in results if failure is not None]
     if failures:
         raise CheckError("; ".join(failures))
 
@@ -560,7 +573,7 @@ def lint_workflows(project: Path, contract) -> None:
 
 
 def normalize_scope(scope) -> str:
-    return scope if isinstance(scope, str) and scope in ("none", "module") else "full"
+    return scope if isinstance(scope, str) and scope in ("none", "module", "pin") else "full"
 
 
 def run(project: Path, scope="full", *, suites="all") -> bool:
@@ -592,9 +605,9 @@ def run(project: Path, scope="full", *, suites="all") -> bool:
     except FAILURES as error:
         failures.append("selected contract")
         log(f"global selected contract/prerequisite: {error}")
-    # Only the two explicit narrow classes exclude suites. All other inputs,
+    # Only the explicit narrow classes reduce suites. All other inputs,
     # including missing, misspelled or non-string scopes, retain full checks.
-    if scope == "full" and suites == "pin":
+    if scope == "pin" or (scope == "full" and suites == "pin"):
         check("tool suites", lambda: run_tool_tests(project, "pin"))
     elif normalize_scope(scope) == "full":
         check("tool suites", lambda: run_tool_tests(project))

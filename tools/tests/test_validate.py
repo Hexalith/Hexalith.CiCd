@@ -241,7 +241,7 @@ class ValidateTests(unittest.TestCase):
             fixture.commit()
             self.assertEqual(self.verdict(fixture)[:2],
                              ({"global": True, "modules": ["Hexalith.Alpha", "Hexalith.Zeta"]}, 0))
-            self.assertEqual(fixture.cloned, ["Hexalith.Alpha", "Hexalith.Zeta"])
+            self.assertCountEqual(fixture.cloned, ["Hexalith.Alpha", "Hexalith.Zeta"])
 
     def test_enabled_windows_job_action_availability_controls_only_its_module(self):
         for present in (True, False):
@@ -895,6 +895,7 @@ class GlobalTests(unittest.TestCase):
                 "raise SystemExit(gate.main())\n")
             cases = (
                 (["--suites", "pin"], False, "pin", 0),
+                (["--scope", "pin"], False, "pin", 0),
                 ([], False, "all", 1),
                 (["--scope", "unknown", "--suites", "pin"], False, "all", 1),
                 (["--suites", "pin"], True, "pin", 1),
@@ -1404,14 +1405,49 @@ class ScopeTests(unittest.TestCase):
                 self.assertEqual("module", scope_check.compare(scope_check.tree(self.root, self.base),
                                                                scope_check.tree(self.root, self.commit())))
 
+    def test_independent_modules_can_validate_concurrently(self):
+        with workspace() as fixture:
+            fixture.module("Hexalith.Alpha")
+            fixture.module("Hexalith.Beta")
+            fixture.commit()
+            ready = Barrier(2)
+
+            def concurrent_clone(repository, destination):
+                ready.wait(timeout=10)
+                fixture.clone(repository, destination)
+
+            with (mock.patch.object(validator, "global_checks", return_value=True),
+                  mock.patch.object(validator, "clone_module", side_effect=concurrent_clone),
+                  redirect_stderr(io.StringIO())):
+                self.assertEqual(({"global": True, "modules": ["Hexalith.Alpha", "Hexalith.Beta"]}, 0),
+                                 validator.validate(fixture.root))
+
     def test_shared_and_unknown_paths_are_full(self):
-        for path in ("builds-version", "templates/shared.j2", "tools/test.py", "docs/proposals/fixture.md",
+        for path in ("templates/shared.j2", "tools/test.py", "docs/proposals/fixture.md",
                      "docs/contracts-prerequisites/input.md", "unknown", "setup/Alpha.yaml",
                      "rendered/Hexalith.Unknown/file", ".gitmodules"):
             with self.subTest(path=path):
                 git(self.root, "reset", "--hard", self.base)
                 self.write(path, "changed\n")
                 self.assertEqual("full", self.comparison())
+
+    def test_builds_pin_changes_classify_as_pin_and_keep_renders_narrow(self):
+        self.write("builds-version", "v6.0.0\n")
+        base = self.commit()
+        self.write("builds-version", "v6.1.0\n")
+        self.assertEqual("pin", self.comparison(base))
+        self.write("rendered/Hexalith.Alpha/file.yml", "rerendered\n")
+        self.write("setup/Hexalith.Alpha.yml", "updated\n")
+        self.write("README.md", "prose\n")
+        self.assertEqual("pin", self.comparison(base))
+        self.write("templates/shared.j2", "shared\n")
+        self.assertEqual("full", self.comparison(base))
+        git(self.root, "reset", "--hard", base)
+        (self.root / "builds-version").unlink()
+        self.assertEqual("full", self.comparison(base))
+        git(self.root, "reset", "--hard", base)
+        (self.root / "builds-version").chmod(0o755)
+        self.assertEqual("full", self.comparison(base))
 
     def test_renames_consider_both_paths_and_modes_are_not_lost(self):
         self.write("tools/shared.py")
@@ -1567,7 +1603,7 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual("scope=none\nskip_checks=1\n", output.read_text())
 
     def test_internal_skip_decision_requires_exact_scope_and_pr_or_push(self):
-        for scope in ("none", "NONE", "None", "", None, "unknown", "module", "full"):
+        for scope in ("none", "NONE", "None", "", None, "unknown", "module", "pin", "full"):
             for event in ("pull_request", "push", "schedule", "workflow_dispatch", ""):
                 with self.subTest(scope=scope, event=event):
                     self.assertEqual(int(scope == "none" and event in ("pull_request", "push")),
@@ -1595,17 +1631,18 @@ class ScopeSelectionTests(unittest.TestCase):
             fixture.module("Hexalith.Alpha")
             fixture.module("Hexalith.Beta")
             fixture.commit()
-            for scope, event in (("module", "push"), ("none", "schedule")):
+            for scope, event in (("module", "push"), ("pin", "push"), ("none", "schedule")):
                 with (self.subTest(scope=scope), mock.patch.object(validator, "global_checks", return_value=False) as checks,
                       mock.patch.object(validator, "clone_module", side_effect=fixture.clone), redirect_stderr(io.StringIO())):
                     self.assertEqual(({"global": False, "modules": ["Hexalith.Alpha", "Hexalith.Beta"]}, 1),
                                      validator.validate(fixture.root, scope, event))
                     checks.assert_called_once_with(fixture.root, scope)
-            self.assertEqual(["Hexalith.Alpha", "Hexalith.Beta"] * 2, fixture.cloned)
+            self.assertCountEqual(["Hexalith.Alpha", "Hexalith.Beta"] * 3, fixture.cloned)
 
     def test_missing_unknown_malformed_or_manual_scope_uses_full_global_child(self):
         for scope, event in ((None, "push"), ("", "push"), ("unknown", "push"), ({}, "push"),
-                             ("none", "workflow_dispatch"), ("module", "workflow_dispatch")):
+                             ("none", "workflow_dispatch"), ("module", "workflow_dispatch"),
+                             ("pin", "workflow_dispatch")):
             with (self.subTest(scope=scope, event=event), mock.patch.object(validator, "global_checks", return_value=True) as checks,
                   mock.patch.object(validator.renderer, "registry", return_value=[]),
                   mock.patch.object(validator.checks, "selected_contract")):
@@ -1632,7 +1669,7 @@ class ScopeSelectionTests(unittest.TestCase):
         callbacks = ("check_app_inventory", "check_committed_inputs", "check_committed_render", "check_bootstrap",
                      "check_render", "check_documents", "check_release", "lint_workflows", "run_tool_tests")
         from contextlib import ExitStack
-        for scope in ("none", "module", "full", None, "", "bad", {}):
+        for scope in ("none", "module", "pin", "full", None, "", "bad", {}):
             with self.subTest(scope=scope), ExitStack() as stack:
                 calls = {name: stack.enter_context(mock.patch.object(global_check, name)) for name in callbacks}
                 stack.enter_context(mock.patch.object(global_check, "selected_contract"))
@@ -1642,6 +1679,10 @@ class ScopeSelectionTests(unittest.TestCase):
                 for name, callback in calls.items():
                     self.assertEqual(0 if name == "run_tool_tests" and scope in ("none", "module") else 1,
                                      callback.call_count, name)
+                if scope == "pin":
+                    calls["run_tool_tests"].assert_called_once_with(self.project, "pin")
+                elif scope not in ("none", "module"):
+                    calls["run_tool_tests"].assert_called_once_with(self.project)
 
     def test_global_suite_selection_uses_locked_commands_and_reports_independent_failure(self):
         names = ("test_conversations_qualification.py", "test_delivery_workflow.py", "test_render.py",
@@ -1687,11 +1728,11 @@ class ScopeSelectionTests(unittest.TestCase):
             self.assertEqual([], visited)
 
     def test_scope_reaches_locked_child_and_default_remains_full(self):
-        for scope in ("none", "module", "bad", None):
+        for scope in ("none", "module", "pin", "bad", None):
             with mock.patch.object(validator.checks, "command", return_value=b"") as command:
                 self.assertTrue(validator.global_checks(self.project, scope))
             arguments = command.call_args.args[0]
-            if scope in ("none", "module"):
+            if scope in ("none", "module", "pin"):
                 self.assertEqual(["--scope", scope], arguments[-2:])
             else:
                 self.assertNotIn("--scope", arguments)

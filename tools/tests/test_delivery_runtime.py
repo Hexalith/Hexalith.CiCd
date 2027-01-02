@@ -420,6 +420,82 @@ class RuntimeTests(unittest.TestCase):
         transport.api.empty = True
         self.assertEqual(controller.nightly(transport, "inert", now=now)["status"], "not-activated")
 
+    def test_prefetch_blobs_batches_only_missing_promised_objects(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source"
+            source.mkdir()
+            git(source, "init", "--quiet", "--initial-branch=main")
+            filtered_remote(source)
+            for name in ("a.txt", "b.txt", "c.txt"):
+                (source / name).write_text(name + "\n")
+            git(source, "add", ".")
+            git(source, "commit", "--quiet", "-m", "fixture")
+            revision = git(source, "rev-parse", "HEAD")
+            store = rt.Git(root / "objects")
+            index = int(store.env["GIT_CONFIG_COUNT"])
+            store.env.update(GIT_CONFIG_COUNT=str(index + 1))
+            store.env[f"GIT_CONFIG_KEY_{index}"] = "protocol.file.allow"
+            store.env[f"GIT_CONFIG_VALUE_{index}"] = "always"
+            store.init()
+            store.run("config", "remote.origin.url", source.as_uri())
+            store.run("config", "remote.origin.promisor", "true")
+            store.run("config", "remote.origin.partialclonefilter", "blob:none")
+            store.run("fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "--filter=blob:none",
+                      "origin", "+refs/heads/main:refs/heads/main")
+            oids = [item[2] for item in store.items(revision).values()]
+            with mock.patch.object(store, "run", wraps=store.run) as run:
+                store.prefetch_blobs(oids)
+                store.prefetch_blobs(oids)
+            fetches = [call for call in run.call_args_list if "fetch" in call.args]
+            self.assertEqual(len(fetches), 1)
+            self.assertEqual(len(fetches[0].kwargs["data"].splitlines()), 3)
+
+    def test_bound_delivery_reuses_verified_builds_cache_and_skips_redundant_cicd_fetch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            w = Workspace(Path(directory) / "workspace", ("Hexalith.Alpha", "Hexalith.Beta"))
+            w.ref("Hexalith.Alpha")
+            w.select()
+            state = rt.read_state(w.directory / "state.json")
+            report = rt.read_state(w.directory / "report/delivery.json")
+            transport = fixture_transport(rt, w.config)()
+            transport.bind_delivery(state, report, {"CICD_TOKEN": "inert-cicd-token"})
+            original_environment = rt.environment
+            def file_environment():
+                env = original_environment()
+                index = int(env["GIT_CONFIG_COUNT"])
+                env.update(GIT_CONFIG_COUNT=str(index + 1))
+                env[f"GIT_CONFIG_KEY_{index}"] = "protocol.file.allow"
+                env[f"GIT_CONFIG_VALUE_{index}"] = "always"
+                return env
+            with mock.patch.object(rt, "environment", side_effect=file_environment):
+                with mock.patch.object(transport, "_fetch_builds", wraps=transport._fetch_builds) as fetch_builds:
+                    first_git, first_export = transport.builds(TAG, w.root / "dest-1")
+                    second_git, second_export = transport.builds(TAG, w.root / "dest-2")
+                self.assertEqual(fetch_builds.call_count, 1)
+                self.assertEqual(first_git.root, second_git.root)
+                self.assertEqual(first_export, second_export)
+                # Tampering with ready.json scope forces a clean re-fetch.
+                marker = first_export.parent / "ready.json"
+                tampered = rt.read_state(marker)
+                tampered["scope"]["run_id"] = "999"
+                rt.atomic(marker, tampered)
+                with mock.patch.object(transport, "_fetch_builds", wraps=transport._fetch_builds) as refetch:
+                    transport.builds(TAG, w.root / "dest-3")
+                self.assertEqual(refetch.call_count, 1)
+                # accepted() skips full cicd fetch when the ref is already a local ancestor of main.
+                cicd_git = rt.Git(w.directory / "cicd.git")
+                with mock.patch.object(transport, "cicd", wraps=transport.cicd) as cicd_fetch:
+                    self.assertEqual(transport.accepted(cicd_git, "Hexalith.Alpha"), w.accepted)
+                    self.assertIsNone(transport.accepted(cicd_git, "Hexalith.Beta"))
+                    self.assertEqual(cicd_fetch.call_count, 0)
+                    # A newly pushed commit not yet in cicd.git triggers refresh and succeeds.
+                    (w.candidate / "README.fixture").write_text("concurrent\n")
+                    newer = w.commit()
+                    w.ref("Hexalith.Alpha", newer)
+                    self.assertEqual(transport.accepted(cicd_git, "Hexalith.Alpha"), newer)
+                    self.assertEqual(cicd_fetch.call_count, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

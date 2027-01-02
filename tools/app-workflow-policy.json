@@ -3,15 +3,15 @@
   "reviewed_revision": "2297dda45cc0bde659d9e7561242c087795d8fe7",
   "selector_sources": {
     "tools/delivery_bootstrap.py": {
-      "sha256": "4432b135997e953c18d86e5ae249fb3fbe28514fcc75ca543847e4b1773b3beb",
+      "sha256": "80cfad4bcfd2890eaaa39922fec8e30ed6232d7e676beeb3e596bb1139510f5f",
       "bound": "Working-tree bootstrap source; the deliver job runs the literal bootstrap commit pinned in its checkout step, bound by that step digest. At most 17 module slots from the committed registry plus ancestral delivered refs; exact candidate verdict or accepted-source repair, no Builds target."
     },
     "tools/delivery_runtime.py": {
-      "sha256": "287a3a38b270899342f5f9557df882c1cfbc878872e73ae4f4128f22a4fa1dec",
+      "sha256": "4a0a165bd5ca388461f8b78b7dab372759cf520fe6f0e3a4c4d7362a1efb2ebc",
       "bound": "Candidate runtime imported by the exported tools/deliver.py after a passing verdict; slot selection uses the pinned bootstrap sibling. Fixed Hexalith origins, validated names, CAPACITY=17, bounded Git/HTTP and token budgets; registry and installation selection guards."
     },
     "tools/deliver.py": {
-      "sha256": "94fbe91d4ce5b18a43b52c945cd36b3b4a7090fb87127192f7e4c455e91c7df7",
+      "sha256": "65cfccf6cf29204a9fd3a29f4e2fa271944fb3e4061ac3862aab2e11342cdb49",
       "bound": "Accepted-source module application; no change to validation verdict or product gates."
     },
     "tools/nightly.py": {

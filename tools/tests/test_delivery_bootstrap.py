@@ -26,6 +26,9 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(state["source"], w.sha)
         self.assertEqual(state["slots"], ["Hexalith.Alpha"])
         self.assertEqual((w.directory / "selected/tools/deliver.py").read_bytes(), (w.candidate / "tools/deliver.py").read_bytes())
+        exported = sorted(path.relative_to(w.directory / "selected").as_posix()
+                          for path in (w.directory / "selected").rglob("*") if path.is_file())
+        self.assertEqual(exported, ["tools/deliver.py", "tools/delivery_runtime.py"])
         self.assertIn("slot_01=Hexalith.Alpha\n", w.outputs.read_text())
         self.assertIn("slot_02=\n", w.outputs.read_text())
 

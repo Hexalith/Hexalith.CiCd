@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import atexit
 import importlib.util
 import io
 import json
@@ -20,6 +21,65 @@ sys.dont_write_bytecode = True
 RELEASE_FIXTURE = json.loads((ROOT / "tools/tests/fixtures/builds-releases.json").read_bytes())["delivery"]
 TAG = RELEASE_FIXTURE["tag"]
 RELEASE = RELEASE_FIXTURE["commit"]
+CONTROLLER_TOOLS = (
+    "deliver.py",
+    "delivery_runtime.py",
+    "delivery_bootstrap.py",
+    "deliver_g6_catalog.py",
+    "verify_g6_sdk.py",
+    "app-workflow-policy.json",
+    "change_scope.py",
+    "repository_inputs.py",
+    "nightly.py",
+    "nightly_runtime.py",
+    "nightly_publish.py",
+    "nightly_delivery_wait.py",
+    "nightly_keepalive.py",
+    "bump.py",
+    "bump_push.py",
+    "bump_runtime.py",
+)
+_BUILDS_CACHE_DIR: tempfile.TemporaryDirectory[str] | None = None
+_BUILDS_CACHE: dict[tuple[str, str], Path] = {}
+
+
+def _cached_builds_repo(tag: str, commit: str) -> Path:
+    """Fetch the released Builds fixture once per process; callers get an isolated copy."""
+    key = (tag, commit)
+    cached = _BUILDS_CACHE.get(key)
+    if cached is not None and cached.is_dir():
+        return cached
+    global _BUILDS_CACHE_DIR
+    if _BUILDS_CACHE_DIR is None:
+        _BUILDS_CACHE_DIR = tempfile.TemporaryDirectory(prefix="hexalith-builds-fixture-cache-")
+        atexit.register(_BUILDS_CACHE_DIR.cleanup)
+    repo = Path(_BUILDS_CACHE_DIR.name) / f"{tag}-{commit}"
+    repo.mkdir(parents=True, exist_ok=True)
+    git(repo, "init", "--bare", "--quiet")
+    filtered_remote(repo)
+    tag_ref = "refs/tags/" + tag
+    git(repo, "fetch", "--quiet", "--depth=1", ROOT / "references/Hexalith.Builds", f"{tag_ref}:{tag_ref}")
+    if git(repo, "rev-parse", tag_ref + "^{commit}") != commit:
+        raise AssertionError("Fixture must use the authentic released Builds commit")
+    _BUILDS_CACHE[key] = repo
+    return repo
+
+
+def _copy_builds_repo(source: Path, destination: Path) -> None:
+    """Hardlink immutable Git objects when possible; copy mutable refs/config."""
+    objects_root = source / "objects"
+
+    def copy_entry(src: str, dst: str) -> str:
+        src_path = Path(src)
+        if objects_root in src_path.parents:
+            try:
+                os.link(src, dst)
+                return dst
+            except OSError:
+                pass
+        return shutil.copy2(src, dst)
+
+    shutil.copytree(source, destination, copy_function=copy_entry)
 
 
 def git(root, *args, data=None, check=True):
@@ -62,7 +122,12 @@ class Workspace:
         self.candidate = self.root / "candidate"
         self.candidate.mkdir()
         git(self.candidate, "init", "--quiet", "--initial-branch=main")
-        shutil.copytree(ROOT / "tools", self.candidate / "tools", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        tools_destination = self.candidate / "tools"
+        tools_destination.mkdir()
+        for name in CONTROLLER_TOOLS:
+            source_tool = ROOT / "tools" / name
+            if source_tool.is_file():
+                shutil.copy2(source_tool, tools_destination / name)
         (self.candidate / "setup").mkdir()
         (self.candidate / "builds-version").write_text(self.builds_tag + "\n")
         self.remotes = {}
@@ -76,13 +141,7 @@ class Workspace:
         filtered_remote(self.remote)
         # Exact released objects, not current Builds HEAD or a fake engine.
         self.builds = self.root / "builds.git"
-        self.builds.mkdir()
-        git(self.builds, "init", "--bare", "--quiet")
-        filtered_remote(self.builds)
-        tag_ref = "refs/tags/" + self.builds_tag
-        git(self.builds, "fetch", "--quiet", "--depth=1", ROOT / "references/Hexalith.Builds", f"{tag_ref}:{tag_ref}")
-        if git(self.builds, "rev-parse", tag_ref + "^{commit}") != builds_commit:
-            raise AssertionError("Fixture must use the authentic released Builds commit")
+        _copy_builds_repo(_cached_builds_repo(self.builds_tag, builds_commit), self.builds)
         self.config = {"cicd": str(self.remote), "builds": str(self.builds), "modules": self.remotes,
                        "release": builds_commit, "fail_app": [], "mint_fail": [], "push_fail": [], "races": {},
                        "ref_races": {}, "api": {}, "bad_release": False,

@@ -323,7 +323,8 @@ class WorkflowTests(unittest.TestCase):
 
     def test_validation_classifies_before_builds_and_only_pr_push_none_omit_it(self):
         for event, scope in (("push", "none"), ("pull_request", "none"), ("schedule", "none"),
-                             ("push", "module"), ("push", "full"), ("push", ""), ("push", "unknown"), ("push", "NONE")):
+                             ("push", "module"), ("push", "pin"), ("push", "full"),
+                             ("push", ""), ("push", "unknown"), ("push", "NONE")):
             with self.subTest(event=event, scope=scope):
                 workflow = Workflow(self.fixture(()), event=event, job="validate", classification=scope)
                 self.assertEqual("success", workflow.execute())
@@ -529,6 +530,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
             cases = (("pull_request", "README.md", "none", "complete"),
                      ("push", "README.md", "none", "complete"),
                      ("push", "setup/Hexalith.Alpha.yml", "module", "complete"),
+                     ("push", "builds-version", "pin", "complete"),
                      ("push", "tools/shared.py", "full", "complete"),
                      ("schedule", "README.md", "none", "complete"),
                      ("workflow_dispatch", "README.md", "full", "complete"),
@@ -539,12 +541,20 @@ class WorkflowBoundaryTests(unittest.TestCase):
                     git(fixture.root, "reset", "--hard", baseline)
                     changed = fixture.root / path
                     changed.parent.mkdir(parents=True, exist_ok=True)
-                    changed.write_text((changed.read_text() if changed.exists() else "") + "\n# candidate\n")
+                    if path == "builds-version":
+                        changed.write_text("v0.0.1\n")
+                        git(fixture.root, "add", "--", path)
+                        git(fixture.root, "commit", "--quiet", "-m", "Prior pin baseline")
+                        case_baseline = git(fixture.root, "rev-parse", "HEAD")
+                        changed.write_text(fixture.tag + "\n")
+                    else:
+                        case_baseline = baseline
+                        changed.write_text((changed.read_text() if changed.exists() else "") + "\n# candidate\n")
                     git(fixture.root, "add", "--", path)
                     git(fixture.root, "commit", "--quiet", "-m", "Boundary candidate")
                     candidate = git(fixture.root, "rev-parse", "HEAD")
                     workflow = Workflow(SimpleNamespace(root=fixture.root, sha=candidate), event=event, job="validate")
-                    workflow.context["github"]["event"] = {"pull_request": {"base": {"sha": baseline}}}
+                    workflow.context["github"]["event"] = {"pull_request": {"base": {"sha": case_baseline}}}
                     steps = {step.get("id"): step for step in workflow.job["steps"] if "id" in step}
                     environment = {key: value for key, value in os.environ.items()
                                    if not key.startswith("CHANGE_SCOPE_") and key not in ("CICD_CHANGE_SCOPE", "GITHUB_OUTPUT")}
@@ -562,7 +572,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
                     def anonymous(project, *arguments):
                         if arguments[0] == "ls-remote":
                             baseline_calls.append(("ls-remote",))
-                            discovered = different_accepted if event == "pull_request" else baseline
+                            discovered = different_accepted if event == "pull_request" else case_baseline
                             return f"{discovered}\trefs/heads/delivered/Hexalith.Alpha\n".encode()
                         if arguments[0] == "fetch":
                             baseline_calls.append(("fetch", arguments[-1]))
@@ -575,7 +585,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
                     classify_expected = expected if output_shape == "complete" else "none"
                     self.assertEqual(classify_expected + "\n", stdout.getvalue())
                     if event == "pull_request":
-                        self.assertEqual([("fetch", baseline)], baseline_calls)
+                        self.assertEqual([("fetch", case_baseline)], baseline_calls)
                     outputs = dict(line.split("=", 1) for line in output.read_text().splitlines())
                     self.assertEqual(str(int(classify_expected == "none" and event in ("push", "pull_request"))),
                                      outputs["skip_checks"])
@@ -611,10 +621,10 @@ class WorkflowBoundaryTests(unittest.TestCase):
                     fast = expected == "none" and event in ("push", "pull_request")
                     modules = [] if fast else ["Hexalith.Alpha", "Hexalith.Beta"]
                     self.assertEqual({"global": True, "modules": modules}, json.loads(stdout.getvalue()))
-                    self.assertEqual(modules, fixture.cloned)
+                    self.assertCountEqual(modules, fixture.cloned)
                     self.assertEqual(0 if fast else 1, len(global_calls))
                     if not fast:
-                        if expected in ("none", "module"):
+                        if expected in ("none", "module", "pin"):
                             self.assertEqual(["--scope", expected], global_calls[0][-2:])
                         else:
                             self.assertNotIn("--scope", global_calls[0])

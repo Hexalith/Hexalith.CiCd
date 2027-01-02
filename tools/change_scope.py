@@ -22,7 +22,7 @@ REMOTE = "https://github.com/Hexalith/Hexalith.CiCd.git"
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 NAME = re.compile(r"[A-Za-z0-9._-]{1,100}\Z")
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
-SCOPES = ("none", "module", "full")
+SCOPES = ("none", "module", "pin", "full")
 FAILURES = (OSError, ValueError, UnicodeError, subprocess.SubprocessError)
 
 
@@ -120,12 +120,16 @@ def compare(candidate: dict, baseline: dict) -> str:
                 or path.startswith(inputs.EVIDENCE_ROOT + "/")
                 or relative.parent == PurePosixPath("docs") and relative.suffix == ".md"):
             continue
+        if path == "builds-version" and old and new:
+            scope = "pin"
+            continue
         matches = [name for name in modules if path == f"setup/{name}.yml"
                    or path == f"rendered/{name}.perimeter.json"
                    or path.startswith((f"rendered/{name}/", f"rendered/{name}-execution/"))]
         if len(matches) != 1:
             return "full"
-        scope = "module"
+        if scope == "none":
+            scope = "module"
     return scope
 
 

@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -172,6 +173,8 @@ class Git:
             for key in ("GIT_INDEX_FILE", "GIT_ATTR_SOURCE"):
                 if key in environment:
                     env[key] = environment[key]
+            if environment.get("GIT_NO_LAZY_FETCH") == "1":
+                env["GIT_NO_LAZY_FETCH"] = "1"
         if token is not None:
             if not token:
                 raise DeliveryError("scoped App token unavailable")
@@ -210,7 +213,11 @@ class Git:
         return code == 0
 
     def items(self, revision, prefix=""):
-        records = self.run("ls-tree", "-r", "-z", "--full-tree", sha(revision), *(["--", prefix] if prefix else []))
+        if isinstance(prefix, str):
+            pathspecs = ["--", prefix] if prefix else []
+        else:
+            pathspecs = ["--", *prefix] if prefix else []
+        records = self.run("ls-tree", "-r", "-z", "--full-tree", sha(revision), *pathspecs)
         result = {}
         for row in records.split(b"\0"):
             if not row:
@@ -223,13 +230,38 @@ class Git:
                 raise DeliveryError("Git tree entry limit exceeded")
         return result
 
+    def prefetch_blobs(self, oids):
+        """Batch-fetch missing promised blobs so later reads avoid one fetch per file."""
+        unique = list(dict.fromkeys(sha(oid) for oid in oids))
+        if not unique:
+            return
+        code, promisor = self.run("config", "--bool", "--get", "remote.origin.promisor", check=False)
+        if code == 1 or (code == 0 and promisor == b"false\n"):
+            return
+        if code != 0 or promisor != b"true\n":
+            raise DeliveryError("invalid trusted source promisor configuration")
+        for start in range(0, len(unique), 128):
+            group = unique[start:start + 128]
+            request = "".join(oid + "\n" for oid in group).encode("ascii")
+            rows = self.run("cat-file", "--batch-check=%(objectname) %(objecttype)",
+                            data=request, environment={"GIT_NO_LAZY_FETCH": "1"}).splitlines()
+            missing = [oid for oid, row in zip(group, rows) if row == (oid + " missing").encode("ascii")]
+            if missing:
+                self.run("-c", "fetch.negotiationAlgorithm=noop", "fetch", "--filter=blob:none",
+                         "--no-tags", "--no-recurse-submodules", "--no-write-fetch-head",
+                         "origin", "--stdin", data="".join(oid + "\n" for oid in missing).encode("ascii"))
+
+    def blob_by_oid(self, oid):
+        oid = sha(oid)
+        if int(self.run("cat-file", "-s", oid)) > MAX_JSON:
+            raise DeliveryError("source blob exceeds 2 MiB limit")
+        return self.run("cat-file", "blob", oid)
+
     def blob(self, revision, path):
         item = self.items(revision, path).get(path)
         if item is None or item[:2] not in (("100644", "blob"), ("100755", "blob")):
             raise DeliveryError("missing regular committed source: " + clean(path))
-        if int(self.run("cat-file", "-s", item[2])) > MAX_JSON:
-            raise DeliveryError("source blob exceeds 2 MiB limit")
-        return self.run("cat-file", "blob", item[2])
+        return self.blob_by_oid(item[2])
 
     def export(self, revision, prefix, destination):
         entries = self.items(revision, prefix)
@@ -425,6 +457,7 @@ class Transport:
                              "run_id": report["run_id"], "run_attempt": report["run_attempt"]}
         selection = hashlib.sha256(str(state["started"]).encode("ascii")).hexdigest()
         self.builds_proofs_path = root / ("builds-proofs-" + selection + ".json")
+        self.builds_cache_root = root / ("builds-cache-" + selection)
         self.builds_token = tokens.get("CICD_TOKEN") or tokens.get("MODULE_TOKEN") or None
         for token in tokens.values():
             remember_token(token)
@@ -490,8 +523,6 @@ class Transport:
                 "+refs/heads/main:refs/heads/main", "+refs/heads/delivered/*:refs/heads/delivered/*")
 
     def accepted(self, git, repository):
-        # Fetch all refs so deletion cannot leave a stale local accepted target.
-        self.cicd(git)
         output = git.run("ls-remote", "--heads", self.remote(CICD), "refs/heads/delivered/" + name(repository))
         if not output:
             return None
@@ -502,6 +533,16 @@ class Transport:
         if ref != "refs/heads/delivered/" + repository:
             raise DeliveryError("accepted ref identity mismatch")
         oid = sha(oid)
+        code, main_output = git.run("rev-parse", "--verify", "refs/heads/main^{commit}", check=False)
+        if code == 0:
+            main = sha(main_output.decode().strip())
+            present, _ = git.run("cat-file", "-e", oid + "^{commit}", check=False,
+                                 environment={"GIT_NO_LAZY_FETCH": "1"})
+            if present == 0 and git.ancestor(oid, main):
+                return oid
+        # Fetch all refs when the target is not already a verified local
+        # ancestor of main (for example, a concurrent advance on main).
+        self.cicd(git)
         if not git.ancestor(oid, git.resolve("refs/heads/main^{commit}")):
             raise DeliveryError("accepted ref is not ancestral to current CiCd main: " + oid)
         return oid
@@ -573,8 +614,7 @@ class Transport:
                                 f"returned base_commit {received_identity(base_sha)}, merge_base_commit {received_identity(merge_base_sha)}")
         return raw, source
 
-    def _builds(self, tag, destination):
-        raw, source = self.builds_proof(tag)
+    def _fetch_builds(self, tag, raw, source, destination):
         # Verify capability from authenticated-by-identity committed objects
         # before exporting or executing even one byte of this release.
         git = Git(Path(destination) / "objects", self.budget)
@@ -586,12 +626,53 @@ class Transport:
         acquired_source = git.resolve("refs/tags/" + tag + "^{commit}")
         if acquired_raw != raw or acquired_source != source:
             raise DeliveryError(f"Builds acquired tag/source identity mismatch: expected {raw}/{source}, acquired {acquired_raw}/{acquired_source}")
-        for required in ("Github/lib/perimeter.py", "Github/lib/perimeter_config.py", "schemas/hexalith.perimeter.v1.json"):
-            git.blob(source, required)
+        required = ("Github/lib/perimeter.py", "Github/lib/perimeter_config.py", "schemas/hexalith.perimeter.v1.json")
+        entries = git.items(source, required)
+        for path in required:
+            item = entries.get(path)
+            if item is None or item[:2] not in (("100644", "blob"), ("100755", "blob")):
+                raise DeliveryError("missing regular committed source: " + clean(path))
         exported = Path(destination) / "source"
-        git.export(source, "Github/lib", exported)
-        git.export(source, "schemas", exported)
+        git.export(source, ("Github/lib", "schemas"), exported)
         return git, exported
+
+    def _builds(self, tag, destination):
+        raw, source = self.builds_proof(tag)
+        cache_root = getattr(self, "builds_cache_root", None)
+        scope = getattr(self, "builds_scope", None)
+        if cache_root is None or scope is None:
+            return self._fetch_builds(tag, raw, source, destination)
+        required = ("Github/lib/perimeter.py", "Github/lib/perimeter_config.py", "schemas/hexalith.perimeter.v1.json")
+        expected_marker = {"scope": scope, "tag": tag, "raw": raw, "source": source}
+        cached = cache_root / f"{tag}-{raw}-{source}"
+        marker = cached / "ready.json"
+        objects = cached / "objects"
+        exported = cached / "source"
+        if marker.is_file() and objects.is_dir() and exported.is_dir():
+            try:
+                if read_state(marker) == expected_marker:
+                    git = Git(objects, self.budget)
+                    if (git.resolve("refs/tags/" + tag) == raw
+                            and git.resolve("refs/tags/" + tag + "^{commit}") == source
+                            and all((exported / path).is_file() and not (exported / path).is_symlink() for path in required)):
+                        return git, exported
+            except Exception:
+                pass
+        cache_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        staging = Path(tempfile.mkdtemp(prefix=f".staging-{tag}-", dir=cache_root))
+        try:
+            git, exported_stage = self._fetch_builds(tag, raw, source, staging)
+            atomic(staging / "ready.json", expected_marker)
+            if not cached.exists():
+                try:
+                    os.replace(staging, cached)
+                    return Git(cached / "objects", self.budget), cached / "source"
+                except OSError:
+                    pass
+            return git, exported_stage
+        except BaseException:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise
 
 
 def load_library(root, budget=None):
@@ -604,6 +685,8 @@ def load_library(root, budget=None):
         def __init__(self, repository, *, index_file=None):
             super().__init__(repository, index_file=index_file)
             self.adapter = Git(repository, budget, index=index_file)
+            self._blobs = {}
+            self._blob_bytes = 0
 
         def run(self, *args, data=None, environment=None, check=True):
             result = self.adapter.run(*args, data=data, environment=self.environment if environment is None else environment,
@@ -614,9 +697,16 @@ def load_library(root, budget=None):
             return output if code == 0 else b""
 
         def blob(self, oid):
+            cached = self._blobs.get(oid)
+            if cached is not None:
+                return cached
             if int(self.run("cat-file", "-s", oid)) > MAX_JSON:
                 raise DeliveryError("ownership blob exceeds 2 MiB limit")
-            return super().blob(oid)
+            data = super().blob(oid)
+            if self._blob_bytes + len(data) <= 32 * MAX_JSON:
+                self._blobs[oid] = data
+                self._blob_bytes += len(data)
+            return data
     module.Git = BoundedGit
     return module
 
