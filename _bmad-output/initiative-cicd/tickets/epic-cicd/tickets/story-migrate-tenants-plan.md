@@ -126,6 +126,7 @@ Move Tenants onto the shared pipelines, deleting story-guards and its 12 YAML-as
 ## Spec Change Log
 
 - 2026-11-27 — Human approved [readiness-blockers sprint change proposal](../../../sprint-change-proposal-2026-11-27-readiness-blockers/sprint-change-proposal-2026-11-27-readiness-blockers.md) renegotiating the frozen I/O matrix row and aligning acceptance/verification with AD-21 step 4, CAP-13, and CAP-16 (`nightly.yml` scheduled or authorized `workflow_dispatch` with `qualify-bump` false).
+- 2027-01-02 — Human approved recording 64 reviewed scan coverage gaps (68 occurrences) for `Hexalith.Tenants` at `6d6aeadfce6cf9e5e745ab80932ef22ce77bdf93` in `tools/scan-coverage-gaps.json` (controller `25d77a05a892fe0776863536dadb6c022cafc573`, scan run `53274088376` attempt `1`, artifact `18456246893`, SHA-256 `59df247c8116f1f0d795824d274bfae20e2147fcc224bad23cc6576fa9a05c44`; 55 selected files, 0 run-level errors, 0 Tenants cross-module findings; exact-source CI `53268992342` green). Post-release Tenants follow-up will isolate the Python test suites under the `env -u GITHUB_*` unittest boundary and remove `compile`/`exec` in `tests/scripts/test_dapr_read_policy_evidence.py`, then prune unused gap entries.
 
 ## Review Triage Log
 

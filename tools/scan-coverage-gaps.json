@@ -9909,6 +9909,780 @@
       }
     },
     {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/prepare-source-catalog-profile.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unsupported Git mode or unresolved Git options",
+      "line_sha256": "0841d12cd7e151721385d08f5a04281274baa2594ec728f1be1a74b4fffa9952",
+      "caller_sha256": [
+        "33bab6f13831dec5dc22cc017171fa3d50fb8dc955e24a4443d7091f3ad557e7"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/prepare-source-catalog-profile.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "0841d12cd7e151721385d08f5a04281274baa2594ec728f1be1a74b4fffa9952",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/prepare-source-catalog-profile.py",
+      "diagnostic": "local-script discovery: unresolved module-level command tuple: other code can reach RELEASE_PACKAGES",
+      "line_sha256": "1bdce787dfde84c2afdf8b2ed971e1a6239765e3bd323b98a45cdc9c5fbb91da",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/prepare-source-catalog-profile.py",
+      "diagnostic": "local-script discovery: unresolved module-level command tuple: other code can reach RELEASE_PACKAGES",
+      "line_sha256": "897c7bbb35da771ecec13a3b94215d4095ceedd0e04da9c9e3e788642aa353d9",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/prepare-source-catalog-profile.py",
+      "diagnostic": "local-script discovery: unresolved module-level command tuple: other code can reach RELEASE_PACKAGES",
+      "line_sha256": "f9ee5dcfcf661d8713b7b47eb2c9d450d025ecf0d5609e0879bcc5caeb32f996",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/prepare-source-catalog-profile.py",
+      "diagnostic": "local-script discovery: unsupported Python access to GITHUB_ENV; coverage unsupported",
+      "line_sha256": "ddd8bc13b2ebc4e81a33070a82cf8e7a8772f4aeb15ef93833bb616bc7135def",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-product-integration.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "b01e5264ec5065276459edf46caebea5d8a5eb365eca00351ecda7bc8e7db876",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-tenant-audit-performance.sh",
+      "diagnostic": "local-script discovery: unsupported shell command substitution",
+      "line_sha256": "036b2feec9ae3b1d03f5631bf6d3ff75447e28e31d8315e376ce4a49151b940f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-tenant-audit-performance.sh",
+      "diagnostic": "local-script discovery: unsupported shell compound/subshell execution",
+      "line_sha256": "8303b57b7222bc91af3f53f6c495a49c51b634e09b918ed44e5ad80785fcbc41",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/run-tenant-audit-performance.sh",
+      "diagnostic": "local-script discovery: unsupported shell compound/subshell execution",
+      "line_sha256": "dc5df0d0d5937944d3622b39535517d6600dddfb0eb34617cba9b3da0c2d2da9",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/tenant-audit-source-provenance.py",
+      "diagnostic": "local-script discovery: unresolved forwarded wrapper: other code can reach git",
+      "line_sha256": "8fc175c9cb95d72818f09a7def17d7d034d20a6a8840524ddd898574b8884990",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/tenant-audit-source-provenance.py",
+      "diagnostic": "local-script discovery: unsupported Git mode or unresolved Git options",
+      "line_sha256": "ae9e95b58e6148e821dceaa73894f1daa67c95687de1b0c0b4acf2c91f29452a",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/tests/test_performance_progress_hook.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "0312b70287de3a9289e54e55e292fd60119cb6e8f5fd75a78362d0f4c6eded3d",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/tests/test_product_integration.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "fff76eceabc71658469dea710c3113a4cb940d90de531d214e90cb6452359bc5",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/tests/test_product_integration.py",
+      "diagnostic": "local-script discovery: unresolved subprocess positional/options expansion",
+      "line_sha256": "cca74e39e3c9d518cb7873a1a0a32e04fd6cb58ed476938dd08061d27a4c20c6",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/tests/test_product_integration.py",
+      "diagnostic": "local-script discovery: unsupported Python access to GITHUB_ENV; coverage unsupported",
+      "line_sha256": "83fe3b6af6e4ff58689cd0959572650906978dfc4bd0e57dd3398d0ecd4ad147",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "da26ceffe5a19589e3d99ab6611fa0b254adfc206be2eb658b6e7a8a46897e4e",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: unresolved managed-assembly path helper: other code can reach run_xunit_assembly",
+      "line_sha256": "da26ceffe5a19589e3d99ab6611fa0b254adfc206be2eb658b6e7a8a46897e4e",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: unresolved managed-assembly path helper: other code can reach validate_consumers",
+      "line_sha256": "da26ceffe5a19589e3d99ab6611fa0b254adfc206be2eb658b6e7a8a46897e4e",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "scripts/validate-consumer-package-references.py",
+      "diagnostic": "local-script discovery: unresolved managed-assembly path helper: other code can reach write_testing_consumer",
+      "line_sha256": "da26ceffe5a19589e3d99ab6611fa0b254adfc206be2eb658b6e7a8a46897e4e",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/dump-validation-dom.mjs",
+      "diagnostic": "unresolved computed JavaScript process arguments",
+      "line_sha256": "0a64da25dccd8a9b1bcd045dedc8fa42f0a8bc4ea0aba62a4ee82de3b23de9d6",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-authenticated-workspace-focus.mjs",
+      "diagnostic": "unresolved computed JavaScript import",
+      "line_sha256": "aa7e015736aa03cd0cfec581312da98e7cdb78541bd665dc8752aec0dcaf89ca",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-authenticated-workspace-focus.mjs",
+      "diagnostic": "unresolved computed JavaScript import",
+      "line_sha256": "f978016215a13c03aa460b66d81a7de610ee61dc5f4f66e32aa16ae0a53d4060",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-status-filter-label-browser.mjs",
+      "diagnostic": "unresolved computed JavaScript process arguments",
+      "line_sha256": "2d34c7763ed0f5f963347e8fc5d15d4e74db9aec27ed4356e69c90113326e527",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-status-filter-label-browser.mjs",
+      "diagnostic": "unresolved computed JavaScript process arguments",
+      "line_sha256": "3d8a983f50ac25bd6db1d4aee3b52f76c3cef126abb1dd28398c7182dee2f9af",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed command: $browser_path",
+      "line_sha256": "30a2e0461aadf33654e2b357f7af818296684047b3124b857146558684d628fb",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed command: $start_test_executable",
+      "line_sha256": "0d05a4211f4de79f4fefcf662ab4ee3995d97a6d1ff1860a436bba4ef28faea5",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed command: $start_test_executable",
+      "line_sha256": "2322c11749edce29eb91cfdeb3c19ed44011c9bc99e4dbc411b07e877a4f59a6",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed command: $start_test_executable",
+      "line_sha256": "54f1901ed7981a8756ce45b76edb931f361ef1150cc053b0f4f86f4e9c2de5dd",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed command: $start_test_executable",
+      "line_sha256": "a28be4f17f408a65f42f06a2a7fefec9ed7c5993dce08db29c662f16d8e5601d",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed command: $start_test_executable",
+      "line_sha256": "ac2f37ec8a03c81cbc2a0dbfdea60af0af880f76a3abd4e41a2cfdfbda98e13e",
+      "caller_sha256": [],
+      "occurrences": 4,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed command: $start_test_executable",
+      "line_sha256": "d02d537e300e4738da7f37472b22688009efc399366669752fef3a3c707ea810",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh",
+      "diagnostic": "local-script discovery: unresolved computed command: $test_executable",
+      "line_sha256": "f80048597d81e22b06afc2e13f34360acf89865b2bb2463760b27ceb88b39374",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/workspace-focus-host-identity.mjs",
+      "diagnostic": "unsupported JavaScript process/import API escape",
+      "line_sha256": "9d8ac623f11f2fe8533a1cb1d796cf3c963a47a309fee50212cba9857f47b72c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/workspace-focus-host-identity.test.mjs",
+      "diagnostic": "unresolved computed JavaScript process arguments",
+      "line_sha256": "eb56831103dab8dc40b264963356878168900cbed1ec4cfcf4f193aa9d96fa9b",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/workspace-focus-host-identity.test.mjs",
+      "diagnostic": "unsupported JavaScript environment change affecting resolution",
+      "line_sha256": "3bac23d0f9adce4074640fdbfdd000716c9156a5eb02ffde61f74d352cbba40b",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/workspace-focus-host-identity.test.mjs",
+      "diagnostic": "unsupported JavaScript environment change affecting resolution",
+      "line_sha256": "56798d9aaabd5a906f3f2d3bc1bc6fa7993919110a1c1133e656b50400456f0f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/workspace-focus-host-identity.test.mjs",
+      "diagnostic": "unsupported JavaScript environment change affecting resolution",
+      "line_sha256": "ce7196174685562aa8814a37542c88bd41ceb45cd166ca171091a170d4308216",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/Hexalith.Tenants.UI.Tests/Browser/workspace-focus-host-identity.test.mjs",
+      "diagnostic": "unsupported JavaScript process/import API escape",
+      "line_sha256": "9d8ac623f11f2fe8533a1cb1d796cf3c963a47a309fee50212cba9857f47b72c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/integration/qualify-dapr-read-retries.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed Python script invocation",
+      "line_sha256": "5b7c75bcd3bf9374264d2a6186b46c2fcf51ef6e2e33f22f07eb3920b6b410a8",
+      "caller_sha256": [
+        "e80bfd28bed69e773208779045d3b11db07ec3f8afb755901e75a55c29ec3c82"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/integration/qualify-dapr-read-retries.py",
+      "diagnostic": "local-script discovery: forwarded wrapper call at line N: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "5b7c75bcd3bf9374264d2a6186b46c2fcf51ef6e2e33f22f07eb3920b6b410a8",
+      "caller_sha256": [
+        "b810d8d722e419bead842310c948f529c47297063e6a01a3a81dd82f1e7019c8"
+      ],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/integration/qualify-dapr-read-retries.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "4eb401934625b41ac535091000c3e86565fd73f3c42866ddd6cc4962c4c5fa94",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/integration/qualify-dapr-read-retries.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "5b7c75bcd3bf9374264d2a6186b46c2fcf51ef6e2e33f22f07eb3920b6b410a8",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/integration/qualify-dapr-read-retries.py",
+      "diagnostic": "local-script discovery: unresolved module-level environment copy: its source is imported by other code",
+      "line_sha256": "b810d8d722e419bead842310c948f529c47297063e6a01a3a81dd82f1e7019c8",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/integration/qualify-dapr-read-retries.py",
+      "diagnostic": "local-script discovery: unresolved module-level environment copy: its source is imported by other code",
+      "line_sha256": "e80bfd28bed69e773208779045d3b11db07ec3f8afb755901e75a55c29ec3c82",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_bootstrap_handoff.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "ad7a55d3ed792e33e2747341b4c781dc08472c4f34159f4747db44e9c37037c5",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_catalog_artifact_guards.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "7290902cfcc94cf8b149e780bfff67a81f99f341d04e8588e2a068d1ea6b961f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_catalog_artifact_guards.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "b5c2e1dfdc94f47786d4efce088215078fb4f00f07317c86f51ed95dbe9ee8a6",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_catalog_artifact_guards.py",
+      "diagnostic": "local-script discovery: unsupported Python process/import API: asyncio.create_subprocess_exec",
+      "line_sha256": "0fbb23d4f3ccb9a0bb2ac04fa34c75790bacb418f6a804c9d86ecb62d690a15f",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_create_synthetic_tenant.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
+      "line_sha256": "3e7cb5f30525882d682114cd330cf6dac15b22459ffcebb47c22cc2c12cd995c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_dapr_read_policy_evidence.py",
+      "diagnostic": "local-script discovery: unsupported Python process/import API: compile",
+      "line_sha256": "5da441a567ef04beb57769bc9ead229ef5c5cb9254218cc85ef57e821600faa9",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_dapr_read_policy_evidence.py",
+      "diagnostic": "local-script discovery: unsupported Python process/import API: compile",
+      "line_sha256": "cd9f08176100ebaba9719dee2f33e8130bf91bb32acac33d5a38028c3649b814",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_dapr_read_policy_evidence.py",
+      "diagnostic": "local-script discovery: unsupported Python process/import API: exec",
+      "line_sha256": "8fede66d2121c0083ba86ef29d5c402ee680081c990839e71d33de818ad5ff87",
+      "caller_sha256": [],
+      "occurrences": 2,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_eventstore_cohort_compilation.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env: _clean_environment can be modified by other code",
+      "line_sha256": "350868473650d3ca0b9997b4231c965cefb00e1784c9d6f13cb577eea743fc93",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_eventstore_cohort_compilation.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env: _clean_environment can be modified by other code",
+      "line_sha256": "4f7b0ee6b24533b5011cd6c2e684f941bfefaf666c21d75f3b7f347e0d8e80d8",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_eventstore_cohort_compilation.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env: _clean_environment can be modified by other code",
+      "line_sha256": "6139b4eb284d1d6ab32482541da80d4b38062d134ac4b63b80ac830300af7487",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_release_validation_context.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "561366b1d3b9a782a4696fa5d845bee63235d3d8a2f4055adde8857daa086cba",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_release_validation_context.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "a493dff5c1612fb53c74ec42220da45ee681f449462e9a5f176e9cde334df72c",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_release_validation_context.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "ca36561a682305061c50c3fbadda07a0c53d897fa7b97c74baa5f6286a4fcb19",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_release_validation_context.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess cwd",
+      "line_sha256": "cb298c7aa68c794e09b5e75bef583f5fc6ba07d505cd819e7368a13da096b062",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_release_validation_context.py",
+      "diagnostic": "local-script discovery: unsupported Git mode or unresolved Git options",
+      "line_sha256": "2783e610d46f076161569e32c0808ab8fa88e0be7b1d96468edad473f57ee1e5",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_tenant_audit_source_provenance.py",
+      "diagnostic": "local-script discovery: unresolved computed Python script invocation",
+      "line_sha256": "2c3032fad8eb4e3acaa6bdb67f0ff45cbfdca59ca8347d7c811876c0d7b702a5",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_tenant_audit_source_provenance.py",
+      "diagnostic": "local-script discovery: unresolved computed subprocess env",
+      "line_sha256": "ba7b4d2cf0193881f3e3c90ba5357f00bfdb57795358fd17f0f7dbdf25a966c5",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
+      "module": "Hexalith.Tenants",
+      "path": "tests/scripts/test_tenant_audit_source_provenance.py",
+      "diagnostic": "local-script discovery: unsupported Git mode or unresolved Git options",
+      "line_sha256": "c8ac96b3c6aee698610923728ac06f99238fa90d5b38420488ca5cd19901a5a6",
+      "caller_sha256": [],
+      "occurrences": 1,
+      "decision": {
+        "story": "23",
+        "date": "2027-01-02"
+      }
+    },
+    {
       "module": "Hexalith.Works",
       "path": "references/Hexalith.Platform/eng/bound_builds.py",
       "diagnostic": "local-script discovery: unresolved computed Python script invocation; unsafe or unresolved forwarding",
