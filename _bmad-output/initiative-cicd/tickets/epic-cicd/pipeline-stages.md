@@ -6,6 +6,7 @@ The stage order and step sequence of each pipeline. Serves CAP-2, 3, 5, 6, 12, 1
 
 - One reusable CI workflow (`ci.yml`): new and minimal, modeled on Commons' 1.6-minute CI.
 - One reusable release workflow (`release.yml`), which holds the nightly `codeql` and `nightly-hook` jobs.
+- One isolated reusable SonarQube Cloud analysis workflow (`sonar.yml`, minor additive Builds public API, AD-10/AD-20) using Secretless OIDC for trusted `push` to `main` (Builds qualification scope only; managed caller enrollment deferred to rollout).
 - A few composite actions, including `prepare` and `publish`, which callers reference.
 - Builds' own `builds-ci.yml` and `builds-release.yml`.
 
@@ -51,16 +52,40 @@ database. These additions require a published compatible pin before adoption.
 
 ## Isolated analysis for Builds qualification
 
-After the four product stages succeed, apply AD-7, AD-12, AD-14 and AD-21
-to the root Builds invocation only. Keep the product and sample jobs free
-of Sonar credentials. Run at most one analysis per verified project and
-trusted main revision. A skip supplies no qualification evidence. Keep
-the existing release requirement for successful CI at that revision.
+Keep the four-stage product `ci` job and `ci.yml` caller permissions unchanged
+(so nightly `bump-push`, AD-18, is unaffected). Apply AD-7, AD-10, AD-12,
+AD-14, AD-20 and AD-21 to `Hexalith.Builds` qualification only via an
+isolated post-CI `sonar` job calling reusable `sonar.yml` (`needs: dotnet` in
+`builds-ci.yml`; opt-in `needs: ci` in managed `ci.yml` is deferred until
+Builds proves the shared scanner and Docs updates its verifier).
+
+- **Trigger and identity gate:** Gate the `sonar` job strictly to trusted
+  `push` on `refs/heads/main` in the upstream repository, excluding the
+  sample invocation, forks, pull requests and `workflow_dispatch` runs.
+  Require the AD-21-verified project (`Hexalith_Hexalith.Builds` in
+  `hexalith-a`) and match the product job's `source-sha` to the push SHA.
+- **Secretless OIDC isolation:** Keep legacy `SONAR_TOKEN` retired and do not
+  provision static Sonar tokens. Mint ephemeral credentials strictly
+  inside `sonar.yml` via SHA-pinned `SonarSource/sonarqube-auth-action`
+  (`export-env: false`). Grant `id-token: write` only to the `sonar` job
+  (never `ci`, `restore`, or custom hooks), never pass `id-token: write` or
+  Sonar credentials to custom actions or hooks, and forbid custom actions
+  from invoking Sonar scanners or calling `sonar.yml`. Keep NuGet Trusted
+  Publishing bound exclusively to `release.yml` / `builds-release.yml` with
+  environment `hexalith-release`.
+- **Scanner, coverage, and failure policy:** Run pinned `dotnet-sonarscanner`
+  with verified Cobertura coverage, zero hooks, and same-SHA retry
+  deduplication (at most one submitted analysis per verified project and
+  revision). A completed red quality gate exits 0 and records the real
+  result; OIDC/scanner error, Compute Engine failure, project mismatch,
+  missing coverage, or timeout fails closed (preserving AD-16's green-CI
+  release requirement). A skipped run supplies no qualification evidence.
 
 ## Hook points
 
 - The hook points are exactly `after-unit-tests`, `after-integration-tests`, and `nightly` (the last runs in the release). Each has one action, at `.github/actions/<hook>`, run only when the setup file enables it.
 - There is no hook after the build. Hooks must not invoke Builds or repeat the native sample step.
+- Custom actions and hooks never receive `id-token: write` or Sonar credentials, and must not invoke Sonar scanners or call `sonar.yml` (AD-14).
 - An action that needs browsers or Dapr is a hook with that knob on.
 - An action that needs another operating system gets an extra job, rendered into the module's caller. It runs after the main job passes and repeats checkout, restore, and build through `prepare`. It takes `solution` and the other knobs it needs from the main job's outputs, reads no JSON, and sets up no environment. Its action can assume only a restored, Release-built workspace.
 - Script hooks through `run:` are not used: they are unstructured and tend to grow into a second pipeline.
@@ -117,6 +142,7 @@ The night fails if any release, the publishing of a ready draft, the bump, its d
 - `builds-ci.yml` runs `actionlint`, `zizmor`, and the Python tests on its scripts. It checks Builds' public API against the last release tag. It also runs the reusable `ci.yml` twice:
   - against Builds itself, for the build and test stages;
   - against the sample module in `Samples/Hexalith.Sample/`, using test-only inputs that module callers never set. Only this call runs the guard, against the sample's fixture perimeter, and its commitlint covers Builds' own commits. One Windows job, shaped like a rendered one, runs `prepare` on this call's outputs.
+- For Builds Sonar qualification (AD-12), `builds-ci.yml` adds an isolated post-CI `sonar` job (`needs: dotnet`) calling `./.github/workflows/sonar.yml` strictly on trusted `push` to `refs/heads/main`.
 - Tests that assert workflow text are deleted in the change that renames or deletes the workflow they read.
 - `builds-release.yml` mirrors a module's `release.yml`, without the drift check. `nightly.yml` dispatches it, so the only unattended Builds release is the nightly one; other dispatches come from interactive CiCd sessions. For comparison, it released 44 times last month.
 - The first release from the new pipeline is dispatched by hand, and its tag seeds `builds-version`. Builds' release preconditions are re-checked right before that dispatch. If the run ends `ready`, the maintainer publishes the draft by hand after publish-ready's checks. Any other dispatch outside nightly that ends `ready` waits for the next night.
